@@ -43,10 +43,10 @@ class TurnosRepositoryImpl implements TurnosRepository {
   }
 
   @override
-  Future<List<TurnoEntity>> getByPersonal(String idPersonal) async {
+  Future<List<TurnoEntity>> getByPersonal(String idPersonal, {DateTime? desde}) async {
     debugPrint('📦 TurnosRepository: Solicitando turnos del personal $idPersonal...');
     try {
-      final List<TurnoEntity> turnos = await _dataSource.getByPersonal(idPersonal);
+      final List<TurnoEntity> turnos = await _dataSource.getByPersonal(idPersonal, desde: desde);
       debugPrint('📦 TurnosRepository: ✅ ${turnos.length} turnos del personal');
       return turnos;
     } catch (e) {

@@ -11,8 +11,8 @@ abstract class TurnosRepository {
     required DateTime endDate,
   });
 
-  /// Obtiene turnos de un personal específico
-  Future<List<TurnoEntity>> getByPersonal(String idPersonal);
+  /// Obtiene turnos de un personal específico (opcionalmente desde [desde])
+  Future<List<TurnoEntity>> getByPersonal(String idPersonal, {DateTime? desde});
 
   /// Crea un nuevo turno y lo devuelve con su ID asignado
   Future<TurnoEntity> create(TurnoEntity turno);

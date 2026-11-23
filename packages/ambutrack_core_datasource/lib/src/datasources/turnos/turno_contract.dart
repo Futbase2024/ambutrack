@@ -63,8 +63,9 @@ abstract class TurnoDataSource {
   /// Obtiene todos los turnos activos de un personal específico
   ///
   /// [idPersonal]: ID del personal (FK → personal.id)
+  /// [desde]: si se indica, solo turnos con fechaInicio >= [desde]
   /// Returns: Lista de turnos del personal ordenados por fecha descendente
-  Future<List<TurnoEntity>> getByPersonal(String idPersonal);
+  Future<List<TurnoEntity>> getByPersonal(String idPersonal, {DateTime? desde});
 
   /// Verifica si existe conflicto de horarios para un personal
   ///

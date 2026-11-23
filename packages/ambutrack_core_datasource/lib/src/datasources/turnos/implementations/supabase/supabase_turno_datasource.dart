@@ -215,13 +215,13 @@ class SupabaseTurnoDataSource implements TurnoDataSource {
   }
 
   @override
-  Future<List<TurnoEntity>> getByPersonal(String idPersonal) async {
-    final dynamic response = await _supabase
-        .from(tableName)
-        .select()
-        .eq('activo', true)
-        .eq('idPersonal', idPersonal)
-        .order('fechaInicio', ascending: false);
+  Future<List<TurnoEntity>> getByPersonal(String idPersonal, {DateTime? desde}) async {
+    PostgrestFilterBuilder<PostgrestList> query =
+        _supabase.from(tableName).select().eq('activo', true).eq('idPersonal', idPersonal);
+    if (desde != null) {
+      query = query.gte('fechaInicio', desde.toUtc().toIso8601String());
+    }
+    final dynamic response = await query.order('fechaInicio', ascending: false);
 
     final List<Map<String, dynamic>> data =
         (response as List).cast<Map<String, dynamic>>();
