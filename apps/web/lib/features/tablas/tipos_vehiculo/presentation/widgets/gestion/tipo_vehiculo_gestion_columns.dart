@@ -35,35 +35,33 @@ class TipoVehiculoCellText extends StatelessWidget {
       value,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-        color: empty ? AppColors.gray300 : null,
-      ),
+      style: TextStyle(fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: empty ? AppColors.gray300 : null),
     );
   }
 }
 
 /// Columnas de la rejilla de tipos de vehículo
-final List<GestionColumn<TipoVehiculoEntity>> tipoVehiculoGestionColumns =
-    <GestionColumn<TipoVehiculoEntity>>[
+final List<GestionColumn<TipoVehiculoEntity>> tipoVehiculoGestionColumns = <GestionColumn<TipoVehiculoEntity>>[
   GestionColumn<TipoVehiculoEntity>(
     label: 'Nombre',
     flex: 3,
     sortValue: (TipoVehiculoEntity c) => c.nombre.toLowerCase(),
+    filterValue: (TipoVehiculoEntity c) => c.nombre,
     cell: (TipoVehiculoEntity c) => TipoVehiculoCellText(c.nombre, bold: true),
   ),
   GestionColumn<TipoVehiculoEntity>(
     label: 'Descripción',
     flex: 5,
     sortValue: (TipoVehiculoEntity c) => (c.descripcion ?? '').toLowerCase(),
-    cell: (TipoVehiculoEntity c) =>
-        TipoVehiculoCellText(GestionFormatters.texto(c.descripcion)),
+    filterValue: (TipoVehiculoEntity c) => _sinVacio(GestionFormatters.texto(c.descripcion)),
+    cell: (TipoVehiculoEntity c) => TipoVehiculoCellText(GestionFormatters.texto(c.descripcion)),
   ),
   GestionColumn<TipoVehiculoEntity>(
     label: 'Estado',
     width: 100,
     sortValue: (TipoVehiculoEntity c) => c.activo ? 0 : 1,
     filterValue: (TipoVehiculoEntity c) => c.activo ? 'Activo' : 'Inactivo',
+    filterKind: GestionFilterKind.lista,
     cell: (TipoVehiculoEntity c) => TipoVehiculoEstadoDot(activo: c.activo),
   ),
 ];
@@ -76,11 +74,10 @@ List<TipoVehiculoEntity> filtrarTiposVehiculo(
 }) {
   final String q = query.trim().toLowerCase();
   return tipos.where((TipoVehiculoEntity c) {
-    final bool matchesSearch = q.isEmpty ||
-        c.nombre.toLowerCase().contains(q) ||
-        (c.descripcion?.toLowerCase().contains(q) ?? false);
-    final bool matchesEstado = estado == TipoVehiculoEstadoFiltro.todos ||
-        (estado == TipoVehiculoEstadoFiltro.activos ? c.activo : !c.activo);
+    final bool matchesSearch =
+        q.isEmpty || c.nombre.toLowerCase().contains(q) || (c.descripcion?.toLowerCase().contains(q) ?? false);
+    final bool matchesEstado =
+        estado == TipoVehiculoEstadoFiltro.todos || (estado == TipoVehiculoEstadoFiltro.activos ? c.activo : !c.activo);
     return matchesSearch && matchesEstado;
   }).toList();
 }
@@ -89,10 +86,7 @@ List<TipoVehiculoEntity> filtrarTiposVehiculo(
 List<String> resumenTiposVehiculo(List<TipoVehiculoEntity> todos, int filtrados) {
   final int activos = todos.where((TipoVehiculoEntity c) => c.activo).length;
   return <String>[
-    if (filtrados == todos.length)
-      '${todos.length} registros'
-    else
-      '$filtrados de ${todos.length} registros',
+    if (filtrados == todos.length) '${todos.length} registros' else '$filtrados de ${todos.length} registros',
     '$activos activos',
     '${todos.length - activos} inactivos',
   ];
@@ -115,3 +109,6 @@ Future<void> imprimirTiposVehiculo(List<TipoVehiculoEntity> tipos) {
         .toList(),
   );
 }
+
+/// Texto de la celda para el filtro de columna (el marcador de vacío cuenta como vacío)
+String _sinVacio(String texto) => texto == GestionFormatters.vacio ? '' : texto;

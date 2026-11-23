@@ -122,24 +122,8 @@ class IncidenciaGestionFilters extends StatelessWidget {
         ),
         GestionClearFiltersButton(onPressed: onClear),
     ];
-    // Desplazable en horizontal: hay más filtros de los que caben en pantallas estrechas
-    return GestionFilterBar(
-      children: <Widget>[
-        Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: <Widget>[
-                for (int i = 0; i < items.length; i++) ...<Widget>[
-                  if (i > 0) const SizedBox(width: 12),
-                  items[i],
-                ],
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
+    // GestionFilterBar ya separa los controles y se desplaza en horizontal si no caben
+    return GestionFilterBar(children: items);
   }
 }
 

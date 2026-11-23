@@ -73,6 +73,7 @@ List<GestionColumn<EvaluacionDesempenoEntity>> evaluacionGestionColumns() {
     ),
     GestionColumn<EvaluacionDesempenoEntity>(
       label: 'Fecha',
+      filterValue: (EvaluacionDesempenoEntity e) => gestionFiltroTexto(GestionFormatters.fecha(e.fecha)),
       width: 105,
       sortValue: (EvaluacionDesempenoEntity e) => e.fecha,
       cell: (EvaluacionDesempenoEntity e) => GestionCellText(GestionFormatters.fecha(e.fecha)),

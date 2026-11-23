@@ -10,8 +10,8 @@ class InformeKpiRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 76,
+    // Alto según el contenido (con o sin detalle); todas las tarjetas igualadas
+    return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -39,13 +39,16 @@ class _KpiTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: AppColors.gray200),
       ),
+      constraints: const BoxConstraints(minHeight: 76),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           Text(
             kpi.label.toUpperCase(),
             maxLines: 1,
+            strutStyle: const StrutStyle(fontSize: 10.5, height: 1.3, forceStrutHeight: true),
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 10.5,
@@ -60,6 +63,7 @@ class _KpiTile extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               kpi.valor,
+              strutStyle: const StrutStyle(fontSize: 20, height: 1.3, forceStrutHeight: true),
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
@@ -71,6 +75,8 @@ class _KpiTile extends StatelessWidget {
             Text(
               kpi.detalle!,
               maxLines: 1,
+              // Altura fija: glifos de otra fuente (→, …) no cambian el alto de línea
+              strutStyle: const StrutStyle(fontSize: 11, height: 1.3, forceStrutHeight: true),
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 11, color: AppColors.gray500),
             ),

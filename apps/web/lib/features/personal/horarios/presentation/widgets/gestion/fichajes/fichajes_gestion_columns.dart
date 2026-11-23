@@ -1,6 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
+import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/common/personal_gestion_common.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -82,6 +83,7 @@ final List<GestionColumn<RegistroHorarioEntity>> fichajesColumns =
     <GestionColumn<RegistroHorarioEntity>>[
   GestionColumn<RegistroHorarioEntity>(
     label: 'Personal',
+    filterValue: (RegistroHorarioEntity r) => gestionFiltroTexto(GestionFormatters.texto(r.nombrePersonal)),
     flex: 3,
     sortValue: (RegistroHorarioEntity r) => (r.nombrePersonal ?? '').toLowerCase(),
     cell: (RegistroHorarioEntity r) =>
@@ -90,18 +92,21 @@ final List<GestionColumn<RegistroHorarioEntity>> fichajesColumns =
   GestionColumn<RegistroHorarioEntity>(
     label: 'Tipo',
     filterValue: (RegistroHorarioEntity r) => esEntrada(r) ? 'Entrada' : 'Salida',
+    filterKind: GestionFilterKind.lista,
     width: 100,
     sortValue: (RegistroHorarioEntity r) => r.tipo.toLowerCase(),
     cell: (RegistroHorarioEntity r) => FichajeTipoDot(registro: r),
   ),
   GestionColumn<RegistroHorarioEntity>(
     label: 'Fecha/Hora',
+    filterValue: (RegistroHorarioEntity r) => gestionFiltroTexto(fichajeFechaHora(r.fechaHora)),
     width: 140,
     sortValue: (RegistroHorarioEntity r) => r.fechaHora,
     cell: (RegistroHorarioEntity r) => FichajeCellText(fichajeFechaHora(r.fechaHora)),
   ),
   GestionColumn<RegistroHorarioEntity>(
     label: 'Ubicación',
+    filterValue: (RegistroHorarioEntity r) => gestionFiltroTexto(GestionFormatters.texto(r.ubicacion)),
     flex: 3,
     sortValue: (RegistroHorarioEntity r) => (r.ubicacion ?? '').toLowerCase(),
     cell: (RegistroHorarioEntity r) => FichajeCellText(GestionFormatters.texto(r.ubicacion)),
@@ -116,6 +121,8 @@ final List<GestionColumn<RegistroHorarioEntity>> fichajesColumns =
   ),
   GestionColumn<RegistroHorarioEntity>(
     label: 'Precisión GPS',
+    filterValue: (RegistroHorarioEntity r) =>
+        r.precisionGps == null ? '' : '${r.precisionGps!.toStringAsFixed(0)} m',
     width: 120,
     sortValue: (RegistroHorarioEntity r) => r.precisionGps ?? 999.0,
     cell: (RegistroHorarioEntity r) => FichajePrecisionDot(precision: r.precisionGps),

@@ -91,6 +91,7 @@ List<GestionColumn<EquipamientoPersonalEntity>> equipamientoGestionColumns(
     GestionColumn<EquipamientoPersonalEntity>(
       label: 'Tipo',
       filterValue: (EquipamientoPersonalEntity e) => equipamientoTipoLabel(e.tipoEquipamiento),
+      filterKind: GestionFilterKind.lista,
       flex: 2,
       sortValue: (EquipamientoPersonalEntity e) => equipamientoTipoLabel(e.tipoEquipamiento),
       cell: (EquipamientoPersonalEntity e) => EquipamientoTipoDot(tipo: e.tipoEquipamiento),
@@ -104,12 +105,14 @@ List<GestionColumn<EquipamientoPersonalEntity>> equipamientoGestionColumns(
     ),
     GestionColumn<EquipamientoPersonalEntity>(
       label: 'Personal',
+      filterValue: (EquipamientoPersonalEntity e) => gestionFiltroTexto(personal(e)),
       flex: 4,
       sortValue: (EquipamientoPersonalEntity e) => personal(e).toLowerCase(),
       cell: (EquipamientoPersonalEntity e) => GestionCellText(personal(e)),
     ),
     GestionColumn<EquipamientoPersonalEntity>(
       label: 'F. asignación',
+      filterValue: (EquipamientoPersonalEntity e) => gestionFiltroTexto(GestionFormatters.fecha(e.fechaAsignacion)),
       width: 120,
       sortValue: (EquipamientoPersonalEntity e) => e.fechaAsignacion,
       cell: (EquipamientoPersonalEntity e) => GestionCellText(GestionFormatters.fecha(e.fechaAsignacion)),
@@ -117,12 +120,14 @@ List<GestionColumn<EquipamientoPersonalEntity>> equipamientoGestionColumns(
     GestionColumn<EquipamientoPersonalEntity>(
       label: 'Talla',
       filterValue: (EquipamientoPersonalEntity e) => gestionFiltroTexto(e.talla),
+      filterKind: GestionFilterKind.lista,
       width: 80,
       sortValue: (EquipamientoPersonalEntity e) => (e.talla ?? '').toLowerCase(),
       cell: (EquipamientoPersonalEntity e) => GestionCellText(GestionFormatters.texto(e.talla)),
     ),
     GestionColumn<EquipamientoPersonalEntity>(
       label: 'Nº serie',
+      filterValue: (EquipamientoPersonalEntity e) => gestionFiltroTexto(GestionFormatters.texto(e.numeroSerie)),
       flex: 2,
       sortValue: (EquipamientoPersonalEntity e) => (e.numeroSerie ?? '').toLowerCase(),
       cell: (EquipamientoPersonalEntity e) => GestionCellText(GestionFormatters.texto(e.numeroSerie)),
@@ -130,6 +135,7 @@ List<GestionColumn<EquipamientoPersonalEntity>> equipamientoGestionColumns(
     GestionColumn<EquipamientoPersonalEntity>(
       label: 'Estado',
       filterValue: (EquipamientoPersonalEntity e) => e.estaAsignado ? 'Asignado' : 'Devuelto',
+      filterKind: GestionFilterKind.lista,
       width: 110,
       sortValue: (EquipamientoPersonalEntity e) => e.estaAsignado ? 0 : 1,
       cell: (EquipamientoPersonalEntity e) => EquipamientoEstadoDot(asignado: e.estaAsignado),

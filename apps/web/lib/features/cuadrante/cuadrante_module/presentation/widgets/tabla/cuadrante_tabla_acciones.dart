@@ -2,12 +2,17 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/bloc/cuadrante_bloc.dart';
+import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/conflicto_vehiculo_dialog.dart';
+import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_utils.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
+import 'package:ambutrack_web/features/turnos/data/services/sugerencia_turno_loader.dart';
+import 'package:ambutrack_web/features/turnos/domain/services/sugerencia_turno.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_bloc.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_event.dart';
 import 'package:ambutrack_web/features/turnos/presentation/widgets/turno_form_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uuid/uuid.dart';
 
 /// Acciones sobre turnos lanzadas desde la tabla del cuadrante
 abstract final class CuadranteTablaAcciones {
@@ -15,6 +20,69 @@ abstract final class CuadranteTablaAcciones {
   static Future<void> crearTurno(BuildContext context, PersonalEntity personal, DateTime fecha) {
     debugPrint('📅 Asignar turno a ${personal.nombreCompleto} el $fecha');
     return _abrirFormulario(context, TurnoFormDialog(personal: personal, fechaInicio: fecha));
+  }
+
+  /// Crea directamente el turno habitual de [personal] en [fecha].
+  ///
+  /// Sin historial abre el formulario. Si el vehículo habitual está ocupado
+  /// ese día pregunta (sin vehículo / igualmente / cancelar).
+  static Future<void> aplicarHabitual(
+    BuildContext context,
+    PersonalEntity personal,
+    DateTime fecha,
+    List<VehiculoEntity> vehiculos,
+  ) async {
+    final TurnosBloc bloc = context.read<TurnosBloc>();
+    final SugerenciasTurno sug = await SugerenciaTurnoLoader().cargar(idPersonal: personal.id, dia: fecha);
+    if (!context.mounted) {
+      return;
+    }
+    final SugerenciaTurno? h = sug.habitual;
+    if (h == null) {
+      debugPrint('💡 ${personal.nombreCompleto} sin historial: abriendo formulario');
+      return crearTurno(context, personal, fecha);
+    }
+
+    String? idVehiculo = h.idVehiculo;
+    if (h.vehiculoOcupado) {
+      final bool? sinVehiculo = await showConflictoVehiculoDialog(
+        context: context,
+        matricula: matriculaDe(h.idVehiculo, vehiculos) ?? h.idVehiculo!,
+        detalles: <String, String>{
+          'Turno': h.tipoTurno.nombre,
+          'Horario': '${h.horaInicio} - ${h.horaFin}',
+          'Conductor': personal.nombreCompleto,
+        },
+      );
+      if (sinVehiculo == null) {
+        return;
+      }
+      if (sinVehiculo) {
+        idVehiculo = null;
+      }
+    }
+
+    final TurnoFechas f = TurnoFechas.de(fecha, h.horaInicio, h.horaFin);
+    debugPrint('⚡ Turno habitual para ${personal.nombreCompleto} el $fecha: ${h.huella}');
+    bloc.add(
+      TurnoCreateRequested(
+        TurnoEntity(
+          id: const Uuid().v4(),
+          idPersonal: personal.id,
+          nombrePersonal: personal.nombreCompleto,
+          tipoTurno: h.tipoTurno,
+          fechaInicio: f.inicio,
+          fechaFin: f.fin,
+          horaInicio: h.horaInicio,
+          horaFin: h.horaFin,
+          idContrato: personal.contratoAsignadoId ?? h.idContrato,
+          idBase: h.idBase,
+          categoriaPersonal: h.categoriaPersonal ?? personal.categoria,
+          idVehiculo: idVehiculo,
+          idDotacion: h.idDotacion,
+        ),
+      ),
+    );
   }
 
   /// Abre el formulario para editar [turno]

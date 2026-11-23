@@ -38,9 +38,9 @@ class ItemEstadoDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestionDotLabel(
-        label: item.activo ? 'Activo' : 'Inactivo',
-        color: item.activo ? AppColors.success : AppColors.gray500,
-      );
+    label: item.activo ? 'Activo' : 'Inactivo',
+    color: item.activo ? AppColors.success : AppColors.gray500,
+  );
 }
 
 String _ordenKey(PlantillaEquipamientoItemEntity i) =>
@@ -49,71 +49,77 @@ String _ordenKey(PlantillaEquipamientoItemEntity i) =>
 /// Columnas de la rejilla de items de una plantilla
 final List<GestionColumn<PlantillaEquipamientoItemEntity>> plantillaItemsColumns =
     <GestionColumn<PlantillaEquipamientoItemEntity>>[
-  GestionColumn<PlantillaEquipamientoItemEntity>(
-    label: 'Sección',
-    flex: 2,
-    sortValue: _ordenKey,
-    filterValue: (PlantillaEquipamientoItemEntity i) => i.seccion,
-    cell: (PlantillaEquipamientoItemEntity i) => FlotaCellText(i.seccion),
-  ),
-  GestionColumn<PlantillaEquipamientoItemEntity>(
-    label: 'Item',
-    flex: 3,
-    sortValue: (PlantillaEquipamientoItemEntity i) => (i.productoNombre ?? '').toLowerCase(),
-    cell: (PlantillaEquipamientoItemEntity i) => FlotaCellText(
-      GestionFormatters.texto(i.productoNombre),
-      bold: i.activo,
-      color: i.activo ? null : AppColors.gray400,
-    ),
-  ),
-  GestionColumn<PlantillaEquipamientoItemEntity>(
-    label: 'Tipo',
-    width: 96,
-    sortValue: itemTipoLabel,
-    filterValue: itemTipoLabel,
-    cell: (PlantillaEquipamientoItemEntity i) => FlotaCellText(itemTipoLabel(i)),
-  ),
-  GestionColumn<PlantillaEquipamientoItemEntity>(
-    label: 'Cant.',
-    width: 60,
-    alignment: Alignment.centerRight,
-    sortValue: (PlantillaEquipamientoItemEntity i) => i.cantidadRequerida,
-    cell: (PlantillaEquipamientoItemEntity i) => FlotaCellText('${i.cantidadRequerida}', bold: true),
-  ),
-  GestionColumn<PlantillaEquipamientoItemEntity>(
-    label: 'Requisito',
-    width: 96,
-    sortValue: (PlantillaEquipamientoItemEntity i) => i.obligatorio ? 0 : 1,
-    filterValue: _requisito,
-    cell: (PlantillaEquipamientoItemEntity i) => FlotaCellText(
-      i.obligatorio ? 'Obligatorio' : 'Opcional',
-      color: i.obligatorio ? null : AppColors.gray500,
-    ),
-  ),
-  GestionColumn<PlantillaEquipamientoItemEntity>(
-    label: 'Cad.',
-    width: 52,
-    alignment: Alignment.center,
-    sortValue: (PlantillaEquipamientoItemEntity i) => i.requiereCaducidad ? 0 : 1,
-    filterValue: (PlantillaEquipamientoItemEntity i) => flotaSiNo(value: i.requiereCaducidad),
-    cell: (PlantillaEquipamientoItemEntity i) => _Check(value: i.requiereCaducidad, icon: Icons.event),
-  ),
-  GestionColumn<PlantillaEquipamientoItemEntity>(
-    label: 'Adj.',
-    width: 52,
-    alignment: Alignment.center,
-    sortValue: (PlantillaEquipamientoItemEntity i) => i.requiereAdjunto ? 0 : 1,
-    filterValue: (PlantillaEquipamientoItemEntity i) => flotaSiNo(value: i.requiereAdjunto),
-    cell: (PlantillaEquipamientoItemEntity i) => _Check(value: i.requiereAdjunto, icon: Icons.attach_file),
-  ),
-  GestionColumn<PlantillaEquipamientoItemEntity>(
-    label: 'Estado',
-    width: 100,
-    sortValue: (PlantillaEquipamientoItemEntity i) => i.activo ? 0 : 1,
-    filterValue: (PlantillaEquipamientoItemEntity i) => i.activo ? 'Activo' : 'Inactivo',
-    cell: (PlantillaEquipamientoItemEntity i) => ItemEstadoDot(item: i),
-  ),
-];
+      GestionColumn<PlantillaEquipamientoItemEntity>(
+        label: 'Sección',
+        flex: 2,
+        sortValue: _ordenKey,
+        filterValue: (PlantillaEquipamientoItemEntity i) => i.seccion,
+        filterKind: GestionFilterKind.lista,
+        cell: (PlantillaEquipamientoItemEntity i) => FlotaCellText(i.seccion),
+      ),
+      GestionColumn<PlantillaEquipamientoItemEntity>(
+        label: 'Item',
+        flex: 3,
+        sortValue: (PlantillaEquipamientoItemEntity i) => (i.productoNombre ?? '').toLowerCase(),
+        filterValue: (PlantillaEquipamientoItemEntity i) => _sinVacio(GestionFormatters.texto(i.productoNombre)),
+        cell: (PlantillaEquipamientoItemEntity i) => FlotaCellText(
+          GestionFormatters.texto(i.productoNombre),
+          bold: i.activo,
+          color: i.activo ? null : AppColors.gray400,
+        ),
+      ),
+      GestionColumn<PlantillaEquipamientoItemEntity>(
+        label: 'Tipo',
+        width: 96,
+        sortValue: itemTipoLabel,
+        filterValue: itemTipoLabel,
+        filterKind: GestionFilterKind.lista,
+        cell: (PlantillaEquipamientoItemEntity i) => FlotaCellText(itemTipoLabel(i)),
+      ),
+      GestionColumn<PlantillaEquipamientoItemEntity>(
+        label: 'Cant.',
+        width: 60,
+        alignment: Alignment.centerRight,
+        sortValue: (PlantillaEquipamientoItemEntity i) => i.cantidadRequerida,
+        filterValue: (PlantillaEquipamientoItemEntity i) => '${i.cantidadRequerida}',
+        cell: (PlantillaEquipamientoItemEntity i) => FlotaCellText('${i.cantidadRequerida}', bold: true),
+      ),
+      GestionColumn<PlantillaEquipamientoItemEntity>(
+        label: 'Requisito',
+        width: 96,
+        sortValue: (PlantillaEquipamientoItemEntity i) => i.obligatorio ? 0 : 1,
+        filterValue: _requisito,
+        filterKind: GestionFilterKind.lista,
+        cell: (PlantillaEquipamientoItemEntity i) =>
+            FlotaCellText(i.obligatorio ? 'Obligatorio' : 'Opcional', color: i.obligatorio ? null : AppColors.gray500),
+      ),
+      GestionColumn<PlantillaEquipamientoItemEntity>(
+        label: 'Cad.',
+        width: 52,
+        alignment: Alignment.center,
+        sortValue: (PlantillaEquipamientoItemEntity i) => i.requiereCaducidad ? 0 : 1,
+        filterValue: (PlantillaEquipamientoItemEntity i) => flotaSiNo(value: i.requiereCaducidad),
+        filterKind: GestionFilterKind.lista,
+        cell: (PlantillaEquipamientoItemEntity i) => _Check(value: i.requiereCaducidad, icon: Icons.event),
+      ),
+      GestionColumn<PlantillaEquipamientoItemEntity>(
+        label: 'Adj.',
+        width: 52,
+        alignment: Alignment.center,
+        sortValue: (PlantillaEquipamientoItemEntity i) => i.requiereAdjunto ? 0 : 1,
+        filterValue: (PlantillaEquipamientoItemEntity i) => flotaSiNo(value: i.requiereAdjunto),
+        filterKind: GestionFilterKind.lista,
+        cell: (PlantillaEquipamientoItemEntity i) => _Check(value: i.requiereAdjunto, icon: Icons.attach_file),
+      ),
+      GestionColumn<PlantillaEquipamientoItemEntity>(
+        label: 'Estado',
+        width: 100,
+        sortValue: (PlantillaEquipamientoItemEntity i) => i.activo ? 0 : 1,
+        filterValue: (PlantillaEquipamientoItemEntity i) => i.activo ? 'Activo' : 'Inactivo',
+        filterKind: GestionFilterKind.lista,
+        cell: (PlantillaEquipamientoItemEntity i) => ItemEstadoDot(item: i),
+      ),
+    ];
 
 /// Filtra por texto, sección, tipo y estado
 List<PlantillaEquipamientoItemEntity> filtrarItems(
@@ -125,7 +131,8 @@ List<PlantillaEquipamientoItemEntity> filtrarItems(
 }) {
   final String q = query.trim().toLowerCase();
   return items.where((PlantillaEquipamientoItemEntity i) {
-    final bool texto = q.isEmpty ||
+    final bool texto =
+        q.isEmpty ||
         (i.productoNombre?.toLowerCase().contains(q) ?? false) ||
         (i.productoCodigo?.toLowerCase().contains(q) ?? false) ||
         (i.notas?.toLowerCase().contains(q) ?? false);
@@ -141,15 +148,18 @@ List<PlantillaEquipamientoItemEntity> filtrarItems(
 /// Secciones de la plantilla en orden (nombre → orden)
 Map<String, int> seccionesPlantilla(List<PlantillaEquipamientoItemEntity> items) {
   final List<PlantillaEquipamientoItemEntity> ordenados = List<PlantillaEquipamientoItemEntity>.of(items)
-    ..sort((PlantillaEquipamientoItemEntity a, PlantillaEquipamientoItemEntity b) =>
-        a.seccionOrden.compareTo(b.seccionOrden));
+    ..sort(
+      (PlantillaEquipamientoItemEntity a, PlantillaEquipamientoItemEntity b) =>
+          a.seccionOrden.compareTo(b.seccionOrden),
+    );
   return <String, int>{for (final PlantillaEquipamientoItemEntity i in ordenados) i.seccion: i.seccionOrden};
 }
 
 /// Resumen para la barra de estado
 List<String> resumenItems(List<PlantillaEquipamientoItemEntity> todos, int filtrados) {
-  final List<PlantillaEquipamientoItemEntity> activos =
-      todos.where((PlantillaEquipamientoItemEntity i) => i.activo).toList();
+  final List<PlantillaEquipamientoItemEntity> activos = todos
+      .where((PlantillaEquipamientoItemEntity i) => i.activo)
+      .toList();
   return <String>[
     flotaResumenRegistros(todos.length, filtrados),
     'Activos ${activos.length}',
@@ -183,3 +193,6 @@ Future<void> imprimirItems(List<PlantillaEquipamientoItemEntity> items, String t
 String _requisito(PlantillaEquipamientoItemEntity i) => i.obligatorio ? 'Obligatorio' : 'Opcional';
 
 String _siNo({required bool value}) => value ? 'Sí' : 'No';
+
+/// Texto de la celda para el filtro de columna (el marcador de vacío cuenta como vacío)
+String _sinVacio(String texto) => texto == GestionFormatters.vacio ? '' : texto;

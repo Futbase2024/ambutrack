@@ -60,18 +60,21 @@ final List<GestionColumn<AgendaPendienteEntity>> agendaGestionColumns =
     width: 100,
     sortValue: (AgendaPendienteEntity p) => p.fecha,
     cell: (AgendaPendienteEntity p) => AgendaCellText(GestionFormatters.fecha(p.fecha)),
+    filterValue: (AgendaPendienteEntity p) => GestionFormatters.fecha(p.fecha),
   ),
   GestionColumn<AgendaPendienteEntity>(
     label: 'Nombre y apellidos',
     flex: 3,
     sortValue: (AgendaPendienteEntity p) => p.nombreApellidos.toLowerCase(),
     cell: (AgendaPendienteEntity p) => AgendaCellText(p.nombreApellidos, bold: true),
+    filterValue: (AgendaPendienteEntity p) => p.nombreApellidos,
   ),
   GestionColumn<AgendaPendienteEntity>(
     label: 'Domicilio',
     flex: 3,
     sortValue: (AgendaPendienteEntity p) => (p.domicilio ?? '').toLowerCase(),
     cell: (AgendaPendienteEntity p) => AgendaCellText(GestionFormatters.texto(p.domicilio)),
+    filterValue: (AgendaPendienteEntity p) => p.domicilio ?? '',
   ),
   GestionColumn<AgendaPendienteEntity>(
     label: 'Localidad',
@@ -88,6 +91,7 @@ final List<GestionColumn<AgendaPendienteEntity>> agendaGestionColumns =
       waitDuration: const Duration(milliseconds: 500),
       child: AgendaCellText(GestionFormatters.texto(p.descripcion)),
     ),
+    filterValue: (AgendaPendienteEntity p) => p.descripcion,
   ),
   GestionColumn<AgendaPendienteEntity>(
     label: 'Estado',
@@ -95,6 +99,7 @@ final List<GestionColumn<AgendaPendienteEntity>> agendaGestionColumns =
     sortValue: (AgendaPendienteEntity p) => p.completado ? 1 : 0,
     cell: (AgendaPendienteEntity p) => AgendaEstadoDot(completado: p.completado),
     filterValue: (AgendaPendienteEntity p) => p.completado ? 'Completado' : 'Pendiente',
+    filterKind: GestionFilterKind.lista,
   ),
 ];
 

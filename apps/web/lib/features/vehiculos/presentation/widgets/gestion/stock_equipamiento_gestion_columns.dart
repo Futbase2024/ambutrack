@@ -68,6 +68,7 @@ GestionColumn<VehiculoStockResumenEntity> _countColumn(
     width: 96,
     alignment: Alignment.centerRight,
     sortValue: value,
+    filterValue: (VehiculoStockResumenEntity v) => '${value(v)}',
     cell: (VehiculoStockResumenEntity v) => StockCountCell(value: value(v), color: color),
   );
 }
@@ -95,6 +96,7 @@ final List<GestionColumn<VehiculoStockResumenEntity>> stockEquipamientoGestionCo
     flex: 2,
     sortValue: (VehiculoStockResumenEntity v) => v.tipoVehiculo.toLowerCase(),
     filterValue: (VehiculoStockResumenEntity v) => v.tipoVehiculo,
+    filterKind: GestionFilterKind.lista,
     cell: (VehiculoStockResumenEntity v) => FlotaCellText(GestionFormatters.texto(v.tipoVehiculo)),
   ),
   GestionColumn<VehiculoStockResumenEntity>(
@@ -102,6 +104,7 @@ final List<GestionColumn<VehiculoStockResumenEntity>> stockEquipamientoGestionCo
     width: 110,
     sortValue: (VehiculoStockResumenEntity v) => v.estadoGeneral.index,
     filterValue: (VehiculoStockResumenEntity v) => stockGeneralLabel(v.estadoGeneral),
+    filterKind: GestionFilterKind.lista,
     cell: (VehiculoStockResumenEntity v) => StockGeneralDot(estado: v.estadoGeneral),
   ),
   _countColumn('Total', (VehiculoStockResumenEntity v) => v.totalItems, AppColors.gray900),

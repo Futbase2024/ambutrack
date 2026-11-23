@@ -12,6 +12,7 @@ class GestionColumn<T> {
     this.alignment = Alignment.centerLeft,
     this.exportValue,
     this.filterValue,
+    this.filterKind = GestionFilterKind.texto,
     this.editCell,
     this.onCellDoubleTap,
     this.headerIcon,
@@ -52,6 +53,9 @@ class GestionColumn<T> {
   /// cabecera). Si es null, la columna no tiene filtro.
   final String Function(T item)? filterValue;
 
+  /// Control de la fila de filtros: buscador de texto o desplegable de valores
+  final GestionFilterKind filterKind;
+
   /// Celda editable que se muestra en "modo edición" (si es null, la
   /// columna se pinta igual que siempre)
   final Widget Function(T item)? editCell;
@@ -72,6 +76,15 @@ class GestionColumn<T> {
   bool get filterable => filterValue != null;
 
   bool get editable => editCell != null;
+}
+
+/// Control de una columna en la fila de filtros
+enum GestionFilterKind {
+  /// Buscador: "contiene" sin acentos, y `>30`, `20-40`, rangos de fechas…
+  texto,
+
+  /// Desplegable con los valores de la columna (pocas opciones, p. ej. Estado)
+  lista,
 }
 
 /// Estado de ordenación de la rejilla

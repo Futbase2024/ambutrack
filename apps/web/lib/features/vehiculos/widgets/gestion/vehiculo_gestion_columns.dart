@@ -132,6 +132,7 @@ List<GestionColumn<VehiculoEntity>> buildVehiculoGestionColumns({VehiculoInlineE
     ),
     exportValue: (VehiculoEntity v) =>
         GestionCell(v.matricula, bold: true, color: v.estado == VehiculoEstado.baja ? AppColors.error : null),
+    filterValue: (VehiculoEntity v) => v.matricula,
   ),
   GestionColumn<VehiculoEntity>(
     label: 'Marca',
@@ -159,6 +160,7 @@ List<GestionColumn<VehiculoEntity>> buildVehiculoGestionColumns({VehiculoInlineE
     cell: (VehiculoEntity v) => FlotaCellText(GestionFormatters.texto(v.tipoVehiculo)),
     exportValue: (VehiculoEntity v) => v.tipoVehiculo,
     filterValue: (VehiculoEntity v) => v.tipoVehiculo,
+    filterKind: GestionFilterKind.lista,
   ),
   GestionColumn<VehiculoEntity>(
     label: 'CAP',
@@ -170,6 +172,7 @@ List<GestionColumn<VehiculoEntity>> buildVehiculoGestionColumns({VehiculoInlineE
     cell: (VehiculoEntity v) => VehiculoFlagCell(value: v.requiereCap),
     exportValue: (VehiculoEntity v) => GestionCell.check(checked: v.requiereCap),
     filterValue: (VehiculoEntity v) => flotaSiNo(value: v.requiereCap),
+    filterKind: GestionFilterKind.lista,
     onCellDoubleTap: onEdit == null
         ? null
         : (VehiculoEntity v) => onEdit(v.copyWith(requiereCap: !v.requiereCap)),
@@ -190,6 +193,7 @@ List<GestionColumn<VehiculoEntity>> buildVehiculoGestionColumns({VehiculoInlineE
     cell: (VehiculoEntity v) => VehiculoFlagCell(value: v.tieneSillaElectrica),
     exportValue: (VehiculoEntity v) => GestionCell.check(checked: v.tieneSillaElectrica),
     filterValue: (VehiculoEntity v) => flotaSiNo(value: v.tieneSillaElectrica),
+    filterKind: GestionFilterKind.lista,
     onCellDoubleTap: onEdit == null
         ? null
         : (VehiculoEntity v) => onEdit(v.copyWith(tieneSillaElectrica: !v.tieneSillaElectrica)),
@@ -210,6 +214,7 @@ List<GestionColumn<VehiculoEntity>> buildVehiculoGestionColumns({VehiculoInlineE
     cell: (VehiculoEntity v) => VehiculoFlagCell(value: v.tieneSoporteSillaElectrica),
     exportValue: (VehiculoEntity v) => GestionCell.check(checked: v.tieneSoporteSillaElectrica),
     filterValue: (VehiculoEntity v) => flotaSiNo(value: v.tieneSoporteSillaElectrica),
+    filterKind: GestionFilterKind.lista,
     onCellDoubleTap: onEdit == null
         ? null
         : (VehiculoEntity v) => onEdit(v.copyWith(tieneSoporteSillaElectrica: !v.tieneSoporteSillaElectrica)),
@@ -231,6 +236,7 @@ List<GestionColumn<VehiculoEntity>> buildVehiculoGestionColumns({VehiculoInlineE
         FlotaCellText(v.numeroCarros == null ? GestionFormatters.vacio : '${v.numeroCarros}'),
     exportValue: (VehiculoEntity v) => v.numeroCarros,
     filterValue: (VehiculoEntity v) => v.numeroCarros == null ? '' : '${v.numeroCarros}',
+    filterKind: GestionFilterKind.lista,
     editCell: onEdit == null
         ? null
         : (VehiculoEntity v) => VehiculoCarrosEditCell(
@@ -247,6 +253,7 @@ List<GestionColumn<VehiculoEntity>> buildVehiculoGestionColumns({VehiculoInlineE
     exportValue: (VehiculoEntity v) =>
         GestionCell.dot(vehiculoEstadoLabel(v.estado), color: vehiculoEstadoColor(v.estado)),
     filterValue: (VehiculoEntity v) => vehiculoEstadoLabel(v.estado),
+    filterKind: GestionFilterKind.lista,
     editCell: onEdit == null
         ? null
         : (VehiculoEntity v) => VehiculoEstadoEditCell(
@@ -262,6 +269,7 @@ List<GestionColumn<VehiculoEntity>> buildVehiculoGestionColumns({VehiculoInlineE
     sortValue: (VehiculoEntity v) => v.kmActual ?? -1,
     cell: (VehiculoEntity v) => FlotaCellText(flotaKm(v.kmActual)),
     exportValue: (VehiculoEntity v) => v.kmActual?.round(),
+    filterValue: (VehiculoEntity v) => v.kmActual == null ? '' : flotaKm(v.kmActual),
     editCell: onEdit == null
         ? null
         : (VehiculoEntity v) => GestionInlineTextCell(
@@ -285,6 +293,7 @@ List<GestionColumn<VehiculoEntity>> buildVehiculoGestionColumns({VehiculoInlineE
     cell: (VehiculoEntity v) => VehiculoFechaVencimiento(fecha: v.proximaItv),
     exportValue: (VehiculoEntity v) => vehiculoVencimientoCell(v.proximaItv),
     filterValue: (VehiculoEntity v) => vehiculoItvSituacion(v.proximaItv),
+    filterKind: GestionFilterKind.lista,
   ),
 ];
 

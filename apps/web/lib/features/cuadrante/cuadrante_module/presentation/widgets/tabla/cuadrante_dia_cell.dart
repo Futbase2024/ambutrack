@@ -24,6 +24,7 @@ class CuadranteDiaCell extends StatefulWidget {
 
 class _CuadranteDiaCellState extends State<CuadranteDiaCell> {
   bool _hover = false;
+  bool _aplicando = false;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +48,7 @@ class _CuadranteDiaCellState extends State<CuadranteDiaCell> {
             decoration: _decoracion(aceptando: candidatos.isNotEmpty, rechazando: rechazados.isNotEmpty),
             padding: const EdgeInsets.fromLTRB(4, 4, 4, 2),
             child: turnos.isEmpty
-                ? _CeldaVacia(hover: _hover, onTap: _crear)
+                ? _CeldaVacia(hover: _hover, aplicando: _aplicando, onTap: _crear, onHabitual: _aplicarHabitual)
                 : _CeldaConTurnos(
                     turnos: turnos,
                     dia: widget.dia,
@@ -63,6 +64,19 @@ class _CuadranteDiaCellState extends State<CuadranteDiaCell> {
   }
 
   void _crear() => CuadranteTablaAcciones.crearTurno(context, widget.persona.personal, widget.dia);
+
+  Future<void> _aplicarHabitual() async {
+    setState(() => _aplicando = true);
+    await CuadranteTablaAcciones.aplicarHabitual(
+      context,
+      widget.persona.personal,
+      widget.dia,
+      widget.state.vehiculos,
+    );
+    if (mounted) {
+      setState(() => _aplicando = false);
+    }
+  }
 
   BoxDecoration _decoracion({required bool aceptando, required bool rechazando}) {
     final Color? fondo = rechazando
@@ -82,15 +96,33 @@ class _CuadranteDiaCellState extends State<CuadranteDiaCell> {
   }
 }
 
-/// Celda sin turnos: limpia; en hover muestra ⊕ y se puede pulsar entera
+/// Celda sin turnos: limpia; en hover muestra ⊕ (formulario) y ⚡ (turno habitual)
 class _CeldaVacia extends StatelessWidget {
-  const _CeldaVacia({required this.hover, required this.onTap});
+  const _CeldaVacia({
+    required this.hover,
+    required this.aplicando,
+    required this.onTap,
+    required this.onHabitual,
+  });
 
   final bool hover;
+
+  /// Creando el turno habitual (muestra un indicador)
+  final bool aplicando;
   final VoidCallback onTap;
+  final VoidCallback onHabitual;
 
   @override
   Widget build(BuildContext context) {
+    if (aplicando) {
+      return const Center(
+        child: SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+        ),
+      );
+    }
     return Tooltip(
       message: 'Asignar turno',
       waitDuration: const Duration(milliseconds: 600),
@@ -104,13 +136,44 @@ class _CeldaVacia extends StatelessWidget {
             borderRadius: BorderRadius.circular(6),
             border: Border.all(color: hover ? AppColors.gray300 : Colors.transparent),
           ),
-          child: Center(
-            child: AnimatedOpacity(
-              opacity: hover ? 1 : 0,
-              duration: const Duration(milliseconds: 120),
-              child: const Icon(Icons.add_circle_outline, size: 18, color: AppColors.primary),
+          child: AnimatedOpacity(
+            opacity: hover ? 1 : 0,
+            duration: const Duration(milliseconds: 120),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                const Icon(Icons.add_circle_outline, size: 18, color: AppColors.primary),
+                const SizedBox(width: 6),
+                _BotonHabitual(onTap: hover ? onHabitual : null),
+              ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// ⚡ Pone el turno habitual de la persona sin abrir el formulario
+class _BotonHabitual extends StatelessWidget {
+  const _BotonHabitual({required this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'Poner su turno habitual',
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: Container(
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            color: AppColors.warning.withValues(alpha: 0.12),
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(Icons.bolt, size: 16, color: AppColors.warning),
         ),
       ),
     );

@@ -73,6 +73,7 @@ final List<GestionColumn<ServicioEntity>> servicioGestionColumns = <GestionColum
     width: 130,
     sortValue: (ServicioEntity s) => s.codigo ?? '',
     cell: (ServicioEntity s) => TrasladoCellText(GestionFormatters.texto(s.codigo), bold: true),
+    filterValue: (ServicioEntity s) => s.codigo ?? '',
   ),
   GestionColumn<ServicioEntity>(
     label: 'Paciente',
@@ -80,6 +81,7 @@ final List<GestionColumn<ServicioEntity>> servicioGestionColumns = <GestionColum
     minWidth: 180,
     sortValue: (ServicioEntity s) => ServicioGestion.paciente(s).toLowerCase(),
     cell: (ServicioEntity s) => TrasladoCellText(ServicioGestion.paciente(s), bold: true),
+    filterValue: (ServicioEntity s) => _filtro(ServicioGestion.paciente(s)),
   ),
   GestionColumn<ServicioEntity>(
     label: 'Domicilio',
@@ -87,12 +89,14 @@ final List<GestionColumn<ServicioEntity>> servicioGestionColumns = <GestionColum
     minWidth: 180,
     sortValue: (ServicioEntity s) => ServicioGestion.domicilio(s).toLowerCase(),
     cell: (ServicioEntity s) => TrasladoCellText(ServicioGestion.domicilio(s)),
+    filterValue: (ServicioEntity s) => _filtro(ServicioGestion.domicilio(s)),
   ),
   GestionColumn<ServicioEntity>(
     label: 'F. Nacimiento',
     width: 110,
     sortValue: (ServicioEntity s) => _dia(s.paciente?.fechaNacimiento),
     cell: (ServicioEntity s) => TrasladoCellText(GestionFormatters.fecha(s.paciente?.fechaNacimiento)),
+    filterValue: (ServicioEntity s) => _filtro(GestionFormatters.fecha(s.paciente?.fechaNacimiento)),
   ),
   GestionColumn<ServicioEntity>(
     label: 'Recurrencia',
@@ -100,6 +104,7 @@ final List<GestionColumn<ServicioEntity>> servicioGestionColumns = <GestionColum
     sortValue: ServicioGestion.recurrencia,
     cell: (ServicioEntity s) => TrasladoCellText(ServicioGestion.recurrencia(s)),
     filterValue: (ServicioEntity s) => _filtro(ServicioGestion.recurrencia(s)),
+    filterKind: GestionFilterKind.lista,
   ),
   GestionColumn<ServicioEntity>(
     label: 'Origen',
@@ -126,5 +131,6 @@ final List<GestionColumn<ServicioEntity>> servicioGestionColumns = <GestionColum
       color: ServicioGestion.estadoColor(s.estado),
     ),
     filterValue: (ServicioEntity s) => ServicioGestion.estadoLabel(s.estado),
+    filterKind: GestionFilterKind.lista,
   ),
 ];

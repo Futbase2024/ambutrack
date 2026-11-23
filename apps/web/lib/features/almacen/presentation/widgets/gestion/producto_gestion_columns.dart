@@ -39,24 +39,30 @@ class ProductoCategoriaDot extends StatelessWidget {
   }
 }
 
+/// Texto de filtro: el de la celda, sin el marcador de vacío
+String _fv(String celda) => celda == GestionFormatters.vacio ? '' : celda;
+
 /// Columnas de la rejilla de productos
 final List<GestionColumn<ProductoEntity>> productoGestionColumns = <GestionColumn<ProductoEntity>>[
   GestionColumn<ProductoEntity>(
     label: 'Código',
     flex: 2,
     sortValue: (ProductoEntity p) => (p.codigo ?? '').toLowerCase(),
+    filterValue: (ProductoEntity p) => _fv(GestionFormatters.texto(p.codigo)),
     cell: (ProductoEntity p) => AlmacenCellText(GestionFormatters.texto(p.codigo), bold: true),
   ),
   GestionColumn<ProductoEntity>(
     label: 'Nombre',
     flex: 4,
     sortValue: (ProductoEntity p) => p.nombre.toLowerCase(),
+    filterValue: (ProductoEntity p) => p.nombre,
     cell: (ProductoEntity p) => AlmacenCellText(p.nombre, bold: true),
   ),
   GestionColumn<ProductoEntity>(
     label: 'Nombre comercial',
     flex: 3,
     sortValue: (ProductoEntity p) => (p.nombreComercial ?? '').toLowerCase(),
+    filterValue: (ProductoEntity p) => _fv(GestionFormatters.texto(p.nombreComercial)),
     cell: (ProductoEntity p) => AlmacenCellText(GestionFormatters.texto(p.nombreComercial)),
   ),
   GestionColumn<ProductoEntity>(
@@ -64,13 +70,15 @@ final List<GestionColumn<ProductoEntity>> productoGestionColumns = <GestionColum
     flex: 3,
     sortValue: (ProductoEntity p) => p.categoria?.label ?? '',
     filterValue: (ProductoEntity p) => p.categoria?.label ?? 'Sin categoría',
+    filterKind: GestionFilterKind.lista,
     cell: (ProductoEntity p) => ProductoCategoriaDot(categoria: p.categoria),
   ),
   GestionColumn<ProductoEntity>(
     label: 'Unidad',
     flex: 2,
     sortValue: (ProductoEntity p) => p.unidadMedida.toLowerCase(),
-    filterValue: (ProductoEntity p) => p.unidadMedida,
+    filterValue: (ProductoEntity p) => _fv(GestionFormatters.texto(p.unidadMedida)),
+    filterKind: GestionFilterKind.lista,
     cell: (ProductoEntity p) => AlmacenCellText(GestionFormatters.texto(p.unidadMedida)),
   ),
   GestionColumn<ProductoEntity>(
@@ -78,6 +86,7 @@ final List<GestionColumn<ProductoEntity>> productoGestionColumns = <GestionColum
     width: 110,
     alignment: Alignment.centerRight,
     sortValue: (ProductoEntity p) => p.precioMedio ?? 0,
+    filterValue: (ProductoEntity p) => p.precioMedio == null ? '' : GestionFormatters.moneda(p.precioMedio!),
     cell: (ProductoEntity p) => AlmacenCellText(
       p.precioMedio == null ? GestionFormatters.vacio : GestionFormatters.moneda(p.precioMedio!),
     ),
@@ -87,6 +96,7 @@ final List<GestionColumn<ProductoEntity>> productoGestionColumns = <GestionColum
     width: 100,
     sortValue: (ProductoEntity p) => p.activo ? 0 : 1,
     filterValue: (ProductoEntity p) => p.activo ? 'Activo' : 'Inactivo',
+    filterKind: GestionFilterKind.lista,
     cell: (ProductoEntity p) => AlmacenEstadoDot(activo: p.activo),
   ),
 ];

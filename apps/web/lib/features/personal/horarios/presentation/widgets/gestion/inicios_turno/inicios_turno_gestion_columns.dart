@@ -2,6 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/widgets/gestion/fichajes/fichajes_gestion_columns.dart';
+import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/common/personal_gestion_common.dart';
 import 'package:flutter/material.dart';
 
 /// Filtro rápido por estado de validación
@@ -96,12 +97,14 @@ class InicioFueraBaseBadge extends StatelessWidget {
 final List<GestionColumn<InicioTurnoEntity>> iniciosTurnoColumns = <GestionColumn<InicioTurnoEntity>>[
   GestionColumn<InicioTurnoEntity>(
     label: 'Fecha/Hora',
+    filterValue: (InicioTurnoEntity i) => gestionFiltroTexto(inicioFechaHora(i)),
     width: 140,
     sortValue: (InicioTurnoEntity i) => i.createdAt ?? DateTime(2000),
     cell: (InicioTurnoEntity i) => FichajeCellText(inicioFechaHora(i)),
   ),
   GestionColumn<InicioTurnoEntity>(
     label: 'Técnico',
+    filterValue: (InicioTurnoEntity i) => gestionFiltroTexto(GestionFormatters.texto(i.personalNombre)),
     flex: 3,
     sortValue: (InicioTurnoEntity i) => (i.personalNombre ?? '').toLowerCase(),
     cell: (InicioTurnoEntity i) => FichajeCellText(GestionFormatters.texto(i.personalNombre), bold: true),
@@ -117,11 +120,13 @@ final List<GestionColumn<InicioTurnoEntity>> iniciosTurnoColumns = <GestionColum
     label: 'Rol',
     width: 130,
     filterValue: (InicioTurnoEntity i) => i.rol?.label ?? '',
+    filterKind: GestionFilterKind.lista,
     sortValue: (InicioTurnoEntity i) => i.rol?.label ?? '',
     cell: (InicioTurnoEntity i) => FichajeCellText(GestionFormatters.texto(i.rol?.label)),
   ),
   GestionColumn<InicioTurnoEntity>(
     label: 'Km',
+    filterValue: (InicioTurnoEntity i) => gestionFiltroTexto(inicioKm(i.kmInicial)),
     width: 100,
     sortValue: (InicioTurnoEntity i) => i.kmInicial ?? -1,
     cell: (InicioTurnoEntity i) => FichajeCellText(inicioKm(i.kmInicial)),
@@ -130,6 +135,7 @@ final List<GestionColumn<InicioTurnoEntity>> iniciosTurnoColumns = <GestionColum
     label: 'Combustible',
     width: 105,
     filterValue: (InicioTurnoEntity i) => i.combustible?.label ?? '',
+    filterKind: GestionFilterKind.lista,
     sortValue: (InicioTurnoEntity i) => i.combustible?.index ?? -1,
     cell: (InicioTurnoEntity i) => FichajeCellText(GestionFormatters.texto(i.combustible?.label)),
   ),
@@ -137,6 +143,7 @@ final List<GestionColumn<InicioTurnoEntity>> iniciosTurnoColumns = <GestionColum
     label: 'Ubicación',
     width: 125,
     filterValue: (InicioTurnoEntity i) => i.fueraDeBase ? 'Fuera de base' : 'En base',
+    filterKind: GestionFilterKind.lista,
     sortValue: (InicioTurnoEntity i) => i.fueraDeBase ? 1 : 0,
     cell: (InicioTurnoEntity i) => InicioFueraBaseBadge(fueraDeBase: i.fueraDeBase),
   ),
@@ -144,6 +151,7 @@ final List<GestionColumn<InicioTurnoEntity>> iniciosTurnoColumns = <GestionColum
     label: 'Validación',
     width: 120,
     filterValue: (InicioTurnoEntity i) => i.estadoValidacion.label,
+    filterKind: GestionFilterKind.lista,
     sortValue: (InicioTurnoEntity i) => i.estadoValidacion.index,
     cell: (InicioTurnoEntity i) => InicioEstadoBadge(estado: i.estadoValidacion),
   ),

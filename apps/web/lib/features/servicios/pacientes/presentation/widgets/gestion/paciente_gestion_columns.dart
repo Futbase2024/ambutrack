@@ -75,35 +75,44 @@ final List<GestionColumn<PacienteEntity>> pacienteGestionColumns =
     sortValue: (PacienteEntity p) => (p.identificacion ?? '').toLowerCase(),
     cell: (PacienteEntity p) =>
         PacienteCellText(GestionFormatters.texto(p.identificacion), bold: true),
+    filterValue: (PacienteEntity p) => p.identificacion ?? '',
   ),
   GestionColumn<PacienteEntity>(
     label: 'Nombre',
     flex: 4,
     sortValue: (PacienteEntity p) => p.nombreCompleto.toLowerCase(),
     cell: (PacienteEntity p) => PacienteCellText(p.nombreCompleto, bold: true),
+    filterValue: (PacienteEntity p) => p.nombreCompleto,
   ),
   GestionColumn<PacienteEntity>(
     label: 'Documento',
     flex: 2,
     sortValue: (PacienteEntity p) => p.documento.toLowerCase(),
     cell: (PacienteEntity p) => PacienteCellText(pacienteDocumento(p)),
+    filterValue: (PacienteEntity p) => p.documento.trim().isEmpty ? '' : '${p.tipoDocumento} ${p.documento}',
   ),
   GestionColumn<PacienteEntity>(
     label: 'Edad',
     width: 70,
     sortValue: (PacienteEntity p) => p.edad,
     cell: (PacienteEntity p) => PacienteCellText('${p.edad}'),
+    filterValue: (PacienteEntity p) => '${p.edad}',
   ),
   GestionColumn<PacienteEntity>(
     label: 'Dirección',
     flex: 4,
     sortValue: (PacienteEntity p) => (p.domicilioDireccion ?? '').toLowerCase(),
     cell: (PacienteEntity p) => PacienteCellText(GestionFormatters.texto(p.domicilioDireccion)),
+    filterValue: (PacienteEntity p) => p.domicilioDireccion ?? '',
   ),
   GestionColumn<PacienteEntity>(
     label: 'Teléfono',
     flex: 2,
     cell: (PacienteEntity p) => PacienteCellText(GestionFormatters.telefono(pacienteTelefono(p))),
+    filterValue: (PacienteEntity p) {
+      final String? tel = pacienteTelefono(p);
+      return tel == null || tel.trim().isEmpty ? '' : GestionFormatters.telefono(tel);
+    },
   ),
   GestionColumn<PacienteEntity>(
     label: 'Estado',
@@ -111,6 +120,7 @@ final List<GestionColumn<PacienteEntity>> pacienteGestionColumns =
     sortValue: (PacienteEntity p) => p.activo ? 0 : 1,
     cell: (PacienteEntity p) => PacienteEstadoDot(activo: p.activo),
     filterValue: (PacienteEntity p) => p.activo ? 'Activo' : 'Inactivo',
+    filterKind: GestionFilterKind.lista,
   ),
 ];
 

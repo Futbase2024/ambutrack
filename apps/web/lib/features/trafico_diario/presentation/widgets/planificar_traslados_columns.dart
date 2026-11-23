@@ -27,7 +27,6 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
     String Function(TrasladoEntity t) valor, {
     double minWidth = 90,
     bool bold = false,
-    bool filtrable = true,
   }) {
     return GestionColumn<TrasladoEntity>(
       label: label,
@@ -36,7 +35,7 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
       flex: minWidth ~/ 10,
       minWidth: minWidth,
       sortValue: valor,
-      filterValue: filtrable ? valor : null,
+      filterValue: valor,
       cell: (TrasladoEntity t) => _MenuCell(
         options: menu(t),
         child: TrasladoCellText(GestionFormatters.texto(valor(t)), bold: bold),
@@ -68,6 +67,7 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
       width: 56,
       alignment: Alignment.center,
       sortValue: (TrasladoEntity t) => _minutos(valor(t)),
+      filterValue: (TrasladoEntity t) => _hora(valor(t)),
       cell: (TrasladoEntity t) => _MenuCell(
         options: menu(t),
         alignment: Alignment.center,
@@ -84,6 +84,7 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
       alignment: Alignment.center,
       sortValue: valores.tipo,
       filterValue: valores.tipo,
+      filterKind: GestionFilterKind.lista,
       cell: (TrasladoEntity t) => _MenuCell(
         options: menu(t),
         alignment: Alignment.center,
@@ -95,6 +96,7 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
       width: 64,
       alignment: Alignment.center,
       sortValue: (TrasladoEntity t) => _minutos(t.horaProgramada),
+      filterValue: (TrasladoEntity t) => _hora(t.horaProgramada),
       cell: (TrasladoEntity t) => _MenuCell(
         options: menu(t),
         alignment: Alignment.center,
@@ -102,10 +104,10 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
       ),
     ),
     texto('Paciente', valores.paciente, minWidth: 140, bold: true),
-    texto('Dom. Origen', valores.domicilioOrigen, minWidth: 120, filtrable: false),
+    texto('Dom. Origen', valores.domicilioOrigen, minWidth: 120),
     texto('Loc. Origen', valores.localidadOrigen),
     texto('Origen', valores.origen),
-    texto('Dom. Destino', valores.domicilioDestino, minWidth: 120, filtrable: false),
+    texto('Dom. Destino', valores.domicilioDestino, minWidth: 120),
     texto('Loc. Destino', valores.localidadDestino),
     texto('Destino', valores.destino),
     texto('Terapia', valores.terapia),
@@ -114,6 +116,7 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
       width: 130,
       sortValue: (TrasladoEntity t) => TrasladoGestion.todosLosEstados.indexOf(t.estado ?? ''),
       filterValue: (TrasladoEntity t) => TrasladoGestion.estadoLabel(t.estado),
+      filterKind: GestionFilterKind.lista,
       cell: (TrasladoEntity t) => _MenuCell(
         options: menu(t),
         child: TrasladoEstadoDot(estado: t.estado),

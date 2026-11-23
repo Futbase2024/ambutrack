@@ -18,6 +18,7 @@ List<GestionColumn<ServicioRecurrenteEntity>> recurrenteGestionColumns(
       width: 130,
       sortValue: (ServicioRecurrenteEntity s) => s.codigo,
       cell: (ServicioRecurrenteEntity s) => TrasladoCellText(s.codigo),
+      filterValue: (ServicioRecurrenteEntity s) => s.codigo,
     ),
     GestionColumn<ServicioRecurrenteEntity>(
       label: 'Paciente',
@@ -25,6 +26,7 @@ List<GestionColumn<ServicioRecurrenteEntity>> recurrenteGestionColumns(
       sortValue: (ServicioRecurrenteEntity s) => RecurrenteGestion.paciente(s, pacientes),
       cell: (ServicioRecurrenteEntity s) =>
           TrasladoCellText(RecurrenteGestion.paciente(s, pacientes), bold: true),
+      filterValue: (ServicioRecurrenteEntity s) => _filtro(RecurrenteGestion.paciente(s, pacientes)),
     ),
     GestionColumn<ServicioRecurrenteEntity>(
       label: 'Patrón',
@@ -39,12 +41,14 @@ List<GestionColumn<ServicioRecurrenteEntity>> recurrenteGestionColumns(
       sortValue: (ServicioRecurrenteEntity s) =>
           s.horaRecogida.hour * 60 + s.horaRecogida.minute,
       cell: (ServicioRecurrenteEntity s) => TrasladoCellText(RecurrenteGestion.horario(s)),
+      filterValue: (ServicioRecurrenteEntity s) => _filtro(RecurrenteGestion.horario(s)),
     ),
     GestionColumn<ServicioRecurrenteEntity>(
       label: 'Periodo',
       width: 190,
       sortValue: (ServicioRecurrenteEntity s) => _dia(s.fechaServicioInicio),
       cell: (ServicioRecurrenteEntity s) => TrasladoCellText(RecurrenteGestion.periodo(s)),
+      filterValue: (ServicioRecurrenteEntity s) => _filtro(RecurrenteGestion.periodo(s)),
     ),
     GestionColumn<ServicioRecurrenteEntity>(
       label: 'Destino',
@@ -59,6 +63,7 @@ List<GestionColumn<ServicioRecurrenteEntity>> recurrenteGestionColumns(
       sortValue: (ServicioRecurrenteEntity s) => _dia(s.trasladosGeneradosHasta),
       cell: (ServicioRecurrenteEntity s) =>
           TrasladoCellText(GestionFormatters.fecha(s.trasladosGeneradosHasta)),
+      filterValue: (ServicioRecurrenteEntity s) => _filtro(GestionFormatters.fecha(s.trasladosGeneradosHasta)),
     ),
     GestionColumn<ServicioRecurrenteEntity>(
       label: 'Vigencia',
@@ -69,6 +74,7 @@ List<GestionColumn<ServicioRecurrenteEntity>> recurrenteGestionColumns(
         return GestionDotLabel(label: v.label, color: v.color);
       },
       filterValue: (ServicioRecurrenteEntity s) => RecurrenteGestion.vigencia(s).label,
+      filterKind: GestionFilterKind.lista,
     ),
   ];
 }

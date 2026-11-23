@@ -63,6 +63,9 @@ String averiaVehiculo(IncidenciaVehiculoEntity i, Map<String, VehiculoEntity> ve
   return i.vehiculoId.length > 8 ? '#${i.vehiculoId.substring(0, 8)}…' : '#${i.vehiculoId}';
 }
 
+/// Texto de filtro: el de la celda, sin el marcador de vacío
+String _fv(String celda) => celda == GestionFormatters.vacio ? '' : celda;
+
 /// Columnas de la rejilla de averías
 List<GestionColumn<IncidenciaVehiculoEntity>> averiaGestionColumns(
   Map<String, VehiculoEntity> vehiculos,
@@ -72,6 +75,7 @@ List<GestionColumn<IncidenciaVehiculoEntity>> averiaGestionColumns(
       label: 'Fecha',
       width: 100,
       sortValue: (IncidenciaVehiculoEntity i) => i.fechaReporte.millisecondsSinceEpoch,
+      filterValue: (IncidenciaVehiculoEntity i) => _fv(GestionFormatters.fecha(i.fechaReporte)),
       cell: (IncidenciaVehiculoEntity i) => FlotaCellText(GestionFormatters.fecha(i.fechaReporte)),
     ),
     GestionColumn<IncidenciaVehiculoEntity>(
@@ -85,6 +89,7 @@ List<GestionColumn<IncidenciaVehiculoEntity>> averiaGestionColumns(
       label: 'Título',
       flex: 4,
       sortValue: (IncidenciaVehiculoEntity i) => i.titulo.toLowerCase(),
+      filterValue: (IncidenciaVehiculoEntity i) => _fv(GestionFormatters.texto(i.titulo)),
       cell: (IncidenciaVehiculoEntity i) => FlotaCellText(GestionFormatters.texto(i.titulo)),
     ),
     GestionColumn<IncidenciaVehiculoEntity>(
@@ -92,6 +97,7 @@ List<GestionColumn<IncidenciaVehiculoEntity>> averiaGestionColumns(
       width: 130,
       sortValue: (IncidenciaVehiculoEntity i) => i.tipo.nombre,
       filterValue: (IncidenciaVehiculoEntity i) => i.tipo.nombre,
+      filterKind: GestionFilterKind.lista,
       cell: (IncidenciaVehiculoEntity i) => GestionDotLabel(label: i.tipo.nombre, color: averiaTipoColor),
     ),
     GestionColumn<IncidenciaVehiculoEntity>(
@@ -99,6 +105,7 @@ List<GestionColumn<IncidenciaVehiculoEntity>> averiaGestionColumns(
       width: 100,
       sortValue: (IncidenciaVehiculoEntity i) => i.prioridad.index,
       filterValue: (IncidenciaVehiculoEntity i) => i.prioridad.nombre,
+      filterKind: GestionFilterKind.lista,
       cell: (IncidenciaVehiculoEntity i) => GestionDotLabel(
         label: i.prioridad.nombre,
         color: averiaPrioridadColor(i.prioridad),
@@ -109,6 +116,7 @@ List<GestionColumn<IncidenciaVehiculoEntity>> averiaGestionColumns(
       width: 130,
       sortValue: (IncidenciaVehiculoEntity i) => i.estado.index,
       filterValue: (IncidenciaVehiculoEntity i) => i.estado.nombre,
+      filterKind: GestionFilterKind.lista,
       cell: (IncidenciaVehiculoEntity i) =>
           GestionDotLabel(label: i.estado.nombre, color: averiaEstadoColor(i.estado)),
     ),
@@ -124,6 +132,7 @@ List<GestionColumn<IncidenciaVehiculoEntity>> averiaGestionColumns(
       width: 100,
       alignment: Alignment.centerRight,
       sortValue: (IncidenciaVehiculoEntity i) => i.costoReparacion ?? -1,
+      filterValue: (IncidenciaVehiculoEntity i) => _fv(flotaMoneda(i.costoReparacion)),
       cell: (IncidenciaVehiculoEntity i) => FlotaCellText(flotaMoneda(i.costoReparacion)),
     ),
   ];

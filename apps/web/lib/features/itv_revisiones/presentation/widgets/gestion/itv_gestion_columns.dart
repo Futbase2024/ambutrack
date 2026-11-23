@@ -50,6 +50,9 @@ Color itvEstadoColor(EstadoItvRevision estado) {
 String itvMatricula(ItvRevisionEntity i, Map<String, VehiculoEntity> vehiculos) =>
     vehiculos[i.vehiculoId]?.matricula ?? GestionFormatters.vacio;
 
+/// Texto de filtro: el de la celda, sin el marcador de vacío
+String _fv(String celda) => celda == GestionFormatters.vacio ? '' : celda;
+
 /// Columnas de la rejilla de ITV/Revisiones
 List<GestionColumn<ItvRevisionEntity>> itvGestionColumns(Map<String, VehiculoEntity> vehiculos) {
   return <GestionColumn<ItvRevisionEntity>>[
@@ -65,6 +68,7 @@ List<GestionColumn<ItvRevisionEntity>> itvGestionColumns(Map<String, VehiculoEnt
       flex: 2,
       sortValue: (ItvRevisionEntity i) => i.tipo.index,
       filterValue: (ItvRevisionEntity i) => i.tipo.displayName,
+      filterKind: GestionFilterKind.lista,
       cell: (ItvRevisionEntity i) =>
           GestionDotLabel(label: i.tipo.displayName, color: itvTipoColor(i.tipo)),
     ),
@@ -72,12 +76,14 @@ List<GestionColumn<ItvRevisionEntity>> itvGestionColumns(Map<String, VehiculoEnt
       label: 'Fecha',
       width: 100,
       sortValue: (ItvRevisionEntity i) => i.fecha.millisecondsSinceEpoch,
+      filterValue: (ItvRevisionEntity i) => _fv(GestionFormatters.fecha(i.fecha)),
       cell: (ItvRevisionEntity i) => FlotaCellText(GestionFormatters.fecha(i.fecha)),
     ),
     GestionColumn<ItvRevisionEntity>(
       label: 'Vencimiento',
       width: 110,
       sortValue: (ItvRevisionEntity i) => i.fechaVencimiento?.millisecondsSinceEpoch ?? 0,
+      filterValue: (ItvRevisionEntity i) => _fv(GestionFormatters.fecha(i.fechaVencimiento)),
       cell: (ItvRevisionEntity i) => FlotaCellText(GestionFormatters.fecha(i.fechaVencimiento)),
     ),
     GestionColumn<ItvRevisionEntity>(
@@ -85,6 +91,7 @@ List<GestionColumn<ItvRevisionEntity>> itvGestionColumns(Map<String, VehiculoEnt
       width: 130,
       sortValue: (ItvRevisionEntity i) => i.resultado.index,
       filterValue: (ItvRevisionEntity i) => i.resultado.displayName,
+      filterKind: GestionFilterKind.lista,
       cell: (ItvRevisionEntity i) => GestionDotLabel(
         label: i.resultado.displayName,
         color: itvResultadoColor(i.resultado),
@@ -95,6 +102,7 @@ List<GestionColumn<ItvRevisionEntity>> itvGestionColumns(Map<String, VehiculoEnt
       width: 100,
       alignment: Alignment.centerRight,
       sortValue: (ItvRevisionEntity i) => i.kmVehiculo,
+      filterValue: (ItvRevisionEntity i) => _fv(flotaKm(i.kmVehiculo)),
       cell: (ItvRevisionEntity i) => FlotaCellText(flotaKm(i.kmVehiculo)),
     ),
     GestionColumn<ItvRevisionEntity>(
@@ -102,6 +110,7 @@ List<GestionColumn<ItvRevisionEntity>> itvGestionColumns(Map<String, VehiculoEnt
       width: 100,
       alignment: Alignment.centerRight,
       sortValue: (ItvRevisionEntity i) => i.costoTotal,
+      filterValue: (ItvRevisionEntity i) => _fv(GestionFormatters.moneda(i.costoTotal)),
       cell: (ItvRevisionEntity i) => FlotaCellText(GestionFormatters.moneda(i.costoTotal)),
     ),
     GestionColumn<ItvRevisionEntity>(
@@ -116,6 +125,7 @@ List<GestionColumn<ItvRevisionEntity>> itvGestionColumns(Map<String, VehiculoEnt
       width: 110,
       sortValue: (ItvRevisionEntity i) => i.estado.index,
       filterValue: (ItvRevisionEntity i) => i.estado.displayName,
+      filterKind: GestionFilterKind.lista,
       cell: (ItvRevisionEntity i) =>
           GestionDotLabel(label: i.estado.displayName, color: itvEstadoColor(i.estado)),
     ),

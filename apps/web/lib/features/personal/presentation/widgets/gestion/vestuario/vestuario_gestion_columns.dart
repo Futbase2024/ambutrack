@@ -1,6 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
+import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/common/personal_gestion_common.dart';
 import 'package:flutter/material.dart';
 
 /// Filtro por situación de la prenda
@@ -49,6 +50,7 @@ List<GestionColumn<VestuarioEntity>> vestuarioColumns(String Function(String per
   return <GestionColumn<VestuarioEntity>>[
     GestionColumn<VestuarioEntity>(
       label: 'Trabajador',
+      filterValue: (VestuarioEntity v) => gestionFiltroTexto(nombre(v.personalId)),
       flex: 3,
       sortValue: (VestuarioEntity v) => nombre(v.personalId).toLowerCase(),
       cell: (VestuarioEntity v) => VestuarioCellText(nombre(v.personalId), bold: true),
@@ -63,12 +65,14 @@ List<GestionColumn<VestuarioEntity>> vestuarioColumns(String Function(String per
     GestionColumn<VestuarioEntity>(
       label: 'Talla',
       filterValue: (VestuarioEntity v) => v.talla,
+      filterKind: GestionFilterKind.lista,
       width: 80,
       sortValue: (VestuarioEntity v) => v.talla.toLowerCase(),
       cell: (VestuarioEntity v) => VestuarioCellText(GestionFormatters.texto(v.talla)),
     ),
     GestionColumn<VestuarioEntity>(
       label: 'Cantidad',
+      filterValue: (VestuarioEntity v) => gestionFiltroTexto('${v.cantidad ?? 1}'),
       width: 90,
       alignment: Alignment.centerRight,
       sortValue: (VestuarioEntity v) => v.cantidad ?? 1,
@@ -83,6 +87,7 @@ List<GestionColumn<VestuarioEntity>> vestuarioColumns(String Function(String per
     ),
     GestionColumn<VestuarioEntity>(
       label: 'Entrega',
+      filterValue: (VestuarioEntity v) => gestionFiltroTexto(GestionFormatters.fecha(v.fechaEntrega)),
       width: 110,
       sortValue: (VestuarioEntity v) => v.fechaEntrega,
       cell: (VestuarioEntity v) => VestuarioCellText(GestionFormatters.fecha(v.fechaEntrega)),
@@ -90,6 +95,7 @@ List<GestionColumn<VestuarioEntity>> vestuarioColumns(String Function(String per
     GestionColumn<VestuarioEntity>(
       label: 'Estado',
       filterValue: (VestuarioEntity v) => v.estaAsignado ? 'Asignado' : 'Devuelto',
+      filterKind: GestionFilterKind.lista,
       width: 110,
       sortValue: (VestuarioEntity v) => v.estaAsignado ? 0 : 1,
       cell: (VestuarioEntity v) => VestuarioEstadoDot(item: v),

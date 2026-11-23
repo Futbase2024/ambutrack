@@ -65,10 +65,7 @@ class CentroCellText extends StatelessWidget {
       value,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-        color: empty ? AppColors.gray300 : null,
-      ),
+      style: TextStyle(fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: empty ? AppColors.gray300 : null),
     );
   }
 }
@@ -76,56 +73,62 @@ class CentroCellText extends StatelessWidget {
 /// Columnas de la rejilla de centros hospitalarios
 final List<GestionColumn<CentroHospitalarioEntity>> centroHospitalarioGestionColumns =
     <GestionColumn<CentroHospitalarioEntity>>[
-  GestionColumn<CentroHospitalarioEntity>(
-    label: 'Nombre',
-    flex: 4,
-    sortValue: (CentroHospitalarioEntity c) => c.nombre.toLowerCase(),
-    cell: (CentroHospitalarioEntity c) => CentroCellText(c.nombre, bold: true),
-  ),
-  GestionColumn<CentroHospitalarioEntity>(
-    label: 'Tipo',
-    flex: 2,
-    sortValue: (CentroHospitalarioEntity c) => (c.tipoCentro ?? '').toLowerCase(),
-    filterValue: (CentroHospitalarioEntity c) => c.tipoCentro ?? '',
-    cell: (CentroHospitalarioEntity c) => CentroTipoDot(tipo: c.tipoCentro),
-  ),
-  GestionColumn<CentroHospitalarioEntity>(
-    label: 'Localidad',
-    flex: 2,
-    sortValue: (CentroHospitalarioEntity c) => (c.localidadNombre ?? '').toLowerCase(),
-    filterValue: (CentroHospitalarioEntity c) => c.localidadNombre ?? '',
-    cell: (CentroHospitalarioEntity c) => CentroCellText(GestionFormatters.texto(c.localidadNombre)),
-  ),
-  GestionColumn<CentroHospitalarioEntity>(
-    label: 'Provincia',
-    flex: 2,
-    sortValue: (CentroHospitalarioEntity c) => (c.provinciaNombre ?? '').toLowerCase(),
-    filterValue: (CentroHospitalarioEntity c) => c.provinciaNombre ?? '',
-    cell: (CentroHospitalarioEntity c) => CentroCellText(GestionFormatters.texto(c.provinciaNombre)),
-  ),
-  GestionColumn<CentroHospitalarioEntity>(
-    label: 'Teléfono',
-    flex: 2,
-    sortValue: (CentroHospitalarioEntity c) => c.telefono ?? '',
-    cell: (CentroHospitalarioEntity c) => CentroCellText(GestionFormatters.telefono(c.telefono)),
-  ),
-  GestionColumn<CentroHospitalarioEntity>(
-    label: 'Estado',
-    width: 100,
-    sortValue: (CentroHospitalarioEntity c) => c.activo ? 0 : 1,
-    filterValue: (CentroHospitalarioEntity c) => c.activo ? 'Activo' : 'Inactivo',
-    cell: (CentroHospitalarioEntity c) => CentroEstadoDot(activo: c.activo),
-  ),
-];
+      GestionColumn<CentroHospitalarioEntity>(
+        label: 'Nombre',
+        flex: 4,
+        sortValue: (CentroHospitalarioEntity c) => c.nombre.toLowerCase(),
+        filterValue: (CentroHospitalarioEntity c) => c.nombre,
+        cell: (CentroHospitalarioEntity c) => CentroCellText(c.nombre, bold: true),
+      ),
+      GestionColumn<CentroHospitalarioEntity>(
+        label: 'Tipo',
+        flex: 2,
+        sortValue: (CentroHospitalarioEntity c) => (c.tipoCentro ?? '').toLowerCase(),
+        filterValue: (CentroHospitalarioEntity c) => c.tipoCentro ?? '',
+        filterKind: GestionFilterKind.lista,
+        cell: (CentroHospitalarioEntity c) => CentroTipoDot(tipo: c.tipoCentro),
+      ),
+      GestionColumn<CentroHospitalarioEntity>(
+        label: 'Localidad',
+        flex: 2,
+        sortValue: (CentroHospitalarioEntity c) => (c.localidadNombre ?? '').toLowerCase(),
+        filterValue: (CentroHospitalarioEntity c) => c.localidadNombre ?? '',
+        cell: (CentroHospitalarioEntity c) => CentroCellText(GestionFormatters.texto(c.localidadNombre)),
+      ),
+      GestionColumn<CentroHospitalarioEntity>(
+        label: 'Provincia',
+        flex: 2,
+        sortValue: (CentroHospitalarioEntity c) => (c.provinciaNombre ?? '').toLowerCase(),
+        filterValue: (CentroHospitalarioEntity c) => c.provinciaNombre ?? '',
+        filterKind: GestionFilterKind.lista,
+        cell: (CentroHospitalarioEntity c) => CentroCellText(GestionFormatters.texto(c.provinciaNombre)),
+      ),
+      GestionColumn<CentroHospitalarioEntity>(
+        label: 'Teléfono',
+        flex: 2,
+        sortValue: (CentroHospitalarioEntity c) => c.telefono ?? '',
+        filterValue: (CentroHospitalarioEntity c) => _sinVacio(GestionFormatters.telefono(c.telefono)),
+        cell: (CentroHospitalarioEntity c) => CentroCellText(GestionFormatters.telefono(c.telefono)),
+      ),
+      GestionColumn<CentroHospitalarioEntity>(
+        label: 'Estado',
+        width: 100,
+        sortValue: (CentroHospitalarioEntity c) => c.activo ? 0 : 1,
+        filterValue: (CentroHospitalarioEntity c) => c.activo ? 'Activo' : 'Inactivo',
+        filterKind: GestionFilterKind.lista,
+        cell: (CentroHospitalarioEntity c) => CentroEstadoDot(activo: c.activo),
+      ),
+    ];
 
 /// Tipos de centro presentes en los datos (valor → etiqueta), ordenados
 Map<String, String> tiposDeCentros(List<CentroHospitalarioEntity> centros) {
-  final List<String> tipos = centros
-      .map((CentroHospitalarioEntity c) => c.tipoCentro?.trim() ?? '')
-      .where((String t) => t.isNotEmpty)
-      .toSet()
-      .toList()
-    ..sort();
+  final List<String> tipos =
+      centros
+          .map((CentroHospitalarioEntity c) => c.tipoCentro?.trim() ?? '')
+          .where((String t) => t.isNotEmpty)
+          .toSet()
+          .toList()
+        ..sort();
   return <String, String>{for (final String t in tipos) t: t};
 }
 
@@ -139,17 +142,18 @@ List<CentroHospitalarioEntity> filtrarCentros(
   final String q = query.trim().toLowerCase();
   final String qDigits = q.replaceAll(RegExp(r'\D'), '');
   return centros.where((CentroHospitalarioEntity c) {
-    final bool matchesSearch = q.isEmpty ||
+    final bool matchesSearch =
+        q.isEmpty ||
         c.nombre.toLowerCase().contains(q) ||
         (c.localidadNombre?.toLowerCase().contains(q) ?? false) ||
         (c.provinciaNombre?.toLowerCase().contains(q) ?? false) ||
         (c.tipoCentro?.toLowerCase().contains(q) ?? false) ||
         (c.direccion?.toLowerCase().contains(q) ?? false) ||
         (c.telefono?.toLowerCase().contains(q) ?? false) ||
-        (qDigits.isNotEmpty &&
-            (c.telefono?.replaceAll(RegExp(r'\D'), '').contains(qDigits) ?? false));
+        (qDigits.isNotEmpty && (c.telefono?.replaceAll(RegExp(r'\D'), '').contains(qDigits) ?? false));
     final bool matchesTipo = tipo == null || c.tipoCentro?.trim() == tipo;
-    final bool matchesEstado = estado == CentroHospitalarioEstadoFiltro.todos ||
+    final bool matchesEstado =
+        estado == CentroHospitalarioEstadoFiltro.todos ||
         (estado == CentroHospitalarioEstadoFiltro.activos ? c.activo : !c.activo);
     return matchesSearch && matchesTipo && matchesEstado;
   }).toList();
@@ -157,14 +161,10 @@ List<CentroHospitalarioEntity> filtrarCentros(
 
 /// Resumen para la barra de estado
 List<String> resumenCentros(List<CentroHospitalarioEntity> todos, int filtrados) {
-  int count(String tipo) =>
-      todos.where((CentroHospitalarioEntity c) => c.tipoCentro?.toUpperCase() == tipo).length;
+  int count(String tipo) => todos.where((CentroHospitalarioEntity c) => c.tipoCentro?.toUpperCase() == tipo).length;
   final int activos = todos.where((CentroHospitalarioEntity c) => c.activo).length;
   return <String>[
-    if (filtrados == todos.length)
-      '${todos.length} registros'
-    else
-      '$filtrados de ${todos.length} registros',
+    if (filtrados == todos.length) '${todos.length} registros' else '$filtrados de ${todos.length} registros',
     '$activos activos',
     '${todos.length - activos} inactivos',
     'Hospitales ${count('HOSPITAL')}',
@@ -177,9 +177,7 @@ List<String> resumenCentros(List<CentroHospitalarioEntity> todos, int filtrados)
 Future<void> imprimirCentros(List<CentroHospitalarioEntity> centros) {
   return GestionPrint.listado(
     title: 'Centros Hospitalarios',
-    headers: const <String>[
-      'Nombre', 'Tipo', 'Dirección', 'Localidad', 'Provincia', 'Teléfono', 'Email', 'Estado',
-    ],
+    headers: const <String>['Nombre', 'Tipo', 'Dirección', 'Localidad', 'Provincia', 'Teléfono', 'Email', 'Estado'],
     rows: centros
         .map(
           (CentroHospitalarioEntity c) => <String>[
@@ -196,3 +194,6 @@ Future<void> imprimirCentros(List<CentroHospitalarioEntity> centros) {
         .toList(),
   );
 }
+
+/// Texto de la celda para el filtro de columna (el marcador de vacío cuenta como vacío)
+String _sinVacio(String texto) => texto == GestionFormatters.vacio ? '' : texto;

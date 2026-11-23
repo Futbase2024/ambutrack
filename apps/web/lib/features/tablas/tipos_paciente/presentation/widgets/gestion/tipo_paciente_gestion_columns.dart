@@ -32,27 +32,25 @@ class TipoPacienteCellText extends StatelessWidget {
       value,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-        color: empty ? AppColors.gray300 : null,
-      ),
+      style: TextStyle(fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: empty ? AppColors.gray300 : null),
     );
   }
 }
 
 /// Columnas de la rejilla de tipos de paciente
-final List<GestionColumn<TipoPacienteEntity>> tipoPacienteGestionColumns =
-    <GestionColumn<TipoPacienteEntity>>[
+final List<GestionColumn<TipoPacienteEntity>> tipoPacienteGestionColumns = <GestionColumn<TipoPacienteEntity>>[
   GestionColumn<TipoPacienteEntity>(
     label: 'Nombre',
     flex: 3,
     sortValue: (TipoPacienteEntity e) => e.nombre.toLowerCase(),
+    filterValue: (TipoPacienteEntity e) => e.nombre,
     cell: (TipoPacienteEntity e) => TipoPacienteCellText(e.nombre, bold: true),
   ),
   GestionColumn<TipoPacienteEntity>(
     label: 'Descripción',
     flex: 5,
     sortValue: (TipoPacienteEntity e) => (e.descripcion ?? '').toLowerCase(),
+    filterValue: (TipoPacienteEntity e) => _sinVacio(GestionFormatters.texto(e.descripcion)),
     cell: (TipoPacienteEntity e) => TipoPacienteCellText(GestionFormatters.texto(e.descripcion)),
   ),
   GestionColumn<TipoPacienteEntity>(
@@ -60,6 +58,7 @@ final List<GestionColumn<TipoPacienteEntity>> tipoPacienteGestionColumns =
     width: 100,
     sortValue: (TipoPacienteEntity e) => e.activo ? 0 : 1,
     filterValue: (TipoPacienteEntity e) => e.activo ? 'Activo' : 'Inactivo',
+    filterKind: GestionFilterKind.lista,
     cell: (TipoPacienteEntity e) => TipoPacienteEstadoDot(activo: e.activo),
   ),
 ];
@@ -72,9 +71,8 @@ List<TipoPacienteEntity> filtrarTiposPaciente(
 }) {
   final String q = query.trim().toLowerCase();
   return items.where((TipoPacienteEntity e) {
-    final bool matchesSearch = q.isEmpty ||
-        e.nombre.toLowerCase().contains(q) ||
-        (e.descripcion ?? '').toLowerCase().contains(q);
+    final bool matchesSearch =
+        q.isEmpty || e.nombre.toLowerCase().contains(q) || (e.descripcion ?? '').toLowerCase().contains(q);
     final bool matchesEstado = activo == null || e.activo == activo;
     return matchesSearch && matchesEstado;
   }).toList();
@@ -84,10 +82,7 @@ List<TipoPacienteEntity> filtrarTiposPaciente(
 List<String> resumenTiposPaciente(List<TipoPacienteEntity> todos, int filtrados) {
   final int activos = todos.where((TipoPacienteEntity e) => e.activo).length;
   return <String>[
-    if (filtrados == todos.length)
-      '${todos.length} registros'
-    else
-      '$filtrados de ${todos.length} registros',
+    if (filtrados == todos.length) '${todos.length} registros' else '$filtrados de ${todos.length} registros',
     '$activos activos',
     '${todos.length - activos} inactivos',
   ];
@@ -109,3 +104,6 @@ Future<void> imprimirTiposPaciente(List<TipoPacienteEntity> items) {
         .toList(),
   );
 }
+
+/// Texto de la celda para el filtro de columna (el marcador de vacío cuenta como vacío)
+String _sinVacio(String texto) => texto == GestionFormatters.vacio ? '' : texto;

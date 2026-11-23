@@ -35,32 +35,31 @@ class FacultativoCellText extends StatelessWidget {
       value,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-        color: empty ? AppColors.gray300 : null,
-      ),
+      style: TextStyle(fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: empty ? AppColors.gray300 : null),
     );
   }
 }
 
 /// Columnas de la rejilla de facultativos
-final List<GestionColumn<FacultativoEntity>> facultativoGestionColumns =
-    <GestionColumn<FacultativoEntity>>[
+final List<GestionColumn<FacultativoEntity>> facultativoGestionColumns = <GestionColumn<FacultativoEntity>>[
   GestionColumn<FacultativoEntity>(
     label: 'Nombre',
     flex: 4,
     sortValue: (FacultativoEntity f) => f.nombreCompleto.toLowerCase(),
+    filterValue: (FacultativoEntity f) => f.nombreCompleto,
     cell: (FacultativoEntity f) => FacultativoCellText(f.nombreCompleto, bold: true),
   ),
   GestionColumn<FacultativoEntity>(
     label: 'Nº Colegiado',
     flex: 2,
     sortValue: (FacultativoEntity f) => (f.numColegiado ?? '').toLowerCase(),
+    filterValue: (FacultativoEntity f) => _sinVacio(GestionFormatters.texto(f.numColegiado)),
     cell: (FacultativoEntity f) => FacultativoCellText(GestionFormatters.texto(f.numColegiado)),
   ),
   GestionColumn<FacultativoEntity>(
     label: 'Teléfono',
     flex: 2,
+    filterValue: (FacultativoEntity f) => _sinVacio(GestionFormatters.telefono(f.telefono)),
     cell: (FacultativoEntity f) => FacultativoCellText(GestionFormatters.telefono(f.telefono)),
   ),
   GestionColumn<FacultativoEntity>(
@@ -75,6 +74,7 @@ final List<GestionColumn<FacultativoEntity>> facultativoGestionColumns =
     width: 100,
     sortValue: (FacultativoEntity f) => f.activo ? 0 : 1,
     filterValue: (FacultativoEntity f) => f.activo ? 'Activo' : 'Inactivo',
+    filterKind: GestionFilterKind.lista,
     cell: (FacultativoEntity f) => FacultativoEstadoDot(activo: f.activo),
   ),
 ];
@@ -103,17 +103,17 @@ List<FacultativoEntity> filtrarFacultativos(
   final String q = query.trim().toLowerCase();
   final String qDigits = q.replaceAll(RegExp(r'\D'), '');
   return facultativos.where((FacultativoEntity f) {
-    final bool matchesSearch = q.isEmpty ||
+    final bool matchesSearch =
+        q.isEmpty ||
         f.nombreCompleto.toLowerCase().contains(q) ||
         (f.numColegiado?.toLowerCase().contains(q) ?? false) ||
         (f.especialidadNombre?.toLowerCase().contains(q) ?? false) ||
         (f.email?.toLowerCase().contains(q) ?? false) ||
         (f.telefono?.toLowerCase().contains(q) ?? false) ||
-        (qDigits.isNotEmpty &&
-            (f.telefono?.replaceAll(RegExp(r'\D'), '').contains(qDigits) ?? false));
+        (qDigits.isNotEmpty && (f.telefono?.replaceAll(RegExp(r'\D'), '').contains(qDigits) ?? false));
     final bool matchesEspecialidad = especialidadId == null || f.especialidadId == especialidadId;
-    final bool matchesEstado = estado == FacultativoEstadoFiltro.todos ||
-        (estado == FacultativoEstadoFiltro.activos ? f.activo : !f.activo);
+    final bool matchesEstado =
+        estado == FacultativoEstadoFiltro.todos || (estado == FacultativoEstadoFiltro.activos ? f.activo : !f.activo);
     return matchesSearch && matchesEspecialidad && matchesEstado;
   }).toList();
 }
@@ -121,13 +121,9 @@ List<FacultativoEntity> filtrarFacultativos(
 /// Resumen para la barra de estado
 List<String> resumenFacultativos(List<FacultativoEntity> todos, int filtrados) {
   final int activos = todos.where((FacultativoEntity f) => f.activo).length;
-  final int sinEspecialidad =
-      todos.where((FacultativoEntity f) => f.especialidadId?.isEmpty ?? true).length;
+  final int sinEspecialidad = todos.where((FacultativoEntity f) => f.especialidadId?.isEmpty ?? true).length;
   return <String>[
-    if (filtrados == todos.length)
-      '${todos.length} registros'
-    else
-      '$filtrados de ${todos.length} registros',
+    if (filtrados == todos.length) '${todos.length} registros' else '$filtrados de ${todos.length} registros',
     '$activos activos',
     '${todos.length - activos} inactivos',
     '$sinEspecialidad sin especialidad',
@@ -154,3 +150,6 @@ Future<void> imprimirFacultativos(List<FacultativoEntity> facultativos) {
         .toList(),
   );
 }
+
+/// Texto de la celda para el filtro de columna (el marcador de vacío cuenta como vacío)
+String _sinVacio(String texto) => texto == GestionFormatters.vacio ? '' : texto;

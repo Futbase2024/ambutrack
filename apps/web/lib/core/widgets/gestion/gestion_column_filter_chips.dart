@@ -20,7 +20,8 @@ class GestionColumnFilterChips<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<int> activos = filters.values.keys.where((int i) => i < columns.length).toList()..sort();
-    if (activos.isEmpty) {
+    final List<int> textos = filters.texts.keys.where((int i) => i < columns.length).toList()..sort();
+    if (activos.isEmpty && textos.isEmpty) {
       return const SizedBox.shrink();
     }
     return Row(
@@ -31,8 +32,17 @@ class GestionColumnFilterChips<T> extends StatelessWidget {
             padding: const EdgeInsets.only(right: 6),
             child: _FilterChip(
               label: columns[i].label,
-              values: filters.of(i)!,
+              texto: filters.of(i)!.join(', '),
               onRemove: () => onChanged(filters.withColumn(i, null)),
+            ),
+          ),
+        for (final int i in textos)
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: _FilterChip(
+              label: columns[i].label,
+              texto: '«${filters.textOf(i).trim()}»',
+              onRemove: () => onChanged(filters.withText(i, '')),
             ),
           ),
       ],
@@ -41,15 +51,15 @@ class GestionColumnFilterChips<T> extends StatelessWidget {
 }
 
 class _FilterChip extends StatelessWidget {
-  const _FilterChip({required this.label, required this.values, required this.onRemove});
+  const _FilterChip({required this.label, required this.texto, required this.onRemove});
 
   final String label;
-  final Set<String> values;
+  /// Valores seleccionados ("Baja, Mantenimiento") o texto buscado ("«juan»")
+  final String texto;
   final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
-    final String texto = values.join(', ');
     return Tooltip(
       message: '$label: $texto',
       child: Container(

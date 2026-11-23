@@ -58,30 +58,35 @@ List<GestionColumn<DocumentoPersonalEntity>> documentacionGestionColumns() {
     GestionColumn<DocumentoPersonalEntity>(
       label: 'Tipo',
       filterValue: (DocumentoPersonalEntity d) => d.tipo.label,
+      filterKind: GestionFilterKind.lista,
       flex: 3,
       sortValue: (DocumentoPersonalEntity d) => d.tipo.label,
       cell: (DocumentoPersonalEntity d) => GestionCellText(d.tipo.label),
     ),
     GestionColumn<DocumentoPersonalEntity>(
       label: 'Documento',
+      filterValue: (DocumentoPersonalEntity d) => gestionFiltroTexto(GestionFormatters.texto(d.nombre)),
       flex: 3,
       sortValue: (DocumentoPersonalEntity d) => (d.nombre ?? '').toLowerCase(),
       cell: (DocumentoPersonalEntity d) => GestionCellText(GestionFormatters.texto(d.nombre)),
     ),
     GestionColumn<DocumentoPersonalEntity>(
       label: 'Número',
+      filterValue: (DocumentoPersonalEntity d) => gestionFiltroTexto(GestionFormatters.texto(d.numero)),
       flex: 2,
       sortValue: (DocumentoPersonalEntity d) => (d.numero ?? '').toLowerCase(),
       cell: (DocumentoPersonalEntity d) => GestionCellText(GestionFormatters.texto(d.numero)),
     ),
     GestionColumn<DocumentoPersonalEntity>(
       label: 'F. emisión',
+      filterValue: (DocumentoPersonalEntity d) => gestionFiltroTexto(GestionFormatters.fecha(d.fechaEmision)),
       width: 110,
       sortValue: (DocumentoPersonalEntity d) => d.fechaEmision ?? DateTime(0),
       cell: (DocumentoPersonalEntity d) => GestionCellText(GestionFormatters.fecha(d.fechaEmision)),
     ),
     GestionColumn<DocumentoPersonalEntity>(
       label: 'F. caducidad',
+      filterValue: (DocumentoPersonalEntity d) => gestionFiltroTexto(GestionFormatters.fecha(d.fechaCaducidad)),
       width: 120,
       sortValue: (DocumentoPersonalEntity d) => d.fechaCaducidad ?? DateTime(9999),
       cell: (DocumentoPersonalEntity d) => GestionCellText(GestionFormatters.fecha(d.fechaCaducidad)),
@@ -89,6 +94,7 @@ List<GestionColumn<DocumentoPersonalEntity>> documentacionGestionColumns() {
     GestionColumn<DocumentoPersonalEntity>(
       label: 'Estado',
       filterValue: (DocumentoPersonalEntity d) => d.estado().label,
+      filterKind: GestionFilterKind.lista,
       width: 150,
       sortValue: (DocumentoPersonalEntity d) => d.estado().index,
       cell: (DocumentoPersonalEntity d) => DocumentoEstadoDot(estado: d.estado()),

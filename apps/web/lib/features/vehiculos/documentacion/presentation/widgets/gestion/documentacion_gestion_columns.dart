@@ -104,6 +104,9 @@ class DocDiasCell extends StatelessWidget {
   }
 }
 
+/// Texto de filtro: el de la celda, sin el marcador de vacío
+String _fv(String celda) => celda == GestionFormatters.vacio ? '' : celda;
+
 /// Columnas de la rejilla de documentación
 final List<GestionColumn<DocumentacionVehiculoEntity>> documentacionGestionColumns =
     <GestionColumn<DocumentacionVehiculoEntity>>[
@@ -120,12 +123,14 @@ final List<GestionColumn<DocumentacionVehiculoEntity>> documentacionGestionColum
     flex: 2,
     sortValue: (DocumentacionVehiculoEntity d) => docTipoLabel(d).toLowerCase(),
     filterValue: docTipoLabel,
+    filterKind: GestionFilterKind.lista,
     cell: (DocumentacionVehiculoEntity d) => FlotaCellText(docTipoLabel(d)),
   ),
   GestionColumn<DocumentacionVehiculoEntity>(
     label: 'Nº póliza',
     flex: 2,
     sortValue: (DocumentacionVehiculoEntity d) => d.numeroPoliza.toLowerCase(),
+    filterValue: (DocumentacionVehiculoEntity d) => _fv(GestionFormatters.texto(d.numeroPoliza)),
     cell: (DocumentacionVehiculoEntity d) => FlotaCellText(GestionFormatters.texto(d.numeroPoliza)),
   ),
   GestionColumn<DocumentacionVehiculoEntity>(
@@ -139,6 +144,7 @@ final List<GestionColumn<DocumentacionVehiculoEntity>> documentacionGestionColum
     label: 'Emisión',
     width: 100,
     sortValue: (DocumentacionVehiculoEntity d) => d.fechaEmision.millisecondsSinceEpoch,
+    filterValue: (DocumentacionVehiculoEntity d) => _fv(GestionFormatters.fecha(d.fechaEmision)),
     cell: (DocumentacionVehiculoEntity d) => FlotaCellText(GestionFormatters.fecha(d.fechaEmision)),
   ),
   GestionColumn<DocumentacionVehiculoEntity>(
@@ -146,6 +152,7 @@ final List<GestionColumn<DocumentacionVehiculoEntity>> documentacionGestionColum
     width: 110,
     sortValue: (DocumentacionVehiculoEntity d) => d.fechaVencimiento.millisecondsSinceEpoch,
     filterValue: (DocumentacionVehiculoEntity d) => vehiculoItvSituacion(d.fechaVencimiento),
+    filterKind: GestionFilterKind.lista,
     cell: (DocumentacionVehiculoEntity d) => VehiculoFechaVencimiento(fecha: d.fechaVencimiento),
   ),
   GestionColumn<DocumentacionVehiculoEntity>(
@@ -153,6 +160,10 @@ final List<GestionColumn<DocumentacionVehiculoEntity>> documentacionGestionColum
     width: 72,
     alignment: Alignment.centerRight,
     sortValue: docDiasRestantes,
+    filterValue: (DocumentacionVehiculoEntity d) {
+      final int dias = docDiasRestantes(d);
+      return dias < 0 ? 'Vencido' : '$dias';
+    },
     cell: (DocumentacionVehiculoEntity d) => DocDiasCell(documento: d),
   ),
   GestionColumn<DocumentacionVehiculoEntity>(
@@ -160,6 +171,7 @@ final List<GestionColumn<DocumentacionVehiculoEntity>> documentacionGestionColum
     width: 110,
     alignment: Alignment.centerRight,
     sortValue: (DocumentacionVehiculoEntity d) => d.costeAnual ?? -1,
+    filterValue: (DocumentacionVehiculoEntity d) => _fv(flotaMoneda(d.costeAnual)),
     cell: (DocumentacionVehiculoEntity d) => FlotaCellText(flotaMoneda(d.costeAnual)),
   ),
   GestionColumn<DocumentacionVehiculoEntity>(
@@ -167,6 +179,7 @@ final List<GestionColumn<DocumentacionVehiculoEntity>> documentacionGestionColum
     width: 140,
     sortValue: (DocumentacionVehiculoEntity d) => docEstadoLabel(d.estado),
     filterValue: (DocumentacionVehiculoEntity d) => docEstadoLabel(d.estado),
+    filterKind: GestionFilterKind.lista,
     cell: (DocumentacionVehiculoEntity d) => DocEstadoDot(estado: d.estado),
   ),
 ];

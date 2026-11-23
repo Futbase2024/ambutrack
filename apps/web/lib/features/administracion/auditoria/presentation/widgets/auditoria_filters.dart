@@ -110,22 +110,7 @@ class AuditoriaFilters extends StatelessWidget {
       ),
       GestionClearFiltersButton(onPressed: onClear),
     ];
-    return GestionFilterBar(
-      children: <Widget>[
-        Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: <Widget>[
-                for (int i = 0; i < controles.length; i++) ...<Widget>[
-                  if (i > 0) const SizedBox(width: 12),
-                  controles[i],
-                ],
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
+    // GestionFilterBar ya separa los controles y se desplaza en horizontal si no caben
+    return GestionFilterBar(children: controles);
   }
 }

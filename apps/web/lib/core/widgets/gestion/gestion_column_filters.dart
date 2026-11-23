@@ -1,25 +1,38 @@
 import 'package:ambutrack_web/core/widgets/gestion/gestion_grid_column.dart';
+import 'package:ambutrack_web/core/widgets/gestion/gestion_text_filter.dart';
 
 /// Texto con el que se muestran los valores vacíos en el filtro de columna
 const String kGestionFiltroVacio = '(Vacío)';
 
-/// Filtros por columna estilo Excel: para cada columna (por índice) se guarda
-/// el conjunto de valores aceptados. Una fila pasa si cumple todas las columnas
-/// filtradas (Y entre columnas, O entre los valores de una misma columna).
+/// Filtros por columna estilo Excel:
+/// - [values]: valores aceptados por columna (menú del embudo / desplegable)
+/// - [texts]: texto escrito en la fila de filtros (ver [GestionTextFilter])
+///
+/// Una fila pasa si cumple todas las columnas filtradas (Y entre columnas,
+/// O entre los valores de una misma columna).
 class GestionColumnFilters {
-  const GestionColumnFilters([this.values = const <int, Set<String>>{}]);
+  const GestionColumnFilters([
+    this.values = const <int, Set<String>>{},
+    this.texts = const <int, String>{},
+  ]);
 
   /// Índice de columna → valores aceptados
   final Map<int, Set<String>> values;
 
-  bool get isEmpty => values.isEmpty;
+  /// Índice de columna → texto de búsqueda de la fila de filtros
+  final Map<int, String> texts;
 
-  bool isActive(int column) => values.containsKey(column);
+  bool get isEmpty => values.isEmpty && texts.isEmpty;
+
+  bool isActive(int column) => values.containsKey(column) || texts.containsKey(column);
 
   /// Valores aceptados en [column] (null = sin filtro)
   Set<String>? of(int column) => values[column];
 
-  /// Copia con el filtro de [column] cambiado. `null` quita el filtro.
+  /// Texto de búsqueda de [column] ('' = sin filtro)
+  String textOf(int column) => texts[column] ?? '';
+
+  /// Copia con el filtro de valores de [column] cambiado. `null` lo quita.
   GestionColumnFilters withColumn(int column, Set<String>? accepted) {
     final Map<int, Set<String>> next = Map<int, Set<String>>.of(values);
     if (accepted == null) {
@@ -27,7 +40,18 @@ class GestionColumnFilters {
     } else {
       next[column] = accepted;
     }
-    return GestionColumnFilters(next);
+    return GestionColumnFilters(next, texts);
+  }
+
+  /// Copia con el texto de [column] cambiado. Vacío lo quita.
+  GestionColumnFilters withText(int column, String text) {
+    final Map<int, String> next = Map<int, String>.of(texts);
+    if (text.trim().isEmpty) {
+      next.remove(column);
+    } else {
+      next[column] = text;
+    }
+    return GestionColumnFilters(values, next);
   }
 
   /// Valor de filtro normalizado de una fila en una columna
@@ -36,20 +60,25 @@ class GestionColumnFilters {
     return raw.isEmpty ? kGestionFiltroVacio : raw;
   }
 
-  /// Filas que cumplen todos los filtros (salvo el de la columna [except])
+  /// Filas que cumplen todos los filtros (salvo los de la columna [except])
   List<T> apply<T>(List<T> rows, List<GestionColumn<T>> columns, {int? except}) {
-    final Iterable<MapEntry<int, Set<String>>> activos = values.entries.where(
-      (MapEntry<int, Set<String>> e) =>
-          e.key != except && e.key < columns.length && columns[e.key].filterable,
-    );
-    if (activos.isEmpty) {
+    bool usable(int i) => i != except && i < columns.length && columns[i].filterable;
+    final List<MapEntry<int, Set<String>>> porValor =
+        values.entries.where((MapEntry<int, Set<String>> e) => usable(e.key)).toList();
+    final List<MapEntry<int, String>> porTexto =
+        texts.entries.where((MapEntry<int, String> e) => usable(e.key)).toList();
+    if (porValor.isEmpty && porTexto.isEmpty) {
       return rows;
     }
     return rows
         .where(
-          (T item) => activos.every(
-            (MapEntry<int, Set<String>> e) => e.value.contains(valueOf(columns[e.key], item)),
-          ),
+          (T item) =>
+              porValor.every(
+                (MapEntry<int, Set<String>> e) => e.value.contains(valueOf(columns[e.key], item)),
+              ) &&
+              porTexto.every(
+                (MapEntry<int, String> e) => GestionTextFilter.matches(columns[e.key].filterValue!(item), e.value),
+              ),
         )
         .toList();
   }
@@ -69,11 +98,13 @@ class GestionColumnFilters {
       });
   }
 
-  /// Descripción legible, p. ej. "Estado: Baja, Mantenimiento · Tipo: Colectiva"
+  /// Descripción legible, p. ej. "Estado: Baja, Mantenimiento · Nombre «juan»"
   List<String> describe<T>(List<GestionColumn<T>> columns) {
     return <String>[
       for (final MapEntry<int, Set<String>> e in values.entries)
         if (e.key < columns.length) '${columns[e.key].label}: ${e.value.join(', ')}',
+      for (final MapEntry<int, String> e in texts.entries)
+        if (e.key < columns.length) '${columns[e.key].label} «${e.value.trim()}»',
     ];
   }
 }

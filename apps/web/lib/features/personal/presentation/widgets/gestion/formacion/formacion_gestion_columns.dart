@@ -67,6 +67,7 @@ List<GestionColumn<FormacionPersonalEntity>> formacionGestionColumns(FormacionCa
   return <GestionColumn<FormacionPersonalEntity>>[
     GestionColumn<FormacionPersonalEntity>(
       label: 'Personal',
+      filterValue: (FormacionPersonalEntity f) => gestionFiltroTexto(cat.personal(f)),
       flex: 4,
       sortValue: (FormacionPersonalEntity f) => cat.personal(f).toLowerCase(),
       cell: (FormacionPersonalEntity f) => GestionCellText(cat.personal(f), bold: true),
@@ -80,24 +81,28 @@ List<GestionColumn<FormacionPersonalEntity>> formacionGestionColumns(FormacionCa
     ),
     GestionColumn<FormacionPersonalEntity>(
       label: 'Inicio',
+      filterValue: (FormacionPersonalEntity f) => gestionFiltroTexto(GestionFormatters.fecha(f.fechaInicio)),
       width: 105,
       sortValue: (FormacionPersonalEntity f) => f.fechaInicio,
       cell: (FormacionPersonalEntity f) => GestionCellText(GestionFormatters.fecha(f.fechaInicio)),
     ),
     GestionColumn<FormacionPersonalEntity>(
       label: 'Fin',
+      filterValue: (FormacionPersonalEntity f) => gestionFiltroTexto(GestionFormatters.fecha(f.fechaFin)),
       width: 105,
       sortValue: (FormacionPersonalEntity f) => f.fechaFin,
       cell: (FormacionPersonalEntity f) => GestionCellText(GestionFormatters.fecha(f.fechaFin)),
     ),
     GestionColumn<FormacionPersonalEntity>(
       label: 'Expiración',
+      filterValue: (FormacionPersonalEntity f) => gestionFiltroTexto(GestionFormatters.fecha(f.fechaExpiracion)),
       width: 110,
       sortValue: (FormacionPersonalEntity f) => f.fechaExpiracion,
       cell: (FormacionPersonalEntity f) => GestionCellText(GestionFormatters.fecha(f.fechaExpiracion)),
     ),
     GestionColumn<FormacionPersonalEntity>(
       label: 'Horas',
+      filterValue: (FormacionPersonalEntity f) => gestionFiltroTexto('${f.horasAcumuladas} h'),
       width: 80,
       alignment: Alignment.centerRight,
       sortValue: (FormacionPersonalEntity f) => f.horasAcumuladas,
@@ -106,6 +111,7 @@ List<GestionColumn<FormacionPersonalEntity>> formacionGestionColumns(FormacionCa
     GestionColumn<FormacionPersonalEntity>(
       label: 'Estado',
       filterValue: (FormacionPersonalEntity f) => formacionEstadoLabel(f.estado),
+      filterKind: GestionFilterKind.lista,
       width: 140,
       sortValue: (FormacionPersonalEntity f) => f.estado,
       cell: (FormacionPersonalEntity f) => FormacionEstadoDot(estado: f.estado),

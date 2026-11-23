@@ -1,6 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
+import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/common/personal_gestion_common.dart';
 import 'package:flutter/material.dart';
 
 /// Vigencia de un reconocimiento médico
@@ -113,12 +114,14 @@ List<GestionColumn<HistorialMedicoEntity>> historialMedicoColumns(
   return <GestionColumn<HistorialMedicoEntity>>[
     GestionColumn<HistorialMedicoEntity>(
       label: 'Personal',
+      filterValue: (HistorialMedicoEntity h) => gestionFiltroTexto(nombre(h.personalId)),
       flex: 3,
       sortValue: (HistorialMedicoEntity h) => nombre(h.personalId).toLowerCase(),
       cell: (HistorialMedicoEntity h) => HistorialCellText(nombre(h.personalId), bold: true),
     ),
     GestionColumn<HistorialMedicoEntity>(
       label: 'Reconocimiento',
+      filterValue: (HistorialMedicoEntity h) => gestionFiltroTexto(GestionFormatters.fecha(h.fechaReconocimiento)),
       width: 120,
       sortValue: (HistorialMedicoEntity h) => h.fechaReconocimiento,
       cell: (HistorialMedicoEntity h) =>
@@ -126,6 +129,7 @@ List<GestionColumn<HistorialMedicoEntity>> historialMedicoColumns(
     ),
     GestionColumn<HistorialMedicoEntity>(
       label: 'Caducidad',
+      filterValue: (HistorialMedicoEntity h) => gestionFiltroTexto(GestionFormatters.fecha(h.fechaCaducidad)),
       width: 110,
       sortValue: (HistorialMedicoEntity h) => h.fechaCaducidad,
       cell: (HistorialMedicoEntity h) => HistorialCellText(GestionFormatters.fecha(h.fechaCaducidad)),
@@ -133,6 +137,7 @@ List<GestionColumn<HistorialMedicoEntity>> historialMedicoColumns(
     GestionColumn<HistorialMedicoEntity>(
       label: 'Aptitud',
       filterValue: (HistorialMedicoEntity h) => aptitudLabel(h.aptitud),
+      filterKind: GestionFilterKind.lista,
       flex: 2,
       sortValue: (HistorialMedicoEntity h) => aptitudLabel(h.aptitud),
       cell: (HistorialMedicoEntity h) => AptitudDot(aptitud: h.aptitud),
@@ -146,6 +151,7 @@ List<GestionColumn<HistorialMedicoEntity>> historialMedicoColumns(
     ),
     GestionColumn<HistorialMedicoEntity>(
       label: 'Médico',
+      filterValue: (HistorialMedicoEntity h) => gestionFiltroTexto(GestionFormatters.texto(h.nombreMedico)),
       flex: 2,
       sortValue: (HistorialMedicoEntity h) => (h.nombreMedico ?? '').toLowerCase(),
       cell: (HistorialMedicoEntity h) => HistorialCellText(GestionFormatters.texto(h.nombreMedico)),
@@ -153,6 +159,7 @@ List<GestionColumn<HistorialMedicoEntity>> historialMedicoColumns(
     GestionColumn<HistorialMedicoEntity>(
       label: 'Estado',
       filterValue: (HistorialMedicoEntity h) => VigenciaReconocimiento.of(h).label,
+      filterKind: GestionFilterKind.lista,
       width: 150,
       sortValue: (HistorialMedicoEntity h) => VigenciaReconocimiento.of(h).index,
       cell: (HistorialMedicoEntity h) => VigenciaDot(item: h),

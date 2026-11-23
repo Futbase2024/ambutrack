@@ -32,10 +32,7 @@ class MotivoCancelacionCellText extends StatelessWidget {
       value,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-        color: empty ? AppColors.gray300 : null,
-      ),
+      style: TextStyle(fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: empty ? AppColors.gray300 : null),
     );
   }
 }
@@ -43,26 +40,29 @@ class MotivoCancelacionCellText extends StatelessWidget {
 /// Columnas de la rejilla de motivos de cancelación
 final List<GestionColumn<MotivoCancelacionEntity>> motivoCancelacionGestionColumns =
     <GestionColumn<MotivoCancelacionEntity>>[
-  GestionColumn<MotivoCancelacionEntity>(
-    label: 'Nombre',
-    flex: 3,
-    sortValue: (MotivoCancelacionEntity e) => e.nombre.toLowerCase(),
-    cell: (MotivoCancelacionEntity e) => MotivoCancelacionCellText(e.nombre, bold: true),
-  ),
-  GestionColumn<MotivoCancelacionEntity>(
-    label: 'Descripción',
-    flex: 5,
-    sortValue: (MotivoCancelacionEntity e) => (e.descripcion ?? '').toLowerCase(),
-    cell: (MotivoCancelacionEntity e) => MotivoCancelacionCellText(GestionFormatters.texto(e.descripcion)),
-  ),
-  GestionColumn<MotivoCancelacionEntity>(
-    label: 'Estado',
-    width: 100,
-    sortValue: (MotivoCancelacionEntity e) => e.activo ? 0 : 1,
-    filterValue: (MotivoCancelacionEntity e) => e.activo ? 'Activo' : 'Inactivo',
-    cell: (MotivoCancelacionEntity e) => MotivoCancelacionEstadoDot(activo: e.activo),
-  ),
-];
+      GestionColumn<MotivoCancelacionEntity>(
+        label: 'Nombre',
+        flex: 3,
+        sortValue: (MotivoCancelacionEntity e) => e.nombre.toLowerCase(),
+        filterValue: (MotivoCancelacionEntity e) => e.nombre,
+        cell: (MotivoCancelacionEntity e) => MotivoCancelacionCellText(e.nombre, bold: true),
+      ),
+      GestionColumn<MotivoCancelacionEntity>(
+        label: 'Descripción',
+        flex: 5,
+        sortValue: (MotivoCancelacionEntity e) => (e.descripcion ?? '').toLowerCase(),
+        filterValue: (MotivoCancelacionEntity e) => _sinVacio(GestionFormatters.texto(e.descripcion)),
+        cell: (MotivoCancelacionEntity e) => MotivoCancelacionCellText(GestionFormatters.texto(e.descripcion)),
+      ),
+      GestionColumn<MotivoCancelacionEntity>(
+        label: 'Estado',
+        width: 100,
+        sortValue: (MotivoCancelacionEntity e) => e.activo ? 0 : 1,
+        filterValue: (MotivoCancelacionEntity e) => e.activo ? 'Activo' : 'Inactivo',
+        filterKind: GestionFilterKind.lista,
+        cell: (MotivoCancelacionEntity e) => MotivoCancelacionEstadoDot(activo: e.activo),
+      ),
+    ];
 
 /// Filtra por texto (nombre, descripción) y estado (null = todos)
 List<MotivoCancelacionEntity> filtrarMotivosCancelacion(
@@ -72,9 +72,8 @@ List<MotivoCancelacionEntity> filtrarMotivosCancelacion(
 }) {
   final String q = query.trim().toLowerCase();
   return items.where((MotivoCancelacionEntity e) {
-    final bool matchesSearch = q.isEmpty ||
-        e.nombre.toLowerCase().contains(q) ||
-        (e.descripcion ?? '').toLowerCase().contains(q);
+    final bool matchesSearch =
+        q.isEmpty || e.nombre.toLowerCase().contains(q) || (e.descripcion ?? '').toLowerCase().contains(q);
     final bool matchesEstado = activo == null || e.activo == activo;
     return matchesSearch && matchesEstado;
   }).toList();
@@ -84,10 +83,7 @@ List<MotivoCancelacionEntity> filtrarMotivosCancelacion(
 List<String> resumenMotivosCancelacion(List<MotivoCancelacionEntity> todos, int filtrados) {
   final int activos = todos.where((MotivoCancelacionEntity e) => e.activo).length;
   return <String>[
-    if (filtrados == todos.length)
-      '${todos.length} registros'
-    else
-      '$filtrados de ${todos.length} registros',
+    if (filtrados == todos.length) '${todos.length} registros' else '$filtrados de ${todos.length} registros',
     '$activos activos',
     '${todos.length - activos} inactivos',
   ];
@@ -109,3 +105,6 @@ Future<void> imprimirMotivosCancelacion(List<MotivoCancelacionEntity> items) {
         .toList(),
   );
 }
+
+/// Texto de la celda para el filtro de columna (el marcador de vacío cuenta como vacío)
+String _sinVacio(String texto) => texto == GestionFormatters.vacio ? '' : texto;

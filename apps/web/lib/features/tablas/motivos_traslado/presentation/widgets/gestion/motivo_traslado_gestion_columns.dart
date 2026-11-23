@@ -32,10 +32,7 @@ class MotivoTrasladoCellText extends StatelessWidget {
       value,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-        color: empty ? AppColors.gray300 : null,
-      ),
+      style: TextStyle(fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: empty ? AppColors.gray300 : null),
     );
   }
 }
@@ -44,18 +41,19 @@ class MotivoTrasladoCellText extends StatelessWidget {
 String motivoTrasladoTiempo(int minutos) => '$minutos min';
 
 /// Columnas de la rejilla de motivos de traslado
-final List<GestionColumn<MotivoTrasladoEntity>> motivoTrasladoGestionColumns =
-    <GestionColumn<MotivoTrasladoEntity>>[
+final List<GestionColumn<MotivoTrasladoEntity>> motivoTrasladoGestionColumns = <GestionColumn<MotivoTrasladoEntity>>[
   GestionColumn<MotivoTrasladoEntity>(
     label: 'Nombre',
     flex: 3,
     sortValue: (MotivoTrasladoEntity e) => e.nombre.toLowerCase(),
+    filterValue: (MotivoTrasladoEntity e) => e.nombre,
     cell: (MotivoTrasladoEntity e) => MotivoTrasladoCellText(e.nombre, bold: true),
   ),
   GestionColumn<MotivoTrasladoEntity>(
     label: 'Descripción',
     flex: 5,
     sortValue: (MotivoTrasladoEntity e) => e.descripcion.toLowerCase(),
+    filterValue: (MotivoTrasladoEntity e) => _sinVacio(GestionFormatters.texto(e.descripcion)),
     cell: (MotivoTrasladoEntity e) => MotivoTrasladoCellText(GestionFormatters.texto(e.descripcion)),
   ),
   GestionColumn<MotivoTrasladoEntity>(
@@ -64,6 +62,7 @@ final List<GestionColumn<MotivoTrasladoEntity>> motivoTrasladoGestionColumns =
     alignment: Alignment.centerRight,
     sortValue: (MotivoTrasladoEntity e) => e.tiempo,
     filterValue: (MotivoTrasladoEntity e) => motivoTrasladoTiempo(e.tiempo),
+    filterKind: GestionFilterKind.lista,
     cell: (MotivoTrasladoEntity e) => MotivoTrasladoCellText(motivoTrasladoTiempo(e.tiempo)),
   ),
   GestionColumn<MotivoTrasladoEntity>(
@@ -71,6 +70,7 @@ final List<GestionColumn<MotivoTrasladoEntity>> motivoTrasladoGestionColumns =
     width: 80,
     sortValue: (MotivoTrasladoEntity e) => e.vuelta ? 0 : 1,
     filterValue: (MotivoTrasladoEntity e) => e.vuelta ? 'Sí' : 'No',
+    filterKind: GestionFilterKind.lista,
     cell: (MotivoTrasladoEntity e) => MotivoTrasladoCellText(e.vuelta ? 'Sí' : 'No'),
   ),
   GestionColumn<MotivoTrasladoEntity>(
@@ -78,6 +78,7 @@ final List<GestionColumn<MotivoTrasladoEntity>> motivoTrasladoGestionColumns =
     width: 100,
     sortValue: (MotivoTrasladoEntity e) => e.activo ? 0 : 1,
     filterValue: (MotivoTrasladoEntity e) => e.activo ? 'Activo' : 'Inactivo',
+    filterKind: GestionFilterKind.lista,
     cell: (MotivoTrasladoEntity e) => MotivoTrasladoEstadoDot(activo: e.activo),
   ),
 ];
@@ -90,9 +91,8 @@ List<MotivoTrasladoEntity> filtrarMotivosTraslado(
 }) {
   final String q = query.trim().toLowerCase();
   return items.where((MotivoTrasladoEntity e) {
-    final bool matchesSearch = q.isEmpty ||
-        e.nombre.toLowerCase().contains(q) ||
-        e.descripcion.toLowerCase().contains(q);
+    final bool matchesSearch =
+        q.isEmpty || e.nombre.toLowerCase().contains(q) || e.descripcion.toLowerCase().contains(q);
     final bool matchesEstado = activo == null || e.activo == activo;
     return matchesSearch && matchesEstado;
   }).toList();
@@ -102,10 +102,7 @@ List<MotivoTrasladoEntity> filtrarMotivosTraslado(
 List<String> resumenMotivosTraslado(List<MotivoTrasladoEntity> todos, int filtrados) {
   final int activos = todos.where((MotivoTrasladoEntity e) => e.activo).length;
   return <String>[
-    if (filtrados == todos.length)
-      '${todos.length} registros'
-    else
-      '$filtrados de ${todos.length} registros',
+    if (filtrados == todos.length) '${todos.length} registros' else '$filtrados de ${todos.length} registros',
     '$activos activos',
     '${todos.length - activos} inactivos',
   ];
@@ -129,3 +126,6 @@ Future<void> imprimirMotivosTraslado(List<MotivoTrasladoEntity> items) {
         .toList(),
   );
 }
+
+/// Texto de la celda para el filtro de columna (el marcador de vacío cuenta como vacío)
+String _sinVacio(String texto) => texto == GestionFormatters.vacio ? '' : texto;

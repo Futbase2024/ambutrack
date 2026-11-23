@@ -51,6 +51,9 @@ String mantEstadoLabel(MantenimientoEntity m) => mantVencido(m) ? 'Vencido' : m.
 /// Color de estado (rojo si está vencido)
 Color mantEstadoColorDe(MantenimientoEntity m) => mantVencido(m) ? AppColors.error : mantEstadoColor(m.estado);
 
+/// Texto de filtro: el de la celda, sin el marcador de vacío
+String _fv(String celda) => celda == GestionFormatters.vacio ? '' : celda;
+
 /// Columnas de la rejilla de mantenimientos
 List<GestionColumn<MantenimientoEntity>> mantGestionColumns(Map<String, VehiculoEntity> vehiculos) {
   return <GestionColumn<MantenimientoEntity>>[
@@ -65,6 +68,7 @@ List<GestionColumn<MantenimientoEntity>> mantGestionColumns(Map<String, Vehiculo
       label: 'Fecha',
       width: 100,
       sortValue: (MantenimientoEntity m) => mantFechaRef(m).millisecondsSinceEpoch,
+      filterValue: (MantenimientoEntity m) => _fv(GestionFormatters.fecha(mantFechaRef(m))),
       cell: (MantenimientoEntity m) => FlotaCellText(GestionFormatters.fecha(mantFechaRef(m))),
     ),
     GestionColumn<MantenimientoEntity>(
@@ -72,6 +76,7 @@ List<GestionColumn<MantenimientoEntity>> mantGestionColumns(Map<String, Vehiculo
       width: 120,
       sortValue: (MantenimientoEntity m) => m.tipoMantenimiento.index,
       filterValue: (MantenimientoEntity m) => m.tipoMantenimiento.displayName,
+      filterKind: GestionFilterKind.lista,
       cell: (MantenimientoEntity m) => GestionDotLabel(
         label: m.tipoMantenimiento.displayName,
         color: mantTipoColor(m.tipoMantenimiento),
@@ -81,6 +86,7 @@ List<GestionColumn<MantenimientoEntity>> mantGestionColumns(Map<String, Vehiculo
       label: 'Descripción',
       flex: 3,
       sortValue: (MantenimientoEntity m) => m.descripcion.toLowerCase(),
+      filterValue: (MantenimientoEntity m) => _fv(GestionFormatters.texto(m.descripcion)),
       cell: (MantenimientoEntity m) => FlotaCellText(GestionFormatters.texto(m.descripcion)),
     ),
     GestionColumn<MantenimientoEntity>(
@@ -88,6 +94,7 @@ List<GestionColumn<MantenimientoEntity>> mantGestionColumns(Map<String, Vehiculo
       width: 100,
       alignment: Alignment.centerRight,
       sortValue: (MantenimientoEntity m) => m.kmVehiculo,
+      filterValue: (MantenimientoEntity m) => _fv(flotaKm(m.kmVehiculo)),
       cell: (MantenimientoEntity m) => FlotaCellText(flotaKm(m.kmVehiculo)),
     ),
     GestionColumn<MantenimientoEntity>(
@@ -95,6 +102,7 @@ List<GestionColumn<MantenimientoEntity>> mantGestionColumns(Map<String, Vehiculo
       width: 100,
       alignment: Alignment.centerRight,
       sortValue: (MantenimientoEntity m) => m.costoTotal,
+      filterValue: (MantenimientoEntity m) => _fv(GestionFormatters.moneda(m.costoTotal)),
       cell: (MantenimientoEntity m) => FlotaCellText(GestionFormatters.moneda(m.costoTotal)),
     ),
     GestionColumn<MantenimientoEntity>(
@@ -109,6 +117,7 @@ List<GestionColumn<MantenimientoEntity>> mantGestionColumns(Map<String, Vehiculo
       width: 120,
       sortValue: (MantenimientoEntity m) => m.estado.index,
       filterValue: mantEstadoLabel,
+      filterKind: GestionFilterKind.lista,
       cell: (MantenimientoEntity m) => GestionDotLabel(label: mantEstadoLabel(m), color: mantEstadoColorDe(m)),
     ),
   ];

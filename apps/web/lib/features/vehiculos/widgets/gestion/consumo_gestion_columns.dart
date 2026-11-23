@@ -80,6 +80,9 @@ Color consumoColor(double consumo) {
 String consumoMatricula(ConsumoCombustibleEntity c, Map<String, VehiculoEntity> vehiculos) =>
     vehiculos[c.vehiculoId]?.matricula ?? GestionFormatters.vacio;
 
+/// Texto de filtro: el de la celda, sin el marcador de vacío
+String _fv(String celda) => celda == GestionFormatters.vacio ? '' : celda;
+
 /// Columnas de la rejilla de consumos
 List<GestionColumn<ConsumoCombustibleEntity>> consumoGestionColumns(Map<String, VehiculoEntity> vehiculos) {
   return <GestionColumn<ConsumoCombustibleEntity>>[
@@ -87,6 +90,7 @@ List<GestionColumn<ConsumoCombustibleEntity>> consumoGestionColumns(Map<String, 
       label: 'Fecha',
       width: 100,
       sortValue: (ConsumoCombustibleEntity c) => c.fecha.millisecondsSinceEpoch,
+      filterValue: (ConsumoCombustibleEntity c) => _fv(GestionFormatters.fecha(c.fecha)),
       cell: (ConsumoCombustibleEntity c) => FlotaCellText(GestionFormatters.fecha(c.fecha)),
     ),
     GestionColumn<ConsumoCombustibleEntity>(
@@ -101,6 +105,7 @@ List<GestionColumn<ConsumoCombustibleEntity>> consumoGestionColumns(Map<String, 
       width: 110,
       alignment: Alignment.centerRight,
       sortValue: (ConsumoCombustibleEntity c) => c.kmVehiculo,
+      filterValue: (ConsumoCombustibleEntity c) => _fv(flotaKm(c.kmVehiculo)),
       cell: (ConsumoCombustibleEntity c) => FlotaCellText(flotaKm(c.kmVehiculo)),
     ),
     GestionColumn<ConsumoCombustibleEntity>(
@@ -108,6 +113,7 @@ List<GestionColumn<ConsumoCombustibleEntity>> consumoGestionColumns(Map<String, 
       width: 120,
       sortValue: (ConsumoCombustibleEntity c) => combustibleLabel(c.tipoCombustible),
       filterValue: (ConsumoCombustibleEntity c) => combustibleLabel(c.tipoCombustible),
+      filterKind: GestionFilterKind.lista,
       cell: (ConsumoCombustibleEntity c) => GestionDotLabel(
         label: combustibleLabel(c.tipoCombustible),
         color: combustibleColor(c.tipoCombustible),
@@ -118,6 +124,7 @@ List<GestionColumn<ConsumoCombustibleEntity>> consumoGestionColumns(Map<String, 
       width: 84,
       alignment: Alignment.centerRight,
       sortValue: (ConsumoCombustibleEntity c) => c.litros,
+      filterValue: (ConsumoCombustibleEntity c) => _fv(flotaDecimal(c.litros, sufijo: ' L')),
       cell: (ConsumoCombustibleEntity c) => FlotaCellText(flotaDecimal(c.litros, sufijo: ' L')),
     ),
     GestionColumn<ConsumoCombustibleEntity>(
@@ -125,6 +132,7 @@ List<GestionColumn<ConsumoCombustibleEntity>> consumoGestionColumns(Map<String, 
       width: 100,
       alignment: Alignment.centerRight,
       sortValue: (ConsumoCombustibleEntity c) => c.costoTotal,
+      filterValue: (ConsumoCombustibleEntity c) => _fv(GestionFormatters.moneda(c.costoTotal)),
       cell: (ConsumoCombustibleEntity c) => FlotaCellText(GestionFormatters.moneda(c.costoTotal)),
     ),
     GestionColumn<ConsumoCombustibleEntity>(
@@ -132,6 +140,7 @@ List<GestionColumn<ConsumoCombustibleEntity>> consumoGestionColumns(Map<String, 
       width: 84,
       alignment: Alignment.centerRight,
       sortValue: (ConsumoCombustibleEntity c) => c.consumoL100km ?? -1,
+      filterValue: (ConsumoCombustibleEntity c) => _fv(flotaDecimal(c.consumoL100km)),
       cell: (ConsumoCombustibleEntity c) => FlotaCellText(
         flotaDecimal(c.consumoL100km),
         bold: c.consumoL100km != null,

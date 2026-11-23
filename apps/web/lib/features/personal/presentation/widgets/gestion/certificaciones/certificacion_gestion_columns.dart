@@ -27,12 +27,14 @@ final List<GestionColumn<CertificacionEntity>> certificacionGestionColumns =
     <GestionColumn<CertificacionEntity>>[
   GestionColumn<CertificacionEntity>(
     label: 'Código',
+    filterValue: (CertificacionEntity c) => gestionFiltroTexto(c.codigo),
     width: 110,
     sortValue: (CertificacionEntity c) => c.codigo.toLowerCase(),
     cell: (CertificacionEntity c) => GestionCellText(c.codigo, bold: true),
   ),
   GestionColumn<CertificacionEntity>(
     label: 'Nombre',
+    filterValue: (CertificacionEntity c) => gestionFiltroTexto(c.nombre),
     flex: 4,
     sortValue: (CertificacionEntity c) => c.nombre.toLowerCase(),
     cell: (CertificacionEntity c) => GestionCellText(c.nombre),
@@ -40,6 +42,7 @@ final List<GestionColumn<CertificacionEntity>> certificacionGestionColumns =
   GestionColumn<CertificacionEntity>(
     label: 'Vigencia',
     filterValue: certificacionVigencia,
+    filterKind: GestionFilterKind.lista,
     width: 110,
     alignment: Alignment.centerRight,
     sortValue: (CertificacionEntity c) => c.vigenciaMeses,
@@ -47,6 +50,7 @@ final List<GestionColumn<CertificacionEntity>> certificacionGestionColumns =
   ),
   GestionColumn<CertificacionEntity>(
     label: 'Horas',
+    filterValue: (CertificacionEntity c) => gestionFiltroTexto('${c.horasRequeridas} h'),
     width: 90,
     alignment: Alignment.centerRight,
     sortValue: (CertificacionEntity c) => c.horasRequeridas,
@@ -54,12 +58,14 @@ final List<GestionColumn<CertificacionEntity>> certificacionGestionColumns =
   ),
   GestionColumn<CertificacionEntity>(
     label: 'Descripción',
+    filterValue: (CertificacionEntity c) => gestionFiltroTexto(GestionFormatters.texto(c.descripcion)),
     flex: 4,
     cell: (CertificacionEntity c) => GestionCellText(GestionFormatters.texto(c.descripcion)),
   ),
   GestionColumn<CertificacionEntity>(
     label: 'Estado',
     filterValue: (CertificacionEntity c) => c.activa ? 'Activa' : 'Inactiva',
+    filterKind: GestionFilterKind.lista,
     width: 100,
     sortValue: (CertificacionEntity c) => c.activa ? 0 : 1,
     cell: (CertificacionEntity c) => CertificacionEstadoDot(activa: c.activa),

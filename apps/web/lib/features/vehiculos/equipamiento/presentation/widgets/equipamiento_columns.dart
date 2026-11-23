@@ -66,6 +66,9 @@ Color? _caducidadColor(StockVehiculoEntity l) {
   return e == EstadoDotacion.proximo ? AppColors.warning : null;
 }
 
+/// Texto de filtro: el de la celda, sin el marcador de vacío
+String _fv(String celda) => celda == GestionFormatters.vacio ? '' : celda;
+
 /// Columnas de la rejilla de equipamiento del vehículo
 final List<GestionColumn<StockVehiculoEntity>> equipamientoColumns = <GestionColumn<StockVehiculoEntity>>[
   GestionColumn<StockVehiculoEntity>(
@@ -74,12 +77,14 @@ final List<GestionColumn<StockVehiculoEntity>> equipamientoColumns = <GestionCol
     sortValue: (StockVehiculoEntity l) => '${(l.seccionOrden ?? 999).toString().padLeft(3, '0')}'
         '${(l.orden ?? 9999).toString().padLeft(4, '0')}',
     filterValue: equipamientoSeccion,
+    filterKind: GestionFilterKind.lista,
     cell: (StockVehiculoEntity l) => FlotaCellText(equipamientoSeccion(l)),
   ),
   GestionColumn<StockVehiculoEntity>(
     label: 'Item',
     flex: 3,
     sortValue: (StockVehiculoEntity l) => (l.productoNombre ?? '').toLowerCase(),
+    filterValue: (StockVehiculoEntity l) => l.productoNombre ?? '',
     cell: _ItemCell.new,
   ),
   GestionColumn<StockVehiculoEntity>(
@@ -87,6 +92,8 @@ final List<GestionColumn<StockVehiculoEntity>> equipamientoColumns = <GestionCol
     width: 60,
     alignment: Alignment.centerRight,
     sortValue: (StockVehiculoEntity l) => l.cantidadMinima ?? 0,
+    filterValue: equipamientoRequerido,
+    filterKind: GestionFilterKind.lista,
     cell: (StockVehiculoEntity l) => FlotaCellText(equipamientoRequerido(l)),
   ),
   GestionColumn<StockVehiculoEntity>(
@@ -94,6 +101,7 @@ final List<GestionColumn<StockVehiculoEntity>> equipamientoColumns = <GestionCol
     width: 60,
     alignment: Alignment.centerRight,
     sortValue: (StockVehiculoEntity l) => l.cantidadActual,
+    filterValue: (StockVehiculoEntity l) => '${l.cantidadActual}',
     cell: (StockVehiculoEntity l) =>
         FlotaCellText('${l.cantidadActual}', bold: true, color: _cantidadColor(l)),
   ),
@@ -101,6 +109,9 @@ final List<GestionColumn<StockVehiculoEntity>> equipamientoColumns = <GestionCol
     label: 'Caducidad',
     width: 100,
     sortValue: (StockVehiculoEntity l) => l.fechaCaducidad?.millisecondsSinceEpoch ?? 0,
+    filterValue: (StockVehiculoEntity l) => l.fechaCaducidad != null
+        ? GestionFormatters.fecha(l.fechaCaducidad)
+        : (l.requiereCaducidad ? 'Pendiente' : ''),
     cell: (StockVehiculoEntity l) => FlotaCellText(
       l.fechaCaducidad != null
           ? GestionFormatters.fecha(l.fechaCaducidad)
@@ -112,6 +123,7 @@ final List<GestionColumn<StockVehiculoEntity>> equipamientoColumns = <GestionCol
     label: 'Lote',
     width: 100,
     sortValue: (StockVehiculoEntity l) => (l.lote ?? '').toLowerCase(),
+    filterValue: (StockVehiculoEntity l) => _fv(GestionFormatters.texto(l.lote)),
     cell: (StockVehiculoEntity l) => FlotaCellText(GestionFormatters.texto(l.lote)),
   ),
   GestionColumn<StockVehiculoEntity>(
@@ -120,6 +132,7 @@ final List<GestionColumn<StockVehiculoEntity>> equipamientoColumns = <GestionCol
     alignment: Alignment.center,
     sortValue: (StockVehiculoEntity l) => l.tieneAdjunto ? 1 : 0,
     filterValue: (StockVehiculoEntity l) => flotaSiNo(value: l.tieneAdjunto),
+    filterKind: GestionFilterKind.lista,
     cell: (StockVehiculoEntity l) => EquipamientoAdjuntoIcon(linea: l),
   ),
   GestionColumn<StockVehiculoEntity>(
@@ -127,6 +140,7 @@ final List<GestionColumn<StockVehiculoEntity>> equipamientoColumns = <GestionCol
     width: 90,
     sortValue: (StockVehiculoEntity l) => l.origen,
     filterValue: equipamientoOrigen,
+    filterKind: GestionFilterKind.lista,
     cell: (StockVehiculoEntity l) => EquipamientoOrigenBadge(linea: l),
   ),
   GestionColumn<StockVehiculoEntity>(
@@ -134,6 +148,7 @@ final List<GestionColumn<StockVehiculoEntity>> equipamientoColumns = <GestionCol
     width: 140,
     sortValue: (StockVehiculoEntity l) => EstadoDotacion.of(l).prioridad,
     filterValue: (StockVehiculoEntity l) => EstadoDotacion.of(l).label,
+    filterKind: GestionFilterKind.lista,
     cell: (StockVehiculoEntity l) => EquipamientoEstadoDot(linea: l),
   ),
 ];

@@ -17,10 +17,7 @@ class LocalidadCellText extends StatelessWidget {
       value,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-        color: empty ? AppColors.gray300 : null,
-      ),
+      style: TextStyle(fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: empty ? AppColors.gray300 : null),
     );
   }
 }
@@ -31,12 +28,14 @@ final List<GestionColumn<LocalidadEntity>> localidadGestionColumns = <GestionCol
     label: 'C.P.',
     width: 100,
     sortValue: (LocalidadEntity l) => l.codigoPostal ?? '',
+    filterValue: (LocalidadEntity l) => _sinVacio(GestionFormatters.texto(l.codigoPostal)),
     cell: (LocalidadEntity l) => LocalidadCellText(GestionFormatters.texto(l.codigoPostal)),
   ),
   GestionColumn<LocalidadEntity>(
     label: 'Localidad',
     flex: 4,
     sortValue: (LocalidadEntity l) => l.nombre.toLowerCase(),
+    filterValue: (LocalidadEntity l) => l.nombre,
     cell: (LocalidadEntity l) => LocalidadCellText(l.nombre, bold: true),
   ),
   GestionColumn<LocalidadEntity>(
@@ -44,6 +43,7 @@ final List<GestionColumn<LocalidadEntity>> localidadGestionColumns = <GestionCol
     flex: 3,
     sortValue: (LocalidadEntity l) => (l.provinciaNombre ?? '').toLowerCase(),
     filterValue: (LocalidadEntity l) => l.provinciaNombre ?? '',
+    filterKind: GestionFilterKind.lista,
     cell: (LocalidadEntity l) => LocalidadCellText(GestionFormatters.texto(l.provinciaNombre)),
   ),
 ];
@@ -70,7 +70,8 @@ List<LocalidadEntity> filtrarLocalidades(
 }) {
   final String q = query.trim().toLowerCase();
   return localidades.where((LocalidadEntity l) {
-    final bool matchesSearch = q.isEmpty ||
+    final bool matchesSearch =
+        q.isEmpty ||
         l.nombre.toLowerCase().contains(q) ||
         (l.codigoPostal?.toLowerCase().contains(q) ?? false) ||
         (l.provinciaNombre?.toLowerCase().contains(q) ?? false);
@@ -84,10 +85,7 @@ List<String> resumenLocalidades(List<LocalidadEntity> todos, int filtrados) {
   final int provincias = provinciasDeLocalidades(todos).length;
   final int sinCp = todos.where((LocalidadEntity l) => l.codigoPostal?.trim().isEmpty ?? true).length;
   return <String>[
-    if (filtrados == todos.length)
-      '${todos.length} registros'
-    else
-      '$filtrados de ${todos.length} registros',
+    if (filtrados == todos.length) '${todos.length} registros' else '$filtrados de ${todos.length} registros',
     '$provincias provincias',
     '$sinCp sin código postal',
   ];
@@ -110,3 +108,6 @@ Future<void> imprimirLocalidades(List<LocalidadEntity> localidades) {
         .toList(),
   );
 }
+
+/// Texto de la celda para el filtro de columna (el marcador de vacío cuenta como vacío)
+String _sinVacio(String texto) => texto == GestionFormatters.vacio ? '' : texto;

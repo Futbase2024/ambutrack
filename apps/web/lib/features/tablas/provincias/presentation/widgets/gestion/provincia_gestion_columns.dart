@@ -17,27 +17,25 @@ class ProvinciaCellText extends StatelessWidget {
       value,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-        color: empty ? AppColors.gray300 : null,
-      ),
+      style: TextStyle(fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: empty ? AppColors.gray300 : null),
     );
   }
 }
 
 /// Columnas de la rejilla de provincias
-final List<GestionColumn<ProvinciaEntity>> provinciaGestionColumns =
-    <GestionColumn<ProvinciaEntity>>[
+final List<GestionColumn<ProvinciaEntity>> provinciaGestionColumns = <GestionColumn<ProvinciaEntity>>[
   GestionColumn<ProvinciaEntity>(
     label: 'Provincia',
     flex: 3,
     sortValue: (ProvinciaEntity p) => p.nombre.toLowerCase(),
+    filterValue: (ProvinciaEntity p) => p.nombre,
     cell: (ProvinciaEntity p) => ProvinciaCellText(p.nombre, bold: true),
   ),
   GestionColumn<ProvinciaEntity>(
     label: 'Código',
     width: 110,
     sortValue: (ProvinciaEntity p) => (p.codigo ?? '').toLowerCase(),
+    filterValue: (ProvinciaEntity p) => _sinVacio(GestionFormatters.texto(p.codigo)),
     cell: (ProvinciaEntity p) => ProvinciaCellText(GestionFormatters.texto(p.codigo)),
   ),
   GestionColumn<ProvinciaEntity>(
@@ -45,6 +43,7 @@ final List<GestionColumn<ProvinciaEntity>> provinciaGestionColumns =
     flex: 3,
     sortValue: (ProvinciaEntity p) => (p.comunidadAutonoma ?? '').toLowerCase(),
     filterValue: (ProvinciaEntity p) => p.comunidadAutonoma ?? '',
+    filterKind: GestionFilterKind.lista,
     cell: (ProvinciaEntity p) => ProvinciaCellText(GestionFormatters.texto(p.comunidadAutonoma)),
   ),
 ];
@@ -71,7 +70,8 @@ List<ProvinciaEntity> filtrarProvincias(
 }) {
   final String q = query.trim().toLowerCase();
   return provincias.where((ProvinciaEntity p) {
-    final bool matchesSearch = q.isEmpty ||
+    final bool matchesSearch =
+        q.isEmpty ||
         p.nombre.toLowerCase().contains(q) ||
         (p.codigo?.toLowerCase().contains(q) ?? false) ||
         (p.comunidadAutonoma?.toLowerCase().contains(q) ?? false);
@@ -83,13 +83,9 @@ List<ProvinciaEntity> filtrarProvincias(
 /// Resumen para la barra de estado
 List<String> resumenProvincias(List<ProvinciaEntity> todas, int filtradas) {
   final int comunidades = comunidadesDeProvincias(todas).length;
-  final int sinComunidad =
-      todas.where((ProvinciaEntity p) => p.comunidadId == null || p.comunidadId!.isEmpty).length;
+  final int sinComunidad = todas.where((ProvinciaEntity p) => p.comunidadId == null || p.comunidadId!.isEmpty).length;
   return <String>[
-    if (filtradas == todas.length)
-      '${todas.length} registros'
-    else
-      '$filtradas de ${todas.length} registros',
+    if (filtradas == todas.length) '${todas.length} registros' else '$filtradas de ${todas.length} registros',
     '$comunidades comunidades',
     if (sinComunidad > 0) '$sinComunidad sin comunidad',
   ];
@@ -111,3 +107,6 @@ Future<void> imprimirProvincias(List<ProvinciaEntity> provincias) {
         .toList(),
   );
 }
+
+/// Texto de la celda para el filtro de columna (el marcador de vacío cuenta como vacío)
+String _sinVacio(String texto) => texto == GestionFormatters.vacio ? '' : texto;

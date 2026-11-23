@@ -48,6 +48,9 @@ String stockCantidad(StockEntity s, Map<String, ProductoEntity> productos) {
 String stockMinMax(StockEntity s) =>
     '${almacenCantidad(s.cantidadMinima)} / ${s.cantidadMaxima == null ? '—' : almacenCantidad(s.cantidadMaxima!)}';
 
+/// Texto de filtro: el de la celda, sin el marcador de vacío
+String _fv(String celda) => celda == GestionFormatters.vacio ? '' : celda;
+
 /// Columnas de la rejilla de stock del almacén
 List<GestionColumn<StockEntity>> stockGestionColumns(Map<String, ProductoEntity> productos) {
   return <GestionColumn<StockEntity>>[
@@ -64,6 +67,7 @@ List<GestionColumn<StockEntity>> stockGestionColumns(Map<String, ProductoEntity>
       width: 150,
       sortValue: (StockEntity s) => stockCategoria(s, productos),
       filterValue: (StockEntity s) => productos[s.idProducto]?.categoria?.label ?? '',
+      filterKind: GestionFilterKind.lista,
       cell: (StockEntity s) => AlmacenCellText(stockCategoria(s, productos)),
     ),
     GestionColumn<StockEntity>(
@@ -71,12 +75,14 @@ List<GestionColumn<StockEntity>> stockGestionColumns(Map<String, ProductoEntity>
       width: 110,
       alignment: Alignment.centerRight,
       sortValue: (StockEntity s) => s.cantidadActual,
+      filterValue: (StockEntity s) => stockCantidad(s, productos),
       cell: (StockEntity s) => AlmacenCellText(stockCantidad(s, productos)),
     ),
     GestionColumn<StockEntity>(
       label: 'Mín / Máx',
       width: 100,
       sortValue: (StockEntity s) => s.cantidadMinima,
+      filterValue: stockMinMax,
       cell: (StockEntity s) => AlmacenCellText(stockMinMax(s)),
     ),
     GestionColumn<StockEntity>(
@@ -90,12 +96,14 @@ List<GestionColumn<StockEntity>> stockGestionColumns(Map<String, ProductoEntity>
       label: 'Lote / Nº serie',
       width: 130,
       sortValue: (StockEntity s) => (s.lote ?? s.numeroSerie ?? '').toLowerCase(),
+      filterValue: (StockEntity s) => _fv(GestionFormatters.texto(s.lote ?? s.numeroSerie)),
       cell: (StockEntity s) => AlmacenCellText(GestionFormatters.texto(s.lote ?? s.numeroSerie)),
     ),
     GestionColumn<StockEntity>(
       label: 'Caducidad',
       width: 100,
       sortValue: (StockEntity s) => s.fechaCaducidad?.millisecondsSinceEpoch ?? 0,
+      filterValue: (StockEntity s) => _fv(GestionFormatters.fecha(s.fechaCaducidad)),
       cell: (StockEntity s) => AlmacenCellText(GestionFormatters.fecha(s.fechaCaducidad)),
     ),
     GestionColumn<StockEntity>(
@@ -103,6 +111,7 @@ List<GestionColumn<StockEntity>> stockGestionColumns(Map<String, ProductoEntity>
       width: 140,
       sortValue: (StockEntity s) => StockSituacion.de(s).index,
       filterValue: (StockEntity s) => StockSituacion.de(s).label,
+      filterKind: GestionFilterKind.lista,
       cell: (StockEntity s) {
         final StockSituacion e = StockSituacion.de(s);
         return GestionDotLabel(label: e.label, color: e.color);

@@ -51,6 +51,7 @@ class CursoTipoDot extends StatelessWidget {
 final List<GestionColumn<CursoEntity>> cursoGestionColumns = <GestionColumn<CursoEntity>>[
   GestionColumn<CursoEntity>(
     label: 'Nombre',
+    filterValue: (CursoEntity c) => gestionFiltroTexto(c.nombre),
     flex: 4,
     sortValue: (CursoEntity c) => c.nombre.toLowerCase(),
     cell: (CursoEntity c) => GestionCellText(c.nombre, bold: true),
@@ -58,12 +59,14 @@ final List<GestionColumn<CursoEntity>> cursoGestionColumns = <GestionColumn<Curs
   GestionColumn<CursoEntity>(
     label: 'Tipo',
     filterValue: (CursoEntity c) => cursoTipoLabel(c.tipo),
+    filterKind: GestionFilterKind.lista,
     flex: 2,
     sortValue: (CursoEntity c) => cursoTipoLabel(c.tipo),
     cell: (CursoEntity c) => CursoTipoDot(tipo: c.tipo),
   ),
   GestionColumn<CursoEntity>(
     label: 'Duración',
+    filterValue: (CursoEntity c) => gestionFiltroTexto('${c.duracionHoras} h'),
     width: 110,
     alignment: Alignment.centerRight,
     sortValue: (CursoEntity c) => c.duracionHoras,
@@ -71,6 +74,8 @@ final List<GestionColumn<CursoEntity>> cursoGestionColumns = <GestionColumn<Curs
   ),
   GestionColumn<CursoEntity>(
     label: 'Certificaciones',
+    filterValue: (CursoEntity c) =>
+        gestionFiltroTexto(c.certificaciones.isEmpty ? GestionFormatters.vacio : '${c.certificaciones.length}'),
     width: 130,
     alignment: Alignment.centerRight,
     sortValue: (CursoEntity c) => c.certificaciones.length,
@@ -80,12 +85,14 @@ final List<GestionColumn<CursoEntity>> cursoGestionColumns = <GestionColumn<Curs
   ),
   GestionColumn<CursoEntity>(
     label: 'Descripción',
+    filterValue: (CursoEntity c) => gestionFiltroTexto(GestionFormatters.texto(c.descripcion)),
     flex: 4,
     cell: (CursoEntity c) => GestionCellText(GestionFormatters.texto(c.descripcion)),
   ),
   GestionColumn<CursoEntity>(
     label: 'Estado',
     filterValue: (CursoEntity c) => c.activo ? 'Activo' : 'Inactivo',
+    filterKind: GestionFilterKind.lista,
     width: 100,
     sortValue: (CursoEntity c) => c.activo ? 0 : 1,
     cell: (CursoEntity c) => CatalogoEstadoDot(activo: c.activo),
