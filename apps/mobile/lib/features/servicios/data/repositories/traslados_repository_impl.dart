@@ -1,15 +1,47 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import '../../../../core/services/cola_offline_service.dart';
 import '../../domain/repositories/traslados_repository.dart';
+import 'cambios_estado_offline.dart';
 
 /// Implementación del repositorio de traslados
-/// Patrón pass-through: delega directamente al datasource sin conversiones
+///
+/// Patrón pass-through: delega al datasource sin conversiones. La única
+/// excepción es el cambio de estado con cola offline ([CambiosEstadoOffline]).
 class TrasladosRepositoryImpl implements TrasladosRepository {
-  TrasladosRepositoryImpl()
-      : _dataSource = TrasladoDataSourceFactory.createSupabase();
+  TrasladosRepositoryImpl({required ColaOfflineService cola})
+      : this._(TrasladoDataSourceFactory.createSupabase(), cola);
+
+  TrasladosRepositoryImpl._(this._dataSource, ColaOfflineService cola)
+      : _offline = CambiosEstadoOffline(dataSource: _dataSource, cola: cola);
 
   final TrasladoDataSource _dataSource;
+  final CambiosEstadoOffline _offline;
+
+  @override
+  Future<CambioEstadoResultado> cambiarEstadoConCola({
+    required TrasladoEntity traslado,
+    required EstadoTraslado nuevoEstado,
+    required String idUsuario,
+    UbicacionEntity? ubicacion,
+    String? observaciones,
+  }) {
+    debugPrint('📦 [TrasladosRepository] Cambiando estado (con cola) a: ${nuevoEstado.value}');
+    return _offline.cambiarEstado(
+      traslado: traslado,
+      nuevoEstado: nuevoEstado,
+      idUsuario: idUsuario,
+      ubicacion: ubicacion,
+      observaciones: observaciones,
+    );
+  }
+
+  @override
+  Future<int> sincronizarPendientes() => _offline.sincronizar();
+
+  @override
+  int get cambiosPendientes => _offline.pendientes;
 
   @override
   Future<List<TrasladoEntity>> getByIdConductor(String idConductor) async {

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
 import 'connection_manager.dart';
 
 /// Widget que muestra el estado de la conexión Realtime
@@ -43,130 +46,125 @@ class ConnectionStatusIndicator extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        return _buildIndicator(context, state);
+        return _IndicadorEstado(
+          state: state,
+          onRetry: connectionManager.forceReconnect,
+        );
       },
     );
   }
+}
 
-  Widget _buildIndicator(BuildContext context, RealtimeConnectionState state) {
-    final config = _getConfig(state.status);
+/// Badge con icono, texto y (si falla) botón de reintento
+class _IndicadorEstado extends StatelessWidget {
+  const _IndicadorEstado({required this.state, required this.onRetry});
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: config.color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: config.color.withValues(alpha: 0.3),
-          width: 1,
+  final RealtimeConnectionState state;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final config = _StatusConfig.of(state.status);
+
+    return Semantics(
+      liveRegion: true,
+      label: 'Estado de la conexión: ${config.label}',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: config.color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: config.color.withValues(alpha: 0.3)),
         ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildIcon(config, state),
-          const SizedBox(width: 8),
-          Text(
-            config.label,
-            style: TextStyle(
-              color: config.color,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          if (state.status == ConnectionStatus.failed) ...[
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            _IconoEstado(config: config, isConnecting: state.isConnecting, size: 14, spinnerSize: 12),
             const SizedBox(width: 8),
-            _buildRetryButton(context),
+            ExcludeSemantics(
+              child: Text(config.label, style: AppTextStyles.caption.copyWith(color: config.color)),
+            ),
+            if (state.status == ConnectionStatus.failed) ...<Widget>[
+              const SizedBox(width: 8),
+              _BotonReintentar(onTap: onRetry),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
+}
 
-  Widget _buildIcon(_StatusConfig config, RealtimeConnectionState state) {
-    if (state.isConnecting) {
+/// Icono de estado o spinner mientras se conecta
+class _IconoEstado extends StatelessWidget {
+  const _IconoEstado({
+    required this.config,
+    required this.isConnecting,
+    required this.size,
+    required this.spinnerSize,
+  });
+
+  final _StatusConfig config;
+  final bool isConnecting;
+  final double size;
+  final double spinnerSize;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isConnecting) {
       return SizedBox(
-        width: 12,
-        height: 12,
+        width: spinnerSize,
+        height: spinnerSize,
         child: CircularProgressIndicator(
           strokeWidth: 2,
           valueColor: AlwaysStoppedAnimation<Color>(config.color),
         ),
       );
     }
-
-    return Icon(
-      config.icon,
-      size: 14,
-      color: config.color,
-    );
+    return Icon(config.icon, size: size, color: config.color);
   }
+}
 
-  Widget _buildRetryButton(BuildContext context) {
-    return InkWell(
-      onTap: () => connectionManager.forceReconnect(),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(
-          color: Colors.red.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.refresh,
-              size: 12,
-              color: Colors.red,
+/// Botón compacto "Reintentar" para forzar la reconexión
+class _BotonReintentar extends StatelessWidget {
+  const _BotonReintentar({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Reintentar conexión',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: AppColors.error.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: ExcludeSemantics(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const Icon(Icons.refresh, size: 12, color: AppColors.error),
+                const SizedBox(width: 4),
+                Text(
+                  'Reintentar',
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.error,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
-            SizedBox(width: 4),
-            Text(
-              'Reintentar',
-              style: TextStyle(
-                color: Colors.red,
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
-  }
-
-  _StatusConfig _getConfig(ConnectionStatus status) {
-    switch (status) {
-      case ConnectionStatus.connected:
-        return const _StatusConfig(
-          label: 'Conectado',
-          color: Colors.green,
-          icon: Icons.check_circle,
-        );
-      case ConnectionStatus.connecting:
-        return const _StatusConfig(
-          label: 'Conectando...',
-          color: Colors.orange,
-          icon: Icons.wifi_find,
-        );
-      case ConnectionStatus.reconnecting:
-        return const _StatusConfig(
-          label: 'Reconectando...',
-          color: Colors.orange,
-          icon: Icons.sync,
-        );
-      case ConnectionStatus.failed:
-        return const _StatusConfig(
-          label: 'Sin conexión',
-          color: Colors.red,
-          icon: Icons.error,
-        );
-      case ConnectionStatus.disconnected:
-        return const _StatusConfig(
-          label: 'Desconectado',
-          color: Colors.grey,
-          icon: Icons.cloud_off,
-        );
-    }
   }
 }
 
@@ -181,6 +179,21 @@ class _StatusConfig {
     required this.color,
     required this.icon,
   });
+
+  static _StatusConfig of(ConnectionStatus status) {
+    switch (status) {
+      case ConnectionStatus.connected:
+        return const _StatusConfig(label: 'Conectado', color: AppColors.success, icon: Icons.check_circle);
+      case ConnectionStatus.connecting:
+        return const _StatusConfig(label: 'Conectando...', color: AppColors.warning, icon: Icons.wifi_find);
+      case ConnectionStatus.reconnecting:
+        return const _StatusConfig(label: 'Reconectando...', color: AppColors.warning, icon: Icons.sync);
+      case ConnectionStatus.failed:
+        return const _StatusConfig(label: 'Sin conexión', color: AppColors.error, icon: Icons.error);
+      case ConnectionStatus.disconnected:
+        return const _StatusConfig(label: 'Desconectado', color: AppColors.gray500, icon: Icons.cloud_off);
+    }
+  }
 }
 
 /// Versión compacta del indicador (solo icono)
@@ -205,68 +218,25 @@ class ConnectionStatusIcon extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        final config = _getConfig(state.status);
+        final config = _StatusConfig.of(state.status);
 
-        return Tooltip(
-          message: config.label,
-          child: Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: config.color.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
+        return Semantics(
+          liveRegion: true,
+          label: 'Estado de la conexión: ${config.label}',
+          child: Tooltip(
+            message: config.label,
+            excludeFromSemantics: true,
+            child: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: config.color.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: _IconoEstado(config: config, isConnecting: state.isConnecting, size: 16, spinnerSize: 16),
             ),
-            child: state.isConnecting
-                ? SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(config.color),
-                    ),
-                  )
-                : Icon(
-                    config.icon,
-                    size: 16,
-                    color: config.color,
-                  ),
           ),
         );
       },
     );
-  }
-
-  _StatusConfig _getConfig(ConnectionStatus status) {
-    switch (status) {
-      case ConnectionStatus.connected:
-        return const _StatusConfig(
-          label: 'Conectado',
-          color: Colors.green,
-          icon: Icons.check_circle,
-        );
-      case ConnectionStatus.connecting:
-        return const _StatusConfig(
-          label: 'Conectando...',
-          color: Colors.orange,
-          icon: Icons.wifi_find,
-        );
-      case ConnectionStatus.reconnecting:
-        return const _StatusConfig(
-          label: 'Reconectando...',
-          color: Colors.orange,
-          icon: Icons.sync,
-        );
-      case ConnectionStatus.failed:
-        return const _StatusConfig(
-          label: 'Sin conexión',
-          color: Colors.red,
-          icon: Icons.error,
-        );
-      case ConnectionStatus.disconnected:
-        return const _StatusConfig(
-          label: 'Desconectado',
-          color: Colors.grey,
-          icon: Icons.cloud_off,
-        );
-    }
   }
 }

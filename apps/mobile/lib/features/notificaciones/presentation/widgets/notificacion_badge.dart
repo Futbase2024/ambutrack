@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
+
 /// Badge de notificaciones con contador
 ///
 /// Muestra un icono de campana con un badge rojo si hay notificaciones no leídas
@@ -20,19 +23,21 @@ class NotificacionBadge extends StatelessWidget {
     final hasNotifications = conteoNoLeidas > 0;
 
     return IconButton(
+      // Área táctil mínima accesible
+      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       icon: Badge(
         label: hasNotifications
             ? Text(
                 conteoNoLeidas > 99 ? '99+' : '$conteoNoLeidas',
-                style: const TextStyle(
+                style: AppTextStyles.overline.copyWith(
                   fontSize: 10,
-                  fontWeight: FontWeight.bold,
                   color: Colors.white,
+                  letterSpacing: 0,
                 ),
               )
             : null,
         isLabelVisible: hasNotifications,
-        backgroundColor: Colors.red,
+        backgroundColor: AppColors.error,
         child: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
@@ -51,7 +56,7 @@ class NotificacionBadge extends StatelessWidget {
         ),
       ),
       onPressed: onTap,
-      tooltip: 'Notificaciones',
+      tooltip: hasNotifications ? 'Notificaciones ($conteoNoLeidas sin leer)' : 'Notificaciones',
     );
   }
 }

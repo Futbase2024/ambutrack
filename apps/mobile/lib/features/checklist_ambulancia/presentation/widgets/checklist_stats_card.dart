@@ -28,7 +28,7 @@ class ChecklistStatsCard extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: AppColors.gray200, width: 1),
+        side: const BorderSide(color: AppColors.gray200, width: 1),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),

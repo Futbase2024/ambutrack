@@ -1,10 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/dialogs/dialogs.dart';
 import 'incidencia/incidencia_chips.dart';
+import 'notificacion_tipo_visual.dart';
 
 /// Widget para mostrar una notificación individual
 ///
@@ -29,102 +32,37 @@ class NotificacionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color estado = notificacion.leida ? AppColors.success : AppColors.error;
     final cardWidget = Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
         border: Border.all(
-          color: notificacion.leida
-              ? AppColors.success.withValues(alpha: 0.3)
-              : AppColors.error.withValues(alpha: 0.4),
+          color: estado.withValues(alpha: notificacion.leida ? 0.3 : 0.4),
           width: 2,
         ),
-        boxShadow: notificacion.leida
-            ? [
-                BoxShadow(
-                  color: AppColors.success.withValues(alpha: 0.08),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : [
-                BoxShadow(
-                  color: AppColors.error.withValues(alpha: 0.1),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: estado.withValues(alpha: notificacion.leida ? 0.08 : 0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSizes.paddingMedium),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              children: <Widget>[
                 _NotificationIcon(tipo: notificacion.tipo),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              notificacion.titulo,
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: notificacion.leida
-                                        ? FontWeight.normal
-                                        : FontWeight.bold,
-                                  ),
-                            ),
-                          ),
-                          if (!notificacion.leida)
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: AppColors.error.withValues(alpha: 0.7),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        notificacion.mensaje,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurface
-                                  .withValues(alpha: 0.7),
-                            ),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      if (notificacion.tipo == NotificacionTipo.incidenciaVehiculoReportada ||
-                          notificacion.tipo == NotificacionTipo.incidenciaVehiculoActualizada) ...<Widget>[
-                        const SizedBox(height: 8),
-                        IncidenciaNotificacionChips(notificacion: notificacion),
-                      ],
-                      const SizedBox(height: 8),
-                      Text(
-                        _formatearFecha(notificacion.createdAt),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurface
-                                  .withValues(alpha: 0.5),
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
+                const SizedBox(width: AppSizes.spacingMedium),
+                Expanded(child: _ContenidoNotificacion(notificacion: notificacion)),
               ],
             ),
           ),
@@ -141,7 +79,7 @@ class NotificacionCard extends StatelessWidget {
     return Dismissible(
       key: Key(notificacion.id),
       direction: DismissDirection.endToStart,
-      background: _DismissBackground(),
+      background: const _DismissBackground(),
       confirmDismiss: (_) async {
         // Confirmar eliminación con diálogo profesional
         return await showProfessionalConfirmDialog(
@@ -158,10 +96,69 @@ class NotificacionCard extends StatelessWidget {
       child: cardWidget,
     );
   }
+}
+
+/// Título, mensaje, chips de incidencia y fecha relativa
+class _ContenidoNotificacion extends StatelessWidget {
+  const _ContenidoNotificacion({required this.notificacion});
+
+  final NotificacionEntity notificacion;
+
+  bool get _esIncidencia =>
+      notificacion.tipo == NotificacionTipo.incidenciaVehiculoReportada ||
+      notificacion.tipo == NotificacionTipo.incidenciaVehiculoActualizada;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                notificacion.titulo,
+                style: AppTextStyles.subtitle.copyWith(
+                  fontWeight: notificacion.leida ? FontWeight.normal : FontWeight.bold,
+                ),
+              ),
+            ),
+            if (!notificacion.leida)
+              Semantics(
+                label: 'No leída',
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: AppColors.error.withValues(alpha: 0.7),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSizes.spacingXSmall),
+        Text(
+          notificacion.mensaje,
+          style: AppTextStyles.bodySmall.copyWith(color: AppColors.gray700),
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+        ),
+        if (_esIncidencia) ...<Widget>[
+          const SizedBox(height: AppSizes.spacingSmall),
+          IncidenciaNotificacionChips(notificacion: notificacion),
+        ],
+        const SizedBox(height: AppSizes.spacingSmall),
+        Text(
+          _formatearFecha(notificacion.createdAt),
+          style: AppTextStyles.caption.copyWith(color: AppColors.gray500),
+        ),
+      ],
+    );
+  }
 
   String _formatearFecha(DateTime fecha) {
-    final ahora = DateTime.now();
-    final diferencia = ahora.difference(fecha);
+    final diferencia = DateTime.now().difference(fecha);
 
     if (diferencia.inMinutes < 1) {
       return 'Ahora mismo';
@@ -185,7 +182,7 @@ class _NotificationIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, color) = _getIconAndColor(context);
+    final (IconData icon, Color color) = iconoYColorNotificacion(tipo);
 
     return Container(
       width: 48,
@@ -194,104 +191,26 @@ class _NotificationIcon extends StatelessWidget {
         color: color.withValues(alpha: 0.15),
         shape: BoxShape.circle,
       ),
-      child: Icon(
-        icon,
-        color: color,
-        size: 24,
-      ),
+      child: Icon(icon, color: color, size: AppSizes.iconMedium),
     );
-  }
-
-  (IconData, Color) _getIconAndColor(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    switch (tipo) {
-      case NotificacionTipo.alerta:
-        return (Icons.warning_rounded, colorScheme.error);
-
-      case NotificacionTipo.trasladoAsignado:
-        return (Icons.local_shipping_rounded, colorScheme.primary);
-
-      case NotificacionTipo.trasladoDesadjudicado:
-        return (Icons.cancel_rounded, Colors.orange);
-
-      case NotificacionTipo.trasladoIniciado:
-        return (Icons.play_circle_rounded, Colors.green);
-
-      case NotificacionTipo.trasladoFinalizado:
-        return (Icons.check_circle_rounded, Colors.teal);
-
-      case NotificacionTipo.trasladoCancelado:
-        return (Icons.cancel_rounded, colorScheme.error);
-
-      case NotificacionTipo.checklistPendiente:
-        return (Icons.checklist_rounded, Colors.amber);
-
-      case NotificacionTipo.vacacionSolicitada:
-      case NotificacionTipo.ausenciaSolicitada:
-        return (Icons.event_rounded, Colors.blue);
-
-      case NotificacionTipo.vacacionAprobada:
-      case NotificacionTipo.ausenciaAprobada:
-        return (Icons.check_circle_rounded, Colors.green);
-
-      case NotificacionTipo.vacacionRechazada:
-      case NotificacionTipo.ausenciaRechazada:
-        return (Icons.cancel_rounded, colorScheme.error);
-
-      case NotificacionTipo.cambioTurno:
-        return (Icons.swap_horiz_rounded, Colors.indigo);
-
-      case NotificacionTipo.incidenciaVehiculoReportada:
-        return (Icons.build_circle_rounded, Colors.orange);
-
-      case NotificacionTipo.incidenciaVehiculoActualizada:
-        return (Icons.handyman_rounded, AppColors.success);
-
-      case NotificacionTipo.alertaCaducidad:
-        return (Icons.warning_amber_rounded, Colors.orange);
-
-      case NotificacionTipo.agendaPendiente:
-        return (Icons.event_note_rounded, colorScheme.primary);
-
-      case NotificacionTipo.inicioTurnoPendiente:
-        return (Icons.pending_actions_rounded, AppColors.warning);
-
-      case NotificacionTipo.inicioTurnoAprobado:
-      case NotificacionTipo.vestuarioAprobado:
-      case NotificacionTipo.vestuarioEntregado:
-        return (Icons.check_circle_rounded, AppColors.success);
-
-      case NotificacionTipo.inicioTurnoRechazado:
-      case NotificacionTipo.vestuarioRechazado:
-        return (Icons.cancel_rounded, colorScheme.error);
-
-      case NotificacionTipo.vestuarioSolicitado:
-        return (Icons.checkroom_rounded, colorScheme.primary);
-
-      case NotificacionTipo.info:
-        return (Icons.info_rounded, colorScheme.primary);
-    }
   }
 }
 
 /// Fondo que se muestra al hacer swipe para eliminar
 class _DismissBackground extends StatelessWidget {
+  const _DismissBackground();
+
   @override
   Widget build(BuildContext context) {
     return Container(
       alignment: Alignment.centerRight,
-      padding: const EdgeInsets.only(right: 24),
+      padding: const EdgeInsets.only(right: AppSizes.paddingLarge),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.error,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.error,
+        borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
       ),
-      child: Icon(
-        Icons.delete_rounded,
-        color: Theme.of(context).colorScheme.onError,
-        size: 28,
-      ),
+      child: const Icon(Icons.delete_rounded, color: Colors.white, size: 28),
     );
   }
 }

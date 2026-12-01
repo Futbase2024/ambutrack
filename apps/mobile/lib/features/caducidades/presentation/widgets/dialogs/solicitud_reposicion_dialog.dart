@@ -2,11 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_sizes.dart';
+import '../../../../../core/theme/app_text_styles.dart';
+import '../../../../../core/utils/error_mapper.dart';
+import '../../../../../core/widgets/dialogs/dialogs.dart';
+import 'caducidad_dialog_parts.dart';
 
 /// Diálogo para solicitar reposición de un item caducado o próximo a caducar
 ///
 /// Características:
-/// - barrierDismissible: false
+/// - barrierDismissible: false (lo fija quien lo abre)
 /// - Validaciones de cantidad y motivo
 /// - Loading state
 class SolicitudReposicionDialog extends StatefulWidget {
@@ -22,8 +27,7 @@ class SolicitudReposicionDialog extends StatefulWidget {
   final Future<void> Function(int cantidad, String motivo) onSolicitar;
 
   @override
-  State<SolicitudReposicionDialog> createState() =>
-      _SolicitudReposicionDialogState();
+  State<SolicitudReposicionDialog> createState() => _SolicitudReposicionDialogState();
 }
 
 class _SolicitudReposicionDialogState extends State<SolicitudReposicionDialog> {
@@ -49,13 +53,11 @@ class _SolicitudReposicionDialogState extends State<SolicitudReposicionDialog> {
   Future<void> _onSolicitar() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() {
-      _isProcessing = true;
-    });
+    setState(() => _isProcessing = true);
 
     try {
-      final cantidad = int.parse(_cantidadController.text);
-      final motivo = _motivoController.text.trim();
+      final int cantidad = int.parse(_cantidadController.text);
+      final String motivo = _motivoController.text.trim();
 
       await widget.onSolicitar(cantidad, motivo);
 
@@ -63,226 +65,112 @@ class _SolicitudReposicionDialogState extends State<SolicitudReposicionDialog> {
         Navigator.of(context).pop(true);
       }
     } catch (e) {
-      setState(() {
-        _isProcessing = false;
-      });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error al solicitar reposición: $e'),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
+      debugPrint('❌ Error al solicitar reposición: $e');
+      if (!mounted) return;
+      setState(() => _isProcessing = false);
+      await showProfessionalResultDialog(
+        context,
+        title: 'Error',
+        message: ErrorMapper.mensaje(e, accion: 'solicitar la reposición'),
+        icon: Icons.error_outline,
+        iconColor: AppColors.error,
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+    return CaducidadDialogShell(
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const CaducidadDialogHeader(
+              icon: Icons.refresh,
+              color: AppColors.primary,
+              title: 'Solicitar Reposición',
+            ),
+            const SizedBox(height: 20),
+            const CaducidadDialogLabel('Producto'),
+            _ProductoResumen(nombre: widget.productoNombre),
+            const SizedBox(height: 20),
+            const CaducidadDialogLabel('Cantidad a solicitar'),
+            TextFormField(
+              controller: _cantidadController,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              textInputAction: TextInputAction.next,
+              decoration: caducidadInputDecoration(hintText: 'Ingrese cantidad', prefixIcon: Icons.numbers),
+              validator: _validarCantidad,
+            ),
+            const SizedBox(height: 20),
+            const CaducidadDialogLabel('Motivo'),
+            TextFormField(
+              controller: _motivoController,
+              keyboardType: TextInputType.multiline,
+              textInputAction: TextInputAction.newline,
+              maxLines: 3,
+              decoration: caducidadInputDecoration(hintText: 'Describa el motivo de la solicitud'),
+              validator: _validarMotivo,
+            ),
+            const SizedBox(height: AppSizes.spacingLarge),
+            CaducidadDialogBotones(
+              isProcessing: _isProcessing,
+              confirmLabel: 'Solicitar',
+              color: AppColors.primary,
+              cancelResult: false,
+              onConfirm: _onSolicitar,
+            ),
+          ],
+        ),
       ),
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          color: Colors.white,
-        ),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Título
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.refresh,
-                      color: AppColors.primary,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  const Expanded(
-                    child: Text(
-                      'Solicitar Reposición',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.gray900,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
+    );
+  }
 
-              // Producto
-              Text(
-                'Producto',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.gray700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.gray100,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.inventory_2_outlined,
-                      size: 20,
-                      color: AppColors.gray600,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        widget.productoNombre,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.gray900,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
+  String? _validarCantidad(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Ingrese la cantidad';
+    }
+    final int? cantidad = int.tryParse(value);
+    if (cantidad == null || cantidad <= 0) {
+      return 'Cantidad debe ser mayor a 0';
+    }
+    return null;
+  }
 
-              // Cantidad
-              Text(
-                'Cantidad a solicitar',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.gray700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _cantidadController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  hintText: 'Ingrese cantidad',
-                  prefixIcon: const Icon(Icons.numbers),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Ingrese la cantidad';
-                  }
-                  final cantidad = int.tryParse(value);
-                  if (cantidad == null || cantidad <= 0) {
-                    return 'Cantidad debe ser mayor a 0';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 20),
+  String? _validarMotivo(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Ingrese el motivo';
+    }
+    if (value.trim().length < 10) {
+      return 'Motivo debe tener al menos 10 caracteres';
+    }
+    return null;
+  }
+}
 
-              // Motivo
-              Text(
-                'Motivo',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.gray700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _motivoController,
-                keyboardType: TextInputType.multiline,
-                textInputAction: TextInputAction.newline,
-                maxLines: 3,
-                decoration: InputDecoration(
-                  hintText: 'Describa el motivo de la solicitud',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Ingrese el motivo';
-                  }
-                  if (value.trim().length < 10) {
-                    return 'Motivo debe tener al menos 10 caracteres';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 24),
+/// Recuadro de solo lectura con el nombre del producto
+class _ProductoResumen extends StatelessWidget {
+  const _ProductoResumen({required this.nombre});
 
-              // Botones
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _isProcessing
-                          ? null
-                          : () => Navigator.of(context).pop(false),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      child: const Text('Cancelar'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: _isProcessing ? null : _onSolicitar,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      child: _isProcessing
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor:
-                                    AlwaysStoppedAnimation<Color>(Colors.white),
-                              ),
-                            )
-                          : const Text('Solicitar'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+  final String nombre;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.gray100,
+        borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.inventory_2_outlined, size: 20, color: AppColors.gray600),
+          const SizedBox(width: 12),
+          Expanded(child: Text(nombre, style: AppTextStyles.body)),
+        ],
       ),
     );
   }

@@ -34,6 +34,25 @@ abstract class TrasladosRepository {
     String? observaciones,
   });
 
+  /// Cambia el estado y, si no hay conexión, lo guarda en la cola offline
+  ///
+  /// Devuelve el traslado actualizado (del servidor, o aplicado en local si
+  /// quedó pendiente). Respeta el orden: si ya hay cambios en cola para ese
+  /// traslado, el nuevo también se encola.
+  Future<CambioEstadoResultado> cambiarEstadoConCola({
+    required TrasladoEntity traslado,
+    required EstadoTraslado nuevoEstado,
+    required String idUsuario,
+    UbicacionEntity? ubicacion,
+    String? observaciones,
+  });
+
+  /// Envía los cambios de estado pendientes. Devuelve cuántos se enviaron.
+  Future<int> sincronizarPendientes();
+
+  /// Número de cambios de estado pendientes de enviar
+  int get cambiosPendientes;
+
   /// Obtiene el historial de estados de un traslado
   Future<List<HistorialEstadoEntity>> getHistorialEstados(String idTraslado);
 
@@ -60,4 +79,18 @@ abstract class TrasladosRepository {
 
   /// Cierra todos los canales Realtime activos
   Future<void> disposeRealtimeChannels();
+}
+
+/// Resultado de un cambio de estado con soporte offline
+class CambioEstadoResultado {
+  const CambioEstadoResultado({
+    required this.traslado,
+    required this.pendienteSincronizar,
+  });
+
+  /// Traslado actualizado (del servidor o aplicado en local)
+  final TrasladoEntity traslado;
+
+  /// `true` si se guardó en el dispositivo y se enviará al recuperar la conexión
+  final bool pendienteSincronizar;
 }

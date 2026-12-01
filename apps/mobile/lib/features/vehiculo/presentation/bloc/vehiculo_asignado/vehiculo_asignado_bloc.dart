@@ -2,6 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/utils/error_mapper.dart';
 import 'vehiculo_asignado_event.dart';
 import 'vehiculo_asignado_state.dart';
 
@@ -39,7 +40,7 @@ class VehiculoAsignadoBloc
       await _loadVehiculo(emit);
     } catch (e) {
       debugPrint('❌ Error al cargar vehículo asignado: $e');
-      emit(VehiculoAsignadoError(e.toString()));
+      emit(VehiculoAsignadoError(ErrorMapper.mensaje(e, accion: 'cargar el vehículo asignado')));
     }
   }
 
@@ -52,7 +53,7 @@ class VehiculoAsignadoBloc
       await _loadVehiculo(emit);
     } catch (e) {
       debugPrint('❌ Error al refrescar vehículo asignado: $e');
-      emit(VehiculoAsignadoError(e.toString()));
+      emit(VehiculoAsignadoError(ErrorMapper.mensaje(e, accion: 'cargar el vehículo asignado')));
     }
   }
 

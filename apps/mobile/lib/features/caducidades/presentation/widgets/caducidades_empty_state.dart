@@ -41,9 +41,9 @@ class CaducidadesEmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
-            Text(
+            const Text(
               'Los items con fecha de caducidad aparecerán aquí',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 color: AppColors.gray600,
               ),

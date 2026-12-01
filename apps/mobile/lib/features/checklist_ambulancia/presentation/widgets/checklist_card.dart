@@ -31,7 +31,7 @@ class ChecklistCard extends StatelessWidget {
       elevation: 1,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: AppColors.gray200, width: 1),
+        side: const BorderSide(color: AppColors.gray200, width: 1),
       ),
       child: InkWell(
         onTap: onTap,
@@ -147,7 +147,7 @@ class ChecklistCard extends StatelessWidget {
                   // Stats
                   Row(
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.check_circle,
                         size: 14,
                         color: AppColors.success,
@@ -162,7 +162,7 @@ class ChecklistCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Icon(
+                      const Icon(
                         Icons.cancel,
                         size: 14,
                         color: AppColors.error,

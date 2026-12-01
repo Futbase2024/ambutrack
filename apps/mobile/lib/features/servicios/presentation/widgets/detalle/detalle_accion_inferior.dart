@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_sizes.dart';
+import '../../../../../core/theme/app_text_styles.dart';
+import '../../../../../core/widgets/buttons/slide_to_confirm.dart';
+import '../../bloc/traslados_bloc.dart';
+import '../../bloc/traslados_state.dart';
+import '../cambio_estado/cambio_estado_flow.dart';
+import '../estado_traslado_ui.dart';
+
+/// Barra inferior fija con la ÚNICA acción válida: el siguiente estado
+///
+/// "Deslizar para confirmar" sustituye al diálogo de confirmación.
+class DetalleAccionInferior extends StatelessWidget {
+  const DetalleAccionInferior({super.key, required this.traslado});
+
+  final TrasladoEntity traslado;
+
+  @override
+  Widget build(BuildContext context) {
+    final EstadoTraslado? estado = EstadoTraslado.fromValue(traslado.estado);
+    final EstadoTraslado? siguiente = (estado?.estaEnCurso ?? false) ? estado!.siguiente : null;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: <BoxShadow>[
+          BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 12, offset: const Offset(0, -4)),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSizes.paddingMedium, 12, AppSizes.paddingMedium, 12),
+          child: siguiente == null
+              ? _SinAcciones(estado: estado)
+              : BlocBuilder<TrasladosBloc, TrasladosState>(
+                  buildWhen: (TrasladosState p, TrasladosState c) =>
+                      c is CambiandoEstadoTraslado || p is CambiandoEstadoTraslado,
+                  builder: (BuildContext context, TrasladosState state) {
+                    final bool cargando = state is CambiandoEstadoTraslado && state.idTraslado == traslado.id;
+                    return SlideToConfirm(
+                      label: siguiente.accion,
+                      icon: siguiente.icono,
+                      color: siguiente.color,
+                      loading: cargando,
+                      onConfirm: () => CambioEstadoFlow.ejecutar(
+                        context,
+                        traslado: traslado,
+                        nuevoEstado: siguiente,
+                        pedirConfirmacion: false,
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SinAcciones extends StatelessWidget {
+  const _SinAcciones({required this.estado});
+
+  final EstadoTraslado? estado;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool finalizado = estado == EstadoTraslado.finalizado;
+    final Color color = finalizado ? AppColors.success : AppColors.gray600;
+    return Row(
+      children: <Widget>[
+        Icon(estado?.icono ?? Icons.info_outline, color: color, size: 32),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(finalizado ? 'Traslado finalizado' : (estado?.label ?? 'Sin acciones'), style: AppTextStyles.subtitle),
+              Text(
+                finalizado ? 'Este traslado ha sido completado' : 'No hay acciones disponibles en este estado',
+                style: AppTextStyles.caption,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

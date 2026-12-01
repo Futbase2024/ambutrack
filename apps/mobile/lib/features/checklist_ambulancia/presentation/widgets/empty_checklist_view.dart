@@ -25,7 +25,7 @@ class EmptyChecklistView extends StatelessWidget {
             // Icono grande
             Container(
               padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: AppColors.primarySurface,
                 shape: BoxShape.circle,
               ),

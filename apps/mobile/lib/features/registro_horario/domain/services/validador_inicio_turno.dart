@@ -84,7 +84,7 @@ class ValidadorInicioTurno {
       );
     }
     if (km - kmActual > 2000) {
-      return AvisoInicioTurno.aviso('Hay más de 2.000 km desde el último registro: revisa la cifra');
+      return const AvisoInicioTurno.aviso('Hay más de 2.000 km desde el último registro: revisa la cifra');
     }
     return null;
   }

@@ -62,109 +62,112 @@ class _SeleccionVehiculoDialogState extends State<SeleccionVehiculoDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Container(
-        constraints: const BoxConstraints(maxHeight: 600),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Header
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                color: AppColors.primarySurface,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(16),
-                  topRight: Radius.circular(16),
-                ),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.local_shipping,
-                    color: AppColors.primary,
-                    size: 24,
+    return SafeArea(
+      child: Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Container(
+          constraints: const BoxConstraints(maxHeight: 600),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Header
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: const BoxDecoration(
+                  color: AppColors.primarySurface,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(16),
+                    topRight: Radius.circular(16),
                   ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Text(
-                      'Seleccionar Vehículo',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.gray900,
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.local_shipping,
+                      color: AppColors.primary,
+                      size: 24,
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Text(
+                        'Seleccionar Vehículo',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.gray900,
+                        ),
                       ),
                     ),
+                    IconButton(
+                      tooltip: 'Cerrar',
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.of(context).pop(),
+                      color: AppColors.gray600,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Campo de búsqueda
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: TextField(
+                  controller: _searchController,
+                  decoration: InputDecoration(
+                    hintText: 'Buscar por matrícula o modelo...',
+                    prefixIcon: const Icon(Icons.search),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.of(context).pop(),
+                  onChanged: _filtrarVehiculos,
+                ),
+              ),
+
+              // Lista de vehículos
+              Expanded(
+                child: _vehiculosFiltrados.isEmpty
+                    ? const _EmptySearchView()
+                    : ListView.separated(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: _vehiculosFiltrados.length,
+                        separatorBuilder: (context, index) => const Divider(
+                          height: 1,
+                        ),
+                        itemBuilder: (context, index) {
+                          final vehiculo = _vehiculosFiltrados[index];
+                          return _VehiculoListTile(
+                            vehiculo: vehiculo,
+                            onTap: () {
+                              widget.onVehiculoSeleccionado(vehiculo);
+                              Navigator.of(context).pop();
+                            },
+                          );
+                        },
+                      ),
+              ),
+
+              // Footer
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  '${_vehiculosFiltrados.length} vehículo(s) disponible(s)',
+                  style: const TextStyle(
+                    fontSize: 13,
                     color: AppColors.gray600,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                ],
-              ),
-            ),
-
-            // Campo de búsqueda
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: TextField(
-                controller: _searchController,
-                decoration: InputDecoration(
-                  hintText: 'Buscar por matrícula o modelo...',
-                  prefixIcon: const Icon(Icons.search),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
                   ),
                 ),
-                onChanged: _filtrarVehiculos,
               ),
-            ),
-
-            // Lista de vehículos
-            Expanded(
-              child: _vehiculosFiltrados.isEmpty
-                  ? const _EmptySearchView()
-                  : ListView.separated(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: _vehiculosFiltrados.length,
-                      separatorBuilder: (context, index) => const Divider(
-                        height: 1,
-                      ),
-                      itemBuilder: (context, index) {
-                        final vehiculo = _vehiculosFiltrados[index];
-                        return _VehiculoListTile(
-                          vehiculo: vehiculo,
-                          onTap: () {
-                            widget.onVehiculoSeleccionado(vehiculo);
-                            Navigator.of(context).pop();
-                          },
-                        );
-                      },
-                    ),
-            ),
-
-            // Footer
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                '${_vehiculosFiltrados.length} vehículo(s) disponible(s)',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.gray600,
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -3,9 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import '../../../../core/utils/error_mapper.dart';
 import '../../domain/repositories/checklist_repository.dart';
 import 'checklist_event.dart';
 import 'checklist_state.dart';
+
+part 'checklist_bloc_borrador.dart';
 
 /// BLoC para gestión de checklists de ambulancia
 ///
@@ -44,12 +47,14 @@ class ChecklistBloc extends Bloc<ChecklistEvent, ChecklistState> {
       ) =>
           _onGuardarChecklist(
         emit,
-        kilometraje,
-        empresaId,
-        realizadoPor,
-        realizadoPorNombre,
-        observacionesGenerales,
-        firmaUrl,
+        _DatosGuardado(
+          kilometraje: kilometraje,
+          empresaId: empresaId,
+          realizadoPor: realizadoPor,
+          realizadoPorNombre: realizadoPorNombre,
+          observacionesGenerales: observacionesGenerales,
+          firmaUrl: firmaUrl,
+        ),
       ),
       cancelarChecklist: () => _onCancelarChecklist(emit),
       refrescarHistorial: () => _onRefrescarHistorial(emit),
@@ -85,7 +90,7 @@ class ChecklistBloc extends Bloc<ChecklistEvent, ChecklistState> {
       debugPrint('❌ ChecklistBloc: Error al cargar historial - $e');
       emit(
         ChecklistState.error(
-          mensaje: 'Error al cargar historial: ${e.toString()}',
+          mensaje: ErrorMapper.mensaje(e, accion: 'cargar el historial de checklists'),
           vehiculoId: vehiculoId,
         ),
       );
@@ -107,18 +112,13 @@ class ChecklistBloc extends Bloc<ChecklistEvent, ChecklistState> {
     String vehiculoId,
     TipoChecklist tipo,
   ) async {
-    debugPrint(
-      '📋 ChecklistBloc: Iniciando nuevo checklist - '
-      'Vehículo: $vehiculoId, Tipo: ${tipo.nombre}',
-    );
+    debugPrint('📋 ChecklistBloc: Iniciando nuevo checklist - Vehículo: $vehiculoId, Tipo: ${tipo.nombre}');
     emit(const ChecklistState.loading());
 
     try {
       // Cargar plantilla de items para el tipo de checklist
       final plantillaItems = await _repository.getPlantillaItems(tipo);
-      debugPrint(
-        '✅ ChecklistBloc: ${plantillaItems.length} items en plantilla',
-      );
+      debugPrint('✅ ChecklistBloc: ${plantillaItems.length} items en plantilla');
 
       // Inicializar mapas de resultados y observaciones vacíos
       final resultados = <int, ResultadoItem>{};
@@ -137,7 +137,7 @@ class ChecklistBloc extends Bloc<ChecklistEvent, ChecklistState> {
       debugPrint('❌ ChecklistBloc: Error al iniciar checklist - $e');
       emit(
         ChecklistState.error(
-          mensaje: 'Error al cargar plantilla: ${e.toString()}',
+          mensaje: ErrorMapper.mensaje(e, accion: 'cargar la plantilla del checklist'),
           vehiculoId: vehiculoId,
         ),
       );
@@ -151,194 +151,91 @@ class ChecklistBloc extends Bloc<ChecklistEvent, ChecklistState> {
     ResultadoItem resultado,
     String? observaciones,
   ) async {
-    // Usar maybeWhen para acceder a los datos del estado creandoChecklist
-    state.maybeWhen(
-      creandoChecklist: (
-        vehiculoId,
-        tipo,
-        items,
-        resultadosActuales,
-        observacionesActuales,
-      ) {
-        debugPrint(
-          '📋 ChecklistBloc: Actualizando item $index - '
-          'Resultado: ${resultado.nombre}',
-        );
+    final _Borrador? borrador = _borradorActual();
+    if (borrador == null) {
+      debugPrint('⚠️ ChecklistBloc: No se puede actualizar item fuera del estado de creación');
+      return;
+    }
+    debugPrint('📋 ChecklistBloc: Actualizando item $index - Resultado: ${resultado.nombre}');
 
-        // Copiar mapas actuales
-        final nuevosResultados =
-            Map<int, ResultadoItem>.from(resultadosActuales);
-        final nuevasObservaciones =
-            Map<int, String>.from(observacionesActuales);
+    // Copiar mapas actuales y aplicar el cambio
+    final nuevosResultados = Map<int, ResultadoItem>.from(borrador.resultados)..[index] = resultado;
+    final nuevasObservaciones = Map<int, String>.from(borrador.observaciones);
+    if (observaciones != null && observaciones.isNotEmpty) {
+      nuevasObservaciones[index] = observaciones;
+    } else {
+      nuevasObservaciones.remove(index);
+    }
 
-        // Actualizar resultado
-        nuevosResultados[index] = resultado;
+    emit(
+      ChecklistState.creandoChecklist(
+        vehiculoId: borrador.vehiculoId,
+        tipo: borrador.tipo,
+        items: borrador.items,
+        resultados: nuevosResultados,
+        observaciones: nuevasObservaciones,
+      ),
+    );
+    debugPrint('✅ ChecklistBloc: Item actualizado - ${nuevosResultados.length}/${borrador.items.length}');
+  }
 
-        // Actualizar observaciones
-        if (observaciones != null && observaciones.isNotEmpty) {
-          nuevasObservaciones[index] = observaciones;
-        } else {
-          nuevasObservaciones.remove(index);
-        }
-
-        emit(
-          ChecklistState.creandoChecklist(
-            vehiculoId: vehiculoId,
-            tipo: tipo,
-            items: items,
-            resultados: nuevosResultados,
-            observaciones: nuevasObservaciones,
-          ),
-        );
-
-        debugPrint(
-          '✅ ChecklistBloc: Item actualizado - '
-          'Completados: ${nuevosResultados.length}/${items.length}',
-        );
-      },
-      orElse: () {
-        debugPrint(
-          '⚠️ ChecklistBloc: No se puede actualizar item fuera del estado de creación',
-        );
-      },
+  /// Datos del estado `creandoChecklist`, o null si el BLoC está en otro estado
+  _Borrador? _borradorActual() {
+    return state.maybeWhen(
+      creandoChecklist: (vehiculoId, tipo, items, resultados, observaciones) => _Borrador(
+        vehiculoId: vehiculoId,
+        tipo: tipo,
+        items: items,
+        resultados: resultados,
+        observaciones: observaciones,
+      ),
+      orElse: () => null,
     );
   }
 
   /// Evento: Guardar checklist completo
   Future<void> _onGuardarChecklist(
     Emitter<ChecklistState> emit,
-    double kilometraje,
-    String empresaId,
-    String realizadoPor,
-    String realizadoPorNombre,
-    String? observacionesGenerales,
-    String? firmaUrl,
+    _DatosGuardado datos,
   ) async {
-    // Usar maybeWhen para extraer datos del estado
-    await state.maybeWhen(
-      creandoChecklist: (
-        vehiculoId,
-        tipo,
-        items,
-        resultados,
-        observaciones,
-      ) async {
-        debugPrint('📋 ChecklistBloc: Guardando checklist...');
+    // Extraer el borrador del estado de creación (se restaura si algo falla,
+    // para que el técnico no pierda el checklist ya rellenado)
+    final ChecklistState estadoBorrador = state;
+    final _Borrador? borrador = _borradorActual();
 
-        // Validar que todos los items estén verificados
-        if (resultados.length != items.length) {
-          debugPrint(
-            '❌ ChecklistBloc: No todos los items están verificados - '
-            '${resultados.length}/${items.length}',
-          );
-          emit(
-            ChecklistState.error(
-              mensaje:
-                  'Debes verificar todos los items antes de guardar (${resultados.length}/${items.length})',
-              vehiculoId: vehiculoId,
-            ),
-          );
-          return;
-        }
+    if (borrador == null) {
+      debugPrint('⚠️ ChecklistBloc: No se puede guardar fuera del estado de creación');
+      return;
+    }
 
-        // Validar observaciones en items ausentes
-        for (var i = 0; i < items.length; i++) {
-          final resultado = resultados[i];
-          final observacion = observaciones[i];
+    debugPrint('📋 ChecklistBloc: Guardando checklist...');
 
-          if (resultado == ResultadoItem.ausente &&
-              (observacion == null || observacion.isEmpty)) {
-            debugPrint(
-              '❌ ChecklistBloc: Falta observación en item ausente $i',
-            );
-            emit(
-              ChecklistState.error(
-                mensaje:
-                    'Debes añadir observaciones en los items marcados como ausentes',
-                vehiculoId: vehiculoId,
-              ),
-            );
-            return;
-          }
-        }
+    // Validar que todos los items estén verificados y con observaciones si faltan
+    final String? errorValidacion = borrador.validar();
+    if (errorValidacion != null) {
+      emit(ChecklistState.error(mensaje: errorValidacion, vehiculoId: borrador.vehiculoId));
+      emit(estadoBorrador);
+      return;
+    }
 
-        emit(const ChecklistState.guardando());
+    emit(const ChecklistState.guardando());
 
-        try {
-          // Crear items del checklist con los resultados
-          final itemsConResultado = <ItemChecklistEntity>[];
-          for (var i = 0; i < items.length; i++) {
-            final plantillaItem = items[i];
-            final resultado = resultados[i]!;
-            final observacion = observaciones[i];
+    try {
+      final ChecklistVehiculoEntity checklist = borrador.construir(datos, _uuid);
+      final ChecklistVehiculoEntity checklistGuardado = await _repository.crearChecklist(checklist);
 
-            final item = ItemChecklistEntity(
-              id: _uuid.v4(),
-              checklistId: '', // Se establecerá al crear el checklist
-              categoria: plantillaItem.categoria,
-              itemNombre: plantillaItem.itemNombre,
-              cantidadRequerida: plantillaItem.cantidadRequerida,
-              resultado: resultado,
-              observaciones: observacion,
-              orden: plantillaItem.orden,
-              createdAt: DateTime.now(),
-            );
-
-            itemsConResultado.add(item);
-          }
-
-          // Calcular estadísticas
-          final itemsPresentes = itemsConResultado
-              .where((item) => item.resultado == ResultadoItem.presente)
-              .length;
-          final itemsAusentes = itemsConResultado
-              .where((item) => item.resultado == ResultadoItem.ausente)
-              .length;
-          final checklistCompleto = itemsAusentes == 0;
-
-          // Crear checklist con datos del usuario autenticado
-          final checklist = ChecklistVehiculoEntity(
-            id: _uuid.v4(),
-            vehiculoId: vehiculoId,
-            realizadoPor: realizadoPor,
-            realizadoPorNombre: realizadoPorNombre,
-            fechaRealizacion: DateTime.now(),
-            tipo: tipo,
-            kilometraje: kilometraje,
-            items: itemsConResultado,
-            itemsPresentes: itemsPresentes,
-            itemsAusentes: itemsAusentes,
-            checklistCompleto: checklistCompleto,
-            observacionesGenerales: observacionesGenerales,
-            firmaUrl: firmaUrl,
-            empresaId: empresaId,
-            createdAt: DateTime.now(),
-          );
-
-          final checklistGuardado = await _repository.crearChecklist(checklist);
-
-          debugPrint(
-            '✅ ChecklistBloc: Checklist guardado exitosamente - '
-            'ID: ${checklistGuardado.id}',
-          );
-
-          emit(ChecklistState.checklistGuardado(checklist: checklistGuardado));
-        } catch (e) {
-          debugPrint('❌ ChecklistBloc: Error al guardar checklist - $e');
-          emit(
-            ChecklistState.error(
-              mensaje: 'Error al guardar checklist: ${e.toString()}',
-              vehiculoId: vehiculoId,
-            ),
-          );
-        }
-      },
-      orElse: () {
-        debugPrint(
-          '⚠️ ChecklistBloc: No se puede guardar fuera del estado de creación',
-        );
-      },
-    );
+      debugPrint('✅ ChecklistBloc: Checklist guardado exitosamente - ID: ${checklistGuardado.id}');
+      emit(ChecklistState.checklistGuardado(checklist: checklistGuardado));
+    } catch (e) {
+      debugPrint('❌ ChecklistBloc: Error al guardar checklist - $e');
+      emit(
+        ChecklistState.error(
+          mensaje: ErrorMapper.mensaje(e, accion: 'guardar el checklist'),
+          vehiculoId: borrador.vehiculoId,
+        ),
+      );
+      emit(estadoBorrador);
+    }
   }
 
   /// Evento: Cancelar creación de checklist
@@ -381,7 +278,7 @@ class ChecklistBloc extends Bloc<ChecklistEvent, ChecklistState> {
       debugPrint('❌ ChecklistBloc: Error al cargar detalle - $e');
       emit(
         ChecklistState.error(
-          mensaje: 'Error al cargar detalle: ${e.toString()}',
+          mensaje: ErrorMapper.mensaje(e, accion: 'cargar el detalle del checklist'),
         ),
       );
     }

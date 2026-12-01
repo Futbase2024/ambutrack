@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../../core/utils/error_mapper.dart';
 import '../../../domain/repositories/checklist_vehiculo_repository.dart';
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../auth/presentation/bloc/auth_state.dart';
@@ -41,7 +42,7 @@ class ChecklistBloc extends Bloc<ChecklistEvent, ChecklistState> {
       ));
     } catch (e) {
       debugPrint('❌ Error al cargar plantilla de checklist: $e');
-      emit(ChecklistError('Error al cargar plantilla: ${e.toString()}'));
+      emit(ChecklistError(ErrorMapper.mensaje(e, accion: 'cargar la plantilla del checklist')));
     }
   }
 
@@ -61,7 +62,7 @@ class ChecklistBloc extends Bloc<ChecklistEvent, ChecklistState> {
       ));
     } catch (e) {
       debugPrint('❌ Error al cargar detalle de checklist: $e');
-      emit(ChecklistError('Error al cargar checklist: ${e.toString()}'));
+      emit(ChecklistError(ErrorMapper.mensaje(e, accion: 'cargar el checklist')));
     }
   }
 
@@ -82,7 +83,7 @@ class ChecklistBloc extends Bloc<ChecklistEvent, ChecklistState> {
       emit(ChecklistHistoryLoaded(checklists));
     } catch (e) {
       debugPrint('❌ Error al cargar historial de checklists: $e');
-      emit(ChecklistError('Error al cargar historial: ${e.toString()}'));
+      emit(ChecklistError(ErrorMapper.mensaje(e, accion: 'cargar el historial')));
     }
   }
 
@@ -157,7 +158,7 @@ class ChecklistBloc extends Bloc<ChecklistEvent, ChecklistState> {
       emit(ChecklistSaved(savedChecklist));
     } catch (e) {
       debugPrint('❌ Error al guardar checklist: $e');
-      emit(ChecklistError('Error al guardar checklist: ${e.toString()}'));
+      emit(ChecklistError(ErrorMapper.mensaje(e, accion: 'guardar el checklist')));
     }
   }
 }

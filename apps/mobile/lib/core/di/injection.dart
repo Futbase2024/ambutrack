@@ -14,6 +14,7 @@ import '../../features/registro_horario/presentation/bloc/registro_horario_bloc.
 import '../../features/servicios/data/repositories/traslados_repository_impl.dart';
 import '../../features/servicios/domain/repositories/traslados_repository.dart';
 import '../../features/servicios/presentation/bloc/traslados_bloc.dart';
+import '../../features/servicios/services/sincronizacion_traslados_service.dart';
 import '../../features/tramites/data/repositories/ausencias_repository_impl.dart';
 import '../../features/tramites/data/repositories/tipos_ausencia_repository_impl.dart';
 import '../../features/tramites/data/repositories/vacaciones_repository_impl.dart';
@@ -54,6 +55,7 @@ import '../../features/perfil/data/repositories/ajustes_dispositivo_repository_i
 import '../../features/perfil/domain/repositories/ajustes_dispositivo_repository.dart';
 import '../services/push_notifications_service.dart';
 import '../services/app_lock_service.dart';
+import '../services/cola_offline_service.dart';
 import '../services/preferencias_dispositivo_service.dart';
 import '../../features/partes_diarios/data/repositories/parte_diario_pdf_repository_impl.dart';
 import '../../features/partes_diarios/domain/repositories/parte_diario_pdf_repository.dart';
@@ -76,6 +78,11 @@ Future<void> configureDependencies() async {
   final PreferenciasDispositivoService preferencias = PreferenciasDispositivoService();
   await preferencias.init();
   getIt.registerSingleton<PreferenciasDispositivoService>(preferencias);
+
+  // Cola offline (cambios pendientes de enviar cuando vuelva la conexión)
+  final ColaOfflineService colaOffline = ColaOfflineService();
+  await colaOffline.init();
+  getIt.registerSingleton<ColaOfflineService>(colaOffline);
 
   // Bloqueo por inactividad (huella / PIN)
   getIt.registerLazySingleton<AppLockService>(
@@ -148,7 +155,15 @@ Future<void> configureDependencies() async {
 
   // Repository (el datasource se crea internamente usando el factory del core package)
   getIt.registerLazySingleton<TrasladosRepository>(
-    () => TrasladosRepositoryImpl(),
+    () => TrasladosRepositoryImpl(cola: getIt<ColaOfflineService>()),
+  );
+
+  // Reenvío automático de los cambios de estado guardados sin conexión
+  getIt.registerSingleton<SincronizacionTrasladosService>(
+    SincronizacionTrasladosService(
+      repository: getIt<TrasladosRepository>(),
+      cola: getIt<ColaOfflineService>(),
+    )..iniciar(),
   );
 
   // BLoC (Factory para crear nueva instancia en cada página)

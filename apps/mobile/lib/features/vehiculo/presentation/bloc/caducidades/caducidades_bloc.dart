@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/utils/error_mapper.dart';
 import '../../../domain/repositories/stock_repository.dart';
 import 'caducidades_event.dart';
 import 'caducidades_state.dart';
@@ -67,7 +68,7 @@ class CaducidadesBloc extends Bloc<CaducidadesEvent, CaducidadesState> {
     } catch (e, stack) {
       debugPrint('🔔 CaducidadesBloc: ❌ Error al cargar caducidades: $e');
       debugPrint('Stack: $stack');
-      emit(CaducidadesError('Error al cargar caducidades: $e'));
+      emit(CaducidadesError(ErrorMapper.mensaje(e, accion: 'cargar las caducidades')));
     }
   }
 

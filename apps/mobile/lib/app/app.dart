@@ -342,6 +342,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         // Tema personalizado AmbuTrack
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
+        // ⚠️ Forzado a claro: ~70 pantallas usan fondos claros fijos y en modo
+        // oscuro del sistema quedaban mezcladas (texto claro sobre fondo claro).
+        // Para activar el oscuro hay que migrar antes a Theme.of(context).colorScheme.
+        themeMode: ThemeMode.light,
 
         // Router con GoRouter y protección de rutas
         routerConfig: _router,

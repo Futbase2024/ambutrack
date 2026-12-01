@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../../core/utils/error_mapper.dart';
 import '../../../domain/repositories/incidencias_repository.dart';
 import 'incidencias_event.dart';
 import 'incidencias_state.dart';
@@ -39,7 +40,7 @@ class IncidenciasBloc extends Bloc<IncidenciasEvent, IncidenciasState> {
       emit(IncidenciasLoaded(incidencias: incidencias));
     } catch (e) {
       debugPrint('⚠️ IncidenciasBloc: ❌ Error: $e');
-      emit(IncidenciasError(e.toString()));
+      emit(IncidenciasError(ErrorMapper.mensaje(e, accion: 'cargar las incidencias')));
     }
   }
 
@@ -61,7 +62,7 @@ class IncidenciasBloc extends Bloc<IncidenciasEvent, IncidenciasState> {
       ));
     } catch (e) {
       debugPrint('⚠️ IncidenciasBloc: ❌ Error: $e');
-      emit(IncidenciasError(e.toString()));
+      emit(IncidenciasError(ErrorMapper.mensaje(e, accion: 'cargar las incidencias')));
     }
   }
 
@@ -83,7 +84,7 @@ class IncidenciasBloc extends Bloc<IncidenciasEvent, IncidenciasState> {
       ));
     } catch (e) {
       debugPrint('⚠️ IncidenciasBloc: ❌ Error: $e');
-      emit(IncidenciasError(e.toString()));
+      emit(IncidenciasError(ErrorMapper.mensaje(e, accion: 'cargar las incidencias')));
     }
   }
 
@@ -106,7 +107,11 @@ class IncidenciasBloc extends Bloc<IncidenciasEvent, IncidenciasState> {
       add(IncidenciasLoadByVehiculoRequested(created.vehiculoId));
     } catch (e) {
       debugPrint('⚠️ IncidenciasBloc: ❌ Error al crear: $e');
-      emit(IncidenciasError(e.toString()));
+      // Las validaciones de negocio (ArgumentError) ya traen un mensaje legible
+      final String mensaje = e is ArgumentError && e.message is String
+          ? e.message as String
+          : ErrorMapper.mensaje(e, accion: 'reportar la incidencia');
+      emit(IncidenciasError(mensaje));
     }
   }
 
@@ -127,7 +132,7 @@ class IncidenciasBloc extends Bloc<IncidenciasEvent, IncidenciasState> {
       add(IncidenciasLoadByVehiculoRequested(updated.vehiculoId));
     } catch (e) {
       debugPrint('⚠️ IncidenciasBloc: ❌ Error al actualizar: $e');
-      emit(IncidenciasError(e.toString()));
+      emit(IncidenciasError(ErrorMapper.mensaje(e, accion: 'actualizar la incidencia')));
     }
   }
 
@@ -155,7 +160,7 @@ class IncidenciasBloc extends Bloc<IncidenciasEvent, IncidenciasState> {
       }
     } catch (e) {
       debugPrint('⚠️ IncidenciasBloc: ❌ Error al eliminar: $e');
-      emit(IncidenciasError(e.toString()));
+      emit(IncidenciasError(ErrorMapper.mensaje(e, accion: 'eliminar la incidencia')));
     }
   }
 
@@ -178,7 +183,7 @@ class IncidenciasBloc extends Bloc<IncidenciasEvent, IncidenciasState> {
       },
       onError: (error) {
         debugPrint('⚠️ IncidenciasBloc: ❌ Error en stream: $error');
-        emit(IncidenciasError(error.toString()));
+        emit(IncidenciasError(ErrorMapper.mensaje(error as Object, accion: 'cargar las incidencias')));
       },
     );
   }

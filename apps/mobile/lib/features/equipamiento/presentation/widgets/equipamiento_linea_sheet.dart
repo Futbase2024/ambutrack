@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/error_mapper.dart';
 import '../../../../core/widgets/dialogs/professional_result_dialog.dart';
 import '../bloc/equipamiento_bloc.dart';
 import '../bloc/equipamiento_event.dart';
@@ -99,16 +100,22 @@ class _EquipamientoLineaSheetState extends State<EquipamientoLineaSheet> {
     }
     setState(() => _guardando = false);
     if (state.resultado == EquipamientoResultado.exito) {
+      // Tras cerrar el sheet, el diálogo se abre con el contexto del Navigator (sigue montado)
+      // Confirmación rápida y repetitiva (se guardan muchas líneas seguidas):
+      // SnackBar permitido por la guía para éxitos triviales
       final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
       Navigator.of(context).pop();
-      messenger.showSnackBar(
-        SnackBar(content: Text('${widget.linea.productoNombre ?? 'Item'} actualizado')),
-      );
+      messenger.showSnackBar(SnackBar(
+        content: Text('${widget.linea.productoNombre ?? 'Item'} actualizado'),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.success,
+      ));
     } else {
+      // El BLoC guarda el error técnico: se traduce para no mostrarlo tal cual
       unawaited(showProfessionalResultDialog(
         context,
         title: 'No se pudo guardar',
-        message: state.error ?? 'Error desconocido',
+        message: ErrorMapper.mensaje(state.error ?? '', accion: 'guardar los cambios'),
         icon: Icons.error_outline,
         iconColor: AppColors.error,
       ));
@@ -175,6 +182,7 @@ class _EquipamientoLineaSheetState extends State<EquipamientoLineaSheet> {
                       : const Icon(Icons.save_rounded),
                   label: Text(_guardando ? 'Guardando...' : 'Guardar'),
                   style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
                     backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

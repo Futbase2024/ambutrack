@@ -1,0 +1,98 @@
+part of 'checklist_bloc.dart';
+
+/// Datos del usuario y generales recibidos en el evento `guardarChecklist`
+class _DatosGuardado {
+  const _DatosGuardado({
+    required this.kilometraje,
+    required this.empresaId,
+    required this.realizadoPor,
+    required this.realizadoPorNombre,
+    this.observacionesGenerales,
+    this.firmaUrl,
+  });
+
+  final double kilometraje;
+  final String empresaId;
+  final String realizadoPor;
+  final String realizadoPorNombre;
+  final String? observacionesGenerales;
+  final String? firmaUrl;
+}
+
+/// Checklist en edición (copia de los datos del estado `creandoChecklist`)
+class _Borrador {
+  const _Borrador({
+    required this.vehiculoId,
+    required this.tipo,
+    required this.items,
+    required this.resultados,
+    required this.observaciones,
+  });
+
+  final String vehiculoId;
+  final TipoChecklist tipo;
+  final List<ItemChecklistEntity> items;
+  final Map<int, ResultadoItem> resultados;
+  final Map<int, String> observaciones;
+
+  /// Devuelve el mensaje de validación o null si el borrador es válido
+  String? validar() {
+    if (resultados.length != items.length) {
+      debugPrint(
+        '❌ ChecklistBloc: No todos los items están verificados - '
+        '${resultados.length}/${items.length}',
+      );
+      return 'Debes verificar todos los items antes de guardar (${resultados.length}/${items.length})';
+    }
+
+    // Validar observaciones en items ausentes
+    for (var i = 0; i < items.length; i++) {
+      final String? observacion = observaciones[i];
+      if (resultados[i] == ResultadoItem.ausente && (observacion == null || observacion.isEmpty)) {
+        debugPrint('❌ ChecklistBloc: Falta observación en item ausente $i');
+        return 'Debes añadir observaciones en los items marcados como ausentes';
+      }
+    }
+    return null;
+  }
+
+  /// Construye la entidad a guardar con los resultados y los datos del usuario
+  ChecklistVehiculoEntity construir(_DatosGuardado datos, Uuid uuid) {
+    final List<ItemChecklistEntity> itemsConResultado = <ItemChecklistEntity>[
+      for (var i = 0; i < items.length; i++)
+        ItemChecklistEntity(
+          id: uuid.v4(),
+          checklistId: '', // Se establecerá al crear el checklist
+          categoria: items[i].categoria,
+          itemNombre: items[i].itemNombre,
+          cantidadRequerida: items[i].cantidadRequerida,
+          resultado: resultados[i]!,
+          observaciones: observaciones[i],
+          orden: items[i].orden,
+          createdAt: DateTime.now(),
+        ),
+    ];
+
+    // Calcular estadísticas
+    final int itemsPresentes = itemsConResultado.where((item) => item.resultado == ResultadoItem.presente).length;
+    final int itemsAusentes = itemsConResultado.where((item) => item.resultado == ResultadoItem.ausente).length;
+
+    return ChecklistVehiculoEntity(
+      id: uuid.v4(),
+      vehiculoId: vehiculoId,
+      realizadoPor: datos.realizadoPor,
+      realizadoPorNombre: datos.realizadoPorNombre,
+      fechaRealizacion: DateTime.now(),
+      tipo: tipo,
+      kilometraje: datos.kilometraje,
+      items: itemsConResultado,
+      itemsPresentes: itemsPresentes,
+      itemsAusentes: itemsAusentes,
+      checklistCompleto: itemsAusentes == 0,
+      observacionesGenerales: datos.observacionesGenerales,
+      firmaUrl: datos.firmaUrl,
+      empresaId: datos.empresaId,
+      createdAt: DateTime.now(),
+    );
+  }
+}

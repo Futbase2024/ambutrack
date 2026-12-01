@@ -64,25 +64,25 @@ class EstadoTramiteBadge extends StatelessWidget {
       // Estados de ausencia (enum EstadoAusencia)
       switch (estado.toLowerCase()) {
         case 'pendiente':
-          return EstadoConfig(
+          return const EstadoConfig(
             label: 'PENDIENTE',
             color: AppColors.warning,
             icon: Icons.access_time_rounded,
           );
         case 'aprobada':
-          return EstadoConfig(
+          return const EstadoConfig(
             label: 'APROBADA',
             color: AppColors.success,
             icon: Icons.check_circle_rounded,
           );
         case 'rechazada':
-          return EstadoConfig(
+          return const EstadoConfig(
             label: 'RECHAZADA',
             color: AppColors.error,
             icon: Icons.cancel_rounded,
           );
         case 'cancelada':
-          return EstadoConfig(
+          return const EstadoConfig(
             label: 'CANCELADA',
             color: AppColors.gray500,
             icon: Icons.block_rounded,
@@ -98,25 +98,25 @@ class EstadoTramiteBadge extends StatelessWidget {
       // Estados de vacaciones (string)
       switch (estado.toLowerCase()) {
         case 'pendiente':
-          return EstadoConfig(
+          return const EstadoConfig(
             label: 'PENDIENTE',
             color: AppColors.warning,
             icon: Icons.access_time_rounded,
           );
         case 'aprobada':
-          return EstadoConfig(
+          return const EstadoConfig(
             label: 'APROBADA',
             color: AppColors.success,
             icon: Icons.check_circle_rounded,
           );
         case 'rechazada':
-          return EstadoConfig(
+          return const EstadoConfig(
             label: 'RECHAZADA',
             color: AppColors.error,
             icon: Icons.cancel_rounded,
           );
         case 'cancelada':
-          return EstadoConfig(
+          return const EstadoConfig(
             label: 'CANCELADA',
             color: AppColors.gray500,
             icon: Icons.block_rounded,

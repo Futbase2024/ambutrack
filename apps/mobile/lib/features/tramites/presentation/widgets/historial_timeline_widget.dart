@@ -80,15 +80,15 @@ class _HistorialTimelineWidgetState extends State<HistorialTimelineWidget> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header
-          Row(
+          const Row(
             children: [
               Icon(
                 Icons.history_rounded,
                 color: AppColors.primary,
                 size: 20,
               ),
-              const SizedBox(width: 8),
-              const Text(
+              SizedBox(width: 8),
+              Text(
                 'Historial del Trámite',
                 style: TextStyle(
                   fontSize: 16,
@@ -281,7 +281,7 @@ class _TimelineItem extends StatelessWidget {
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.access_time_rounded,
                         size: 14,
                         color: AppColors.gray500,
@@ -313,7 +313,7 @@ class _TimelineItem extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.note_rounded,
                             size: 14,
                             color: AppColors.warning,

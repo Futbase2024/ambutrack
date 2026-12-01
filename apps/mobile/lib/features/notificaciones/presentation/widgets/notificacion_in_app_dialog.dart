@@ -92,7 +92,7 @@ class NotificacionInAppDialog extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      side: BorderSide(color: AppColors.gray300),
+                      side: const BorderSide(color: AppColors.gray300),
                     ),
                     child: const Text(
                       'Cerrar',
@@ -140,49 +140,49 @@ class NotificacionInAppDialog extends StatelessWidget {
   _NotificationConfig _getNotificationConfig(NotificacionTipo tipo) {
     switch (tipo) {
       case NotificacionTipo.alerta:
-        return _NotificationConfig(
+        return const _NotificationConfig(
           icon: Icons.warning_rounded,
           color: AppColors.error,
         );
 
       case NotificacionTipo.trasladoAsignado:
-        return _NotificationConfig(
+        return const _NotificationConfig(
           icon: Icons.local_shipping_rounded,
           color: AppColors.primary,
         );
 
       case NotificacionTipo.trasladoDesadjudicado:
-        return _NotificationConfig(
+        return const _NotificationConfig(
           icon: Icons.cancel_rounded,
           color: AppColors.primary, // ✅ Azul (era warning/naranja)
         );
 
       case NotificacionTipo.trasladoIniciado:
-        return _NotificationConfig(
+        return const _NotificationConfig(
           icon: Icons.play_circle_rounded,
           color: AppColors.primary, // ✅ Azul (era success/verde)
         );
 
       case NotificacionTipo.trasladoFinalizado:
-        return _NotificationConfig(
+        return const _NotificationConfig(
           icon: Icons.check_circle_rounded,
           color: AppColors.primary, // ✅ Azul (era success/verde)
         );
 
       case NotificacionTipo.trasladoCancelado:
-        return _NotificationConfig(
+        return const _NotificationConfig(
           icon: Icons.cancel_rounded,
           color: AppColors.primary, // ✅ Azul (era error/rojo)
         );
 
       case NotificacionTipo.alertaCaducidad:
-        return _NotificationConfig(
+        return const _NotificationConfig(
           icon: Icons.warning_amber_rounded,
           color: AppColors.warning,
         );
 
       default:
-        return _NotificationConfig(
+        return const _NotificationConfig(
           icon: Icons.notifications_rounded,
           color: AppColors.primary, // ✅ Azul (era info)
         );
