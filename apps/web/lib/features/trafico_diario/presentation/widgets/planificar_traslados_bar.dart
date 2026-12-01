@@ -1,21 +1,36 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_kpi_bar.dart';
 import 'package:flutter/material.dart';
 
-/// Barra superior de la rejilla de planificación: título o recuento de
-/// marcados, acciones sobre los marcados y filtros de columna activos.
+/// Barra única sobre la rejilla (40 px):
+///
+/// ```
+/// Todos 6 │ Sin asignar 6 │ Asignados 0 … (⏰ Urgentes 4)  filtros…   ‖ 2 marcados [Asignar] [Desasignar] ✕
+/// ```
+///
+/// Las pestañas y los avisos filtran la rejilla; a la derecha, las acciones
+/// sobre los traslados marcados (solo si hay alguno).
 class PlanificarTrasladosBar extends StatelessWidget {
   const PlanificarTrasladosBar({
+    required this.analisis,
+    required this.rapido,
+    required this.onRapidoChanged,
     required this.seleccionados,
     required this.columns,
     required this.filters,
     required this.onFiltersChanged,
     required this.onLimpiarSeleccion,
     required this.onAsignar,
+    this.onDesasignar,
     super.key,
   });
 
+  final PlanificacionAnalisis analisis;
+  final FiltroRapidoPlanificacion? rapido;
+  final ValueChanged<FiltroRapidoPlanificacion?> onRapidoChanged;
   final int seleccionados;
   final List<GestionColumn<TrasladoEntity>> columns;
   final GestionColumnFilters filters;
@@ -23,52 +38,125 @@ class PlanificarTrasladosBar extends StatelessWidget {
   final VoidCallback onLimpiarSeleccion;
   final VoidCallback onAsignar;
 
+  /// Quitar conductor a los marcados (null = sin botón)
+  final VoidCallback? onDesasignar;
+
   @override
   Widget build(BuildContext context) {
-    final bool hayMarcados = seleccionados > 0;
-    final String plural = seleccionados == 1 ? '' : 's';
-    return GestionFilterBar(
-      children: <Widget>[
-        Text(
-          hayMarcados ? '$seleccionados traslado$plural marcado$plural' : 'Traslados pendientes de asignar',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: hayMarcados ? AppColors.primary : AppColors.gray900,
+    return Container(
+      height: 41,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: AppColors.gray200)),
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            // Si no cabe, se desplaza en horizontal en lugar de desbordarse
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.only(left: 4, right: 8),
+              child: Row(
+                children: <Widget>[
+                  PlanificarEstadoTabs(analisis: analisis, activo: rapido, onChanged: onRapidoChanged),
+                  PlanificarAlertas(analisis: analisis, activo: rapido, onChanged: onRapidoChanged),
+                  const SizedBox(width: 12),
+                  GestionColumnFilterChips<TrasladoEntity>(
+                    filters: filters,
+                    columns: columns,
+                    onChanged: onFiltersChanged,
+                  ),
+                  if (!filters.isEmpty) ...<Widget>[
+                    const SizedBox(width: 8),
+                    GestionClearFiltersButton(onPressed: () => onFiltersChanged(const GestionColumnFilters())),
+                  ],
+                ],
+              ),
+            ),
           ),
-        ),
-        if (hayMarcados) ...<Widget>[
+          if (seleccionados > 0)
+            _AccionesMarcados(
+              seleccionados: seleccionados,
+              onAsignar: onAsignar,
+              onDesasignar: onDesasignar,
+              onLimpiar: onLimpiarSeleccion,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Acciones sobre los marcados ("2 marcados · Asignar · Desasignar · ✕"), pegadas a la derecha
+class _AccionesMarcados extends StatelessWidget {
+  const _AccionesMarcados({
+    required this.seleccionados,
+    required this.onAsignar,
+    required this.onDesasignar,
+    required this.onLimpiar,
+  });
+
+  final int seleccionados;
+  final VoidCallback onAsignar;
+  final VoidCallback? onDesasignar;
+  final VoidCallback onLimpiar;
+
+  @override
+  Widget build(BuildContext context) {
+    final VoidCallback? desasignar = onDesasignar;
+    return Container(
+      padding: const EdgeInsets.only(left: 12, right: 6),
+      decoration: const BoxDecoration(
+        color: AppColors.primarySurface,
+        border: Border(left: BorderSide(color: AppColors.gray200)),
+      ),
+      child: Row(
+        children: <Widget>[
+          Tooltip(
+            message: 'También puedes arrastrarlos sobre un conductor del panel',
+            child: Text(
+              '$seleccionados marcado${seleccionados == 1 ? '' : 's'}',
+              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.primary),
+            ),
+          ),
+          const SizedBox(width: 10),
           FilledButton.icon(
             onPressed: onAsignar,
-            icon: const Icon(Icons.assignment_ind_outlined, size: 16),
-            label: const Text('Asignar conductor', style: TextStyle(fontSize: 13)),
+            icon: const Icon(Icons.person_add_alt_1_outlined, size: 15),
+            label: const Text('Asignar'),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primary,
-              minimumSize: const Size(0, 32),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              minimumSize: const Size(0, 28),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
             ),
           ),
-          TextButton.icon(
-            onPressed: onLimpiarSeleccion,
-            icon: const Icon(Icons.clear, size: 16),
-            label: const Text('Desmarcar', style: TextStyle(fontSize: 13)),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.gray600,
-              minimumSize: const Size(0, 32),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+          if (desasignar != null) ...<Widget>[
+            const SizedBox(width: 6),
+            OutlinedButton.icon(
+              onPressed: desasignar,
+              icon: const Icon(Icons.person_remove_outlined, size: 15),
+              label: const Text('Desasignar'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.gray700,
+                backgroundColor: Colors.white,
+                side: const BorderSide(color: AppColors.gray300),
+                minimumSize: const Size(0, 28),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+              ),
             ),
+          ],
+          IconButton(
+            tooltip: 'Desmarcar todos',
+            visualDensity: VisualDensity.compact,
+            onPressed: onLimpiar,
+            icon: const Icon(Icons.close, size: 16, color: AppColors.gray600),
           ),
         ],
-        GestionColumnFilterChips<TrasladoEntity>(
-          filters: filters,
-          columns: columns,
-          onChanged: onFiltersChanged,
-        ),
-        if (!filters.isEmpty)
-          GestionClearFiltersButton(
-            onPressed: () => onFiltersChanged(const GestionColumnFilters()),
-          ),
-      ],
+      ),
     );
   }
 }

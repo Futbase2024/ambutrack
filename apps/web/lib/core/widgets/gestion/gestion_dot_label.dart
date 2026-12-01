@@ -2,12 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Indicador sobrio de estado/tipo: punto de color + texto
 class GestionDotLabel extends StatelessWidget {
-  const GestionDotLabel({
-    required this.label,
-    required this.color,
-    this.fontSize = 12.5,
-    super.key,
-  });
+  const GestionDotLabel({required this.label, required this.color, this.fontSize = 12.5, super.key});
 
   final String label;
   final Color color;

@@ -7,18 +7,20 @@ class _GridCell extends StatelessWidget {
     this.flex = 1,
     this.width,
     this.alignment = Alignment.centerLeft,
+    this.padding = const EdgeInsets.symmetric(horizontal: 8),
   });
 
   final Widget child;
   final int flex;
   final double? width;
   final Alignment alignment;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
     final Widget content = Container(
       alignment: alignment,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: padding,
       decoration: const BoxDecoration(
         border: Border(right: BorderSide(color: AppColors.gray200, width: 0.5)),
       ),
@@ -48,8 +50,8 @@ class _RowCheck extends StatelessWidget {
         value == null
             ? Icons.indeterminate_check_box
             : on
-                ? Icons.check_box
-                : Icons.check_box_outline_blank,
+            ? Icons.check_box
+            : Icons.check_box_outline_blank,
         size: 18,
         color: value == false ? AppColors.gray400 : AppColors.primary,
       ),

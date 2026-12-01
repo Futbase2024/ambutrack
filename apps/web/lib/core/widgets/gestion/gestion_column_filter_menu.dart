@@ -75,19 +75,19 @@ class _ColumnFilterPanelState extends State<_ColumnFilterPanel> {
   }
 
   void _toggleAll() => setState(() {
-        final List<String> visibles = _visibles;
-        if (_allState ?? false) {
-          _checked.removeAll(visibles);
-        } else {
-          _checked.addAll(visibles);
-        }
-      });
+    final List<String> visibles = _visibles;
+    if (_allState ?? false) {
+      _checked.removeAll(visibles);
+    } else {
+      _checked.addAll(visibles);
+    }
+  });
 
   void _toggle(String value) => setState(() {
-        if (!_checked.remove(value)) {
-          _checked.add(value);
-        }
-      });
+    if (!_checked.remove(value)) {
+      _checked.add(value);
+    }
+  });
 
   void _apply() {
     final bool todos = _checked.length == widget.options.length;

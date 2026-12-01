@@ -37,14 +37,12 @@ class GestionCell {
   const GestionCell(this.value, {this.color, this.bold = false}) : kind = GestionCellKind.text;
 
   const GestionCell.check({required bool checked})
-      : value = checked,
-        kind = GestionCellKind.check,
-        color = null,
-        bold = false;
+    : value = checked,
+      kind = GestionCellKind.check,
+      color = null,
+      bold = false;
 
-  const GestionCell.dot(String this.value, {required Color this.color})
-      : kind = GestionCellKind.dot,
-        bold = false;
+  const GestionCell.dot(String this.value, {required Color this.color}) : kind = GestionCellKind.dot, bold = false;
 
   final Object? value;
   final GestionCellKind kind;
@@ -141,13 +139,8 @@ class GestionReport {
   final bool landscape;
 
   /// Copia con otra orientación del PDF
-  GestionReport withOrientation({required bool landscape}) => GestionReport(
-        title: title,
-        subtitle: subtitle,
-        summary: summary,
-        sections: sections,
-        landscape: landscape,
-      );
+  GestionReport withOrientation({required bool landscape}) =>
+      GestionReport(title: title, subtitle: subtitle, summary: summary, sections: sections, landscape: landscape);
 }
 
 /// Conversión de valores de celda a texto (común a PDF y Excel)

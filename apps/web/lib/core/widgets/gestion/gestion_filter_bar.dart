@@ -21,10 +21,7 @@ class GestionFilterBar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: <Widget>[
-            for (int i = 0; i < children.length; i++) ...<Widget>[
-              if (i > 0) const SizedBox(width: 12),
-              children[i],
-            ],
+            for (int i = 0; i < children.length; i++) ...<Widget>[if (i > 0) const SizedBox(width: 12), children[i]],
           ],
         ),
       ),
@@ -73,9 +70,9 @@ class GestionSearchField extends StatelessWidget {
   }
 
   static OutlineInputBorder _border(Color color) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
-        borderSide: BorderSide(color: color),
-      );
+    borderRadius: BorderRadius.circular(6),
+    borderSide: BorderSide(color: color),
+  );
 }
 
 /// Desplegable compacto con etiqueta delante: "Tipo: [Todos ▾]"
@@ -100,10 +97,7 @@ class GestionFilterDropdown<T> extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(
-          '$label:',
-          style: const TextStyle(fontSize: 12.5, color: AppColors.gray600),
-        ),
+        Text('$label:', style: const TextStyle(fontSize: 12.5, color: AppColors.gray600)),
         const SizedBox(width: 6),
         Container(
           height: 32,
@@ -121,12 +115,7 @@ class GestionFilterDropdown<T> extends StatelessWidget {
               icon: const Icon(Icons.expand_more, size: 16),
               style: const TextStyle(fontSize: 13, color: AppColors.gray900),
               items: options.entries
-                  .map(
-                    (MapEntry<T, String> e) => DropdownMenuItem<T>(
-                      value: e.key,
-                      child: Text(e.value),
-                    ),
-                  )
+                  .map((MapEntry<T, String> e) => DropdownMenuItem<T>(value: e.key, child: Text(e.value)))
                   .toList(),
               onChanged: (T? v) {
                 if (v != null) {

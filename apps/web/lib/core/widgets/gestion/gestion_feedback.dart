@@ -9,11 +9,7 @@ class GestionFeedback {
   ///
   /// [entidad]: tipo de registro ("Taller", "Vehículo"...).
   /// [nombre]: identificador visible del registro eliminado (nombre, matrícula, código...).
-  static Future<void> eliminado(
-    BuildContext context, {
-    required String entidad,
-    String? nombre,
-  }) {
+  static Future<void> eliminado(BuildContext context, {required String entidad, String? nombre}) {
     final String detalle = nombre == null || nombre.trim().isEmpty ? '' : ' "${nombre.trim()}"';
     return showResultDialog(
       context: context,

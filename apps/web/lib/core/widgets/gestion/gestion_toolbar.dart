@@ -34,13 +34,7 @@ class GestionToolbarAction {
 ///
 /// Las acciones se agrupan y cada grupo se separa con un divisor vertical.
 class GestionToolbar extends StatelessWidget {
-  const GestionToolbar({
-    required this.title,
-    required this.groups,
-    this.icon,
-    this.trailing,
-    super.key,
-  });
+  const GestionToolbar({required this.title, required this.groups, this.icon, this.trailing, super.key});
 
   final String title;
   final IconData? icon;
@@ -49,9 +43,7 @@ class GestionToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Widget> children = <Widget>[
-      _ToolbarTitle(title: title, icon: icon),
-    ];
+    final List<Widget> children = <Widget>[_ToolbarTitle(title: title, icon: icon)];
     for (final List<GestionToolbarAction> group in groups) {
       children.add(const _ToolbarDivider());
       for (final GestionToolbarAction action in group) {
@@ -96,17 +88,10 @@ class _ToolbarTitle extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (icon != null) ...<Widget>[
-          Icon(icon, size: 18, color: AppColors.primary),
-          const SizedBox(width: 8),
-        ],
+        if (icon != null) ...<Widget>[Icon(icon, size: 18, color: AppColors.primary), const SizedBox(width: 8)],
         Text(
           title,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-            color: AppColors.gray900,
-          ),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.gray900),
         ),
       ],
     );
@@ -138,17 +123,17 @@ class _ToolbarButton extends StatelessWidget {
     final Color fg = !enabled
         ? AppColors.gray400
         : action.primary
-            ? Colors.white
-            : action.destructive
-                ? AppColors.error
-                : action.active
-                    ? AppColors.primary
-                    : AppColors.gray700;
+        ? Colors.white
+        : action.destructive
+        ? AppColors.error
+        : action.active
+        ? AppColors.primary
+        : AppColors.gray700;
     final Color bg = action.primary && enabled
         ? AppColors.primary
         : action.active
-            ? AppColors.primarySurface
-            : Colors.transparent;
+        ? AppColors.primarySurface
+        : Colors.transparent;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -173,11 +158,7 @@ class _ToolbarButton extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     action.label,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: fg,
-                    ),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: fg),
                   ),
                 ],
               ),

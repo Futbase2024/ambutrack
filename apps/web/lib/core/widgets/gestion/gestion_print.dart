@@ -49,10 +49,7 @@ class GestionPrint {
             cellAlignment: pw.Alignment.centerLeft,
           ),
           pw.SizedBox(height: 8),
-          pw.Text(
-            'Total: ${rows.length} registros',
-            style: const pw.TextStyle(fontSize: 8.5, color: _gray),
-          ),
+          pw.Text('Total: ${rows.length} registros', style: const pw.TextStyle(fontSize: 8.5, color: _gray)),
         ],
       ),
     );
@@ -87,8 +84,7 @@ class GestionPrint {
                 style: pw.TextStyle(fontSize: 9, color: _primary, fontWeight: pw.FontWeight.bold),
               ),
               pw.Text(title, style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
-              if (subtitle != null)
-                pw.Text(subtitle, style: const pw.TextStyle(fontSize: 9, color: _gray)),
+              if (subtitle != null) pw.Text(subtitle, style: const pw.TextStyle(fontSize: 9, color: _gray)),
             ],
           ),
           pw.Text('Fecha: $fecha', style: const pw.TextStyle(fontSize: 9, color: _gray)),

@@ -22,6 +22,10 @@ class ServiciosHeader extends StatelessWidget {
     required this.onDayChanged,
     this.show14DaysView = false,
     this.onToggle14DaysView,
+    this.cronograma = false,
+    this.onToggleCronograma,
+    this.recursosVisibles = true,
+    this.onToggleRecursos,
     super.key,
   });
 
@@ -30,20 +34,28 @@ class ServiciosHeader extends StatelessWidget {
   final bool show14DaysView;
   final VoidCallback? onToggle14DaysView;
 
+  /// Vista de cronograma (por conductor) en lugar de la tabla
+  final bool cronograma;
+  final VoidCallback? onToggleCronograma;
+
+  /// Panel lateral de conductores de turno
+  final bool recursosVisibles;
+  final VoidCallback? onToggleRecursos;
+
   @override
   Widget build(BuildContext context) {
     final bool isGenerating = context.select<TraficoDiarioBloc, bool>(
       (TraficoDiarioBloc bloc) => bloc.state.maybeWhen(
-        loaded: (
-          List<TrasladoEntity> traslados,
-          String searchQuery,
-          String? estadoFilter,
-          String? centroFilter,
-          bool isRefreshing,
-          bool isGenerating,
-          DateTime? trasladosGeneradosHasta,
-        ) =>
-            isGenerating,
+        loaded:
+            (
+              List<TrasladoEntity> traslados,
+              String searchQuery,
+              String? estadoFilter,
+              String? centroFilter,
+              bool isRefreshing,
+              bool isGenerating,
+              DateTime? trasladosGeneradosHasta,
+            ) => isGenerating,
         orElse: () => false,
       ),
     );
@@ -67,11 +79,21 @@ class ServiciosHeader extends StatelessWidget {
               label: show14DaysView ? 'Ocultar 14 días' : 'Ver 14 días',
               onPressed: onToggle14DaysView,
             ),
-          GestionToolbarAction(
-            icon: Icons.today,
-            label: 'Hoy',
-            onPressed: () => onDayChanged(DateTime.now()),
-          ),
+          GestionToolbarAction(icon: Icons.today, label: 'Hoy', onPressed: () => onDayChanged(DateTime.now())),
+        ],
+        <GestionToolbarAction>[
+          if (onToggleCronograma != null)
+            GestionToolbarAction(
+              icon: cronograma ? Icons.table_rows_outlined : Icons.view_timeline_outlined,
+              label: cronograma ? 'Ver tabla' : 'Ver cronograma',
+              onPressed: onToggleCronograma,
+            ),
+          if (onToggleRecursos != null)
+            GestionToolbarAction(
+              icon: recursosVisibles ? Icons.group_off_outlined : Icons.groups_outlined,
+              label: recursosVisibles ? 'Ocultar conductores' : 'Conductores de turno',
+              onPressed: onToggleRecursos,
+            ),
         ],
       ],
       trailing: GestionPeriodNavigator(
@@ -88,9 +110,7 @@ class ServiciosHeader extends StatelessWidget {
   Future<void> _generar(BuildContext context) async {
     final bool confirmado = await confirmarGeneracionTraslados(context);
     if (confirmado && context.mounted) {
-      context.read<TraficoDiarioBloc>().add(
-            const TraficoDiarioEvent.generarTrasladosRequested(),
-          );
+      context.read<TraficoDiarioBloc>().add(const TraficoDiarioEvent.generarTrasladosRequested());
     }
   }
 
@@ -105,10 +125,7 @@ class ServiciosHeader extends StatelessWidget {
       builder: (BuildContext context, Widget? child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: AppColors.primary,
-              onSurface: AppColors.textPrimaryLight,
-            ),
+            colorScheme: const ColorScheme.light(primary: AppColors.primary, onSurface: AppColors.textPrimaryLight),
           ),
           child: child!,
         );
@@ -127,12 +144,18 @@ class PlanificarServiciosStatusBar extends StatelessWidget {
   const PlanificarServiciosStatusBar({
     required this.trasladosDelDia,
     required this.seleccionados,
+    this.sinAsignar = 0,
+    this.urgentes = 0,
+    this.conflictos = 0,
     this.trasladosGeneradosHasta,
     super.key,
   });
 
   final int trasladosDelDia;
   final int seleccionados;
+  final int sinAsignar;
+  final int urgentes;
+  final int conflictos;
   final DateTime? trasladosGeneradosHasta;
 
   @override
@@ -140,6 +163,9 @@ class PlanificarServiciosStatusBar extends StatelessWidget {
     return GestionStatusBar(
       items: <String>[
         'Traslados del día: $trasladosDelDia',
+        'Sin asignar: $sinAsignar',
+        if (urgentes > 0) '⏰ Urgentes: $urgentes',
+        if (conflictos > 0) '⚠ Conflictos: $conflictos',
         if (seleccionados > 0) 'Seleccionados: $seleccionados',
         if (trasladosGeneradosHasta != null) _estadoGeneracion(trasladosGeneradosHasta!),
       ],

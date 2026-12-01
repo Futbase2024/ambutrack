@@ -110,7 +110,7 @@ class _GestionInlineTextCellState extends State<GestionInlineTextCell> {
   }
 
   static OutlineInputBorder _border(Color color) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(4),
-        borderSide: BorderSide(color: color),
-      );
+    borderRadius: BorderRadius.circular(4),
+    borderSide: BorderSide(color: color),
+  );
 }

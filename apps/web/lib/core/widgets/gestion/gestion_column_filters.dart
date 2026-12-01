@@ -11,10 +11,7 @@ const String kGestionFiltroVacio = '(Vacío)';
 /// Una fila pasa si cumple todas las columnas filtradas (Y entre columnas,
 /// O entre los valores de una misma columna).
 class GestionColumnFilters {
-  const GestionColumnFilters([
-    this.values = const <int, Set<String>>{},
-    this.texts = const <int, String>{},
-  ]);
+  const GestionColumnFilters([this.values = const <int, Set<String>>{}, this.texts = const <int, String>{}]);
 
   /// Índice de columna → valores aceptados
   final Map<int, Set<String>> values;
@@ -63,19 +60,19 @@ class GestionColumnFilters {
   /// Filas que cumplen todos los filtros (salvo los de la columna [except])
   List<T> apply<T>(List<T> rows, List<GestionColumn<T>> columns, {int? except}) {
     bool usable(int i) => i != except && i < columns.length && columns[i].filterable;
-    final List<MapEntry<int, Set<String>>> porValor =
-        values.entries.where((MapEntry<int, Set<String>> e) => usable(e.key)).toList();
-    final List<MapEntry<int, String>> porTexto =
-        texts.entries.where((MapEntry<int, String> e) => usable(e.key)).toList();
+    final List<MapEntry<int, Set<String>>> porValor = values.entries
+        .where((MapEntry<int, Set<String>> e) => usable(e.key))
+        .toList();
+    final List<MapEntry<int, String>> porTexto = texts.entries
+        .where((MapEntry<int, String> e) => usable(e.key))
+        .toList();
     if (porValor.isEmpty && porTexto.isEmpty) {
       return rows;
     }
     return rows
         .where(
           (T item) =>
-              porValor.every(
-                (MapEntry<int, Set<String>> e) => e.value.contains(valueOf(columns[e.key], item)),
-              ) &&
+              porValor.every((MapEntry<int, Set<String>> e) => e.value.contains(valueOf(columns[e.key], item))) &&
               porTexto.every(
                 (MapEntry<int, String> e) => GestionTextFilter.matches(columns[e.key].filterValue!(item), e.value),
               ),
@@ -86,16 +83,15 @@ class GestionColumnFilters {
   /// Valores distintos de [column] en [rows], ordenados (vacío al final)
   static List<String> distinct<T>(List<T> rows, GestionColumn<T> column) {
     final Set<String> unicos = <String>{for (final T item in rows) valueOf(column, item)};
-    return unicos.toList()
-      ..sort((String a, String b) {
-        if (a == kGestionFiltroVacio) {
-          return 1;
-        }
-        if (b == kGestionFiltroVacio) {
-          return -1;
-        }
-        return a.toLowerCase().compareTo(b.toLowerCase());
-      });
+    return unicos.toList()..sort((String a, String b) {
+      if (a == kGestionFiltroVacio) {
+        return 1;
+      }
+      if (b == kGestionFiltroVacio) {
+        return -1;
+      }
+      return a.toLowerCase().compareTo(b.toLowerCase());
+    });
   }
 
   /// Descripción legible, p. ej. "Estado: Baja, Mantenimiento · Nombre «juan»"

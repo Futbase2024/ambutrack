@@ -68,14 +68,13 @@ class GestionFormRow extends StatelessWidget {
                   text: label,
                   children: <InlineSpan>[
                     if (required)
-                      const TextSpan(text: ' *', style: TextStyle(color: AppColors.error)),
+                      const TextSpan(
+                        text: ' *',
+                        style: TextStyle(color: AppColors.error),
+                      ),
                   ],
                 ),
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.gray600,
-                ),
+                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: AppColors.gray600),
               ),
             ),
           ),

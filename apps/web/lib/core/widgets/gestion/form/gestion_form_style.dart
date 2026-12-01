@@ -12,17 +12,12 @@ class GestionFormStyle {
   static const TextStyle hint = TextStyle(fontSize: fontSize, color: AppColors.gray400);
 
   static OutlineInputBorder _border(Color color, [double width = 1]) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
-        borderSide: BorderSide(color: color, width: width),
-      );
+    borderRadius: BorderRadius.circular(6),
+    borderSide: BorderSide(color: color, width: width),
+  );
 
   /// Decoración compacta y uniforme para todos los campos
-  static InputDecoration decoration({
-    String? hint,
-    Widget? suffix,
-    String? suffixText,
-    bool enabled = true,
-  }) {
+  static InputDecoration decoration({String? hint, Widget? suffix, String? suffixText, bool enabled = true}) {
     return InputDecoration(
       isDense: true,
       filled: true,
@@ -45,8 +40,7 @@ class GestionFormStyle {
   }
 
   /// Validador de obligatorio estándar
-  static String? requerido(String? v) =>
-      (v == null || v.trim().isEmpty) ? 'Campo obligatorio' : null;
+  static String? requerido(String? v) => (v == null || v.trim().isEmpty) ? 'Campo obligatorio' : null;
 }
 
 /// Conversión de valores en formato español

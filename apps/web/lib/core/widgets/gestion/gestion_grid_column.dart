@@ -17,6 +17,7 @@ class GestionColumn<T> {
     this.onCellDoubleTap,
     this.headerIcon,
     this.headerIconOnly = false,
+    this.hiddenByDefault = false,
   });
 
   /// Ancho mínimo por defecto de una columna flexible
@@ -70,6 +71,10 @@ class GestionColumn<T> {
   /// Muestra solo el icono en la cabecera (columnas estrechas); el título
   /// completo aparece al pasar el ratón
   final bool headerIconOnly;
+
+  /// Columna opcional: empieza oculta y el usuario puede mostrarla
+  /// (menú "#" → Columnas…)
+  final bool hiddenByDefault;
 
   bool get sortable => sortValue != null;
 

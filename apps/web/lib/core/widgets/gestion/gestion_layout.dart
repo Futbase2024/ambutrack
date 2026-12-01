@@ -121,8 +121,7 @@ class _GestionLayoutState extends State<GestionLayout> {
           Expanded(
             child: LayoutBuilder(
               builder: (BuildContext context, BoxConstraints constraints) {
-                final double? panelWidth =
-                    widget.detailPanel == null ? null : _detailWidthFor(constraints.maxWidth);
+                final double? panelWidth = widget.detailPanel == null ? null : _detailWidthFor(constraints.maxWidth);
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[

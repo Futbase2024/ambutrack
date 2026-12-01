@@ -17,19 +17,19 @@ class GestionSearchField<T> extends FormField<T> {
     bool loading = false,
     super.key,
   }) : super(
-          initialValue: value,
-          validator: (T? v) => required && v == null ? 'Campo obligatorio' : null,
-          builder: (FormFieldState<T> state) => _SearchFieldBody<T>(
-            state: state,
-            value: value,
-            options: options,
-            hint: hint,
-            required: required,
-            enabled: enabled,
-            loading: loading,
-            onChanged: onChanged,
-          ),
-        );
+         initialValue: value,
+         validator: (T? v) => required && v == null ? 'Campo obligatorio' : null,
+         builder: (FormFieldState<T> state) => _SearchFieldBody<T>(
+           state: state,
+           value: value,
+           options: options,
+           hint: hint,
+           required: required,
+           enabled: enabled,
+           loading: loading,
+           onChanged: onChanged,
+         ),
+       );
 }
 
 class _SearchFieldBody<T> extends StatefulWidget {
@@ -147,12 +147,7 @@ class _SearchFieldBodyState<T> extends State<_SearchFieldBody<T>> {
                     )
                   : const Icon(Icons.unfold_more, size: 17, color: AppColors.gray500),
             ).copyWith(errorText: widget.state.errorText),
-            child: Text(
-              sel?.label ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GestionFormStyle.text,
-            ),
+            child: Text(sel?.label ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: GestionFormStyle.text),
           ),
         ),
       ),

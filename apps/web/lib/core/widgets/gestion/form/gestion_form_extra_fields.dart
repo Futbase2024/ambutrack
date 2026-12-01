@@ -4,13 +4,7 @@ import 'package:flutter/material.dart';
 
 /// Interruptor Sí/No con texto descriptivo, alto de campo estándar
 class GestionSwitchField extends StatelessWidget {
-  const GestionSwitchField({
-    required this.value,
-    required this.onChanged,
-    this.text,
-    this.enabled = true,
-    super.key,
-  });
+  const GestionSwitchField({required this.value, required this.onChanged, this.text, this.enabled = true, super.key});
 
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -39,10 +33,7 @@ class GestionSwitchField extends StatelessWidget {
           Flexible(
             child: Text(
               text ?? (value ? 'Sí' : 'No'),
-              style: TextStyle(
-                fontSize: 13,
-                color: enabled ? AppColors.gray800 : AppColors.gray400,
-              ),
+              style: TextStyle(fontSize: 13, color: enabled ? AppColors.gray800 : AppColors.gray400),
             ),
           ),
         ],
@@ -86,7 +77,9 @@ class GestionCheckField extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Flexible(child: Text(text, style: const TextStyle(fontSize: 13, color: AppColors.gray800))),
+            Flexible(
+              child: Text(text, style: const TextStyle(fontSize: 13, color: AppColors.gray800)),
+            ),
           ],
         ),
       ),
@@ -102,14 +95,11 @@ class GestionTimeField extends FormField<TimeOfDay> {
     bool required = false,
     super.key,
   }) : super(
-          initialValue: value,
-          validator: (TimeOfDay? v) => required && v == null ? 'Campo obligatorio' : null,
-          builder: (FormFieldState<TimeOfDay> state) => _TimeBody(
-            state: state,
-            required: required,
-            onChanged: onChanged,
-          ),
-        );
+         initialValue: value,
+         validator: (TimeOfDay? v) => required && v == null ? 'Campo obligatorio' : null,
+         builder: (FormFieldState<TimeOfDay> state) =>
+             _TimeBody(state: state, required: required, onChanged: onChanged),
+       );
 }
 
 class _TimeBody extends StatelessWidget {
@@ -119,17 +109,14 @@ class _TimeBody extends StatelessWidget {
   final bool required;
   final ValueChanged<TimeOfDay?> onChanged;
 
-  static String _fmt(TimeOfDay t) =>
-      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+  static String _fmt(TimeOfDay t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
   Future<void> _pick(BuildContext context) async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
       initialTime: state.value ?? TimeOfDay.now(),
-      builder: (BuildContext ctx, Widget? child) => MediaQuery(
-        data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
-      ),
+      builder: (BuildContext ctx, Widget? child) =>
+          MediaQuery(data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true), child: child!),
     );
     if (picked != null) {
       state.didChange(picked);

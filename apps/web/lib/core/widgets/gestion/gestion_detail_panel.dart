@@ -51,11 +51,7 @@ class GestionDetailPanel extends StatelessWidget {
               tabs: tabs.map((GestionDetailTab t) => Tab(text: t.label)).toList(),
             ),
           ),
-          Expanded(
-            child: TabBarView(
-              children: tabs.map((GestionDetailTab t) => t.child).toList(),
-            ),
-          ),
+          Expanded(child: TabBarView(children: tabs.map((GestionDetailTab t) => t.child).toList())),
           if (actions.isNotEmpty)
             Container(
               padding: const EdgeInsets.all(10),
@@ -96,11 +92,7 @@ class _PanelHeader extends StatelessWidget {
             title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppColors.gray900,
-            ),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.gray900),
           ),
           if (badges.isNotEmpty) ...<Widget>[
             const SizedBox(height: 6),
@@ -120,10 +112,7 @@ class GestionDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
-      children: children,
-    );
+    return ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 14), children: children);
   }
 }
 
@@ -158,13 +147,7 @@ class GestionDetailSection extends StatelessWidget {
 
 /// Fila "Etiqueta   Valor" de la ficha
 class GestionDetailField extends StatelessWidget {
-  const GestionDetailField({
-    required this.label,
-    this.value,
-    this.child,
-    this.labelWidth = 110,
-    super.key,
-  });
+  const GestionDetailField({required this.label, this.value, this.child, this.labelWidth = 110, super.key});
 
   final String label;
   final String? value;
@@ -185,13 +168,11 @@ class GestionDetailField extends StatelessWidget {
         children: <Widget>[
           SizedBox(
             width: labelWidth,
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 12.5, color: AppColors.gray500),
-            ),
+            child: Text(label, style: const TextStyle(fontSize: 12.5, color: AppColors.gray500)),
           ),
           Expanded(
-            child: child ??
+            child:
+                child ??
                 Text(
                   text,
                   style: TextStyle(
@@ -209,10 +190,7 @@ class GestionDetailField extends StatelessWidget {
 
 /// Mensaje cuando no hay ningún registro seleccionado
 class GestionDetailEmpty extends StatelessWidget {
-  const GestionDetailEmpty({
-    this.message = 'Selecciona un registro para ver su ficha',
-    super.key,
-  });
+  const GestionDetailEmpty({this.message = 'Selecciona un registro para ver su ficha', super.key});
 
   final String message;
 

@@ -716,6 +716,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
     required String idUsuario,
     UbicacionEntity? ubicacion,
     String? observaciones,
+    DateTime? fechaCambio,
   }) async {
     try {
       debugPrint(
@@ -731,6 +732,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
         id: idTraslado,
         nuevoEstado: nuevoEstado.value,
         ubicacion: ubicacion?.toJson(),
+        fechaCambio: fechaCambio,
       );
 
       // Registrar en historial de estados
@@ -738,7 +740,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
         'id_traslado': idTraslado,
         'estado_anterior': estadoAnterior,
         'estado_nuevo': nuevoEstado.value,
-        'fecha_cambio': DateTime.now().toIso8601String(),
+        'fecha_cambio': (fechaCambio ?? DateTime.now()).toIso8601String(),
         'id_usuario': idUsuario,
         if (ubicacion != null) 'ubicacion': ubicacion.toJson(),
         if (observaciones != null) 'observaciones': observaciones,
@@ -794,6 +796,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
     required String id,
     required String nuevoEstado,
     Map<String, dynamic>? ubicacion,
+    DateTime? fechaCambio,
   }) async {
     try {
       debugPrint(
@@ -802,7 +805,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
 
       // Construir JSON de actualización según el estado
       final updateData = <String, dynamic>{'estado': nuevoEstado};
-      final now = DateTime.now().toIso8601String();
+      final now = (fechaCambio ?? DateTime.now()).toIso8601String();
 
       // Estados anormales (terminaciones no exitosas)
       const estadosAnormales = ['cancelado', 'suspendido', 'no_realizado'];

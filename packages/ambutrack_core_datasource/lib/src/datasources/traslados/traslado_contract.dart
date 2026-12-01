@@ -95,12 +95,16 @@ abstract class TrasladoDataSource {
   });
 
   /// Cambia el estado de un traslado y registra el cambio en el historial
+  ///
+  /// [fechaCambio] permite registrar la hora real del cambio cuando se envía
+  /// más tarde (cola sin conexión). Si es null se usa la hora actual.
   Future<TrasladoEntity> cambiarEstado({
     required String idTraslado,
     required EstadoTraslado nuevoEstado,
     required String idUsuario,
     UbicacionEntity? ubicacion,
     String? observaciones,
+    DateTime? fechaCambio,
   });
 
   /// Obtiene el historial de cambios de estado de un traslado
@@ -112,6 +116,7 @@ abstract class TrasladoDataSource {
     required String id,
     required String nuevoEstado,
     Map<String, dynamic>? ubicacion,
+    DateTime? fechaCambio,
   });
 
   /// Asigna recursos (conductor, vehículo, técnico) a un traslado

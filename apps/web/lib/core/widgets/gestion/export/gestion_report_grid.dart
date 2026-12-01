@@ -14,8 +14,7 @@ GestionReportTable gestionReportTableFromGrid<T>({
   String? sheetName,
   String emptyMessage = 'Sin registros',
 }) {
-  final List<GestionColumn<T>> exportables =
-      columns.where((GestionColumn<T> c) => c.exportValue != null).toList();
+  final List<GestionColumn<T>> exportables = columns.where((GestionColumn<T> c) => c.exportValue != null).toList();
   return GestionReportTable(
     title: title,
     sheetName: sheetName,
@@ -27,10 +26,7 @@ GestionReportTable gestionReportTableFromGrid<T>({
     ],
     rows: <List<Object?>>[
       for (int i = 0; i < rows.length; i++)
-        <Object?>[
-          if (rowNumbers) i + 1,
-          for (final GestionColumn<T> c in exportables) c.exportValue!(rows[i]),
-        ],
+        <Object?>[if (rowNumbers) i + 1, for (final GestionColumn<T> c in exportables) c.exportValue!(rows[i])],
     ],
   );
 }

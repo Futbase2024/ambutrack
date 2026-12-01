@@ -1,36 +1,51 @@
 import 'dart:async';
 
+import 'package:ambutrack_web/core/preferencias_rejilla/preferencias_rejilla_store.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_column_filter_menu.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_column_filters.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_grid_column.dart';
+import 'package:ambutrack_web/core/widgets/gestion/gestion_grid_columns_dialog.dart';
+import 'package:ambutrack_web/core/widgets/gestion/gestion_grid_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 export 'gestion_column_filters.dart';
 export 'gestion_grid_column.dart';
+export 'gestion_grid_layout.dart';
 
+part 'gestion_grid_body.dart';
 part 'gestion_grid_cells.dart';
+part 'gestion_grid_checks.dart';
 part 'gestion_grid_filter_row.dart';
+part 'gestion_grid_header.dart';
+part 'gestion_grid_header_label.dart';
+part 'gestion_grid_layout_controller.dart';
+part 'gestion_grid_menu.dart';
 part 'gestion_grid_parts.dart';
 
 const double _kRowHeight = 32;
+const double _kCompactRowHeight = 26;
 const double _kHeaderHeight = 34;
 const double _kNumberWidth = 44;
 const double _kCheckWidth = 36;
 
+/// Grosor de las barras de desplazamiento (fáciles de coger con el ratón)
+const double _kScrollbarThickness = 10;
+
 /// Rejilla densa estilo programa de gestión.
 ///
-/// - Filas de 32px con líneas de rejilla y filas alternas
-/// - Selección de fila (clic), activación (doble clic / Intro)
-/// - Navegación con flechas ↑ ↓
-/// - Cabeceras ordenables
-/// - Filtro estilo Excel por columna ([filters] + [onFiltersChanged]): embudo
-///   de valores en la cabecera y fila de buscadores bajo ella (se muestra u
-///   oculta con el botón de la cabecera "#" o Ctrl+Shift+F; se recuerda por pantalla)
+/// - Filas de 32px (26px en modo compacto) con líneas de rejilla y filas alternas
+/// - Selección de fila (clic), activación (doble clic / Intro), flechas ↑ ↓
+/// - Cabeceras ordenables y filtro estilo Excel por columna
+/// - Fila de buscadores bajo la cabecera (Ctrl+Shift+F)
 /// - Marcado de varias filas con casillas ([checkedIds] + [onCheckedChanged])
 /// - Modo edición: las columnas con `editCell` se editan en la propia celda
+/// - **Columnas a medida de cada usuario** (se guardan en Supabase por usuario):
+///   arrastrar cabeceras para reordenar, arrastrar el borde para cambiar el
+///   ancho (doble clic: ajustar al contenido), ocultar, fijar a la izquierda,
+///   filas compactas y vistas guardadas (botón "#" o clic derecho en cabecera)
 class GestionGrid<T> extends StatefulWidget {
   const GestionGrid({
     required this.columns,
@@ -49,6 +64,13 @@ class GestionGrid<T> extends StatefulWidget {
     this.checkedIds,
     this.onCheckedChanged,
     this.editing = false,
+    this.layoutKey,
+    this.customizable = true,
+    this.rowAccent,
+    this.rowActions,
+    this.rowDragData,
+    this.rowDragLabel,
+    this.onRowKey,
     super.key,
   });
 
@@ -82,37 +104,35 @@ class GestionGrid<T> extends StatefulWidget {
   /// Modo edición: las columnas con `editCell` muestran su editor
   final bool editing;
 
+  /// Identificador con el que se guardan las preferencias de columnas del
+  /// usuario. Por defecto se deriva de los títulos de las columnas.
+  final String? layoutKey;
+
+  /// Permite al usuario reordenar, redimensionar, ocultar y fijar columnas
+  final bool customizable;
+
+  /// Color del borde izquierdo de una fila (p. ej. urgencia). null = sin borde.
+  final Color? Function(T item)? rowAccent;
+
+  /// Botones que aparecen al pasar el ratón por una fila, pegados al borde
+  /// derecho visible de la rejilla
+  final Widget Function(T item)? rowActions;
+
+  /// Si no es null, las filas se pueden arrastrar (el dato lo recibe un
+  /// `DragTarget`). Devuelve null para que una fila no sea arrastrable.
+  final Object? Function(T item)? rowDragData;
+
+  /// Texto que acompaña al cursor mientras se arrastra una fila
+  final String Function(T item)? rowDragLabel;
+
+  /// Teclas propias de la pantalla sobre la fila seleccionada (p. ej. `A`
+  /// asignar). Solo llegan con el foco en la rejilla, nunca mientras se
+  /// escribe en un filtro. Devuelve true si la tecla se ha usado.
+  final bool Function(LogicalKeyboardKey key, T row)? onRowKey;
+
   bool get showChecks => checkedIds != null;
 
-  /// Marca o desmarca una fila
-  void toggleChecked(String id) {
-    final Set<String> next = Set<String>.of(checkedIds ?? const <String>{});
-    if (!next.remove(id)) {
-      next.add(id);
-    }
-    onCheckedChanged?.call(next);
-  }
-
-  /// Marca o desmarca todas las filas visibles
-  void toggleAllChecked() {
-    final Set<String> visibles = <String>{for (final T r in rows) rowId(r)};
-    final Set<String> next = Set<String>.of(checkedIds ?? const <String>{});
-    if (visibles.every(next.contains)) {
-      next.removeAll(visibles);
-    } else {
-      next.addAll(visibles);
-    }
-    onCheckedChanged?.call(next);
-  }
-
-  /// Estado de la casilla de cabecera (null = parcial)
-  bool? get allCheckedState {
-    final int marcadas = rows.where((T r) => checkedIds?.contains(rowId(r)) ?? false).length;
-    if (marcadas == 0) {
-      return false;
-    }
-    return marcadas == rows.length ? true : null;
-  }
+  String get effectiveLayoutKey => layoutKey ?? 'grid:${columns.map((GestionColumn<T> c) => c.label).join('|')}';
 
   @override
   State<GestionGrid<T>> createState() => _GestionGridState<T>();
@@ -123,6 +143,8 @@ class _GestionGridState<T> extends State<GestionGrid<T>> {
   final ScrollController _scroll = ScrollController();
   final ScrollController _hScroll = ScrollController();
 
+  late final _LayoutController<T> _layout = _LayoutController<T>(() => widget);
+
   /// Fila de buscadores por columna visible
   bool _filterRow = true;
 
@@ -131,10 +153,20 @@ class _GestionGridState<T> extends State<GestionGrid<T>> {
   /// Preferencia por pantalla (identificada por sus columnas)
   String get _prefsKey => 'gestion_fila_filtros:${widget.columns.map((GestionColumn<T> c) => c.label).join('|')}';
 
+  double get _rowHeight => _layout.layout.compact ? _kCompactRowHeight : _kRowHeight;
+
   @override
   void initState() {
     super.initState();
     _loadFilterRowPref();
+    _layout.addListener(_onLayoutChanged);
+    unawaited(_layout.load());
+  }
+
+  void _onLayoutChanged() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   Future<void> _loadFilterRowPref() async {
@@ -166,6 +198,9 @@ class _GestionGridState<T> extends State<GestionGrid<T>> {
 
   @override
   void dispose() {
+    _layout
+      ..removeListener(_onLayoutChanged)
+      ..dispose();
     _focusNode.dispose();
     _scroll.dispose();
     _hScroll.dispose();
@@ -180,16 +215,27 @@ class _GestionGridState<T> extends State<GestionGrid<T>> {
       return KeyEventResult.ignored;
     }
     final int current = _selectedIndex;
-    if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+    final LogicalKeyboardKey key = event.logicalKey;
+    if (key == LogicalKeyboardKey.arrowDown) {
       _moveTo((current + 1).clamp(0, widget.rows.length - 1));
       return KeyEventResult.handled;
     }
-    if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+    if (key == LogicalKeyboardKey.arrowUp) {
       _moveTo((current - 1).clamp(0, widget.rows.length - 1));
       return KeyEventResult.handled;
     }
-    if (event.logicalKey == LogicalKeyboardKey.enter && current >= 0) {
+    if (key == LogicalKeyboardKey.enter && current >= 0) {
       widget.onActivate?.call(widget.rows[current]);
+      return KeyEventResult.handled;
+    }
+    // Teclas de la pantalla (solo con el foco en la rejilla, no en un filtro)
+    final bool Function(LogicalKeyboardKey, T)? rowKey = widget.onRowKey;
+    if (rowKey != null && current >= 0 && node.hasPrimaryFocus && rowKey(key, widget.rows[current])) {
+      return KeyEventResult.handled;
+    }
+    // Espacio: marca/desmarca la fila seleccionada
+    if (key == LogicalKeyboardKey.space && current >= 0 && widget.showChecks) {
+      widget.toggleChecked(widget.rowId(widget.rows[current]));
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -197,23 +243,19 @@ class _GestionGridState<T> extends State<GestionGrid<T>> {
 
   void _moveTo(int index) {
     widget.onSelect(widget.rows[index]);
-    if (!_scroll.hasClients) {
+    // Una sola posición: durante una recreación puede haber dos un instante
+    if (_scroll.positions.length != 1) {
       return;
     }
-    final double top = index * _kRowHeight;
+    final double h = _rowHeight;
+    final double top = index * h;
     final double viewport = _scroll.position.viewportDimension;
     if (top < _scroll.offset) {
       _scroll.jumpTo(top);
-    } else if (top + _kRowHeight > _scroll.offset + viewport) {
-      _scroll.jumpTo(top + _kRowHeight - viewport);
+    } else if (top + h > _scroll.offset + viewport) {
+      _scroll.jumpTo(top + h - viewport);
     }
   }
-
-  /// Ancho mínimo de la rejilla: nº de fila + mínimo de cada columna
-  double get _minGridWidth => widget.columns.fold<double>(
-    _kNumberWidth + (widget.showChecks ? _kCheckWidth : 0),
-    (double sum, GestionColumn<T> c) => sum + c.requiredWidth,
-  );
 
   static bool _isVertical(ScrollNotification n) => n.metrics.axis == Axis.vertical;
 
@@ -232,104 +274,65 @@ class _GestionGridState<T> extends State<GestionGrid<T>> {
         // Las barras se dibujan aquí (siempre visibles); se desactivan las automáticas
         child: ScrollConfiguration(
           behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) {
-              final double minWidth = _minGridWidth;
-              final bool fits = constraints.maxWidth >= minWidth;
-              Widget grid = _GridBody<T>(
-                grid: widget,
-                scroll: _scroll,
-                focusNode: _focusNode,
-                filterRow: _canFilterRow && _filterRow,
-                onToggleFilterRow: _canFilterRow ? _toggleFilterRow : null,
-                onToFirstRow: _toFirstRow,
-              );
-              if (!fits) {
-                // No caben las columnas: desplazamiento horizontal en lugar de aplastarlas
-                grid = Scrollbar(
-                  controller: _hScroll,
-                  thumbVisibility: true,
-                  trackVisibility: true,
-                  notificationPredicate: _isHorizontal,
-                  child: SingleChildScrollView(
-                    controller: _hScroll,
-                    scrollDirection: Axis.horizontal,
-                    child: SizedBox(width: minWidth, height: constraints.maxHeight, child: grid),
-                  ),
-                );
-              }
-              if (widget.rows.isEmpty) {
-                return grid;
-              }
-              // Barra vertical en el borde visible, aunque la rejilla se desplace en horizontal
-              return Scrollbar(
-                controller: _scroll,
-                thumbVisibility: true,
-                notificationPredicate: _isVertical,
-                child: grid,
-              );
-            },
-          ),
+          child: LayoutBuilder(builder: _gridFor),
         ),
       ),
     );
   }
-}
 
-/// Cabecera + filas de la rejilla
-class _GridBody<T> extends StatelessWidget {
-  const _GridBody({
-    required this.grid,
-    required this.scroll,
-    required this.focusNode,
-    required this.filterRow,
-    required this.onToggleFilterRow,
-    required this.onToFirstRow,
-  });
-
-  final GestionGrid<T> grid;
-  final ScrollController scroll;
-  final FocusNode focusNode;
-  final bool filterRow;
-  final VoidCallback? onToggleFilterRow;
-  final VoidCallback onToFirstRow;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        _GridHeader<T>(grid: grid, filterRowVisible: filterRow, onToggleFilterRow: onToggleFilterRow),
-        if (filterRow) _GridFilterRow<T>(grid: grid, onToFirstRow: onToFirstRow),
-        Expanded(
-          child: grid.rows.isEmpty
-              ? _GridEmpty(message: grid.emptyMessage)
-              : ListView.builder(
-                  controller: scroll,
-                  itemExtent: _kRowHeight,
-                  itemCount: grid.rows.length,
-                  itemBuilder: (BuildContext context, int i) {
-                    final T item = grid.rows[i];
-                    final String id = grid.rowId(item);
-                    return _GridRow<T>(
-                      item: item,
-                      number: grid.firstRowNumber + i,
-                      columns: grid.columns,
-                      striped: i.isOdd,
-                      selected: id == grid.selectedId,
-                      editing: grid.editing,
-                      checked: grid.checkedIds?.contains(id),
-                      onCheck: () => grid.toggleChecked(id),
-                      onTap: () {
-                        focusNode.requestFocus();
-                        grid.onSelect(item);
-                      },
-                      onDoubleTap: grid.onActivate == null ? null : () => grid.onActivate!(item),
-                    );
-                  },
-                ),
+  Widget _gridFor(BuildContext context, BoxConstraints constraints) {
+    final List<_Col<T>> probe = _layout.resolve(fits: true);
+    final double minWidth = _layout.minWidth(probe);
+    final bool fits = constraints.maxWidth >= minWidth;
+    final List<_Col<T>> cols = fits ? probe : _layout.resolve(fits: false);
+    final _GridView<T> view = _GridView<T>(
+      grid: widget,
+      cols: cols,
+      rowHeight: _rowHeight,
+      controller: _layout,
+      // Columnas fijadas: se pintan desplazadas lo mismo que la rejilla
+      hScroll: fits ? null : _hScroll,
+      viewportWidth: constraints.maxWidth,
+      gridWidth: fits ? constraints.maxWidth : minWidth,
+    );
+    Widget grid = _GridBody<T>(
+      view: view,
+      scroll: _scroll,
+      focusNode: _focusNode,
+      filterRow: _canFilterRow && _filterRow,
+      onToggleFilterRow: _canFilterRow ? _toggleFilterRow : null,
+      onToFirstRow: _toFirstRow,
+    );
+    if (!fits) {
+      // No caben las columnas: desplazamiento horizontal en lugar de aplastarlas
+      grid = Scrollbar(
+        controller: _hScroll,
+        thumbVisibility: true,
+        trackVisibility: true,
+        thickness: _kScrollbarThickness,
+        radius: const Radius.circular(5),
+        notificationPredicate: _isHorizontal,
+        child: SingleChildScrollView(
+          controller: _hScroll,
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(width: minWidth, height: constraints.maxHeight, child: grid),
         ),
-      ],
+      );
+    }
+    // Barra vertical en el borde visible, aunque la rejilla se desplace en horizontal.
+    // Siempre envuelve a la rejilla (con o sin filas): si la estructura cambiara al
+    // llegar los datos, la zona desplazable horizontal se recrearía y durante un
+    // frame su controlador tendría dos posiciones.
+    // Sin filas no hay lista enganchada al controlador: la barra no puede forzarse
+    final bool hayFilas = widget.rows.isNotEmpty;
+    return Scrollbar(
+      controller: _scroll,
+      thumbVisibility: hayFilas,
+      trackVisibility: hayFilas,
+      thickness: _kScrollbarThickness,
+      radius: const Radius.circular(5),
+      notificationPredicate: _isVertical,
+      child: grid,
     );
   }
 }

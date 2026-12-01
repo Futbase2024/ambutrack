@@ -60,6 +60,11 @@ export 'src/datasources/cuentas_usuario/cuentas_usuario_factory.dart' show Cuent
 export 'src/datasources/dispositivos_push/dispositivos_push_contract.dart';
 export 'src/datasources/dispositivos_push/dispositivos_push_factory.dart' show DispositivosPushDataSourceFactory;
 
+// Preferencias de rejillas (orden/ancho/visibilidad de columnas por usuario)
+export 'src/datasources/preferencias_rejilla/entities/preferencia_rejilla_entity.dart';
+export 'src/datasources/preferencias_rejilla/preferencias_rejilla_contract.dart';
+export 'src/datasources/preferencias_rejilla/preferencias_rejilla_factory.dart' show PreferenciasRejillaDataSourceFactory;
+
 // TPersonal (tabla legacy de personal)
 export 'src/datasources/tpersonal/entities/tpersonal_entity.dart';
 export 'src/datasources/tpersonal/tpersonal_contract.dart';

@@ -99,12 +99,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('el botón de la cabecera oculta la fila y lo recuerda', (WidgetTester tester) async {
+  testWidgets('el menú de la cabecera "#" oculta la fila y lo recuerda', (WidgetTester tester) async {
     await tester.pumpWidget(const _Host());
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsNWidgets(2));
 
-    await tester.tap(find.byIcon(Icons.filter_list));
+    // "#" abre el menú de la rejilla; "Fila de filtros" la oculta
+    await tester.tap(find.byIcon(Icons.tune));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fila de filtros (Ctrl+Shift+F)'));
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsNothing);
 

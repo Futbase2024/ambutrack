@@ -4,51 +4,60 @@ const double _kFilterRowHeight = 32;
 
 /// Fila de filtros bajo la cabecera: un buscador (o desplegable) por columna
 class _GridFilterRow<T> extends StatelessWidget {
-  const _GridFilterRow({required this.grid, required this.onToFirstRow});
+  const _GridFilterRow({required this.view, required this.onToFirstRow});
 
-  final GestionGrid<T> grid;
+  final _GridView<T> view;
 
   /// ↓ desde un filtro: ir a la primera fila de la rejilla
   final VoidCallback onToFirstRow;
 
+  GestionGrid<T> get grid => view.grid;
+
   void _set(GestionColumnFilters f) => grid.onFiltersChanged?.call(f);
+
+  Widget _control(_Col<T> col) {
+    final GestionColumn<T> c = col.column;
+    final int i = col.index;
+    if (!c.filterable) {
+      return const SizedBox.shrink();
+    }
+    if (c.filterKind == GestionFilterKind.lista) {
+      return _FilterListCell<T>(grid: grid, index: i);
+    }
+    return _FilterTextCell(
+      label: c.label,
+      value: grid.filters.textOf(i),
+      onChanged: (String t) => _set(grid.filters.withText(i, t)),
+      onDown: onToFirstRow,
+    );
+  }
+
+  List<Widget> _cells({required bool pinned}) => <Widget>[
+    for (final _Col<T> c in view.cols)
+      if (c.pinned == pinned) _GridCell(flex: c.column.flex, width: c.width, child: _control(c)),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final List<GestionColumn<T>> columns = grid.columns;
     return Container(
       height: _kFilterRowHeight,
       decoration: const BoxDecoration(
         color: AppColors.gray50,
         border: Border(bottom: BorderSide(color: AppColors.gray300)),
       ),
-      child: Row(
-        children: <Widget>[
+      child: _PinnedRow<T>(
+        view: view,
+        background: AppColors.gray50,
+        leading: <Widget>[
           _GridCell(
             width: _kNumberWidth,
             alignment: Alignment.center,
-            child: _FilterLead(
-              active: !grid.filters.isEmpty,
-              onClear: () => _set(const GestionColumnFilters()),
-            ),
+            child: _FilterLead(active: !grid.filters.isEmpty, onClear: () => _set(const GestionColumnFilters())),
           ),
           if (grid.showChecks) const _GridCell(width: _kCheckWidth, child: SizedBox.shrink()),
-          for (int i = 0; i < columns.length; i++)
-            _GridCell(
-              flex: columns[i].flex,
-              width: columns[i].width,
-              child: !columns[i].filterable
-                  ? const SizedBox.shrink()
-                  : columns[i].filterKind == GestionFilterKind.lista
-                      ? _FilterListCell<T>(grid: grid, index: i)
-                      : _FilterTextCell(
-                          label: columns[i].label,
-                          value: grid.filters.textOf(i),
-                          onChanged: (String t) => _set(grid.filters.withText(i, t)),
-                          onDown: onToFirstRow,
-                        ),
-            ),
+          ..._cells(pinned: true),
         ],
+        rest: _cells(pinned: false),
       ),
     );
   }
@@ -82,12 +91,7 @@ class _FilterLead extends StatelessWidget {
 
 /// Buscador de una columna (filtra al dejar de escribir 250 ms)
 class _FilterTextCell extends StatefulWidget {
-  const _FilterTextCell({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-    required this.onDown,
-  });
+  const _FilterTextCell({required this.label, required this.value, required this.onChanged, required this.onDown});
 
   final String label;
   final String value;
@@ -182,9 +186,8 @@ class _FilterListCell<T> extends StatelessWidget {
     return PopupMenuButton<String>(
       tooltip: 'Filtrar ${grid.columns[index].label}',
       position: PopupMenuPosition.under,
-      onSelected: (String v) => grid.onFiltersChanged?.call(
-        grid.filters.withColumn(index, v == _todos ? null : <String>{v}),
-      ),
+      onSelected: (String v) =>
+          grid.onFiltersChanged?.call(grid.filters.withColumn(index, v == _todos ? null : <String>{v})),
       itemBuilder: (BuildContext context) {
         final List<T> base = grid.filters.apply(grid.filterSource ?? grid.rows, grid.columns, except: index);
         return <PopupMenuEntry<String>>[
@@ -214,9 +217,9 @@ class _FilterListCell<T> extends StatelessWidget {
 /// Estilo compacto de los controles de la fila de filtros
 InputDecoration _filterDecoration({required bool active, Widget? suffix}) {
   OutlineInputBorder border(Color c) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(4),
-        borderSide: BorderSide(color: c, width: 0.8),
-      );
+    borderRadius: BorderRadius.circular(4),
+    borderSide: BorderSide(color: c, width: 0.8),
+  );
   return InputDecoration(
     isDense: true,
     filled: true,
@@ -228,42 +231,4 @@ InputDecoration _filterDecoration({required bool active, Widget? suffix}) {
     focusedBorder: border(AppColors.primary),
     border: border(AppColors.gray300),
   );
-}
-
-/// Cabecera "#" con el botón para mostrar/ocultar la fila de filtros
-class _NumberHeader extends StatelessWidget {
-  const _NumberHeader({required this.visible, required this.hasText, this.onToggle});
-
-  final bool visible;
-
-  /// Hay textos de filtro activos (aunque la fila esté oculta)
-  final bool hasText;
-
-  /// null = la rejilla no admite fila de filtros
-  final VoidCallback? onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    if (onToggle == null) {
-      return const Text('#', style: _headerStyle);
-    }
-    final Color color = visible || hasText ? AppColors.primary : AppColors.gray500;
-    return Tooltip(
-      message: '${visible ? 'Ocultar' : 'Mostrar'} fila de filtros (Ctrl+Shift+F)',
-      child: InkWell(
-        onTap: onToggle,
-        borderRadius: BorderRadius.circular(4),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const Flexible(child: Text('#', style: _headerStyle, overflow: TextOverflow.clip)),
-              Icon(visible ? Icons.filter_list : Icons.filter_list_off, size: 14, color: color),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

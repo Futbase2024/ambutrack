@@ -1,7 +1,12 @@
+import 'package:ambutrack_web/core/preferencias_rejilla/preferencias_rejilla_store.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Preferencias del shell (menú lateral) persistidas en el navegador
+/// Preferencias del shell (menú lateral).
+///
+/// - Plegado y grupos abiertos: solo en este navegador.
+/// - Favoritos: por usuario en Supabase (`user_grid_preferences`), con copia
+///   local para pintarlos al instante mientras llega la versión remota.
 class ShellPreferences extends ChangeNotifier {
   ShellPreferences._();
 
@@ -10,6 +15,10 @@ class ShellPreferences extends ChangeNotifier {
   static const String _kCollapsed = 'shell.collapsed';
   static const String _kFavoritos = 'shell.favoritos';
   static const String _kExpanded = 'shell.expanded';
+
+  /// Clave en `user_grid_preferences` para los favoritos del menú
+  static const String _kRemoto = 'shell.menu';
+  static const String _kRutas = 'favoritos';
 
   bool _loaded = false;
   bool _collapsed = false;
@@ -37,6 +46,37 @@ class ShellPreferences extends ChangeNotifier {
     } catch (e) {
       debugPrint('⚠️ ShellPreferences: no se pudieron cargar: $e');
     }
+    await _cargarFavoritosRemotos();
+  }
+
+  /// Los favoritos de Supabase mandan sobre la copia local. Si aún no hay
+  /// nada remoto se sube lo local (migración de cuando solo se guardaban
+  /// en el navegador).
+  Future<void> _cargarFavoritosRemotos() async {
+    final Map<String, dynamic>? config = await PreferenciasRejillaStore.instance.load(_kRemoto);
+    final Object? rutas = config?[_kRutas];
+    if (rutas is List) {
+      _favoritos = rutas.whereType<String>().toList();
+      notifyListeners();
+      await _save((SharedPreferences p) => p.setStringList(_kFavoritos, _favoritos));
+    } else if (_favoritos.isNotEmpty) {
+      _guardarFavoritosRemotos();
+    }
+  }
+
+  void _guardarFavoritosRemotos() {
+    PreferenciasRejillaStore.instance.save(
+      _kRemoto,
+      <String, dynamic>{_kRutas: List<String>.of(_favoritos)},
+    );
+  }
+
+  /// Al cerrar sesión: el siguiente usuario debe cargar sus propios favoritos
+  Future<void> reset() async {
+    _loaded = false;
+    _favoritos = <String>[];
+    notifyListeners();
+    await _save((SharedPreferences p) => p.remove(_kFavoritos));
   }
 
   Future<void> toggleCollapsed() async {
@@ -52,6 +92,7 @@ class ShellPreferences extends ChangeNotifier {
       _favoritos.add(route);
     }
     notifyListeners();
+    _guardarFavoritosRemotos();
     await _save((SharedPreferences p) => p.setStringList(_kFavoritos, _favoritos));
   }
 

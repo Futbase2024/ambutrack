@@ -209,7 +209,8 @@ class _PdfParts {
             border: pw.Border(bottom: pw.BorderSide(color: gray200, width: 0.5)),
           ),
           children: <pw.Widget>[
-            for (int c = i; c < i + columns; c++) if (c < s.fields.length) fieldCell(s.fields[c]) else pw.SizedBox(),
+            for (int c = i; c < i + columns; c++)
+              if (c < s.fields.length) fieldCell(s.fields[c]) else pw.SizedBox(),
           ],
         ),
       );
@@ -285,13 +286,14 @@ class _PdfParts {
   }
 
   static pw.Alignment _alignment(GestionReportAlign a) => switch (a) {
-        GestionReportAlign.left => pw.Alignment.centerLeft,
-        GestionReportAlign.center => pw.Alignment.center,
-        GestionReportAlign.right => pw.Alignment.centerRight,
-      };
+    GestionReportAlign.left => pw.Alignment.centerLeft,
+    GestionReportAlign.center => pw.Alignment.center,
+    GestionReportAlign.right => pw.Alignment.centerRight,
+  };
 
   /// Icono check_circle (mismo que la rejilla) como vector: no depende de la fuente
-  static final String _checkSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+  static final String _checkSvg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
       '<path fill="#${(AppColors.success.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}" '
       'd="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 '
       '1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>';

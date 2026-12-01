@@ -27,11 +27,7 @@ class GestionPagination {
 
 /// Barra de estado inferior: resumen a la izquierda y paginación a la derecha
 class GestionStatusBar extends StatelessWidget {
-  const GestionStatusBar({
-    required this.items,
-    this.pagination,
-    super.key,
-  });
+  const GestionStatusBar({required this.items, this.pagination, super.key});
 
   /// Textos de resumen ("3 registros", "Propios 1", ...)
   final List<String> items;
@@ -86,9 +82,7 @@ class _PaginationControls extends StatelessWidget {
             focusColor: Colors.transparent,
             icon: const Icon(Icons.expand_more, size: 14),
             style: const TextStyle(fontSize: 12, color: AppColors.gray900),
-            items: p.pageSizes
-                .map((int s) => DropdownMenuItem<int>(value: s, child: Text('$s')))
-                .toList(),
+            items: p.pageSizes.map((int s) => DropdownMenuItem<int>(value: s, child: Text('$s'))).toList(),
             onChanged: (int? v) {
               if (v != null) {
                 p.onPageSizeChanged(v);
@@ -99,11 +93,7 @@ class _PaginationControls extends StatelessWidget {
         const SizedBox(width: 16),
         Text('${p.firstItem}–${p.lastItem} de ${p.totalItems}', style: style),
         const SizedBox(width: 10),
-        _PageButton(
-          icon: Icons.first_page,
-          tooltip: 'Primera página',
-          onTap: back ? () => p.onPageChanged(0) : null,
-        ),
+        _PageButton(icon: Icons.first_page, tooltip: 'Primera página', onTap: back ? () => p.onPageChanged(0) : null),
         _PageButton(
           icon: Icons.chevron_left,
           tooltip: 'Anterior',
@@ -148,11 +138,7 @@ class _PageButton extends StatelessWidget {
         child: SizedBox(
           width: 26,
           height: 26,
-          child: Icon(
-            icon,
-            size: 16,
-            color: onTap == null ? AppColors.gray300 : AppColors.gray700,
-          ),
+          child: Icon(icon, size: 16, color: onTap == null ? AppColors.gray300 : AppColors.gray700),
         ),
       ),
     );

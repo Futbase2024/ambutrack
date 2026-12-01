@@ -3,23 +3,27 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/context_menu/custom_context_menu.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslado_gestion_helpers.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslados_cells.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-
-final DateFormat _hhmm = DateFormat('HH:mm');
 
 int _minutos(DateTime? d) => d == null ? 99999 : d.toLocal().hour * 60 + d.toLocal().minute;
 
-String _hora(DateTime? d) => d == null ? '' : _hhmm.format(d.toLocal());
+String _hora(DateTime? d) => horaPlanificacion(d);
 
 /// Columnas de la rejilla de "Planificar Servicios".
 ///
 /// Las columnas de texto son flexibles con un ancho mínimo: se reparten el
 /// ancho disponible y, si no caben, la rejilla se desplaza en horizontal.
 /// Cada celda abre el menú contextual del traslado con el botón derecho.
+///
+/// Columnas opcionales (ocultas de inicio, se activan en "#" → Columnas…):
+/// "Ruta" (localidad origen → destino en una sola columna) y los requisitos
+/// por separado (por defecto van juntos en "Necesidades").
 List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
   required PlanificarTrasladoValores valores,
+  required PlanificacionAnalisis analisis,
   required List<ContextMenuOption> Function(TrasladoEntity t) menu,
 }) {
   GestionColumn<TrasladoEntity> texto(
@@ -27,6 +31,7 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
     String Function(TrasladoEntity t) valor, {
     double minWidth = 90,
     bool bold = false,
+    bool hidden = false,
   }) {
     return GestionColumn<TrasladoEntity>(
       label: label,
@@ -34,9 +39,10 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
       // ninguna columna queda por debajo de su mínimo cuando la rejilla cabe
       flex: minWidth ~/ 10,
       minWidth: minWidth,
+      hiddenByDefault: hidden,
       sortValue: valor,
       filterValue: valor,
-      cell: (TrasladoEntity t) => _MenuCell(
+      cell: (TrasladoEntity t) => PlanificarMenuCell(
         options: menu(t),
         child: TrasladoCellText(GestionFormatters.texto(valor(t)), bold: bold),
       ),
@@ -49,9 +55,10 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
       width: 40,
       headerIcon: icon,
       headerIconOnly: true,
+      hiddenByDefault: true,
       alignment: Alignment.center,
       // Sin ordenación: en 40px solo cabe el icono de la cabecera
-      cell: (TrasladoEntity t) => _MenuCell(
+      cell: (TrasladoEntity t) => PlanificarMenuCell(
         options: menu(t),
         alignment: Alignment.center,
         child: (valor(t) ?? false)
@@ -68,7 +75,7 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
       alignment: Alignment.center,
       sortValue: (TrasladoEntity t) => _minutos(valor(t)),
       filterValue: (TrasladoEntity t) => _hora(valor(t)),
-      cell: (TrasladoEntity t) => _MenuCell(
+      cell: (TrasladoEntity t) => PlanificarMenuCell(
         options: menu(t),
         alignment: Alignment.center,
         child: TrasladoCellText(GestionFormatters.texto(_hora(valor(t)))),
@@ -85,25 +92,32 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
       sortValue: valores.tipo,
       filterValue: valores.tipo,
       filterKind: GestionFilterKind.lista,
-      cell: (TrasladoEntity t) => _MenuCell(
+      cell: (TrasladoEntity t) => PlanificarMenuCell(
         options: menu(t),
         alignment: Alignment.center,
-        child: _TipoTrasladoIcon(ida: valores.esIda(t), tipo: valores.tipo(t)),
+        child: PlanificarTipoCell(ida: valores.esIda(t), tipo: valores.tipo(t), pareja: analisis.pareja[t.id]),
       ),
     ),
     GestionColumn<TrasladoEntity>(
       label: 'Hora',
-      width: 64,
+      // Hora + reloj de urgencia + flecha de orden + embudo
+      width: 84,
       alignment: Alignment.center,
       sortValue: (TrasladoEntity t) => _minutos(t.horaProgramada),
       filterValue: (TrasladoEntity t) => _hora(t.horaProgramada),
-      cell: (TrasladoEntity t) => _MenuCell(
+      cell: (TrasladoEntity t) => PlanificarMenuCell(
         options: menu(t),
         alignment: Alignment.center,
-        child: _HoraProgramadaText(hora: _hora(t.horaProgramada)),
+        child: PlanificarHoraCell(hora: _hora(t.horaProgramada), urgencia: analisis.urgencia(t)),
       ),
     ),
     texto('Paciente', valores.paciente, minWidth: 140, bold: true),
+    texto(
+      'Ruta',
+      (TrasladoEntity t) => '${valores.localidadOrigen(t)} → ${valores.localidadDestino(t)}',
+      minWidth: 200,
+      hidden: true,
+    ),
     texto('Dom. Origen', valores.domicilioOrigen, minWidth: 120),
     texto('Loc. Origen', valores.localidadOrigen),
     texto('Origen', valores.origen),
@@ -117,12 +131,38 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
       sortValue: (TrasladoEntity t) => TrasladoGestion.todosLosEstados.indexOf(t.estado ?? ''),
       filterValue: (TrasladoEntity t) => TrasladoGestion.estadoLabel(t.estado),
       filterKind: GestionFilterKind.lista,
-      cell: (TrasladoEntity t) => _MenuCell(
+      cell: (TrasladoEntity t) => PlanificarMenuCell(
         options: menu(t),
         child: TrasladoEstadoDot(estado: t.estado),
       ),
     ),
-    texto('Conductor', valores.conductor, minWidth: 110, bold: true),
+    GestionColumn<TrasladoEntity>(
+      label: 'Conductor',
+      flex: 11,
+      minWidth: 120,
+      sortValue: valores.conductor,
+      filterValue: valores.conductor,
+      cell: (TrasladoEntity t) => PlanificarMenuCell(
+        options: menu(t),
+        child: PlanificarConductorCell(
+          nombre: valores.conductor(t),
+          avisos: analisis.conflictos[t.id] ?? const <String>[],
+        ),
+      ),
+    ),
+    GestionColumn<TrasladoEntity>(
+      label: 'Necesidades',
+      // Caben los 4 iconos (silla, camilla, ayuda, acompañante)
+      width: 100,
+      headerIcon: Icons.medical_information_outlined,
+      headerIconOnly: true,
+      sortValue: PlanificarNecesidadesCell.texto,
+      filterValue: PlanificarNecesidadesCell.texto,
+      cell: (TrasladoEntity t) => PlanificarMenuCell(
+        options: menu(t),
+        child: PlanificarNecesidadesCell(traslado: t),
+      ),
+    ),
     requisito('Silla de ruedas', Icons.accessible, (TrasladoEntity t) => t.requiereSillaRuedas),
     requisito('Camilla', Icons.airline_seat_flat, (TrasladoEntity t) => t.requiereCamilla),
     requisito('Ayuda', Icons.back_hand_outlined, (TrasladoEntity t) => t.requiereAyuda),
@@ -135,70 +175,4 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
     hito('H. Dst', (TrasladoEntity t) => t.fechaEnDestino),
     hito('H. Fin', (TrasladoEntity t) => t.fechaFinalizado),
   ];
-}
-
-/// Celda que ocupa todo su hueco y abre el menú contextual con clic derecho
-class _MenuCell extends StatelessWidget {
-  const _MenuCell({
-    required this.options,
-    required this.child,
-    this.alignment = Alignment.centerLeft,
-  });
-
-  final List<ContextMenuOption> options;
-  final Widget child;
-  final Alignment alignment;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomContextMenu(
-      menuOptions: options,
-      child: SizedBox.expand(child: Align(alignment: alignment, child: child)),
-    );
-  }
-}
-
-/// Flecha de ida (verde) o vuelta (roja)
-class _TipoTrasladoIcon extends StatelessWidget {
-  const _TipoTrasladoIcon({required this.ida, required this.tipo});
-
-  final bool ida;
-  final String tipo;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color color = ida ? AppColors.success : AppColors.error;
-    return Tooltip(
-      message: tipo.isEmpty ? 'Sin tipo' : tipo,
-      child: Container(
-        width: 26,
-        height: 20,
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: color.withValues(alpha: 0.4)),
-        ),
-        child: Icon(
-          ida ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded,
-          size: 15,
-          color: color,
-        ),
-      ),
-    );
-  }
-}
-
-/// Hora programada destacada
-class _HoraProgramadaText extends StatelessWidget {
-  const _HoraProgramadaText({required this.hora});
-
-  final String hora;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      hora,
-      style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
-    );
-  }
 }

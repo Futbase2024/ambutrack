@@ -15,6 +15,10 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart'
 import 'package:ambutrack_web/core/auth/services/role_service.dart' as _i750;
 import 'package:ambutrack_web/core/di/locator.dart' as _i963;
 import 'package:ambutrack_web/core/network/network_info.dart' as _i323;
+import 'package:ambutrack_web/core/preferencias_rejilla/preferencias_rejilla_repository.dart'
+    as _i637;
+import 'package:ambutrack_web/core/preferencias_rejilla/preferencias_rejilla_repository_impl.dart'
+    as _i690;
 import 'package:ambutrack_web/core/services/auth_service.dart' as _i496;
 import 'package:ambutrack_web/core/services/geocoding_service.dart' as _i1071;
 import 'package:ambutrack_web/core/services/pdf_ruta_service.dart' as _i30;
@@ -636,6 +640,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i940.CentroHospitalarioRepository>(
       () => _i719.CentroHospitalarioRepositoryImpl(),
+    );
+    gh.lazySingleton<_i637.PreferenciasRejillaRepository>(
+      () => _i690.PreferenciasRejillaRepositoryImpl(),
     );
     gh.lazySingleton<_i1002.CertificacionRepository>(
       () => _i82.CertificacionRepositoryImpl(),

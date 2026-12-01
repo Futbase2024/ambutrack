@@ -49,21 +49,18 @@ class GestionTextField extends StatelessWidget {
       validator: validator,
       onChanged: onChanged,
       autovalidateMode: AutovalidateMode.onUserInteraction,
-      decoration: GestionFormStyle.decoration(hint: hint, suffixText: suffixText, enabled: enabled)
-          .copyWith(counterText: ''),
+      decoration: GestionFormStyle.decoration(
+        hint: hint,
+        suffixText: suffixText,
+        enabled: enabled,
+      ).copyWith(counterText: ''),
     );
   }
 }
 
 /// Número entero (p.ej. kilometraje) alineado a la derecha con unidad opcional
 class GestionIntField extends StatelessWidget {
-  const GestionIntField({
-    required this.controller,
-    this.unit,
-    this.required = false,
-    this.enabled = true,
-    super.key,
-  });
+  const GestionIntField({required this.controller, this.unit, this.required = false, this.enabled = true, super.key});
 
   final TextEditingController controller;
   final String? unit;
@@ -87,12 +84,7 @@ class GestionIntField extends StatelessWidget {
 
 /// Importe en euros con formato español ("1.234,50 €")
 class GestionMoneyField extends StatelessWidget {
-  const GestionMoneyField({
-    required this.controller,
-    this.required = false,
-    this.enabled = true,
-    super.key,
-  });
+  const GestionMoneyField({required this.controller, this.required = false, this.enabled = true, super.key});
 
   final TextEditingController controller;
   final bool required;
@@ -128,18 +120,18 @@ class GestionDateField extends FormField<DateTime> {
     DateTime? lastDate,
     super.key,
   }) : super(
-          initialValue: value,
-          validator: (DateTime? v) => required && v == null ? 'Campo obligatorio' : null,
-          builder: (FormFieldState<DateTime> state) {
-            return _DateFieldBody(
-              state: state,
-              required: required,
-              firstDate: firstDate ?? DateTime(2000),
-              lastDate: lastDate ?? DateTime(2100),
-              onChanged: onChanged,
-            );
-          },
-        );
+         initialValue: value,
+         validator: (DateTime? v) => required && v == null ? 'Campo obligatorio' : null,
+         builder: (FormFieldState<DateTime> state) {
+           return _DateFieldBody(
+             state: state,
+             required: required,
+             firstDate: firstDate ?? DateTime(2000),
+             lastDate: lastDate ?? DateTime(2100),
+             onChanged: onChanged,
+           );
+         },
+       );
 }
 
 class _DateFieldBody extends StatelessWidget {

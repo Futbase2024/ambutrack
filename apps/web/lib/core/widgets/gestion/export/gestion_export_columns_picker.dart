@@ -41,10 +41,7 @@ class GestionExportColumnsPicker extends StatelessWidget {
               onPressed: enabled ? () => onChanged(<int>{for (int i = 0; i < labels.length; i++) i}) : null,
               child: const Text('Todas'),
             ),
-            TextButton(
-              onPressed: enabled ? () => onChanged(<int>{}) : null,
-              child: const Text('Ninguna'),
-            ),
+            TextButton(onPressed: enabled ? () => onChanged(<int>{}) : null, child: const Text('Ninguna')),
           ],
         ),
         Wrap(
@@ -52,11 +49,7 @@ class GestionExportColumnsPicker extends StatelessWidget {
           runSpacing: 6,
           children: <Widget>[
             for (int i = 0; i < labels.length; i++)
-              _ColumnChip(
-                label: labels[i],
-                selected: selected.contains(i),
-                onTap: enabled ? () => _toggle(i) : null,
-              ),
+              _ColumnChip(label: labels[i], selected: selected.contains(i), onTap: enabled ? () => _toggle(i) : null),
           ],
         ),
         if (selected.isEmpty)
@@ -100,10 +93,7 @@ class _ColumnChip extends StatelessWidget {
               color: selected ? AppColors.primary : AppColors.gray400,
             ),
             const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(fontSize: 12.5, color: selected ? AppColors.primary : AppColors.gray700),
-            ),
+            Text(label, style: TextStyle(fontSize: 12.5, color: selected ? AppColors.primary : AppColors.gray700)),
           ],
         ),
       ),

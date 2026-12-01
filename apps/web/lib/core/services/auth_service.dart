@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:ambutrack_web/core/layout/shell/shell_preferences.dart';
+import 'package:ambutrack_web/core/preferencias_rejilla/preferencias_rejilla_store.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -217,6 +220,9 @@ class AuthService {
       debugPrint('🚪 AuthService: Cerrando sesión...');
       // Usar scope 'global' para limpiar todas las sesiones y tokens
       await _supabaseAuth.signOut(scope: SignOutScope.global);
+      // Las preferencias de rejillas son por usuario
+      PreferenciasRejillaStore.instance.clear();
+      unawaited(ShellPreferences.instance.reset());
       debugPrint('✅ AuthService: Sesión cerrada correctamente');
       return const AuthResult<void>.success(null);
     } on AuthException catch (e) {

@@ -7,8 +7,7 @@ class GestionFormatters {
   /// Texto que se muestra cuando un campo está vacío
   static const String vacio = '—';
 
-  static final NumberFormat _moneda =
-      NumberFormat.currency(locale: 'es_ES', symbol: '€', decimalDigits: 2);
+  static final NumberFormat _moneda = NumberFormat.currency(locale: 'es_ES', symbol: '€', decimalDigits: 2);
   static final DateFormat _fecha = DateFormat('dd/MM/yyyy');
 
   /// Devuelve [value] o el marcador de vacío si es null/blanco
@@ -36,6 +35,5 @@ class GestionFormatters {
   static String moneda(double value) => _moneda.format(value);
 
   /// Formatea una fecha como "28/10/2026"
-  static String fecha(DateTime? value) =>
-      value == null ? vacio : _fecha.format(value.toLocal());
+  static String fecha(DateTime? value) => value == null ? vacio : _fecha.format(value.toLocal());
 }

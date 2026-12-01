@@ -51,8 +51,7 @@ class GestionReportExcel {
   static xl.ExcelColor _color(Color c) =>
       xl.ExcelColor.fromHexString('FF${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}');
 
-  static final xl.CellStyle _title =
-      xl.CellStyle(bold: true, fontSize: 14, fontColorHex: _color(AppColors.primary));
+  static final xl.CellStyle _title = xl.CellStyle(bold: true, fontSize: 14, fontColorHex: _color(AppColors.primary));
   static final xl.CellStyle _subtitle = xl.CellStyle(italic: true, fontColorHex: _color(AppColors.gray500));
   static final xl.CellStyle _header = xl.CellStyle(
     bold: true,
@@ -74,9 +73,7 @@ class GestionReportExcel {
   static int _writeHeader(xl.Sheet sheet, GestionReport r, {String? extra}) {
     final String generado = DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now());
     _set(sheet, 0, 0, r.title, _title);
-    final String sub = <String?>[r.subtitle, extra, 'Generado el $generado']
-        .whereType<String>()
-        .join(' · ');
+    final String sub = <String?>[r.subtitle, extra, 'Generado el $generado'].whereType<String>().join(' · ');
     _set(sheet, 0, 1, sub, _subtitle);
     return 3;
   }
@@ -166,8 +163,9 @@ class GestionReportExcel {
       final DateTime f => xl.DateCellValue.fromDateTime(f.toLocal()),
       final GestionMoney m => xl.DoubleCellValue(m.value),
       final String s when s.trim().isEmpty => xl.TextCellValue(GestionFormatters.vacio),
-      GestionCell(kind: GestionCellKind.dot, value: final Object? v) =>
-        xl.TextCellValue('● ${GestionReportFormat.text(v)}'),
+      GestionCell(kind: GestionCellKind.dot, value: final Object? v) => xl.TextCellValue(
+        '● ${GestionReportFormat.text(v)}',
+      ),
       GestionCell(kind: GestionCellKind.text, value: final Object? v) => _cellValue(v),
       _ => xl.TextCellValue(GestionReportFormat.text(value)),
     };

@@ -6,12 +6,7 @@ import 'package:flutter/material.dart';
 /// Etiquetas de los filtros de columna activos ("Estado: Baja, Mantenimiento ✕")
 /// para la barra de filtros. No pinta nada si no hay filtros de columna.
 class GestionColumnFilterChips<T> extends StatelessWidget {
-  const GestionColumnFilterChips({
-    required this.filters,
-    required this.columns,
-    required this.onChanged,
-    super.key,
-  });
+  const GestionColumnFilterChips({required this.filters, required this.columns, required this.onChanged, super.key});
 
   final GestionColumnFilters filters;
   final List<GestionColumn<T>> columns;
@@ -54,6 +49,7 @@ class _FilterChip extends StatelessWidget {
   const _FilterChip({required this.label, required this.texto, required this.onRemove});
 
   final String label;
+
   /// Valores seleccionados ("Baja, Mantenimiento") o texto buscado ("«juan»")
   final String texto;
   final VoidCallback onRemove;
