@@ -22,6 +22,12 @@ abstract final class CuadranteTablaAcciones {
     return _abrirFormulario(context, TurnoFormDialog(personal: personal, fechaInicio: fecha));
   }
 
+  /// Abre el formulario para crear un turno en [fecha] eligiendo después la persona
+  static Future<void> crearTurnoEnFecha(BuildContext context, DateTime fecha) {
+    debugPrint('📅 Cubrir hueco el $fecha');
+    return _abrirFormulario(context, TurnoFormDialog(fechaInicio: fecha));
+  }
+
   /// Crea directamente el turno habitual de [personal] en [fecha].
   ///
   /// Sin historial abre el formulario. Si el vehículo habitual está ocupado

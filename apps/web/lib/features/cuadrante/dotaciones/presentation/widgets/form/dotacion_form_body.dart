@@ -12,12 +12,14 @@ class DotacionFormCatalogos {
     this.bases = const <BaseCentroEntity>[],
     this.contratos = const <ContratoEntity>[],
     this.tiposVehiculo = const <TipoVehiculoEntity>[],
+    this.plantillas = const <PlantillaTurnoEntity>[],
     this.hospitalesMap = const <String, String>{},
   });
 
   final List<BaseCentroEntity> bases;
   final List<ContratoEntity> contratos;
   final List<TipoVehiculoEntity> tiposVehiculo;
+  final List<PlantillaTurnoEntity> plantillas;
 
   /// hospitalId -> nombre
   final Map<String, String> hospitalesMap;
@@ -114,6 +116,24 @@ class DotacionFormBody extends StatelessWidget {
                 )
                 .toList(),
             onChanged: (String? v) => _set(() => data.contratoId = v),
+          ),
+        ),
+        GestionFormRow(
+          label: 'Plantilla turno',
+          child: GestionSearchField<String>(
+            value: data.plantillaTurnoId,
+            loading: isLoading,
+            hint: 'Franja que cubre (mañana, tarde, noche...)',
+            options: catalogos.plantillas
+                .map(
+                  (PlantillaTurnoEntity p) => GestionOption<String>(
+                    p.id,
+                    '${p.nombre} (${p.horaInicio}-${p.horaFin})',
+                    color: AppColors.turnoAzul,
+                  ),
+                )
+                .toList(),
+            onChanged: (String? v) => _set(() => data.plantillaTurnoId = v),
           ),
         ),
         const GestionFormSection(title: 'Capacidad y aplicación'),

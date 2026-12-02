@@ -14,6 +14,7 @@ import 'package:ambutrack_web/features/cuadrante/dotaciones/presentation/widgets
 import 'package:ambutrack_web/features/cuadrante/dotaciones/presentation/widgets/form/dotacion_form_data.dart';
 import 'package:ambutrack_web/features/tablas/centros_hospitalarios/domain/repositories/centro_hospitalario_repository.dart';
 import 'package:ambutrack_web/features/tablas/tipos_vehiculo/domain/repositories/tipo_vehiculo_repository.dart';
+import 'package:ambutrack_web/features/turnos/domain/repositories/plantilla_turno_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -56,6 +57,9 @@ class _DotacionFormDialogState extends State<DotacionFormDialog> {
       final List<ContratoEntity> contratos = await getIt<ContratoRepository>().getActivos();
       final List<CentroHospitalarioEntity> hospitales = await getIt<CentroHospitalarioRepository>().getAll();
       final List<TipoVehiculoEntity> tiposVehiculo = await getIt<TipoVehiculoRepository>().getAll();
+      final List<PlantillaTurnoEntity> plantillas = (await getIt<PlantillaTurnoRepository>().getAll())
+          .where((PlantillaTurnoEntity p) => p.activo)
+          .toList();
 
       // Crear map de hospitales para lookup rápido
       final Map<String, String> hospitalesMap = <String, String>{
@@ -68,6 +72,7 @@ class _DotacionFormDialogState extends State<DotacionFormDialog> {
             bases: bases,
             contratos: contratos,
             tiposVehiculo: tiposVehiculo,
+            plantillas: plantillas,
             hospitalesMap: hospitalesMap,
           );
           _isLoading = false;
@@ -162,6 +167,7 @@ class _DotacionFormDialogState extends State<DotacionFormDialog> {
       baseId: _data.baseId,
       contratoId: _data.contratoId,
       tipoVehiculoId: _data.tipoVehiculoId!,
+      plantillaTurnoId: _data.plantillaTurnoId,
       cantidadUnidades: int.parse(_data.cantidadUnidades.text),
       prioridad: int.parse(_data.prioridad.text),
       fechaInicio: _data.fechaInicio,
@@ -174,6 +180,7 @@ class _DotacionFormDialogState extends State<DotacionFormDialog> {
       aplicaSabado: d[5],
       aplicaDomingo: d[6],
       activo: _data.activo,
+      metadata: widget.dotacion?.metadata,
       createdAt: widget.dotacion?.createdAt ?? DateTime.now(),
       updatedAt: DateTime.now(),
     );

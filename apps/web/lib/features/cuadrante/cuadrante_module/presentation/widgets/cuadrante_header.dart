@@ -57,13 +57,22 @@ class CuadranteHeader extends StatelessWidget {
                 context.read<CuadranteBloc>().add(CuadranteViewModeChanged(mode)),
           ),
           const SizedBox(width: 10),
-          GestionPeriodNavigator(
-            label: cuadranteSemanaTexto(state),
-            previousTooltip: 'Semana anterior',
-            nextTooltip: 'Semana siguiente',
-            onPrevious: () => context.read<CuadranteBloc>().add(const CuadranteSemanaChanged(-1)),
-            onNext: () => context.read<CuadranteBloc>().add(const CuadranteSemanaChanged(1)),
-          ),
+          if (state.viewMode == CuadranteViewMode.calendario)
+            GestionPeriodNavigator(
+              label: cuadranteMesTexto(state),
+              previousTooltip: 'Mes anterior',
+              nextTooltip: 'Mes siguiente',
+              onPrevious: () => context.read<CuadranteBloc>().add(const CuadranteMesChanged(-1)),
+              onNext: () => context.read<CuadranteBloc>().add(const CuadranteMesChanged(1)),
+            )
+          else
+            GestionPeriodNavigator(
+              label: cuadranteSemanaTexto(state),
+              previousTooltip: 'Semana anterior',
+              nextTooltip: 'Semana siguiente',
+              onPrevious: () => context.read<CuadranteBloc>().add(const CuadranteSemanaChanged(-1)),
+              onNext: () => context.read<CuadranteBloc>().add(const CuadranteSemanaChanged(1)),
+            ),
         ],
       ),
     );
@@ -122,6 +131,12 @@ String cuadranteSemanaTexto(CuadranteLoaded state) {
   return '${formatter.format(state.primerDiaSemana)} - ${formatter.format(state.ultimoDiaSemana)}';
 }
 
+/// Texto del mes visible ("Diciembre 2026")
+String cuadranteMesTexto(CuadranteLoaded state) {
+  final String mes = DateFormat('MMMM yyyy', 'es_ES').format(state.fechaActual);
+  return '${mes[0].toUpperCase()}${mes.substring(1)}';
+}
+
 /// Barra de estado del cuadrante con el resumen (antes chips de la cabecera)
 class CuadranteStatusBar extends StatelessWidget {
   const CuadranteStatusBar({required this.state, super.key});
@@ -134,7 +149,10 @@ class CuadranteStatusBar extends StatelessWidget {
       items: <String>[
         'Personal: ${state.totalPersonal}',
         'Turnos: ${state.totalTurnos}',
-        'Semana: ${cuadranteSemanaTexto(state)}',
+        if (state.viewMode == CuadranteViewMode.calendario)
+          'Mes: ${cuadranteMesTexto(state)}'
+        else
+          'Semana: ${cuadranteSemanaTexto(state)}',
         'Vista: ${state.viewMode.nombre}',
       ],
     );

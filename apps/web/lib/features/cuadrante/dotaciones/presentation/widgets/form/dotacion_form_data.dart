@@ -14,6 +14,7 @@ class DotacionFormData {
         baseId = original?.baseId,
         contratoId = original?.contratoId,
         tipoVehiculoId = original?.tipoVehiculoId,
+        plantillaTurnoId = original?.plantillaTurnoId,
         dias = original == null
             ? <bool>[true, true, true, true, true, false, false]
             : <bool>[
@@ -38,6 +39,9 @@ class DotacionFormData {
   String? baseId;
   String? contratoId;
   String? tipoVehiculoId;
+
+  /// Plantilla de turno: define la franja (mañana/tarde/noche) que cubre la dotación
+  String? plantillaTurnoId;
 
   /// Lunes..Domingo
   final List<bool> dias;

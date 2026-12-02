@@ -7,11 +7,12 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/entitie
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/bloc/cuadrante_bloc.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/bloc/cuadrante_event.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/bloc/cuadrante_state.dart';
-import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/cuadrante_calendario_view.dart';
-import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/cuadrante_disponibilidad_view.dart';
+import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/calendario/calendario_cobertura_view.dart';
+import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/cobertura/cobertura_scope.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/cuadrante_filter_bar.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/cuadrante_header.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/cuadrante_tabla_view.dart';
+import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/disponibilidad/disponibilidad_cobertura_view.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_bloc.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_state.dart';
 import 'package:flutter/material.dart';
@@ -117,9 +118,19 @@ class _CuadranteModeContent extends StatelessWidget {
       case CuadranteViewMode.tabla:
         return CuadranteTablaView(state: state);
       case CuadranteViewMode.disponibilidad:
-        return CuadranteDisponibilidadView(state: state);
+        return CoberturaScope(
+          key: const ValueKey<String>('cobertura-semanal'),
+          state: state,
+          mensual: false,
+          child: const DisponibilidadCoberturaView(),
+        );
       case CuadranteViewMode.calendario:
-        return CuadranteCalendarioView(state: state);
+        return CoberturaScope(
+          key: const ValueKey<String>('cobertura-mensual'),
+          state: state,
+          mensual: true,
+          child: CalendarioCoberturaView(mes: state.fechaActual),
+        );
     }
   }
 }
