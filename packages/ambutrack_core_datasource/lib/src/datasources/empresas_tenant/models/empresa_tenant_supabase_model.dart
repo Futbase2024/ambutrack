@@ -55,6 +55,19 @@ class EmpresaTenantSupabaseModel {
     return null;
   }
 
+  /// Campos editables desde la app (datos para documentos)
+  static Map<String, dynamic> toUpdateJson(EmpresaTenantEntity e) {
+    return <String, dynamic>{
+      'cif': e.cif,
+      'razon_social': e.razonSocial,
+      'direccion': e.direccion,
+      'telefono': e.telefono,
+      'email': e.email,
+      'logo_url': e.logoUrl,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    };
+  }
+
   EmpresaTenantEntity toEntity() {
     return EmpresaTenantEntity(
       id: id,

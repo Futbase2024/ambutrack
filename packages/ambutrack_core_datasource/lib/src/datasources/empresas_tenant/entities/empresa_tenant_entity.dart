@@ -36,6 +36,31 @@ class EmpresaTenantEntity extends Equatable {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
+  /// Copia; los campos anulables usan funciones para poder ponerlos a null
+  EmpresaTenantEntity copyWith({
+    String? Function()? cif,
+    String? Function()? razonSocial,
+    String? Function()? direccion,
+    String? Function()? telefono,
+    String? Function()? email,
+    String? Function()? logoUrl,
+  }) {
+    return EmpresaTenantEntity(
+      id: id,
+      nombre: nombre,
+      cif: cif != null ? cif() : this.cif,
+      razonSocial: razonSocial != null ? razonSocial() : this.razonSocial,
+      direccion: direccion != null ? direccion() : this.direccion,
+      telefono: telefono != null ? telefono() : this.telefono,
+      email: email != null ? email() : this.email,
+      activo: activo,
+      logoUrl: logoUrl != null ? logoUrl() : this.logoUrl,
+      configuracion: configuracion,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+    );
+  }
+
   @override
   List<Object?> get props => <Object?>[
         id,

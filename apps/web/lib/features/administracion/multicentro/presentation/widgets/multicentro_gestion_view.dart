@@ -3,13 +3,14 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/bloc/multicentro_bloc.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/bloc/multicentro_event.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/bloc/multicentro_state.dart';
+import 'package:ambutrack_web/features/administracion/multicentro/presentation/widgets/empresa_documentos/empresa_documentos_form_dialog.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/widgets/multicentro_columns.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/widgets/multicentro_detail_panel.dart';
 import 'package:ambutrack_web/features/administracion/shared/admin_shared_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Vista de gestión (solo lectura) de empresas multi-tenant
+/// Vista de gestión de empresas multi-tenant (edición de logo y datos para documentos)
 class MulticentroGestionView extends StatefulWidget {
   const MulticentroGestionView({super.key});
 
@@ -53,9 +54,24 @@ class _MulticentroGestionViewState extends State<MulticentroGestionView> {
 
   void _refresh() => context.read<MulticentroBloc>().add(const MulticentroLoadRequested());
 
+  Future<void> _editar(EmpresaTenantEntity empresa) {
+    final MulticentroBloc bloc = context.read<MulticentroBloc>();
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext _) => BlocProvider<MulticentroBloc>.value(
+        value: bloc,
+        child: EmpresaDocumentosFormDialog(empresa: empresa),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<MulticentroBloc, MulticentroState>(
+      // Los estados de guardado son transitorios: solo los escucha el formulario
+      buildWhen: (MulticentroState _, MulticentroState s) =>
+          s is! MulticentroEmpresaGuardada && s is! MulticentroGuardarError,
       builder: (BuildContext context, MulticentroState state) {
         final MulticentroLoaded? data = state is MulticentroLoaded ? state : null;
         final List<EmpresaRow> todas = data == null
@@ -74,12 +90,18 @@ class _MulticentroGestionViewState extends State<MulticentroGestionView> {
             icon: Icons.business_center,
             groups: <List<GestionToolbarAction>>[
               <GestionToolbarAction>[
+                GestionToolbarAction(
+                  icon: Icons.edit_outlined,
+                  label: 'Logo y datos',
+                  tooltip: 'Editar el logo y los datos que aparecen en los partes diarios',
+                  primary: true,
+                  onPressed: selected == null ? null : () => _editar(selected),
+                ),
+              ],
+              <GestionToolbarAction>[
                 GestionToolbarAction(icon: Icons.refresh, label: 'Actualizar', onPressed: _refresh),
               ],
             ],
-            trailing: const AdminSoloLecturaBadge(
-              tooltip: 'Las altas y modificaciones de empresas se gestionan en la base de datos',
-            ),
           ),
           filterBar: MulticentroFilters(
             searchController: _searchController,

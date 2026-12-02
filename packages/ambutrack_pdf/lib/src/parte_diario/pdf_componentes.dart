@@ -27,7 +27,10 @@ class PdfComponentes {
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: <pw.Widget>[
                   if (empresa.logo != null)
-                    pw.Image(empresa.logo!, height: 44, fit: pw.BoxFit.contain)
+                    pw.ConstrainedBox(
+                      constraints: const pw.BoxConstraints(maxHeight: 56, maxWidth: 210),
+                      child: pw.Image(empresa.logo!, fit: pw.BoxFit.contain, alignment: pw.Alignment.centerLeft),
+                    )
                   else
                     pw.Text(empresa.nombre.toUpperCase(), style: PdfEstilos.titulo.copyWith(color: PdfEstilos.granate)),
                   pw.SizedBox(height: 4),

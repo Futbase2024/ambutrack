@@ -1,10 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../empresas_tenant_contract.dart';
 import '../../entities/empresa_tenant_entity.dart';
 import '../../models/empresa_tenant_supabase_model.dart';
 
-/// Implementación Supabase (solo lectura) de la tabla `empresas`
+/// Implementación Supabase de la tabla `empresas` + logos en Storage
 class SupabaseEmpresasTenantDataSource implements EmpresasTenantDataSource {
   SupabaseEmpresasTenantDataSource({
     SupabaseClient? supabase,
@@ -39,6 +41,60 @@ class SupabaseEmpresasTenantDataSource implements EmpresasTenantDataSource {
       return EmpresaTenantSupabaseModel.fromJson(response).toEntity();
     } catch (e) {
       throw Exception('Error al obtener empresa por ID: $e');
+    }
+  }
+
+  static const String _bucketLogos = 'empresas-logos';
+
+  @override
+  Future<EmpresaTenantEntity> update(EmpresaTenantEntity empresa) async {
+    try {
+      final Map<String, dynamic> response = await _supabase
+          .from(_tableName)
+          .update(EmpresaTenantSupabaseModel.toUpdateJson(empresa))
+          .eq('id', empresa.id)
+          .select()
+          .single();
+      return EmpresaTenantSupabaseModel.fromJson(response).toEntity();
+    } catch (e) {
+      throw Exception('Error al actualizar la empresa: $e');
+    }
+  }
+
+  @override
+  Future<String> subirLogo({
+    required String empresaId,
+    required Uint8List bytes,
+    required String extension,
+  }) async {
+    try {
+      final String ext = extension.toLowerCase() == 'jpeg' ? 'jpg' : extension.toLowerCase();
+      // Nombre único: evita que navegador/PDF sirvan un logo antiguo de caché
+      final String path = '$empresaId/logo_${DateTime.now().millisecondsSinceEpoch}.$ext';
+      await eliminarLogos(empresaId);
+      await _supabase.storage.from(_bucketLogos).uploadBinary(
+            path,
+            bytes,
+            fileOptions: FileOptions(contentType: ext == 'png' ? 'image/png' : 'image/jpeg', upsert: true),
+          );
+      return _supabase.storage.from(_bucketLogos).getPublicUrl(path);
+    } catch (e) {
+      throw Exception('Error al subir el logo: $e');
+    }
+  }
+
+  @override
+  Future<void> eliminarLogos(String empresaId) async {
+    try {
+      final List<FileObject> archivos = await _supabase.storage.from(_bucketLogos).list(path: empresaId);
+      if (archivos.isEmpty) {
+        return;
+      }
+      await _supabase.storage
+          .from(_bucketLogos)
+          .remove(archivos.map((FileObject f) => '$empresaId/${f.name}').toList());
+    } catch (e) {
+      throw Exception('Error al eliminar logos: $e');
     }
   }
 }

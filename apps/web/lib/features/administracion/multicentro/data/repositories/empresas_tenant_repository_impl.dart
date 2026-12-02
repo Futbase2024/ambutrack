@@ -20,4 +20,21 @@ class EmpresasTenantRepositoryImpl implements EmpresasTenantRepository {
   Future<EmpresaTenantEntity?> getById(String id) async {
     return _dataSource.getById(id);
   }
+
+  @override
+  Future<EmpresaTenantEntity> update(EmpresaTenantEntity empresa) async {
+    debugPrint('📦 EmpresasTenantRepository: Actualizando empresa ${empresa.nombre}');
+    return _dataSource.update(empresa);
+  }
+
+  @override
+  Future<String> subirLogo({required String empresaId, required Uint8List bytes, required String extension}) async {
+    debugPrint('📦 EmpresasTenantRepository: Subiendo logo (${bytes.length} bytes)');
+    return _dataSource.subirLogo(empresaId: empresaId, bytes: bytes, extension: extension);
+  }
+
+  @override
+  Future<void> eliminarLogos(String empresaId) async {
+    return _dataSource.eliminarLogos(empresaId);
+  }
 }

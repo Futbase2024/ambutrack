@@ -43,3 +43,23 @@ class MulticentroError extends MulticentroState {
   @override
   List<Object?> get props => <Object?>[message];
 }
+
+/// Estado transitorio: empresa guardada (lo escucha el formulario)
+class MulticentroEmpresaGuardada extends MulticentroState {
+  const MulticentroEmpresaGuardada(this.empresa);
+
+  final EmpresaTenantEntity empresa;
+
+  @override
+  List<Object?> get props => <Object?>[empresa];
+}
+
+/// Estado transitorio: error al guardar (lo escucha el formulario)
+class MulticentroGuardarError extends MulticentroState {
+  const MulticentroGuardarError(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => <Object?>[message];
+}

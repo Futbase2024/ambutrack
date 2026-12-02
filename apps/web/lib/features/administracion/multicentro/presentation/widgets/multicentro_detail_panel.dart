@@ -3,11 +3,12 @@ import 'dart:convert';
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
+import 'package:ambutrack_web/features/administracion/multicentro/presentation/widgets/empresa_documentos/empresa_logo_picker.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/widgets/multicentro_columns.dart';
 import 'package:ambutrack_web/features/administracion/shared/admin_shared_widgets.dart';
 import 'package:flutter/material.dart';
 
-/// Ficha lateral de la empresa seleccionada (solo lectura)
+/// Ficha lateral de la empresa seleccionada
 class MulticentroDetailPanel extends StatelessWidget {
   const MulticentroDetailPanel({
     required this.empresa,
@@ -54,6 +55,14 @@ class _EmpresaDatosTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestionDetailBody(
       children: <Widget>[
+        const GestionDetailSection(title: 'Logo (partes y documentos)'),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: EmpresaLogoPreview(logoUrl: empresa.logoUrl, width: 220, height: 72),
+          ),
+        ),
         const GestionDetailSection(title: 'Identificación'),
         GestionDetailField(label: 'Nombre', value: empresa.nombre),
         GestionDetailField(label: 'CIF', value: empresa.cif),
