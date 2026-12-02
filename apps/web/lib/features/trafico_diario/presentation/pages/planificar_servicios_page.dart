@@ -1,27 +1,32 @@
-import 'package:ambutrack_core/ambutrack_core.dart' hide PersonalEntity;
+import 'dart:async';
+
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
-import 'package:ambutrack_web/features/personal/domain/repositories/personal_repository.dart';
+import 'package:ambutrack_web/core/widgets/gestion_frame/gestion_frame.dart';
 import 'package:ambutrack_web/features/servicios/servicios/domain/entities/servicio_entity.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/bloc/servicios_bloc.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/bloc/servicios_event.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/bloc/servicios_state.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/servicio_form_wizard_dialog.dart';
-import 'package:ambutrack_web/features/tablas/centros_hospitalarios/domain/repositories/centro_hospitalario_repository.dart';
-import 'package:ambutrack_web/features/tablas/localidades/domain/repositories/localidad_repository.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_bloc.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_event.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_state.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_acciones.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_datos_auxiliares.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recurso_turno.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recursos_turno_loader.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_servicios_contenido.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/servicios_header.dart';
-import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/servicios_table.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-/// Página de planificación de servicios
-///
-/// Permite visualizar los servicios del día y asignar conductor/vehículo
-/// Layout: Servicios pendientes arriba + Conductores con servicios abajo
+/// Página de planificación de servicios: asignar, desasignar, cambiar hora,
+/// cancelar… los traslados del día
 class PlanificarServiciosPage extends StatelessWidget {
   const PlanificarServiciosPage({super.key});
 
@@ -29,343 +34,277 @@ class PlanificarServiciosPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: <BlocProvider<dynamic>>[
-        // Servic BLoC para cargar la lista de servicios recurrentes
         BlocProvider<ServiciosBloc>(
-          create: (_) => getIt<ServiciosBloc>()
-            ..add(const ServiciosEvent.estadoFilterChanged(estado: 'ACTIVO')),
+          create: (_) => getIt<ServiciosBloc>()..add(const ServiciosEvent.estadoFilterChanged(estado: 'ACTIVO')),
         ),
-        // TraficoDiario BLoC para gestionar traslados
         BlocProvider<TraficoDiarioBloc>(
           create: (_) => getIt<TraficoDiarioBloc>()..add(const TraficoDiarioEvent.started()),
         ),
       ],
-      child: const SafeArea(
-        child: _PlanificarServiciosView(),
-      ),
+      child: const SafeArea(child: _PlanificarServiciosView()),
     );
   }
 }
 
-/// Vista principal de planificación de servicios
 class _PlanificarServiciosView extends StatefulWidget {
   const _PlanificarServiciosView();
 
   @override
-  State<_PlanificarServiciosView> createState() =>
-      _PlanificarServiciosViewState();
+  State<_PlanificarServiciosView> createState() => _PlanificarServiciosViewState();
 }
 
 class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
+  static const String _prefCronograma = 'planificar_vista_cronograma';
+  static const String _prefRecursos = 'planificar_panel_recursos';
+
   DateTime _selectedDay = DateTime.now();
-
-  // Set de IDs de traslados seleccionados para asignación múltiple
-  final Set<String> _trasladosSeleccionados = <String>{};
-
-  // Mapa para guardar los servicios originales por ID de traslado
+  final Set<String> _seleccionados = <String>{};
   final Map<String, ServicioEntity> _serviciosPorTraslado = <String, ServicioEntity>{};
+  final PlanificarDatosAuxiliares _aux = PlanificarDatosAuxiliares();
 
-  // Mapas de cache para datos auxiliares
-  final Map<String, String> _localidadesPorId = <String, String>{};
-  final Map<String, String> _personalPorId = <String, String>{};
-  final Map<String, String> _localidadesHospitalesPorId = <String, String>{};
-  final Map<String, String> _hospitalesPorId = <String, String>{};
-  final Map<String, String> _localidadesPorNombreHospital = <String, String>{};
+  /// Evita pedir los traslados en cada reconstrucción
+  bool _trasladosSolicitados = false;
+  bool _show14DaysView = false;
+  bool _cronograma = false;
+  bool _recursosVisibles = true;
 
-  // Flag para rastrear si ya se solicitó cargar traslados (evita bucle infinito)
-  bool _trasladosAlreadyRequested = false;
+  List<RecursoTurno> _recursos = <RecursoTurno>[];
+  bool _cargandoRecursos = true;
+
+  AccionDeshacer? _deshacer;
+  Timer? _deshacerTimer;
+
+  /// Refresca urgencias (dependen de la hora actual) cada minuto
+  Timer? _reloj;
+  DateTime _ahora = DateTime.now();
 
   @override
   void initState() {
     super.initState();
-    debugPrint('📅 PlanificarServiciosPage: Inicializada');
-    _cargarDatosAuxiliares();
+    _aux.cargar().then((_) => mounted ? setState(() {}) : null);
+    _cargarRecursos();
+    _cargarPreferencias();
+    _reloj = Timer.periodic(const Duration(minutes: 1), (_) => setState(() => _ahora = DateTime.now()));
   }
 
-  /// Carga datos auxiliares para la tabla (localidades, personal y hospitales)
-  /// usando los repositorios correspondientes (arquitectura limpia)
-  Future<void> _cargarDatosAuxiliares() async {
-    try {
-      await Future.wait<void>(<Future<void>>[
-        _cargarLocalidades(),
-        _cargarPersonal(),
-        _cargarHospitales(),
-      ]);
-    } catch (e) {
-      debugPrint('⚠️ Error cargando datos auxiliares: $e');
+  @override
+  void dispose() {
+    _reloj?.cancel();
+    _deshacerTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _cargarPreferencias() async {
+    final SharedPreferences p = await SharedPreferences.getInstance();
+    if (mounted) {
+      setState(() {
+        _cronograma = p.getBool(_prefCronograma) ?? false;
+        _recursosVisibles = p.getBool(_prefRecursos) ?? true;
+      });
     }
   }
 
-  /// Carga todas las localidades usando LocalidadRepository
-  Future<void> _cargarLocalidades() async {
-    try {
-      final LocalidadRepository repository = getIt<LocalidadRepository>();
-      final List<LocalidadEntity> localidades = await repository.getAll();
+  void _guardarPreferencia(String key, {required bool value}) =>
+      unawaited(SharedPreferences.getInstance().then((SharedPreferences p) => p.setBool(key, value)));
 
-      for (final LocalidadEntity localidad in localidades) {
-        _localidadesPorId[localidad.id] = localidad.nombre;
-      }
-
-      debugPrint('✅ Cargadas ${_localidadesPorId.length} localidades');
-    } catch (e) {
-      debugPrint('⚠️ Error cargando localidades: $e');
+  Future<void> _cargarRecursos() async {
+    setState(() => _cargandoRecursos = true);
+    final DateTime dia = _selectedDay;
+    final List<RecursoTurno> recursos = await RecursosTurnoLoader.cargar(dia);
+    if (mounted && dia == _selectedDay) {
+      setState(() {
+        _recursos = recursos;
+        _cargandoRecursos = false;
+      });
     }
   }
 
-  /// Carga todo el personal usando PersonalRepository
-  Future<void> _cargarPersonal() async {
-    try {
-      final PersonalRepository repository = getIt<PersonalRepository>();
-      final List<PersonalEntity> personal = await repository.getAll();
-
-      for (final PersonalEntity persona in personal) {
-        _personalPorId[persona.id] = persona.nombreCompleto;
-      }
-
-      debugPrint('✅ Cargado ${_personalPorId.length} registros de personal');
-    } catch (e) {
-      debugPrint('⚠️ Error cargando personal: $e');
+  void _registrarDeshacer(AccionDeshacer? accion) {
+    _deshacerTimer?.cancel();
+    setState(() => _deshacer = accion);
+    if (accion != null) {
+      _deshacerTimer = Timer(const Duration(seconds: 15), () => mounted ? setState(() => _deshacer = null) : null);
     }
   }
 
-  /// Carga todos los centros hospitalarios usando CentroHospitalarioRepository
-  Future<void> _cargarHospitales() async {
-    try {
-      final CentroHospitalarioRepository repository = getIt<CentroHospitalarioRepository>();
-      final List<CentroHospitalarioEntity> hospitales = await repository.getAll();
-
-      for (final CentroHospitalarioEntity hospital in hospitales) {
-        _hospitalesPorId[hospital.id] = hospital.nombre;
-
-        // Guardar localidad del hospital si existe
-        if (hospital.localidadNombre != null && hospital.localidadNombre!.isNotEmpty) {
-          _localidadesHospitalesPorId[hospital.id] = hospital.localidadNombre!;
-          _localidadesPorNombreHospital[hospital.nombre] = hospital.localidadNombre!;
-
-          debugPrint('   🏥 ${hospital.nombre} → ${hospital.localidadNombre}');
-        } else {
-          debugPrint('   ⚠️ ${hospital.nombre} SIN localidad');
-        }
-      }
-
-      debugPrint('✅ Cargados ${_hospitalesPorId.length} hospitales');
-      debugPrint('📍 Mapa localidades por hospital: $_localidadesPorNombreHospital');
-    } catch (e) {
-      debugPrint('⚠️ Error cargando hospitales: $e');
+  /// Pide los traslados del día a partir de los servicios activos
+  void _cargarTraslados(BuildContext context, ServiciosState serviciosState, DateTime dia) {
+    final List<ServicioEntity> servicios = _servicios(serviciosState);
+    if (servicios.isEmpty) {
+      return;
     }
+    context.read<TraficoDiarioBloc>().add(
+      TraficoDiarioEvent.loadTrasladosRequested(
+        idsServiciosRecurrentes: servicios.map((ServicioEntity s) => s.id).whereType<String>().toList(),
+        fecha: dia,
+      ),
+    );
   }
 
-  /// Abre el formulario de edición de servicio
+  static List<ServicioEntity> _servicios(ServiciosState s) => s.maybeWhen(
+    loaded: (List<ServicioEntity> servicios, String q, int? y, String? e, bool r, ServicioEntity? sel, bool d) =>
+        servicios,
+    orElse: () => const <ServicioEntity>[],
+  );
+
+  void _cambiarDia(BuildContext context, ServiciosState serviciosState, DateTime dia) {
+    setState(() {
+      _selectedDay = dia;
+      _seleccionados.clear();
+      _deshacer = null;
+    });
+    _cargarTraslados(context, serviciosState, dia);
+    _cargarRecursos();
+  }
+
   Future<void> _editarServicio(BuildContext parentContext, ServicioEntity servicio) async {
-    debugPrint('✏️ Editando servicio: ${servicio.id}');
-
     final ServiciosBloc bloc = parentContext.read<ServiciosBloc>();
-
     await showDialog<void>(
       context: parentContext,
       barrierDismissible: false,
-      builder: (BuildContext dialogContext) {
-        return ServicioFormWizardDialog(
-          servicio: servicio,
-          paciente: servicio.paciente,
-        );
-      },
+      builder: (_) => ServicioFormWizardDialog(servicio: servicio, paciente: servicio.paciente),
     );
-
-    // Recargar datos después de la edición
     if (mounted) {
-      _trasladosAlreadyRequested = false;
+      _trasladosSolicitados = false;
       bloc.add(const ServiciosEvent.estadoFilterChanged(estado: 'ACTIVO'));
     }
+  }
+
+  void _solicitarTrasladosSiFalta(BuildContext context, ServiciosState serviciosState) {
+    if (_trasladosSolicitados || _servicios(serviciosState).isEmpty) {
+      return;
+    }
+    _trasladosSolicitados = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && context.mounted) {
+        _cargarTraslados(context, serviciosState, _selectedDay);
+      }
+    });
+  }
+
+  /// Traslados del día seleccionado y relación traslado → servicio
+  List<TrasladoEntity> _trasladosDelDia(TraficoDiarioState state, List<ServicioEntity> servicios) {
+    final List<TrasladoEntity> todos = state.maybeWhen(
+      loaded: (List<TrasladoEntity> t, String q, String? e, String? c, bool r, bool g, DateTime? h) => t,
+      orElse: () => const <TrasladoEntity>[],
+    );
+    final Map<String, ServicioEntity> porId = <String, ServicioEntity>{
+      for (final ServicioEntity s in servicios)
+        if (s.id != null) s.id!: s,
+    };
+    _serviciosPorTraslado
+      ..clear()
+      ..addAll(<String, ServicioEntity>{
+        for (final TrasladoEntity t in todos)
+          if (porId.containsKey(t.idServicio)) t.id: porId[t.idServicio]!,
+      });
+    final DateTime d = _selectedDay;
+    return todos.where((TrasladoEntity t) {
+      final DateTime? f = t.fecha;
+      return f != null && f.year == d.year && f.month == d.month && f.day == d.day;
+    }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ServiciosBloc, ServiciosState>(
       builder: (BuildContext context, ServiciosState serviciosState) {
-        // Cargar traslados cuando se carguen los servicios
-        serviciosState.whenOrNull(
-          loaded: (
-            List<ServicioEntity> servicios,
-            String searchQuery,
-            int? yearFilter,
-            String? estadoFilter,
-            bool isRefreshing,
-            ServicioEntity? selectedServicio,
-            bool isLoadingDetails,
-          ) {
-            // Si hay servicios cargados y aún no hemos solicitado traslados, cargarlos
-            if (servicios.isNotEmpty && !_trasladosAlreadyRequested) {
-              final List<String> servicioIds = servicios
-                  .map((ServicioEntity s) => s.id)
-                  .whereType<String>()  // Filtrar nulls
-                  .toList();
-              debugPrint('🔄 Disparando evento para cargar traslados de ${servicioIds.length} servicios');
-
-              // Marcar como ya solicitado
-              if (!_trasladosAlreadyRequested) {
-                _trasladosAlreadyRequested = true;
-
-                // Usar addPostFrameCallback para evitar llamar add() durante build
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted && context.mounted) {
-                    try {
-                      context.read<TraficoDiarioBloc>().add(
-                            TraficoDiarioEvent.loadTrasladosRequested(
-                              idsServiciosRecurrentes: servicioIds,
-                              fecha: _selectedDay,
-                            ),
-                          );
-                    } catch (e) {
-                      debugPrint('⚠️ Error al disparar evento de carga de traslados: $e');
-                    }
-                  }
-                });
-              }
-            }
-
-            // Guardar mapa de servicios por traslado
-            for (final ServicioEntity servicio in servicios) {
-              if (servicio.id != null) {
-                // Este mapeo se usará en la tabla
-              }
-            }
-          },
-        );
-
+        _solicitarTrasladosSiFalta(context, serviciosState);
         return BlocBuilder<TraficoDiarioBloc, TraficoDiarioState>(
-          builder: (BuildContext context, TraficoDiarioState traficoDiarioState) {
-            List<TrasladoEntity> trasladosPendientes = <TrasladoEntity>[];
-
-            traficoDiarioState.whenOrNull(
-              loaded: (List<TrasladoEntity> traslados, String searchQuery, String? estadoFilter, String? centroFilter, bool isRefreshing) {
-                debugPrint('📅 TraficoDiarioBloc loaded: ${traslados.length} traslados');
-
-                // Filtrar traslados para el día seleccionado directamente del BLoC
-                final DateTime selectedDayKey = DateTime(
-                  _selectedDay.year,
-                  _selectedDay.month,
-                  _selectedDay.day,
-                );
-
-                trasladosPendientes = traslados.where((TrasladoEntity traslado) {
-                  final DateTime trasladoKey = DateTime(
-                    traslado.fecha.year,
-                    traslado.fecha.month,
-                    traslado.fecha.day,
-                  );
-                  return trasladoKey == selectedDayKey;
-                }).toList();
-
-                debugPrint('🔍 Traslados filtrados para ${selectedDayKey.toIso8601String().split('T')[0]}: ${trasladosPendientes.length}');
-
-                // Actualizar mapa de servicios por traslado
-                serviciosState.whenOrNull(
-                  loaded: (
-                    List<ServicioEntity> servicios,
-                    String searchQuery,
-                    int? yearFilter,
-                    String? estadoFilter,
-                    bool isRefreshing,
-                    ServicioEntity? selectedServicio,
-                    bool isLoadingDetails,
-                  ) {
-                    _serviciosPorTraslado.clear();
-                    for (final TrasladoEntity traslado in traslados) {
-                      // ✅ FIX: Usar idServicio (tabla servicios), NO idServicioRecurrente (otra tabla)
-                      // El ServicioEntity.id corresponde a la tabla 'servicios'
-                      // traslado.idServicio apunta a 'servicios', no a 'servicios_recurrentes'
-                      final Iterable<ServicioEntity> matches = servicios.where(
-                        (ServicioEntity s) => s.id == traslado.idServicio,
-                      );
-                      if (matches.isNotEmpty) {
-                        _serviciosPorTraslado[traslado.id] = matches.first;
-                        debugPrint('✅ Match encontrado: traslado ${traslado.id.substring(0, 8)} → servicio ${matches.first.id?.substring(0, 8)}');
-                      } else {
-                        debugPrint('⚠️ Sin match para traslado ${traslado.id.substring(0, 8)}: idServicio=${traslado.idServicio}, idServicioRecurrente=${traslado.idServicioRecurrente}');
-                      }
-                    }
-                  },
-                );
-              },
+          builder: (BuildContext context, TraficoDiarioState state) {
+            final List<TrasladoEntity> traslados = _trasladosDelDia(state, _servicios(serviciosState));
+            final DateTime? generadosHasta = state.maybeWhen(
+              loaded: (List<TrasladoEntity> t, String q, String? e, String? c, bool r, bool g, DateTime? h) => h,
+              orElse: () => null,
             );
-
-            return Scaffold(
-              backgroundColor: AppColors.backgroundLight,
-              body: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    // Header con selector de fecha
-                    ServiciosHeader(
-                      selectedDay: _selectedDay,
-                      onDayChanged: (DateTime newDay) {
-                        setState(() {
-                          _selectedDay = newDay;
-                          // Resetear flag cuando cambia la fecha para permitir nueva carga
-                          _trasladosAlreadyRequested = false;
-                        });
-
-                        // Recargar traslados para la nueva fecha
-                        serviciosState.whenOrNull(
-                          loaded: (
-                            List<ServicioEntity> servicios,
-                            String searchQuery,
-                            int? yearFilter,
-                            String? estadoFilter,
-                            bool isRefreshing,
-                            ServicioEntity? selectedServicio,
-                            bool isLoadingDetails,
-                          ) {
-                            if (servicios.isNotEmpty) {
-                              final List<String> servicioIds = servicios
-                                  .map((ServicioEntity s) => s.id)
-                                  .whereType<String>()
-                                  .toList();
-
-                              context.read<TraficoDiarioBloc>().add(
-                                    TraficoDiarioEvent.loadTrasladosRequested(
-                                      idsServiciosRecurrentes: servicioIds,
-                                      fecha: newDay,
-                                    ),
-                                  );
-                            }
-                          },
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Tabla de traslados
-                    Expanded(
-                      child: ServiciosTable(
-                        // ✅ Key único basado en el contenido de traslados
-                        // Esto fuerza la reconstrucción cuando cambian los datos
-                        key: ValueKey<String>('servicios_table_${trasladosPendientes.length}_${trasladosPendientes.map((TrasladoEntity t) => '${t.id}_${t.idConductor ?? 'null'}').join('_')}'),
-                        traslados: trasladosPendientes,
-                        trasladosSeleccionados: _trasladosSeleccionados,
-                        serviciosPorTraslado: _serviciosPorTraslado,
-                        localidadesPorId: _localidadesPorId,
-                        personalPorId: _personalPorId,
-                        localidadesPorNombreHospital: _localidadesPorNombreHospital,
-                        selectedDay: _selectedDay,
-                        onSelectionChanged: (Set<String> newSelection) {
-                          setState(() {
-                            _trasladosSeleccionados
-                              ..clear()
-                              ..addAll(newSelection);
-                          });
-                        },
-                        onEditarServicio: (ServicioEntity servicio) => _editarServicio(context, servicio),
-                      ),
-                    ),
-                  ],
+            final PlanificacionAnalisis analisis = PlanificacionAnalisis(
+              traslados: traslados,
+              recursos: _recursos,
+              ahora: _ahora,
+            );
+            final PlanificarAcciones acciones = PlanificarAcciones(
+              context: context,
+              traslados: traslados,
+              recursos: _recursos,
+              seleccionados: _seleccionados,
+              serviciosPorTraslado: _serviciosPorTraslado,
+              valores: PlanificarTrasladoValores(
+                serviciosPorTraslado: _serviciosPorTraslado,
+                localidadesPorId: _aux.localidadesPorId,
+                personalPorId: _aux.personalPorId,
+                localidadesPorNombreHospital: _aux.localidadesPorNombreHospital,
+              ),
+              onSelectionChanged: _setSeleccion,
+              onDeshacer: _registrarDeshacer,
+            );
+            return CallbackShortcuts(
+              bindings: <ShortcutActivator, VoidCallback>{
+                const SingleActivator(LogicalKeyboardKey.keyZ, control: true): () => _deshacer?.deshacer(),
+                const SingleActivator(LogicalKeyboardKey.keyZ, meta: true): () => _deshacer?.deshacer(),
+              },
+              child: Scaffold(
+                backgroundColor: AppColors.backgroundLight,
+                body: GestionFrame(
+                  toolbar: ServiciosHeader(
+                    selectedDay: _selectedDay,
+                    show14DaysView: _show14DaysView,
+                    onToggle14DaysView: () => setState(() => _show14DaysView = !_show14DaysView),
+                    onDayChanged: (DateTime dia) => _cambiarDia(context, serviciosState, dia),
+                    cronograma: _cronograma,
+                    onToggleCronograma: () {
+                      setState(() => _cronograma = !_cronograma);
+                      _guardarPreferencia(_prefCronograma, value: _cronograma);
+                    },
+                    recursosVisibles: _recursosVisibles,
+                    onToggleRecursos: _toggleRecursos,
+                  ),
+                  statusBar: PlanificarServiciosStatusBar(
+                    trasladosDelDia: traslados.length,
+                    seleccionados: _seleccionados.length,
+                    sinAsignar: analisis.conteo[GrupoPlanificacion.sinAsignar] ?? 0,
+                    urgentes: analisis.urgentes.length,
+                    conflictos: analisis.totalConflictos,
+                    trasladosGeneradosHasta: generadosHasta,
+                  ),
+                  content: PlanificarServiciosContenido(
+                    traslados: traslados,
+                    selectedDay: _selectedDay,
+                    ahora: _ahora,
+                    show14DaysView: _show14DaysView,
+                    cronograma: _cronograma,
+                    recursosVisibles: _recursosVisibles,
+                    recursos: _recursos,
+                    cargandoRecursos: _cargandoRecursos,
+                    seleccionados: _seleccionados,
+                    serviciosPorTraslado: _serviciosPorTraslado,
+                    aux: _aux,
+                    analisis: analisis,
+                    acciones: acciones,
+                    deshacer: _deshacer,
+                    onCerrarDeshacer: () => _registrarDeshacer(null),
+                    onSelectionChanged: _setSeleccion,
+                    onDaySelected: (DateTime dia) => _cambiarDia(context, serviciosState, dia),
+                    onRecargarRecursos: _cargarRecursos,
+                    onToggleRecursos: _toggleRecursos,
+                    onEditarServicio: (ServicioEntity s) => _editarServicio(context, s),
+                  ),
                 ),
               ),
             );
           },
-        );  // Cierre BlocBuilder TraficoDiarioBloc
+        );
       },
-    );  // Cierre BlocBuilder ServiciosBloc
+    );
+  }
+
+  void _setSeleccion(Set<String> ids) => setState(() {
+    _seleccionados
+      ..clear()
+      ..addAll(ids);
+  });
+
+  void _toggleRecursos() {
+    setState(() => _recursosVisibles = !_recursosVisibles);
+    _guardarPreferencia(_prefRecursos, value: _recursosVisibles);
   }
 }

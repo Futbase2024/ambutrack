@@ -1,4 +1,4 @@
-import 'package:ambutrack_core/ambutrack_core.dart';
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 
 /// Repositorio para gestión de turnos del personal
 abstract class TurnosRepository {
@@ -11,8 +11,8 @@ abstract class TurnosRepository {
     required DateTime endDate,
   });
 
-  /// Obtiene turnos de un personal específico
-  Future<List<TurnoEntity>> getByPersonal(String idPersonal);
+  /// Obtiene turnos de un personal específico (opcionalmente desde [desde])
+  Future<List<TurnoEntity>> getByPersonal(String idPersonal, {DateTime? desde});
 
   /// Crea un nuevo turno y lo devuelve con su ID asignado
   Future<TurnoEntity> create(TurnoEntity turno);
@@ -22,6 +22,9 @@ abstract class TurnosRepository {
 
   /// Elimina un turno
   Future<void> delete(String id);
+
+  /// Valida un turno creado desde la app (pendiente de validar)
+  Future<TurnoEntity> validar(String id);
 
   /// Verifica si hay conflictos de turnos
   ///

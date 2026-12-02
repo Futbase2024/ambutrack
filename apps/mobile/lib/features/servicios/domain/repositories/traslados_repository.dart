@@ -1,4 +1,4 @@
-import 'package:ambutrack_core/ambutrack_core.dart';
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 
 /// Contrato del repositorio de traslados
 /// Siguiendo el patrón pass-through, este repositorio simplemente delega al datasource
@@ -34,6 +34,25 @@ abstract class TrasladosRepository {
     String? observaciones,
   });
 
+  /// Cambia el estado y, si no hay conexión, lo guarda en la cola offline
+  ///
+  /// Devuelve el traslado actualizado (del servidor, o aplicado en local si
+  /// quedó pendiente). Respeta el orden: si ya hay cambios en cola para ese
+  /// traslado, el nuevo también se encola.
+  Future<CambioEstadoResultado> cambiarEstadoConCola({
+    required TrasladoEntity traslado,
+    required EstadoTraslado nuevoEstado,
+    required String idUsuario,
+    UbicacionEntity? ubicacion,
+    String? observaciones,
+  });
+
+  /// Envía los cambios de estado pendientes. Devuelve cuántos se enviaron.
+  Future<int> sincronizarPendientes();
+
+  /// Número de cambios de estado pendientes de enviar
+  int get cambiosPendientes;
+
   /// Obtiene el historial de estados de un traslado
   Future<List<HistorialEstadoEntity>> getHistorialEstados(String idTraslado);
 
@@ -49,13 +68,29 @@ abstract class TrasladosRepository {
   /// Stream de un traslado específico
   Stream<TrasladoEntity> watchById(String id);
 
-  /// Stream de eventos de traslados para el conductor autenticado
+  /// Stream de eventos de traslados para el conductor especificado
   /// Emite eventos cuando:
   /// - Me asignan un traslado (assigned/reassigned)
   /// - Me quitan un traslado (unassigned/reassigned a otro)
   /// - Cambia el estado de un traslado mío (status_changed)
-  Stream<TrasladoEventoEntity> streamEventosConductor();
+  ///
+  /// [idConductor] ID del conductor a escuchar. Si es null, usa el usuario autenticado.
+  Stream<TrasladoEventoEntity> streamEventosConductor([String? idConductor]);
 
   /// Cierra todos los canales Realtime activos
   Future<void> disposeRealtimeChannels();
+}
+
+/// Resultado de un cambio de estado con soporte offline
+class CambioEstadoResultado {
+  const CambioEstadoResultado({
+    required this.traslado,
+    required this.pendienteSincronizar,
+  });
+
+  /// Traslado actualizado (del servidor o aplicado en local)
+  final TrasladoEntity traslado;
+
+  /// `true` si se guardó en el dispositivo y se enviará al recuperar la conexión
+  final bool pendienteSincronizar;
 }

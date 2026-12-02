@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import 'package:ambutrack_core/ambutrack_core.dart';
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 
 /// Estados del BLoC de traslados
 abstract class TrasladosState extends Equatable {
@@ -26,23 +26,19 @@ class TrasladosLoaded extends TrasladosState {
     required this.traslados,
     this.trasladoSeleccionado,
     this.pacienteSeleccionado,
-    this.historialEstados,
   });
 
   final List<TrasladoEntity> traslados;
   final TrasladoEntity? trasladoSeleccionado;
   final PacienteEntity? pacienteSeleccionado;
-  final List<HistorialEstadoEntity>? historialEstados;
 
   @override
-  List<Object?> get props => [traslados, trasladoSeleccionado, pacienteSeleccionado, historialEstados];
+  List<Object?> get props => [traslados, trasladoSeleccionado, pacienteSeleccionado];
 
   TrasladosLoaded copyWith({
     List<TrasladoEntity>? traslados,
     TrasladoEntity? trasladoSeleccionado,
     PacienteEntity? pacienteSeleccionado,
-    List<HistorialEstadoEntity>? historialEstados,
-    bool clearHistorial = false,
     bool clearPaciente = false,
     bool clearTrasladoSeleccionado = false,
   }) {
@@ -50,31 +46,38 @@ class TrasladosLoaded extends TrasladosState {
       traslados: traslados ?? this.traslados,
       trasladoSeleccionado: clearTrasladoSeleccionado ? null : (trasladoSeleccionado ?? this.trasladoSeleccionado),
       pacienteSeleccionado: clearPaciente ? null : (pacienteSeleccionado ?? this.pacienteSeleccionado),
-      historialEstados: clearHistorial ? null : (historialEstados ?? this.historialEstados),
     );
+  }
+
+  /// Lista con [actualizado] sustituyendo al traslado con el mismo id
+  List<TrasladoEntity> reemplazar(TrasladoEntity actualizado) {
+    return traslados.map((TrasladoEntity t) => t.id == actualizado.id ? actualizado : t).toList();
   }
 
   /// Obtiene un traslado específico de la lista por ID
   TrasladoEntity? getTrasladoById(String id) {
-    try {
-      return traslados.firstWhere((t) => t.id == id);
-    } catch (e) {
-      return null;
+    for (final TrasladoEntity t in traslados) {
+      if (t.id == id) return t;
     }
+    return null;
   }
 
   /// Filtra traslados por estado
   List<TrasladoEntity> getTrasladosByEstado(EstadoTraslado estado) {
-    return traslados.where((t) => t.estado == estado).toList();
+    return traslados.where((t) {
+      final estadoActual = EstadoTraslado.fromValue(t.estado);
+      return estadoActual == estado;
+    }).toList();
   }
 
   /// Obtiene los traslados de hoy
   List<TrasladoEntity> getTrasladosDeHoy() {
     final hoy = DateTime.now();
     return traslados.where((t) {
-      return t.fecha.year == hoy.year &&
-          t.fecha.month == hoy.month &&
-          t.fecha.day == hoy.day;
+      if (t.fecha == null) return false;
+      return t.fecha!.year == hoy.year &&
+          t.fecha!.month == hoy.month &&
+          t.fecha!.day == hoy.day;
     }).toList();
   }
 }
@@ -100,33 +103,51 @@ class EstadoCambiadoSuccess extends TrasladosState {
   const EstadoCambiadoSuccess({
     required this.traslado,
     required this.estadoAnterior,
+    this.pendienteSincronizar = false,
   });
 
   final TrasladoEntity traslado;
   final EstadoTraslado estadoAnterior;
 
+  /// Guardado en el dispositivo: se enviará al recuperar la conexión
+  final bool pendienteSincronizar;
+
   @override
-  List<Object?> get props => [traslado, estadoAnterior];
+  List<Object?> get props => [traslado, estadoAnterior, pendienteSincronizar];
 }
 
-/// Estado de error
+/// Fallo al cambiar el estado (transitorio: después se restaura el estado previo)
+class CambioEstadoFallido extends TrasladosState {
+  const CambioEstadoFallido({required this.idTraslado, required this.mensaje});
+
+  final String idTraslado;
+
+  /// Mensaje ya traducido para el usuario (ErrorMapper)
+  final String mensaje;
+
+  @override
+  List<Object?> get props => [idTraslado, mensaje];
+}
+
+/// Error que impide mostrar datos (no hay nada cargado)
 class TrasladosError extends TrasladosState {
   const TrasladosError(this.message);
 
+  /// Mensaje ya traducido para el usuario (ErrorMapper)
   final String message;
 
   @override
   List<Object?> get props => [message];
 }
 
-/// Estado cuando se está actualizando desde el stream
-class TrasladosStreamActualizando extends TrasladosState {
-  const TrasladosStreamActualizando(this.trasladosActuales);
+/// Aviso transitorio con datos en pantalla (después se re-emite el Loaded)
+class TrasladosAviso extends TrasladosState {
+  const TrasladosAviso(this.mensaje);
 
-  final List<TrasladoEntity> trasladosActuales;
+  final String mensaje;
 
   @override
-  List<Object?> get props => [trasladosActuales];
+  List<Object?> get props => [mensaje];
 }
 
 /// Estado cuando se asigna un nuevo traslado al conductor

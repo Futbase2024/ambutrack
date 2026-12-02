@@ -1,4 +1,4 @@
-import 'package:ambutrack_core/ambutrack_core.dart';
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 
 /// Repositorio para gestión de registro horario
 ///
@@ -11,6 +11,12 @@ abstract class RegistroHorarioRepository {
   /// Obtiene registros horarios por ID de personal en un rango de fechas
   Future<List<RegistroHorarioEntity>> getByPersonalIdAndDateRange(
     String personalId,
+    DateTime fechaInicio,
+    DateTime fechaFin,
+  );
+
+  /// Obtiene TODOS los registros horarios en un rango de fechas (sin filtro de personal)
+  Future<List<RegistroHorarioEntity>> getByDateRange(
     DateTime fechaInicio,
     DateTime fechaFin,
   );
@@ -67,4 +73,17 @@ abstract class RegistroHorarioRepository {
     DateTime? fechaInicio,
     DateTime? fechaFin,
   });
+
+  /// Crea un fichaje manual (corrección desde la web), queda marcado como manual
+  Future<RegistroHorarioEntity> registrarManual({
+    required String personalId,
+    required String tipo,
+    required DateTime fechaHora,
+    required String usuarioManualId,
+    String? nombrePersonal,
+    String? notas,
+  });
+
+  /// Anula un fichaje (queda inactivo; nunca se borra)
+  Future<RegistroHorarioEntity> anular(String registroId);
 }

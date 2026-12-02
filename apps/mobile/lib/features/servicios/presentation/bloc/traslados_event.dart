@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import 'package:ambutrack_core/ambutrack_core.dart';
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 
 /// Eventos del BLoC de traslados
 abstract class TrasladosEvent extends Equatable {
@@ -21,13 +21,17 @@ class CargarTrasladosActivos extends TrasladosEvent {
 }
 
 /// Evento para cargar un traslado específico
+///
+/// [inicial] (opcional) se muestra al instante mientras llega el del servidor;
+/// así el detalle funciona aunque no haya cobertura al abrirlo.
 class CargarTraslado extends TrasladosEvent {
-  const CargarTraslado(this.id);
+  const CargarTraslado(this.id, {this.inicial});
 
   final String id;
+  final TrasladoEntity? inicial;
 
   @override
-  List<Object?> get props => [id];
+  List<Object?> get props => [id, inicial];
 }
 
 /// Evento para cambiar el estado de un traslado
@@ -54,36 +58,6 @@ class CambiarEstadoTraslado extends TrasladosEvent {
         ubicacion,
         observaciones,
       ];
-}
-
-/// Evento para iniciar el stream de traslados activos
-class IniciarStreamTrasladosActivos extends TrasladosEvent {
-  const IniciarStreamTrasladosActivos(this.idConductor);
-
-  final String idConductor;
-
-  @override
-  List<Object?> get props => [idConductor];
-}
-
-/// Evento interno cuando se actualiza el stream de traslados
-class TrasladosStreamActualizado extends TrasladosEvent {
-  const TrasladosStreamActualizado(this.traslados);
-
-  final List<TrasladoEntity> traslados;
-
-  @override
-  List<Object?> get props => [traslados];
-}
-
-/// Evento para cargar historial de estados de un traslado
-class CargarHistorialEstados extends TrasladosEvent {
-  const CargarHistorialEstados(this.idTraslado);
-
-  final String idTraslado;
-
-  @override
-  List<Object?> get props => [idTraslado];
 }
 
 /// Evento para refrescar los traslados
@@ -119,4 +93,20 @@ class EventoTrasladoRecibido extends TrasladosEvent {
 
   @override
   List<Object?> get props => [evento, idConductor];
+}
+
+/// Carga el histórico del conductor en un rango de fechas (todos los estados)
+class CargarHistoricoTraslados extends TrasladosEvent {
+  const CargarHistoricoTraslados({
+    required this.idConductor,
+    required this.desde,
+    required this.hasta,
+  });
+
+  final String idConductor;
+  final DateTime desde;
+  final DateTime hasta;
+
+  @override
+  List<Object?> get props => <Object?>[idConductor, desde, hasta];
 }

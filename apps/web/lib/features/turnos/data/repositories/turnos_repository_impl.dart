@@ -1,4 +1,4 @@
-import 'package:ambutrack_core/ambutrack_core.dart';
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/features/turnos/domain/repositories/turnos_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
@@ -43,10 +43,10 @@ class TurnosRepositoryImpl implements TurnosRepository {
   }
 
   @override
-  Future<List<TurnoEntity>> getByPersonal(String idPersonal) async {
+  Future<List<TurnoEntity>> getByPersonal(String idPersonal, {DateTime? desde}) async {
     debugPrint('📦 TurnosRepository: Solicitando turnos del personal $idPersonal...');
     try {
-      final List<TurnoEntity> turnos = await _dataSource.getByPersonal(idPersonal);
+      final List<TurnoEntity> turnos = await _dataSource.getByPersonal(idPersonal, desde: desde);
       debugPrint('📦 TurnosRepository: ✅ ${turnos.length} turnos del personal');
       return turnos;
     } catch (e) {
@@ -118,5 +118,11 @@ class TurnosRepositoryImpl implements TurnosRepository {
       debugPrint('📦 TurnosRepository: ❌ Error: $e');
       rethrow;
     }
+  }
+
+  @override
+  Future<TurnoEntity> validar(String id) async {
+    debugPrint('📦 TurnosRepository: Validando turno $id...');
+    return _dataSource.validar(id);
   }
 }
