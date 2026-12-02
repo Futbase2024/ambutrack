@@ -135,4 +135,26 @@ class RegistroHorarioRepositoryImpl implements RegistroHorarioRepository {
       fechaFin: fechaFin,
     );
   }
+
+  @override
+  Future<RegistroHorarioEntity> registrarManual({
+    required String personalId,
+    required String tipo,
+    required DateTime fechaHora,
+    required String usuarioManualId,
+    String? nombrePersonal,
+    String? notas,
+  }) {
+    return _dataSource.registrarManual(
+      personalId: personalId,
+      nombrePersonal: nombrePersonal,
+      tipo: tipo,
+      fechaHora: fechaHora,
+      usuarioManualId: usuarioManualId,
+      notas: notas,
+    );
+  }
+
+  @override
+  Future<RegistroHorarioEntity> anular(String registroId) => _dataSource.deactivateRegistro(registroId);
 }

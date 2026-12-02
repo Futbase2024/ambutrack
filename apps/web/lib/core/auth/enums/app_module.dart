@@ -112,6 +112,9 @@ enum AppModule {
   /// Reportes de personal
   reportesPersonal('reportes_personal', 'Reportes Personal', '/informes/personal'),
 
+  /// Informe de control horario (registro de jornada)
+  reportesControlHorario('reportes_control_horario', 'Control Horario', '/informes/control-horario'),
+
   /// Reportes de servicios
   reportesServicios('reportes_servicios', 'Reportes Servicios', '/informes/servicios-realizados'),
 

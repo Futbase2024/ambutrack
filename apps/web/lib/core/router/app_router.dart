@@ -38,6 +38,8 @@ import 'package:ambutrack_web/features/informes/presentation/pages/servicios_rea
 import 'package:ambutrack_web/features/itv_revisiones/presentation/pages/itv_revisiones_page.dart';
 import 'package:ambutrack_web/features/mantenimiento/presentation/pages/mantenimiento_preventivo_page_v2.dart';
 import 'package:ambutrack_web/features/perfil/presentation/pages/perfil_page.dart';
+import 'package:ambutrack_web/features/personal/control_horario/presentation/pages/control_horario_page.dart';
+import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/control_horario_barras.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/pages/fichajes_page.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/pages/inicios_turno_page.dart';
 import 'package:ambutrack_web/features/personal/personal_page.dart';
@@ -524,6 +526,16 @@ final GoRouter appRouter = GoRouter(
             child: const FichajesPage(),
           ),
         ),
+        // Control horario completo (jornadas, incidencias, correcciones e informes)
+        GoRoute(
+          path: '/personal/control-horario',
+          name: 'personal_control_horario',
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              _buildPageWithTransition(
+            key: state.pageKey,
+            child: const ControlHorarioPage(),
+          ),
+        ),
         // Inicios de turno (validación por coordinación de inicios fuera de base)
         GoRoute(
           path: '/personal/inicios-turno',
@@ -846,6 +858,15 @@ final GoRouter appRouter = GoRouter(
           pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
         key: state.pageKey,
         child: const IndicadoresCalidadPage(),
+      ),
+        ),
+        // Informe de control horario (abre el resumen mensual)
+        GoRoute(
+          path: '/informes/control-horario',
+          name: 'informes_control_horario',
+          pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
+        key: state.pageKey,
+        child: const ControlHorarioPage(tabInicial: ControlHorarioTab.resumen),
       ),
         ),
         // Informes de Personal

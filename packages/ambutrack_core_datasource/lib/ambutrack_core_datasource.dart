@@ -519,6 +519,11 @@ export 'src/datasources/empresas_tenant/empresas_tenant_contract.dart';
 export 'src/datasources/empresas_tenant/empresas_tenant_factory.dart'
     show EmpresasTenantDataSourceFactory;
 
+// Control horario (auditoría de correcciones e incidencias)
+export 'src/datasources/control_horario/entities/control_horario_accion_entity.dart';
+export 'src/datasources/control_horario/control_horario_contract.dart';
+export 'src/datasources/control_horario/control_horario_factory.dart';
+
 // ✅ ADMINISTRACIÓN - Auditoría general (tabla `audit_log`, solo lectura)
 export 'src/datasources/audit_log/audit_log_contract.dart';
 export 'src/datasources/audit_log/audit_log_factory.dart' show AuditLogDataSourceFactory;

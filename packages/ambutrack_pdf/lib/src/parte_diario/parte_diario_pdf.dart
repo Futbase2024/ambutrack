@@ -38,7 +38,7 @@ class ParteDiarioPdf {
     final pw.Document doc = pw.Document(
       title: 'Parte diario',
       author: 'EmerTrack',
-      theme: await _cargarTema(),
+      theme: await cargarTema(),
     );
     for (final ParteDiarioData parte in partes) {
       final List<List<ServicioParte>> hojas = _trocear(parte.servicios);
@@ -105,8 +105,9 @@ class ParteDiarioPdf {
     ];
   }
 
-  /// Roboto (acentos, €, ñ); si no hay red, Helvetica por defecto
-  static Future<pw.ThemeData> _cargarTema() async {
+  /// Tema con Roboto (acentos, €, ñ); si no hay red, Helvetica por defecto.
+  /// Público para que otros documentos (registro de jornada) usen la misma fuente.
+  static Future<pw.ThemeData> cargarTema() async {
     final pw.ThemeData? cache = _tema;
     if (cache != null) {
       return cache;

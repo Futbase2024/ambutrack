@@ -112,6 +112,7 @@ class RolePermissions {
       AppModule.especialidades,
       // Reportes
       AppModule.reportesPersonal,
+      AppModule.reportesControlHorario,
       // Administración
       AppModule.incidencias,
       AppModule.usuariosRoles,

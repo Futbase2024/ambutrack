@@ -248,6 +248,12 @@ class MenuRepositoryImpl implements MenuRepository {
           route: '/personal/solicitudes-vestuario',
         ),
         MenuItem(
+          key: 'personal_control_horario',
+          label: 'Control Horario',
+          icon: Icons.access_time,
+          route: '/personal/control-horario',
+        ),
+        MenuItem(
           key: 'personal_fichajes',
           label: 'Fichajes GPS',
           icon: Icons.location_on,
@@ -420,6 +426,12 @@ class MenuRepositoryImpl implements MenuRepository {
           label: 'Informes de Personal',
           icon: Icons.people_outline,
           route: '/informes/personal',
+        ),
+        MenuItem(
+          key: 'informes_control_horario',
+          label: 'Control Horario',
+          icon: Icons.access_time,
+          route: '/informes/control-horario',
         ),
         MenuItem(
           key: 'informes_estadisticas_flota',

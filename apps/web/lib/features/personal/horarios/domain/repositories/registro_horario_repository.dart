@@ -73,4 +73,17 @@ abstract class RegistroHorarioRepository {
     DateTime? fechaInicio,
     DateTime? fechaFin,
   });
+
+  /// Crea un fichaje manual (corrección desde la web), queda marcado como manual
+  Future<RegistroHorarioEntity> registrarManual({
+    required String personalId,
+    required String tipo,
+    required DateTime fechaHora,
+    required String usuarioManualId,
+    String? nombrePersonal,
+    String? notas,
+  });
+
+  /// Anula un fichaje (queda inactivo; nunca se borra)
+  Future<RegistroHorarioEntity> anular(String registroId);
 }
