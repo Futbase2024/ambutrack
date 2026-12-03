@@ -10,6 +10,7 @@ import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/orden
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/orden_gestion_columns.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/orden_gestion_filters.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_common.dart';
+import 'package:ambutrack_web/features/taller/presentation/widgets/kanban/orden_kanban_board.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_dialogs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -38,6 +39,9 @@ class _OrdenGestionViewState extends State<OrdenGestionView> {
   int _page = 0;
   int _pageSize = 25;
   String? _selectedId;
+
+  /// Vista de tablero (Kanban por estado) en lugar de tabla
+  bool _tablero = false;
 
   /// Operación lanzada desde esta pantalla pendiente de resultado
   OrdenOperacion? _pendingOp;
@@ -73,11 +77,7 @@ class _OrdenGestionViewState extends State<OrdenGestionView> {
       _soloId == null ? items : items.where((OrdenReparacionEntity e) => e.id == _soloId).toList();
 
   bool get _hasFilters =>
-      _soloId != null ||
-      _query.isNotEmpty ||
-      _estado != ordenFiltroTodas ||
-      _prioridad != null ||
-      !_colFilters.isEmpty;
+      _soloId != null || _query.isNotEmpty || _estado != ordenFiltroTodas || _prioridad != null || !_colFilters.isEmpty;
 
   OrdenReparacionEntity? get _selected {
     for (final OrdenReparacionEntity o in _ordenes ?? const <OrdenReparacionEntity>[]) {
@@ -90,33 +90,33 @@ class _OrdenGestionViewState extends State<OrdenGestionView> {
 
   /// Órdenes con búsqueda y desplegables aplicados (base de los filtros de columna)
   List<OrdenReparacionEntity> get _base => filtrarOrdenes(
-        _filtrarEnlace(_ordenes ?? <OrdenReparacionEntity>[]),
-        query: _query,
-        estado: _estado,
-        prioridad: _prioridad,
-      );
+    _filtrarEnlace(_ordenes ?? <OrdenReparacionEntity>[]),
+    query: _query,
+    estado: _estado,
+    prioridad: _prioridad,
+  );
 
   List<OrdenReparacionEntity> get _visibles =>
       _sort.apply(_colFilters.apply(_base, ordenGestionColumns), ordenGestionColumns);
 
   void _updateFilters(VoidCallback change) => setState(() {
-        change();
-        _page = 0;
-      });
+    change();
+    _page = 0;
+  });
 
   void _clearFilters() => _updateFilters(() {
-        _searchController.clear();
-        _soloId = null;
-        _query = '';
-        _estado = ordenFiltroTodas;
-        _prioridad = null;
-        _colFilters = const GestionColumnFilters();
-      });
+    _searchController.clear();
+    _soloId = null;
+    _query = '';
+    _estado = ordenFiltroTodas;
+    _prioridad = null;
+    _colFilters = const GestionColumnFilters();
+  });
 
   void _onColumnFiltersChanged(GestionColumnFilters f) => _updateFilters(() {
-        _soloId = null;
-        _colFilters = f;
-      });
+    _soloId = null;
+    _colFilters = f;
+  });
 
   void _refresh() => context.read<OrdenReparacionBloc>().add(const OrdenReparacionLoadRequested());
 
@@ -168,9 +168,7 @@ class _OrdenGestionViewState extends State<OrdenGestionView> {
       }
     }
     setState(() => _pendingOp = OrdenOperacion.cambiarEstado);
-    context
-        .read<OrdenReparacionBloc>()
-        .add(OrdenReparacionEstadoChangeRequested(id: orden.id, estado: destino));
+    context.read<OrdenReparacionBloc>().add(OrdenReparacionEstadoChangeRequested(id: orden.id, estado: destino));
   }
 
   void _onStateChanged(BuildContext context, OrdenReparacionState state) {
@@ -230,6 +228,13 @@ class _OrdenGestionViewState extends State<OrdenGestionView> {
             onPrint: visibles.isEmpty ? null : () => imprimirOrdenes(visibles),
             extraActions: <GestionToolbarAction>[
               GestionToolbarAction(
+                icon: Icons.view_kanban_outlined,
+                label: 'Tablero',
+                tooltip: _tablero ? 'Volver a la tabla' : 'Ver por estado; arrastra una tarjeta para cambiar su estado',
+                active: _tablero,
+                onPressed: () => setState(() => _tablero = !_tablero),
+              ),
+              GestionToolbarAction(
                 icon: Icons.open_in_new,
                 label: 'Detalle',
                 tooltip: 'Detalle completo: cambio de estado, costes y repuestos',
@@ -251,28 +256,36 @@ class _OrdenGestionViewState extends State<OrdenGestionView> {
             onColumnFiltersChanged: _onColumnFiltersChanged,
             onClear: _hasFilters ? _clearFilters : null,
           ),
-          content: TallerGestionGridContent<OrdenReparacionEntity>(
-            hasData: _ordenes != null,
-            isLoading: state is OrdenReparacionLoading || _pendingOp != null,
-            errorTitle: 'Error al cargar órdenes',
-            errorMessage: state is OrdenReparacionError ? state.message : null,
-            columns: ordenGestionColumns,
-            rows: tallerPageOf(visibles, _page, _pageSize),
-            rowId: (OrdenReparacionEntity o) => o.id,
-            firstRowNumber: _page * _pageSize + 1,
-            selectedId: _selectedId,
-            sort: _sort,
-            emptyMessage: _hasFilters
-                ? 'Ninguna orden coincide con los filtros'
-                : 'No hay órdenes de reparación. Pulsa "Nuevo" para crear una.',
-            onSelect: (OrdenReparacionEntity o) => setState(() => _selectedId = o.id),
-            onActivate: _openForm,
-            onSort: (GestionSort s) => setState(() => _sort = s),
-            onRetry: _refresh,
-            filters: _colFilters,
-            onFiltersChanged: _onColumnFiltersChanged,
-            filterSource: _base,
-          ),
+          content: _tablero && _ordenes != null
+              ? OrdenKanbanBoard(
+                  ordenes: visibles,
+                  selectedId: _selectedId,
+                  onSelect: (OrdenReparacionEntity o) => setState(() => _selectedId = o.id),
+                  onOpen: _openDetail,
+                  onMover: _cambiarEstado,
+                )
+              : TallerGestionGridContent<OrdenReparacionEntity>(
+                  hasData: _ordenes != null,
+                  isLoading: state is OrdenReparacionLoading || _pendingOp != null,
+                  errorTitle: 'Error al cargar órdenes',
+                  errorMessage: state is OrdenReparacionError ? state.message : null,
+                  columns: ordenGestionColumns,
+                  rows: tallerPageOf(visibles, _page, _pageSize),
+                  rowId: (OrdenReparacionEntity o) => o.id,
+                  firstRowNumber: _page * _pageSize + 1,
+                  selectedId: _selectedId,
+                  sort: _sort,
+                  emptyMessage: _hasFilters
+                      ? 'Ninguna orden coincide con los filtros'
+                      : 'No hay órdenes de reparación. Pulsa "Nuevo" para crear una.',
+                  onSelect: (OrdenReparacionEntity o) => setState(() => _selectedId = o.id),
+                  onActivate: _openForm,
+                  onSort: (GestionSort s) => setState(() => _sort = s),
+                  onRetry: _refresh,
+                  filters: _colFilters,
+                  onFiltersChanged: _onColumnFiltersChanged,
+                  filterSource: _base,
+                ),
           detailPanel: OrdenDetailPanel(
             orden: selected,
             onEdit: () => _openForm(selected),
@@ -282,13 +295,15 @@ class _OrdenGestionViewState extends State<OrdenGestionView> {
           ),
           statusBar: GestionStatusBar(
             items: resumenOrdenes(_ordenes ?? <OrdenReparacionEntity>[], visibles),
-            pagination: GestionPagination(
-              page: _page,
-              pageSize: _pageSize,
-              totalItems: visibles.length,
-              onPageChanged: (int p) => setState(() => _page = p),
-              onPageSizeChanged: (int s) => _updateFilters(() => _pageSize = s),
-            ),
+            pagination: _tablero
+                ? null
+                : GestionPagination(
+                    page: _page,
+                    pageSize: _pageSize,
+                    totalItems: visibles.length,
+                    onPageChanged: (int p) => setState(() => _page = p),
+                    onPageSizeChanged: (int s) => _updateFilters(() => _pageSize = s),
+                  ),
           ),
         );
       },
