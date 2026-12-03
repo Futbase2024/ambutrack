@@ -15,7 +15,7 @@ Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso o parcial · `[?]` pen
 |---|---|
 | 1. Seguridad Supabase | 🟢 11/12 (1.7 en curso: falta prueba real, publicar y fase 2) |
 | 2. Rendimiento BD | ✅ 6/6 |
-| 3. Web: funcionalidad pendiente | ⚪ 0/10 |
+| 3. Web: funcionalidad pendiente | 🟡 2/10 (3.2 y 3.3 pendientes de decisión) |
 | 4. Móvil y escritorio | ⚪ 0/7 |
 | 5. Deuda técnica | ⚪ 0/9 |
 
@@ -97,11 +97,27 @@ de forma intencionada): comprobaciones de rol que usan las políticas RLS (`is_a
 
 ## 3. Web: funcionalidad pendiente
 
-- [ ] **3.1** Taller: vista Kanban o línea de tiempo de las órdenes.
-- [ ] **3.2** Taller: alertas guardadas en BD (tabla `talertas_mantenimiento`) en lugar de calcularlas en el cliente.
-- [ ] **3.3** Taller: el historial debe incluir mantenimientos e ITV; vista SQL por vehículo.
-- [ ] **3.4** Taller: mantenimiento, ITV y averías deben enlazar al taller por id (hoy guardan el nombre como texto),
-  calcular `fecha_fin_garantia` y pasar el coste a la avería al cerrar la orden. Añadir tests.
+- [x] **3.1** Taller: vista **Tablero** (Kanban) en Órdenes de Reparación.
+  - Una columna por estado, ordenadas por prioridad y antigüedad.
+  - Arrastrar una tarjeta cambia el estado solo si la transición está permitida; cerrar sigue pidiendo confirmación.
+  - Las anuladas no tienen columna y las cerradas se limitan a los últimos 30 días.
+  - Tests: `test/features/taller/orden_kanban_board_test.dart` (5). *(commit f44d536)*
+- [?] **3.2** Taller: alertas guardadas en BD (tabla `talertas_mantenimiento`) en lugar de calcularlas en el cliente.
+  **Pendiente de decisión:** hoy las alertas se recalculan en cada carga y siempre están al día. Guardarlas solo
+  aporta si se quiere un flujo con estados (vista, notificada, resuelta, pospuesta), avisos push o un histórico.
+- [?] **3.3** Taller: historial que incluya mantenimientos e ITV además de las órdenes. **Pendiente de decisión:**
+  una sola rejilla "Historial del vehículo" con columna Tipo (Reparación, Mantenimiento o ITV), o una pestaña por
+  tipo. Afecta a la rejilla, los filtros, el panel de detalle y la impresión del historial.
+- [x] **3.4** Taller: integración con mantenimiento, ITV y averías. *(074, 075, 076)*
+  - `fecha_fin_garantia` se calcula en la BD (finalización + meses de garantía).
+  - Al finalizar o cerrar una orden, la avería de origen recibe el coste total, el taller y los trabajos, sin
+    cambiar de estado. El informe de costes ya no la cuenta dos veces.
+  - El mantenimiento de origen queda enlazado con el nº de orden y el taller.
+  - `taller_id` (FK a `ttalleres`) en mantenimientos, ITV y averías: lo resuelve un trigger a partir del nombre,
+    y renombrar un taller propaga el nombre. Las apps no han cambiado.
+  - Verificado con usuarios reales (técnico y jefe de mantenimiento) en transacción.
+  - El modelo Dart todavía no expone `taller_id`. Habrá que añadirlo cuando se quiera filtrar por taller en la app;
+    el modelo de averías usa `build_runner`.
 - [ ] **3.5** Tráfico (5 rutas) y Otros (3 rutas) son páginas de relleno: implementar u ocultar del menú.
 - [ ] **3.6** Informe de satisfacción del paciente (sin tablas y con botones deshabilitados).
 - [ ] **3.7** Configuración general editable (no existe tabla de configuración).
@@ -140,6 +156,15 @@ de forma intencionada): comprobaciones de rol que usan las políticas RLS (`is_a
 ---
 
 ## Registro de cambios
+
+### 03/12/2026 — Taller: tablero, garantía, sincronización y `taller_id` (074–076, commits f44d536 y 655c4c4)
+
+| Pieza | Verificación |
+|---|---|
+| Tablero Kanban (web) | `flutter analyze` sin avisos; 5 tests nuevos correctos |
+| 074 garantía y sincronización | Transacción: el mantenimiento se enlaza al crear la orden; la avería no recibe coste mientras la orden está abierta, recibe 150 € al finalizar y 180 € al subir el coste; la garantía vence el 01/06/2027; el estado de la avería no cambia |
+| 075 `taller_id` | Relleno 3/3 + 2/2; un cambio de taller en mayúsculas resuelve bien; un nombre fuera del catálogo queda en NULL; renombrar propaga el nombre y conserva el id |
+| 076 fix | Detectado en revisión: como invoker, guardar desde la app habría fallado. Repetido con usuarios reales (técnico reporta avería; jefe edita mantenimiento, renombra taller y lleva una orden de abierta a finalizada): todo correcto |
 
 ### 03/12/2026 — Migración `073_notificaciones_sin_insercion_libre` (aplicada en producción)
 
