@@ -15,7 +15,7 @@ Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso o parcial · `[?]` pen
 |---|---|
 | 1. Seguridad Supabase | 🟢 11/12 (1.7 en curso: falta prueba real, publicar y fase 2) |
 | 2. Rendimiento BD | ✅ 6/6 |
-| 3. Web: funcionalidad pendiente | 🟡 2/10 (3.2 y 3.3 pendientes de decisión) |
+| 3. Web: funcionalidad pendiente | 🟡 4/10 (Taller completo: 3.1–3.4) |
 | 4. Móvil y escritorio | ⚪ 0/7 |
 | 5. Deuda técnica | ⚪ 0/9 |
 
@@ -102,12 +102,20 @@ de forma intencionada): comprobaciones de rol que usan las políticas RLS (`is_a
   - Arrastrar una tarjeta cambia el estado solo si la transición está permitida; cerrar sigue pidiendo confirmación.
   - Las anuladas no tienen columna y las cerradas se limitan a los últimos 30 días.
   - Tests: `test/features/taller/orden_kanban_board_test.dart` (5). *(commit f44d536)*
-- [?] **3.2** Taller: alertas guardadas en BD (tabla `talertas_mantenimiento`) en lugar de calcularlas en el cliente.
-  **Pendiente de decisión:** hoy las alertas se recalculan en cada carga y siempre están al día. Guardarlas solo
-  aporta si se quiere un flujo con estados (vista, notificada, resuelta, pospuesta), avisos push o un histórico.
-- [?] **3.3** Taller: historial que incluya mantenimientos e ITV además de las órdenes. **Pendiente de decisión:**
-  una sola rejilla "Historial del vehículo" con columna Tipo (Reparación, Mantenimiento o ITV), o una pestaña por
-  tipo. Afecta a la rejilla, los filtros, el panel de detalle y la impresión del historial.
+- [x] **3.2** Taller: alertas de mantenimiento persistentes. El usuario pidió la opción más completa. *(077, commit f408009)*
+  - **Datos:** tabla `talertas_mantenimiento` con estado (pendiente, vista, pospuesta, resuelta), nota, quién la
+    gestionó e histórico. Solo se lee; se escribe a través de funciones con control de rol.
+  - **Cálculo:** lo hace la BD, con las mismas reglas que la antigua calculadora de la web, a diario por cron
+    (05:00 UTC) y al abrir la pantalla.
+  - **Reapertura:** una alerta vuelve a pendiente si reaparece, si vence la posposición o si empeora.
+  - **Resolución automática:** cuando desaparece la causa.
+  - **Avisos:** un push resumen a los gestores (admin y jefe de mantenimiento) con las nuevas o empeoradas.
+  - **Web:** filtro y columna de estado, acciones *Marcar vista*, *Posponer*, *Reactivar* y *Nota*, histórico de
+    90 días. Se ha eliminado la calculadora en cliente.
+- [x] **3.3** Taller: **historial unificado** en una sola rejilla, como eligió el usuario. *(commit f408009)*
+  - Reparaciones terminadas, mantenimientos realizados e ITV, con columna Tipo.
+  - Filtros por tipo, estado, vehículo, taller y fecha de salida, y una ficha específica para cada tipo.
+  - Los mantenimientos que ya tienen orden de reparación no se duplican.
 - [x] **3.4** Taller: integración con mantenimiento, ITV y averías. *(074, 075, 076)*
   - `fecha_fin_garantia` se calcula en la BD (finalización + meses de garantía).
   - Al finalizar o cerrar una orden, la avería de origen recibe el coste total, el taller y los trabajos, sin
@@ -156,6 +164,30 @@ de forma intencionada): comprobaciones de rol que usan las políticas RLS (`is_a
 ---
 
 ## Registro de cambios
+
+### 03/12/2026 — Alertas persistentes (077) e historial unificado (commit f408009)
+
+**Base de datos (077, aplicada en producción):**
+- **Carga inicial:** 147 alertas (5 críticas), sin enviar avisos; quedan marcadas como ya avisadas.
+- **Cron:** `alertas-mantenimiento-diarias` programado a las `0 5 * * *`.
+
+**Verificación en transacción con usuarios reales:**
+
+| Caso | Resultado |
+|---|---|
+| Segundo cálculo seguido | 0 nuevas, 0 cambios (idempotente) ✅ |
+| Conductor: ver o gestionar alertas | ve 0; gestionar → rechazado ✅ |
+| Jefe: marcar vista, posponer con nota, posponer a fecha pasada | OK, OK, rechazado ✅ |
+| UPDATE directo a la tabla como jefe | 0 filas (solo se escribe vía funciones) ✅ |
+| ITV que vence | alerta crítica nueva y 1 aviso a cada gestor (4) ✅ |
+| Fecha renovada | la alerta pasa a resuelta, con `resuelta_at` ✅ |
+| Recálculo como jefe (lo que hace la web) | correcto; ve las 147 alertas ✅ |
+
+**Web:**
+- `build_runner`, autorizado por el usuario: solo cambia `locator.config.dart`.
+- `flutter analyze`: sin avisos.
+- **180 tests web correctos**, 7 de ellos nuevos (historial y alertas), y 2 tests nuevos en el paquete
+  compartido (lectura del modelo).
 
 ### 03/12/2026 — Taller: tablero, garantía, sincronización y `taller_id` (074–076, commits f44d536 y 655c4c4)
 
