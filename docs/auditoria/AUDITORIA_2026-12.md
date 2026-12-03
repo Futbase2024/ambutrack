@@ -13,7 +13,7 @@ Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso o parcial · `[?]` pen
 
 | Bloque | Progreso |
 |---|---|
-| 1. Seguridad Supabase | 🟢 8/12 (+1.7 en curso) |
+| 1. Seguridad Supabase | 🟢 11/12 (1.7 en curso: falta prueba real, publicar y fase 2) |
 | 2. Rendimiento BD | ✅ 6/6 |
 | 3. Web: funcionalidad pendiente | ⚪ 0/10 |
 | 4. Móvil y escritorio | ⚪ 0/7 |
@@ -60,18 +60,20 @@ Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso o parcial · `[?]` pen
 - [x] **1.8** Leaked Password Protection activada en Auth (la activó el usuario en el panel el 02/12/2026).
 - [x] **1.9** Tablas `backup_traslados_20261118` (1062 filas), `backup_traslados_eventos_20261118` (486) y
   `backup_historial_estados_traslado_20261118` (488) borradas, con confirmación del usuario. *(065)*
-- [ ] **1.10** Riesgo bajo, para revisar: `crear_notificacion_gestores_flota` y `crear_notificacion_jefes_personal`
-  permiten a cualquier usuario con sesión enviar texto libre a los gestores. Las usa el móvil (avisos de avería
-  y trámites). Valorar limitar `p_tipo` a una lista cerrada.
-- [ ] **1.11** `tnotificaciones` tiene una política INSERT `WITH CHECK (true)` para `authenticated`: cualquier usuario
-  con sesión puede insertar directamente notificaciones para cualquier destinatario. Es la excepción intencionada
-  del test (la usan las apps), pero hace que retirar `crear_notificacion` (1.5) no cierre ese camino. Propuesta:
-  exigir que el destinatario sea uno mismo o que quien inserta sea gestor, o pasar todos los avisos por RPC con
-  tipos cerrados. Hay que revisar antes qué inserta cada app.
-- [ ] **1.12** Posible fallo en `formacion_personal_select`: compara `personal_id` con `auth.uid()` (son ids
-  distintos). Un técnico no vería su propia formación, salvo que tenga permiso para ver personal. Debería usar
-  `fn_mi_personal_id()`, como `equipamiento_personal` y `vestuario`. Detectado en 071 y no corregido
-  (la 071 conserva el comportamiento exacto).
+- [x] **1.10** `crear_notificacion_gestores_flota` / `_jefes_personal`: el `tipo` ya está limitado por el CHECK
+  `tnotificaciones_tipo_check` (24 tipos), y los destinatarios los decide la función, no quien llama. Se acepta el
+  riesgo residual: un usuario con sesión podría mandar un aviso con texto libre a los gestores, que es justo el uso
+  previsto (averías, trámites). La sobrecarga de 6 parámetros de `gestores_flota`, que hacía ambigua cualquier
+  llamada con 6 argumentos, se ha borrado. *(073)*
+- [x] **1.11** Política INSERT `WITH CHECK (true)` de `tnotificaciones` eliminada. Ninguna app insertaba
+  directamente: todos los avisos salen de 4 RPC y 6 triggers `SECURITY DEFINER` (propietario `postgres`, que salta
+  RLS) o de `enviar-push` (service_role). Verificado: las RPC siguen creando avisos y el INSERT directo se rechaza.
+  El test ya no tiene la excepción para `tnotificaciones`. *(073)*
+  - Nota: `NotificacionesDataSource.create()` ya no funciona para usuarios con sesión. No lo llama nadie; se puede
+    retirar del contrato en una limpieza.
+- [x] **1.12** **Falsa alarma.** `formacion_personal.personal_id` tiene clave foránea a `usuarios`, no a `tpersonal`.
+  La formación se registra a propósito contra el id de usuario (formulario y pestaña de la ficha lo hacen así), así que
+  comparar con `auth.uid()` es correcto.
 
 **Revisadas y correctas** (siguen en el aviso del linter `authenticated_security_definer_function_executable`
 de forma intencionada): comprobaciones de rol que usan las políticas RLS (`is_admin`, `fn_rol_en`, `fn_rol_actual`,
@@ -138,6 +140,19 @@ de forma intencionada): comprobaciones de rol que usan las políticas RLS (`is_a
 ---
 
 ## Registro de cambios
+
+### 03/12/2026 — Migración `073_notificaciones_sin_insercion_libre` (aplicada en producción)
+
+**Cambios:** puntos 1.10 y 1.11; revisión de 1.12 (falsa alarma).
+
+**Verificación** (en transacción con ROLLBACK, como un usuario técnico real):
+- `crear_notificacion_jefes_personal` y `crear_notificacion_gestores_flota`, con 6 y con 7 argumentos: crean
+  los avisos (8 en la prueba) ✅
+- INSERT directo en `tnotificaciones` para otro usuario: rechazado ✅
+- Controles del test `escritura_abierta` = 0 y casos nuevos `notificacion:insert_directo` y
+  `notificacion:rpc_gestores_flota`: correctos ✅
+
+**Commit anterior:** `67f05a1` (bloques 1 y 2, migraciones 064–072).
 
 ### 03/12/2026 — Bloque 2: rendimiento de la base de datos (migraciones 067–072, aplicadas en producción)
 

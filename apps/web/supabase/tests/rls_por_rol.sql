@@ -83,14 +83,14 @@ BEGIN
   END LOOP;
 
   -- 2. Ninguna escritura abierta (true / auth.uid() IS NOT NULL / auth.role()='authenticated')
-  --    salvo las intencionadas: reportar averías y crear notificaciones (solo con sesión)
+  --    salvo la intencionada: reportar averías (solo con sesión). Las notificaciones
+  --    solo se crean desde funciones SECURITY DEFINER (073).
   FOR r IN
     SELECT tablename, policyname, cmd, roles::text AS roles FROM pg_policies
      WHERE schemaname = 'public' AND cmd <> 'SELECT'
        AND lower(coalesce(qual, 'true')) ~ '^\(?\s*(true|auth\.uid\(\) is not null|auth\.role\(\) = ''authenticated''::text)\s*\)?$'
        AND lower(coalesce(with_check, 'true')) ~ '^\(?\s*(true|auth\.uid\(\) is not null|auth\.role\(\) = ''authenticated''::text)\s*\)?$'
        AND NOT (tablename = 'incidencias_vehiculos' AND cmd = 'INSERT' AND roles = '{authenticated}')
-       AND NOT (tablename = 'tnotificaciones' AND cmd = 'INSERT' AND roles = '{authenticated}')
   LOOP
     PERFORM pg_temp.check('escritura_abierta:' || r.tablename, false, r.policyname || ' ' || r.cmd || ' ' || r.roles);
   END LOOP;
@@ -330,6 +330,11 @@ BEGIN
     pg_temp.edita(u1, format('SELECT public.resetear_vistas_usuario(%L)', u2)) = -1);
   PERFORM pg_temp.check('notificacion:crear_libre',
     pg_temp.edita(u1, format('SELECT public.crear_notificacion(%L, ''x'', ''x'', ''x'', NULL, NULL, ''{}'')', u2)) = -1);
+  PERFORM pg_temp.check('notificacion:insert_directo',
+    pg_temp.edita(u1, format('INSERT INTO public.tnotificaciones (usuario_destino_id, tipo, titulo, mensaje)
+                              VALUES (%L, ''info'', ''x'', ''x'')', u2)) = -1);
+  PERFORM pg_temp.check('notificacion:rpc_gestores_flota',
+    pg_temp.edita(u1, 'SELECT public.crear_notificacion_gestores_flota(''info'', ''x'', ''x'')') >= 0);
 END $$;
 
 -- ------------------------------------------------------------- resumen -------
