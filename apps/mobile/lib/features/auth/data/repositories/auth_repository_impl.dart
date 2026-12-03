@@ -49,9 +49,12 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<String?> getEmailByDni(String dni) async {
-    debugPrint('📦 [Repository] Buscando email por DNI...');
-    return await _dataSource.getEmailByDni(dni);
+  Future<UserEntity> signInWithDni({
+    required String dni,
+    required String password,
+  }) async {
+    debugPrint('📦 [Repository] Solicitando login por DNI...');
+    return await _dataSource.signInWithDni(dni: dni, password: password);
   }
 
   @override

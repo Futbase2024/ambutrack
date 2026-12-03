@@ -1,0 +1,11 @@
+-- =============================================
+-- LIMPIEZA (auditoría 2026-12, punto 2.3): tabla heredada servicios_old
+--
+-- Comprobado el 03/12/2026 antes de borrar:
+--   0 filas; 0 inserciones/actualizaciones/lecturas registradas;
+--   ninguna vista, función, FK entrante ni referencia en el código.
+-- Arrastraba 5 políticas RLS (20 avisos de multiple_permissive_policies).
+-- El trigger update_servicios_updated_at se borra con la tabla; su función
+-- se conserva (puede usarla otra tabla).
+-- =============================================
+DROP TABLE IF EXISTS public.servicios_old;

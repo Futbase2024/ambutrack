@@ -16,8 +16,15 @@ abstract class AuthDataSource {
     required String password,
   });
 
-  /// Obtiene el email asociado a un DNI
-  Future<String?> getEmailByDni(String dni);
+  /// Inicia sesión con DNI y contraseña. El login se resuelve en el servidor
+  /// (Edge Function `login-dni`), así el email asociado al DNI no llega al cliente.
+  ///
+  /// Lanza [Exception] con `invalid_credentials` si el DNI o la clave no son
+  /// correctos, o con el mensaje para el usuario si hay demasiados intentos.
+  Future<UserEntity> signInWithDni({
+    required String dni,
+    required String password,
+  });
 
   /// Cierra la sesión actual
   Future<void> signOut();

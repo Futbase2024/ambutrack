@@ -111,28 +111,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     try {
-      debugPrint('🔐 [AuthBloc] Iniciando login con DNI: ${event.dni}');
+      debugPrint('🔐 [AuthBloc] Iniciando login con DNI');
       emit(const AuthLoading());
 
-      // Buscar el email real del usuario por su DNI
-      final email = await _authRepository.getEmailByDni(event.dni);
-
-      if (email == null) {
-        debugPrint('❌ [AuthBloc] DNI no encontrado: ${event.dni}');
-        emit(const AuthError('DNI no encontrado en el sistema'));
-        emit(const AuthUnauthenticated());
-        return;
-      }
-
-      debugPrint('✅ [AuthBloc] Email encontrado para DNI: $email');
-
-      // Autenticar con el email encontrado
-      final user = await _authRepository.signInWithEmailAndPassword(
-        email: email,
+      // El servidor resuelve DNI → cuenta y devuelve la sesión
+      final user = await _authRepository.signInWithDni(
+        dni: event.dni,
         password: event.password,
       );
 
-      debugPrint('✅ [AuthBloc] Login exitoso: ${user.email}');
+      debugPrint('✅ [AuthBloc] Login exitoso: ${user.id}');
 
       // Cargar datos de personal
       final personal = await _tpersonalDataSource.getByUsuarioId(user.id);

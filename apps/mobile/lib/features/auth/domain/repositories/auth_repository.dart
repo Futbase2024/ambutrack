@@ -19,8 +19,11 @@ abstract class AuthRepository {
   /// Stream que emite eventos cuando cambia el estado de autenticación
   Stream<UserEntity?> get authStateChanges;
 
-  /// Busca el email de un usuario por su DNI
-  Future<String?> getEmailByDni(String dni);
+  /// Login con DNI y contraseña (resuelto en el servidor, Edge Function `login-dni`)
+  Future<UserEntity> signInWithDni({
+    required String dni,
+    required String password,
+  });
 
   /// true si la clave actual es provisional (alta o restablecimiento) y hay que cambiarla
   Future<bool> debeCambiarClave();

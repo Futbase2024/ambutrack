@@ -35,20 +35,33 @@ class SupabaseAuthDataSource implements AuthDataSource {
   }
 
   @override
-  Future<String?> getEmailByDni(String dni) async {
+  Future<UserEntity> signInWithDni({
+    required String dni,
+    required String password,
+  }) async {
+    final Map<String, dynamic> datos;
     try {
-      // Usar función RPC de Supabase (mismo método que usa web)
-      // Esta función busca en la tabla usuarios con case-insensitive
-      // y solo devuelve usuarios activos
-      final String email = await _client.rpc<String>(
-        'get_email_by_dni',
-        params: <String, dynamic>{'dni_input': dni},
+      final FunctionResponse respuesta = await _client.functions.invoke(
+        'login-dni',
+        body: <String, dynamic>{'dni': dni, 'password': password},
       );
-
-      return email.isEmpty ? null : email;
-    } catch (e) {
-      return null;
+      datos = respuesta.data as Map<String, dynamic>;
+    } on FunctionException catch (e) {
+      final Object? detalle = e.details;
+      final String codigo = detalle is Map ? '${detalle['error']}' : 'unknown';
+      if (codigo == 'invalid_credentials') {
+        throw Exception('invalid_credentials');
+      }
+      final String mensaje = detalle is Map ? '${detalle['message'] ?? ''}' : '';
+      throw Exception(mensaje.isNotEmpty ? mensaje : 'No se pudo iniciar sesión. Inténtalo de nuevo.');
     }
+
+    // La función devuelve la sesión: se activa en el cliente con el refresh token
+    final AuthResponse response = await _client.auth.setSession(datos['refresh_token'] as String);
+    if (response.user == null) {
+      throw Exception('Error al iniciar sesión');
+    }
+    return _buildUserEntity(response.user!);
   }
 
   @override

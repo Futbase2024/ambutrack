@@ -79,35 +79,32 @@ class AuthService {
   }
 
   /// Iniciar sesión con DNI y contraseña
-  /// Busca el email asociado al DNI y luego hace login con email/password
+  ///
+  /// El login se resuelve en el servidor (Edge Function `login-dni`): el email
+  /// asociado al DNI nunca llega al cliente. La función devuelve la sesión y
+  /// aquí solo se activa en el cliente con el refresh token.
   Future<AuthResult<AuthResponse>> signInWithDniAndPassword({
     required String dni,
     required String password,
   }) async {
     try {
-      debugPrint('🔑 AuthService: Intentando signIn con DNI $dni');
+      debugPrint('🔑 AuthService: Intentando signIn con DNI');
 
-      // 1. Llamar a función SQL para obtener email desde DNI
-      final String email = await Supabase.instance.client
-          .rpc<String>('get_email_by_dni', params: <String, dynamic>{'dni_input': dni});
-
-      if (email.isEmpty) {
-        debugPrint('❌ AuthService: No se encontró usuario con DNI $dni');
-        return const AuthResult<AuthResponse>.failure(
-          SupabaseAuthException(
-            'dni_not_found',
-            'No existe un usuario con este DNI o está inactivo',
-          ),
-        );
-      }
-
-      debugPrint('✅ AuthService: DNI $dni → Email: $email');
-
-      // 2. Hacer login normal con email + password
-      return await signInWithEmailAndPassword(
-        email: email,
-        password: password,
+      final FunctionResponse respuesta = await Supabase.instance.client.functions.invoke(
+        'login-dni',
+        body: <String, dynamic>{'dni': dni, 'password': password},
       );
+      final Map<String, dynamic> datos = respuesta.data as Map<String, dynamic>;
+      final AuthResponse response = await _supabaseAuth.setSession(datos['refresh_token'] as String);
+
+      debugPrint('✅ AuthService: SignIn por DNI exitoso - User: ${response.user?.id}');
+      return AuthResult<AuthResponse>.success(response);
+    } on FunctionException catch (e) {
+      final Object? detalle = e.details;
+      final String codigo = detalle is Map ? '${detalle['error'] ?? 'unknown'}' : 'unknown';
+      final String mensaje = detalle is Map ? '${detalle['message'] ?? ''}' : '${e.reasonPhrase}';
+      debugPrint('❌ AuthService: login-dni [${e.status}] $codigo');
+      return AuthResult<AuthResponse>.failure(SupabaseAuthException(codigo, mensaje));
     } on AuthException catch (e) {
       debugPrint('❌ AuthService: AuthException en DNI login - [${e.statusCode}] ${e.message}');
       return AuthResult<AuthResponse>.failure(

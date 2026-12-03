@@ -103,15 +103,58 @@ BEGIN
     PERFORM pg_temp.check('escritura_anon:' || r.tablename, false, r.policyname || ' ' || r.cmd);
   END LOOP;
 
-  -- 4. Funciones SECURITY DEFINER ejecutables sin sesión: solo el login por DNI
+  -- 4. Funciones ejecutables sin sesión (cualquiera, triggers incluidos): solo el login por DNI
   FOR r IN
     SELECT p.proname FROM pg_proc p
-     WHERE p.pronamespace = 'public'::regnamespace AND p.prosecdef
+     WHERE p.pronamespace = 'public'::regnamespace
        AND has_function_privilege('anon', p.oid, 'EXECUTE')
        AND p.proname NOT IN ('get_email_by_dni')
-       AND p.prorettype <> 'trigger'::regtype
+       AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e')
   LOOP
-    PERFORM pg_temp.check('definer_anon:' || r.proname, false, 'ejecutable sin sesión');
+    PERFORM pg_temp.check('funcion_anon:' || r.proname, false, 'ejecutable sin sesión');
+  END LOOP;
+
+  -- 5. Funciones de trigger: nadie con sesión puede llamarlas por RPC
+  FOR r IN
+    SELECT p.proname FROM pg_proc p
+     WHERE p.pronamespace = 'public'::regnamespace
+       AND p.prorettype = 'trigger'::regtype
+       AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
+  LOOP
+    PERFORM pg_temp.check('trigger_rpc:' || r.proname, false, 'ejecutable por authenticated');
+  END LOOP;
+
+  -- 6. Las funciones nuevas no deben nacer abiertas a anon (default privileges, migración 064)
+  --    Sin entrada global (defaclnamespace = 0) PUBLIC recibe EXECUTE implícito.
+  PERFORM pg_temp.check('defacl_global_existe',
+    EXISTS (SELECT 1 FROM pg_default_acl a
+             WHERE a.defaclobjtype = 'f' AND a.defaclrole = 'postgres'::regrole AND a.defaclnamespace = 0));
+  PERFORM pg_temp.check('defacl_sin_public',
+    NOT EXISTS (SELECT 1 FROM pg_default_acl a, aclexplode(a.defaclacl) x
+                 WHERE a.defaclobjtype = 'f' AND a.defaclrole = 'postgres'::regrole
+                   AND a.defaclnamespace IN (0, 'public'::regnamespace)
+                   AND x.grantee IN (0, 'anon'::regrole)));
+
+  -- 7. Rendimiento RLS (067): auth.uid()/jwt()/role() siempre envueltos en (select ...)
+  FOR r IN
+    SELECT tablename, policyname FROM pg_policies
+     WHERE schemaname = 'public'
+       AND coalesce(qual, '') || ' ' || coalesce(with_check, '') ~ '(?<!SELECT )auth\.(uid|jwt|role)\(\)'
+  LOOP
+    PERFORM pg_temp.check('rls_initplan:' || r.tablename, false, r.policyname);
+  END LOOP;
+
+  -- 8. Rendimiento RLS (071/072): una sola política permisiva por tabla, acción y rol
+  FOR r IN
+    SELECT p.tablename, a.accion, x.rol, string_agg(p.policyname, ' + ') AS politicas
+      FROM pg_policies p,
+           unnest(CASE WHEN p.cmd = 'ALL' THEN ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE'] ELSE ARRAY[p.cmd] END) a(accion),
+           unnest(CASE WHEN p.roles = '{public}' THEN ARRAY['anon', 'authenticated'] ELSE p.roles::text[] END) x(rol)
+     WHERE p.schemaname = 'public' AND p.permissive = 'PERMISSIVE'
+     GROUP BY p.tablename, a.accion, x.rol
+    HAVING count(*) > 1
+  LOOP
+    PERFORM pg_temp.check('politicas_solapadas:' || r.tablename, false, r.accion || ' ' || r.rol || ': ' || r.politicas);
   END LOOP;
 
   PERFORM pg_temp.check('estructurales_ejecutados', true);
@@ -257,6 +300,36 @@ BEGIN
     PERFORM pg_temp.check('admin_ve_todo:' || t,
       pg_temp.ve(u, format('SELECT count(*) FROM public.%I', t)) = pg_temp.total(t));
   END LOOP;
+END $$;
+
+-- ------------------------------------------------ funciones por usuario -------
+-- Las RPC que reciben p_usuario_id solo operan sobre el usuario que llama (064)
+DO $$
+DECLARE
+  u1 UUID;
+  u2 UUID;
+BEGIN
+  SELECT id INTO u1 FROM public.usuarios ORDER BY id LIMIT 1;
+  SELECT id INTO u2 FROM public.usuarios WHERE id <> u1 ORDER BY id LIMIT 1;
+  IF u2 IS NULL THEN
+    PERFORM pg_temp.check('por_usuario_omitido', true, 'hacen falta 2 usuarios');
+    RETURN;
+  END IF;
+
+  PERFORM pg_temp.check('alerta_vista:propia',
+    pg_temp.edita(u1, format('SELECT public.marcar_alerta_vista(%L, ''itv'', gen_random_uuid())', u1)) >= 0);
+  PERFORM pg_temp.check('alerta_vista:ajena',
+    pg_temp.edita(u1, format('SELECT public.marcar_alerta_vista(%L, ''itv'', gen_random_uuid())', u2)) = -1);
+  PERFORM pg_temp.check('alertas_activas:ajenas',
+    pg_temp.edita(u1, format('SELECT * FROM public.obtener_alertas_activas(%L)', u2)) = -1);
+  PERFORM pg_temp.check('umbrales:guardar_ajenos',
+    pg_temp.edita(u1, format('SELECT public.guardar_umbrales_usuario(%L)', u2)) = -1);
+  PERFORM pg_temp.check('umbrales:leer_ajenos',
+    pg_temp.edita(u1, format('SELECT * FROM public.obtener_umbrales_usuario(%L)', u2)) = -1);
+  PERFORM pg_temp.check('vistas:resetear_ajenas',
+    pg_temp.edita(u1, format('SELECT public.resetear_vistas_usuario(%L)', u2)) = -1);
+  PERFORM pg_temp.check('notificacion:crear_libre',
+    pg_temp.edita(u1, format('SELECT public.crear_notificacion(%L, ''x'', ''x'', ''x'', NULL, NULL, ''{}'')', u2)) = -1);
 END $$;
 
 -- ------------------------------------------------------------- resumen -------

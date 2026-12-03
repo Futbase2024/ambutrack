@@ -186,9 +186,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   String _getErrorMessage(Object error) {
     final String errorString = error.toString().toLowerCase();
 
-    // DNI errors
-    if (errorString.contains('dni_not_found')) {
-      return 'No existe un usuario con este DNI o está inactivo';
+    // Login por DNI (Edge Function login-dni)
+    if (errorString.contains('too_many_attempts')) {
+      return 'Demasiados intentos fallidos. Espera 15 minutos e inténtalo de nuevo';
     }
 
     // Supabase Auth error codes

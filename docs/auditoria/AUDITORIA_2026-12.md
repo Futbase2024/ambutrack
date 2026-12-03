@@ -1,0 +1,246 @@
+# Auditoría EmerTrack — diciembre 2026
+
+> Inicio: 02/12/2026 · Rama: `features/taller_vehiculos` · Supabase: `ycmopmnrhrpnnzkvnihr`
+>
+> Documento vivo: cada punto se marca al cerrarse y se anota en el **Registro de cambios** (al final)
+> con fecha, migración/commit y cómo se verificó.
+
+Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso o parcial · `[?]` pendiente de decisión
+
+---
+
+## Resumen del estado
+
+| Bloque | Progreso |
+|---|---|
+| 1. Seguridad Supabase | 🟢 8/12 (+1.7 en curso) |
+| 2. Rendimiento BD | ✅ 6/6 |
+| 3. Web: funcionalidad pendiente | ⚪ 0/10 |
+| 4. Móvil y escritorio | ⚪ 0/7 |
+| 5. Deuda técnica | ⚪ 0/9 |
+
+---
+
+## 1. Seguridad Supabase (prioridad máxima)
+
+- [x] **1.1** Funciones abiertas a `anon` creadas después de la 033 (11 funciones, entre ellas el trigger
+  `fn_notificar_cambio_estado_averia` y `aplicar_fechas_excepcion_servicio`) → cerradas. *(064)*
+- [x] **1.2** Causa raíz: `ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ... FROM PUBLIC` (033) no tiene
+  efecto, porque a nivel de esquema solo se pueden añadir privilegios. Sustituido por el default global de
+  `postgres`. Las funciones nuevas ya no nacen abiertas a `anon`. *(064)*
+- [x] **1.3** Funciones de trigger ejecutables por RPC por `authenticated` (9) → cerradas. *(064)*
+- [x] **1.4** Funciones que reciben `p_usuario_id` y permitían leer o modificar datos **de otro usuario**:
+  `marcar_alerta_vista`, `guardar_umbrales_usuario`, `resetear_umbrales_usuario`, `resetear_vistas_usuario`,
+  `obtener_umbrales_usuario`, `alerta_fue_vista_hoy`, `obtener_alertas_activas`, `obtener_alertas_criticas`
+  (y `obtener_resumen_alertas`, que delega) → nueva guardia `fn_exigir_mismo_usuario()` (error 42501). *(064)*
+- [x] **1.5** Funciones internas o heredadas sin uso desde las apps, retiradas de `authenticated`:
+  `crear_notificacion` (permitía enviar notificaciones con texto libre a cualquiera), `notificar_jefes_personal_*`,
+  `check_user_permission`, `get_user_modules`, `get_user_permissions_summary`. *(064)*
+- [x] **1.6** Test de regresión `apps/web/supabase/tests/rls_por_rol.sql` ampliado: cualquier función (triggers
+  incluidos) abierta a `anon`, triggers por RPC, default privileges y 7 casos de funciones por usuario.
+- [~] **1.7** Login por DNI en servidor (opción A, elegida por el usuario). `get_email_by_dni` permitía
+  averiguar sin sesión el email de un DNI.
+  - [x] Tabla `login_intentos` (DNI en SHA-256, solo service_role). *(066)*
+  - [x] Edge Function `login-dni` desplegada, sin verificación de JWT. Hace estas cosas:
+    - Respuesta única `invalid_credentials` para DNI inexistente y para clave incorrecta.
+    - Tiempo mínimo de 900 ms en los fallos.
+    - Límite de 5 fallos por DNI y 30 por IP cada 15 minutos.
+  - [x] Clientes adaptados:
+    - Web y escritorio: `AuthService.signInWithDniAndPassword`.
+    - Móvil: `AuthDataSource.signInWithDni` sustituye a `getEmailByDni`.
+  - [x] `flutter analyze` (03/12): web y móvil sin ningún aviso. En el paquete compartido, 0 avisos en los archivos
+    de login (los 36 que tiene son anteriores, ver 5.10). El escritorio no llega a analizarse porque no resuelve
+    dependencias (ver 4.6).
+  - [ ] Prueba real de login por DNI en web y móvil.
+  - [ ] Publicar web, móvil y escritorio con el nuevo login.
+  - [ ] **Fase 2**, cuando todos los móviles estén actualizados: `REVOKE EXECUTE ON get_email_by_dni FROM anon`
+    y borrar la función. Hasta entonces las versiones antiguas del móvil la siguen usando.
+  - Nota: si muchos usuarios entran a la vez (cambio de turno), el límite de inicios de sesión de Supabase Auth
+    por IP afecta a la IP de la función. Si aparecen errores 429 en el login, subirlo en Authentication → Rate Limits.
+- [x] **1.8** Leaked Password Protection activada en Auth (la activó el usuario en el panel el 02/12/2026).
+- [x] **1.9** Tablas `backup_traslados_20261118` (1062 filas), `backup_traslados_eventos_20261118` (486) y
+  `backup_historial_estados_traslado_20261118` (488) borradas, con confirmación del usuario. *(065)*
+- [ ] **1.10** Riesgo bajo, para revisar: `crear_notificacion_gestores_flota` y `crear_notificacion_jefes_personal`
+  permiten a cualquier usuario con sesión enviar texto libre a los gestores. Las usa el móvil (avisos de avería
+  y trámites). Valorar limitar `p_tipo` a una lista cerrada.
+- [ ] **1.11** `tnotificaciones` tiene una política INSERT `WITH CHECK (true)` para `authenticated`: cualquier usuario
+  con sesión puede insertar directamente notificaciones para cualquier destinatario. Es la excepción intencionada
+  del test (la usan las apps), pero hace que retirar `crear_notificacion` (1.5) no cierre ese camino. Propuesta:
+  exigir que el destinatario sea uno mismo o que quien inserta sea gestor, o pasar todos los avisos por RPC con
+  tipos cerrados. Hay que revisar antes qué inserta cada app.
+- [ ] **1.12** Posible fallo en `formacion_personal_select`: compara `personal_id` con `auth.uid()` (son ids
+  distintos). Un técnico no vería su propia formación, salvo que tenga permiso para ver personal. Debería usar
+  `fn_mi_personal_id()`, como `equipamiento_personal` y `vestuario`. Detectado en 071 y no corregido
+  (la 071 conserva el comportamiento exacto).
+
+**Revisadas y correctas** (siguen en el aviso del linter `authenticated_security_definer_function_executable`
+de forma intencionada): comprobaciones de rol que usan las políticas RLS (`is_admin`, `fn_rol_en`, `fn_rol_actual`,
+`fn_puede_*`, `tiene_permiso`…), funciones "mi_*" basadas en `auth.uid()`, `registrar_movimiento_stock` (ignora
+`p_usuario_id` y usa `auth.uid()`), `eliminar_todas_notificaciones_usuario` (ya validaba `auth.uid()`),
+`rpc_aplicar_plantilla_equipamiento` (comprueba rol).
+
+## 2. Rendimiento de base de datos
+
+- [x] **2.1** 63 políticas RLS con `auth.uid()` evaluado por fila → `(select auth.uid())`. Linter: 63 → 0. *(067)*
+- [x] **2.2** Políticas permisivas solapadas: 11 tablas fusionadas en una política por acción, y `registros_horarios`.
+  Linter: 55 → 0. *(071, 072)*
+- [x] **2.3** `servicios_old` borrada: 0 filas, sin actividad ni dependencias. *(070)*
+- [x] **2.4** Claves foráneas sin índice: 39 índices creados. Las 20 de auditoría (`created_by`/`updated_by`) se dejan
+  sin índice a propósito. Linter: 59 → 20, todas de auditoría. *(069)*
+- [x] **2.5** Índices duplicados: 26 borrados. El linter contaba 9 porque no incluye los que duplican una restricción
+  UNIQUE. Linter: 9 → 0. *(068)*
+- [x] **2.6** Índices sin uso (278): **revisado, no se borra ninguno.** Con el volumen actual (7 usuarios, tablas
+  pequeñas) el planificador prefiere leer las tablas enteras, así que no usar un índice no significa que sobre.
+  Reevaluar cuando haya varios meses de uso real y tablas con decenas de miles de filas.
+
+## 3. Web: funcionalidad pendiente
+
+- [ ] **3.1** Taller: vista Kanban o línea de tiempo de las órdenes.
+- [ ] **3.2** Taller: alertas guardadas en BD (tabla `talertas_mantenimiento`) en lugar de calcularlas en el cliente.
+- [ ] **3.3** Taller: el historial debe incluir mantenimientos e ITV; vista SQL por vehículo.
+- [ ] **3.4** Taller: mantenimiento, ITV y averías deben enlazar al taller por id (hoy guardan el nombre como texto),
+  calcular `fecha_fin_garantia` y pasar el coste a la avería al cerrar la orden. Añadir tests.
+- [ ] **3.5** Tráfico (5 rutas) y Otros (3 rutas) son páginas de relleno: implementar u ocultar del menú.
+- [ ] **3.6** Informe de satisfacción del paciente (sin tablas y con botones deshabilitados).
+- [ ] **3.7** Configuración general editable (no existe tabla de configuración).
+- [ ] **3.8** Matriz de permisos editable y `CrudPermissions` en el resto de módulos.
+- [ ] **3.9** Asistente de servicios: permitir editar las modalidades días alternos y semanas alternas.
+- [ ] **3.10** Fallos pequeños: el refresco de tráfico diario no recarga; rutas de técnicos carga a todo el
+  personal; la generación automática del cuadrante ignora las preferencias del personal.
+
+## 4. Móvil y escritorio
+
+- [ ] **4.1** Al tocar una notificación de vacaciones o ausencias, abrir `/tramites/...` (hoy muestra "gestiónalo en la web").
+- [ ] **4.2** Cola offline también para fichajes, checklist e incidencias.
+- [ ] **4.3** Push: comprobar el envío real de punta a punta (Edge Function `enviar-push` + FCM/APNs).
+- [ ] **4.4** Sentry: pasar `SENTRY_DSN` en los scripts de compilación.
+- [ ] **4.5** Quitar el código que no se usa (caducidades duplicada, ruta `/vehiculo/checklist`).
+- [ ] **4.6** Escritorio: decidir si se continúa o se aparca. Borrar los 8 archivos `.backup`.
+  **Además no compila:** `apps/desktop` pide `freezed_annotation ^2.4.4` y `ambutrack_core_datasource` usa `^3.1.0`,
+  así que `pub get` falla. No tiene `.fvmrc` (web y móvil usan Flutter 3.47.8).
+- [ ] **4.7** Tests móvil: checklist, caducidades, trámites, registro horario.
+
+## 5. Deuda técnica
+
+- [ ] **5.1** 40 archivos de más de 400 líneas (prioridad: `servicio_form_wizard_dialog.dart` 1780, `app_router.dart` 1171).
+- [ ] **5.2** 176 métodos `_build...` que devuelven widgets → extraer a clases.
+- [ ] **5.3** 35 SnackBar y 4 AlertDialog → `CrudOperationHandler` o diálogos profesionales.
+- [ ] **5.4** Internacionalización: solo 1 archivo usa `context.tr()` y hay unos 280 textos fijos en el código.
+- [ ] **5.5** Tests: unos 171 casos en web, 47 en móvil; los datasources de Supabase casi no tienen tests.
+- [ ] **5.6** Borrar la rama `feature/tramites_mobile` (ya fusionada).
+- [ ] **5.7** Borrar `packages/ambutrack_core` (solo queda `DEPRECATION.md`) y el código Firebase antiguo de `users`.
+- [ ] **5.8** Actualizar los planes de `docs/plans/` que figuran como pendientes pero ya están hechos.
+- [ ] **5.9** Fusionar `features/taller_vehiculos` a `main` (92 commits por delante).
+- [ ] **5.10** `ambutrack_core_datasource`: `flutter analyze` da 36 avisos anteriores (14 warnings): `@override` sin
+  método padre en `supabase_usuarios_datasource.dart`, `??` inútiles (`dead_null_aware_expression`) en `traslado_entity`
+  y en `usuario_supabase_model`, `print()` en `supabase_registro_horario_datasource.dart` y comentarios con `<>`.
+
+---
+
+## Registro de cambios
+
+### 03/12/2026 — Bloque 2: rendimiento de la base de datos (migraciones 067–072, aplicadas en producción)
+
+| Migración | Qué hace |
+|---|---|
+| `067_rls_auth_uid_initplan` | Reescribe 63 políticas: `auth.uid()` → `(select auth.uid())`. Ensayada en transacción: solo cambia eso. |
+| `068_drop_indices_duplicados` | Borra 26 índices idénticos a otro. Se conserva el de la restricción UNIQUE o el más usado. |
+| `069_indices_claves_foraneas` | Crea 39 índices en claves foráneas (no los de `created_by`/`updated_by`). |
+| `070_drop_servicios_old` | Borra la tabla heredada `servicios_old` (vacía, sin uso). |
+| `071_rls_fusionar_politicas_permisivas` | Fusiona en una política por acción las de 11 tablas y quita una INSERT redundante de `tnotificaciones`. |
+| `072_rls_registros_horarios_insert` | Fusiona las 2 políticas INSERT de fichajes. |
+
+**Verificación:**
+- **071, antes y después:** para los 7 usuarios reales en las 11 tablas, mismas filas visibles y actualizables
+  (0 diferencias).
+- **072:** el técnico ficha para sí mismo (OK), no para otro (rechazado), y el admin crea fichajes manuales (OK).
+- **Suite completa `rls_por_rol.sql`:** 58 casos OK, 0 fallos y ningún rol omitido (ejecutada antes de añadir los
+  controles 7 y 8).
+- **Controles 7 y 8 añadidos al test** (`auth.uid()` sin envolver y políticas solapadas): ambos a 0.
+
+**Linter de rendimiento**, antes → después:
+
+| Aviso | Antes | Después |
+|---|---|---|
+| `auth_rls_initplan` | 63 | 0 |
+| `multiple_permissive_policies` | 55 | 0 |
+| `duplicate_index` | 9 | 0 |
+| `unindexed_foreign_keys` | 59 | 20 (solo auditoría, intencionado) |
+| `unused_index` | 264 | 278 (los índices nuevos aún no se han usado; ver 2.6) |
+
+**Hallazgos nuevos** (no corregidos, porque cambiarían el comportamiento): 1.11 (inserción libre de notificaciones)
+y 1.12 (posible fallo de visibilidad en `formacion_personal`).
+
+**`flutter analyze`:** web y móvil, 0 avisos. Paquete: 0 avisos en los archivos tocados. El escritorio no resuelve
+dependencias (4.6).
+
+### 02/12/2026 — Login por DNI en servidor (punto 1.7, fase 1)
+
+**Base de datos:** migración `066_login_intentos` aplicada.
+
+**Edge Function:** `login-dni` v1 desplegada (`apps/web/supabase/functions/login-dni/index.ts`).
+
+**Código** (sin commit):
+- `apps/web/lib/core/services/auth_service.dart` y `apps/desktop/lib/core/services/auth_service.dart`: llaman a
+  `login-dni` y activan la sesión con `setSession(refresh_token)`.
+- `auth_bloc.dart` de web y escritorio: mensaje para `too_many_attempts`; se quita `dni_not_found`, que revelaba
+  si un DNI existía.
+- `packages/ambutrack_core_datasource`: `AuthDataSource.getEmailByDni` sustituido por `signInWithDni`.
+- `apps/mobile`: el repositorio y `AuthBloc` usan `signInWithDni`.
+
+**Verificación de la función** (curl contra producción):
+
+| Caso | Resultado |
+|---|---|
+| DNI inexistente | 401 `invalid_credentials`, unos 1,0 s ✅ |
+| DNI con formato no válido (`%%`) | 401 `invalid_credentials`, unos 1,0 s; no se registra intento ✅ |
+| Cuerpo que no es JSON | 400 `invalid_request` ✅ |
+| 6.º intento fallido con el mismo DNI | 429 `too_many_attempts` ✅ |
+| CORS (OPTIONS) | 200 ✅ |
+| Hash SHA-256 de la función igual al de `sha256()` de Postgres | ✅ (filas de prueba borradas) |
+
+**Pendiente:** `flutter analyze`, prueba de login correcto con un usuario real y publicación de las apps.
+
+### 02/12/2026 — Leaked Password Protection (punto 1.8)
+
+El usuario la activó en el panel de Supabase Auth.
+
+### 02/12/2026 — Migración `065_drop_backups_20261118` (aplicada en producción)
+
+**Archivo:** `apps/web/supabase/migrations/065_drop_backups_20261118.sql`
+
+**Cambios:** punto 1.9. Antes de borrar se comprobó que no había vistas ni claves foráneas que dependieran de
+las tablas. Después del borrado quedan 0 tablas `backup_*` en `public`. Así desaparecen también 3 avisos
+`rls_enabled_no_policy` y 3 avisos `no_primary_key` del linter.
+
+### 02/12/2026 — Migración `064_seguridad_funciones_por_usuario` (aplicada en producción)
+
+**Archivo:** `apps/web/supabase/migrations/064_seguridad_funciones_por_usuario.sql`
+
+**Cambios:** puntos 1.1 a 1.5.
+
+**Verificación** (en transacción con ROLLBACK, simulando usuarios reales con JWT):
+
+| Caso | Resultado |
+|---|---|
+| Función nueva creada por `postgres` → ¿ejecutable por anon? | `false` ✅ |
+| Función nueva → ¿ejecutable por authenticated? | `true` ✅ |
+| Funciones ejecutables por anon | solo `get_email_by_dni` ✅ |
+| Triggers ejecutables por authenticated | ninguno ✅ |
+| Alertas activas o críticas propias | 199 / 6, funcionan ✅ |
+| Marcar alerta propia como vista | OK ✅ |
+| Marcar alerta de otro / resetear vistas de otro | bloqueado (42501) ✅ |
+| Guardar o leer umbrales de otro | bloqueado ✅ |
+| `crear_notificacion` directa | bloqueado ✅ |
+| `obtener_resumen_alertas()` sin parámetros (lo usa la web) | OK ✅ |
+
+**Linter de seguridad de Supabase**, antes → después:
+- `anon_security_definer_function_executable`: 2 → 1 (queda `get_email_by_dni`, punto 1.7).
+- `authenticated_security_definer_function_executable`: 55 → 47 (las que quedan están revisadas e intencionadas).
+
+**Impacto en las apps:** ninguno esperado. Las apps siempre pasan el id del usuario autenticado o `null`.
+Prueba manual recomendada: en la web, abrir el diálogo de caducidades y marcar una alerta como vista.
+
+**Test:** `apps/web/supabase/tests/rls_por_rol.sql` ampliado (punto 1.6). Los bloques estructurales y por usuario
+se han ejecutado y pasan. Ejecutar la suite completa:
+`psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f apps/web/supabase/tests/rls_por_rol.sql`
