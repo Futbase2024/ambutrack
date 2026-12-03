@@ -1,5 +1,5 @@
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
-import 'package:ambutrack_web/features/taller/presentation/bloc/alerta_mantenimiento.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alertas_columns.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/consulta/taller_consulta_common.dart';
 import 'package:flutter/material.dart';
@@ -30,8 +30,14 @@ class AlertasFilters extends StatelessWidget {
         GestionSearchField(
           controller: searchController,
           width: 260,
-          hint: 'Buscar matrícula o detalle...',
+          hint: 'Buscar matrícula, detalle o nota...',
           onChanged: (String v) => onChanged(filtro.copyWith(query: v)),
+        ),
+        GestionFilterDropdown<String>(
+          label: 'Estado',
+          value: filtro.estado,
+          options: alertaEstadoOptions,
+          onChanged: (String v) => onChanged(filtro.copyWith(estado: v)),
         ),
         GestionFilterDropdown<String>(
           label: 'Tipo',
@@ -45,7 +51,7 @@ class AlertasFilters extends StatelessWidget {
           options: alertaSeveridadOptions,
           onChanged: (String v) => onChanged(filtro.copyWith(severidad: v)),
         ),
-        GestionColumnFilterChips<AlertaMantenimiento>(
+        GestionColumnFilterChips<AlertaMantenimientoEntity>(
           filters: columnFilters,
           columns: alertasColumns,
           onChanged: onColumnFiltersChanged,

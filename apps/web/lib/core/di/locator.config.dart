@@ -368,12 +368,16 @@ import 'package:ambutrack_web/features/tablas/tipos_vehiculo/domain/repositories
     as _i308;
 import 'package:ambutrack_web/features/tablas/tipos_vehiculo/presentation/bloc/tipo_vehiculo_bloc.dart'
     as _i402;
+import 'package:ambutrack_web/features/taller/data/repositories/alerta_mantenimiento_repository_impl.dart'
+    as _i191;
 import 'package:ambutrack_web/features/taller/data/repositories/orden_reparacion_repository_impl.dart'
     as _i120;
 import 'package:ambutrack_web/features/taller/data/repositories/proveedor_taller_repository_impl.dart'
     as _i344;
 import 'package:ambutrack_web/features/taller/data/repositories/taller_repository_impl.dart'
     as _i806;
+import 'package:ambutrack_web/features/taller/domain/repositories/alerta_mantenimiento_repository.dart'
+    as _i532;
 import 'package:ambutrack_web/features/taller/domain/repositories/orden_reparacion_repository.dart'
     as _i16;
 import 'package:ambutrack_web/features/taller/domain/repositories/proveedor_taller_repository.dart'
@@ -548,6 +552,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i258.EquipamientoVehiculoRepository>(
       () => _i426.EquipamientoVehiculoRepositoryImpl(),
     );
+    gh.lazySingleton<_i532.AlertaMantenimientoRepository>(
+      () => _i191.AlertaMantenimientoRepositoryImpl(),
+    );
+    gh.factory<_i234.AlertasMantenimientoBloc>(
+      () => _i234.AlertasMantenimientoBloc(
+        gh<_i532.AlertaMantenimientoRepository>(),
+      ),
+    );
     gh.lazySingleton<_i804.GeolocalizacionRepository>(
       () => _i138.GeolocalizacionRepositoryImpl(),
     );
@@ -591,10 +603,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i195.ControlRepuestosBloc>(
       () => _i195.ControlRepuestosBloc(gh<_i16.OrdenReparacionRepository>()),
-    );
-    gh.factory<_i555.HistorialReparacionesBloc>(
-      () =>
-          _i555.HistorialReparacionesBloc(gh<_i16.OrdenReparacionRepository>()),
     );
     gh.factory<_i540.OrdenReparacionBloc>(
       () => _i540.OrdenReparacionBloc(gh<_i16.OrdenReparacionRepository>()),
@@ -882,6 +890,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i252.LocalidadBloc>(
       () => _i252.LocalidadBloc(gh<_i1057.LocalidadRepository>()),
     );
+    gh.factory<_i555.HistorialReparacionesBloc>(
+      () => _i555.HistorialReparacionesBloc(
+        gh<_i16.OrdenReparacionRepository>(),
+        gh<_i23.MantenimientoRepository>(),
+        gh<_i836.ItvRevisionRepository>(),
+        gh<_i146.VehiculoRepository>(),
+      ),
+    );
     gh.factory<_i101.VacacionesBloc>(
       () => _i101.VacacionesBloc(
         gh<_i769.VacacionesRepository>(),
@@ -897,13 +913,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i245.DotacionesBloc>(
       () => _i245.DotacionesBloc(gh<_i5.DotacionesRepository>()),
-    );
-    gh.factory<_i234.AlertasMantenimientoBloc>(
-      () => _i234.AlertasMantenimientoBloc(
-        gh<_i146.VehiculoRepository>(),
-        gh<_i16.OrdenReparacionRepository>(),
-        gh<_i23.MantenimientoRepository>(),
-      ),
     );
     gh.factory<_i467.TurnosBloc>(
       () => _i467.TurnosBloc(

@@ -480,6 +480,12 @@ export 'src/datasources/ordenes_reparacion/implementations/supabase/supabase_ord
 export 'src/datasources/ordenes_reparacion/models/orden_reparacion_supabase_model.dart';
 export 'src/datasources/ordenes_reparacion/models/repuesto_orden_supabase_model.dart';
 
+// ✅ TALLER - Alertas de mantenimiento (persistentes en BD)
+export 'src/datasources/alertas_mantenimiento/alertas_mantenimiento_contract.dart';
+export 'src/datasources/alertas_mantenimiento/alertas_mantenimiento_factory.dart'
+    show AlertasMantenimientoDataSourceFactory;
+export 'src/datasources/alertas_mantenimiento/entities/alerta_mantenimiento_entity.dart';
+
 // ✅ TABLAS MAESTRAS - Protocolos y Normativas
 export 'src/datasources/protocolos_normativas/entities/protocolo_normativa_entity.dart';
 export 'src/datasources/protocolos_normativas/protocolos_normativas_contract.dart';

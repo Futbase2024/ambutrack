@@ -1,43 +1,47 @@
-import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
+import 'package:ambutrack_web/features/taller/presentation/bloc/historial_entrada.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/consulta/taller_consulta_common.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_columns.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_common.dart';
-import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_ui_helpers.dart';
 import 'package:flutter/material.dart';
 
-/// Filtro de estado: finalizadas + cerradas
+/// Filtro de estado: realizadas (por defecto)
 const String historialEstadoTerminadas = 'terminadas';
 
-/// Filtro de estado: cualquier estado del historial (incluye anuladas)
+/// Filtro de estado: solo anuladas / canceladas
+const String historialEstadoAnuladas = 'anuladas';
+
+/// Filtro de estado: todo el historial
 const String historialEstadoTodas = 'todas';
 
-/// Opciones del filtro de estado del historial
-final Map<String, String> historialEstadoOptions = <String, String>{
-  historialEstadoTerminadas: 'Terminadas',
-  EstadoOrdenReparacion.finalizada.value: EstadoOrdenReparacion.finalizada.displayName,
-  EstadoOrdenReparacion.cerrada.value: EstadoOrdenReparacion.cerrada.displayName,
-  EstadoOrdenReparacion.anulada.value: 'Anuladas',
-  historialEstadoTodas: 'Todas (incl. anuladas)',
+/// Opciones del filtro de estado
+const Map<String, String> historialEstadoOptions = <String, String>{
+  historialEstadoTerminadas: 'Realizadas',
+  historialEstadoAnuladas: 'Anuladas / canceladas',
+  historialEstadoTodas: 'Todas',
 };
 
-/// Fecha de salida del taller (finalización o, si no, cierre)
-DateTime? historialFechaSalida(OrdenReparacionEntity o) => o.fechaFinalizacion ?? o.fechaCierre;
+/// Opciones del filtro de tipo
+final Map<String, String> historialTipoOptions = <String, String>{
+  tallerFiltroTodos: 'Todos',
+  for (final HistorialTipo t in HistorialTipo.values) t.name: t.displayName,
+};
 
-/// Días que el vehículo estuvo en taller (null si no hay fecha de salida)
-int? historialDiasTaller(OrdenReparacionEntity o) {
-  final DateTime? salida = historialFechaSalida(o);
-  if (salida == null) {
-    return null;
+/// Color de cada tipo de entrada
+Color historialTipoColor(HistorialTipo t) {
+  switch (t) {
+    case HistorialTipo.reparacion:
+      return AppColors.primary;
+    case HistorialTipo.mantenimiento:
+      return AppColors.success;
+    case HistorialTipo.itv:
+      return AppColors.info;
   }
-  final int dias = salida.toLocal().difference(o.fechaEntrada.toLocal()).inDays;
-  return dias < 0 ? 0 : dias;
 }
 
-String _numero(OrdenReparacionEntity o) => o.numeroOrden.isEmpty ? GestionFormatters.vacio : o.numeroOrden;
-
-String _dias(OrdenReparacionEntity o) {
-  final int? d = historialDiasTaller(o);
+String _dias(HistorialEntrada e) {
+  final int? d = e.dias;
   return d == null ? GestionFormatters.vacio : '$d d';
 }
 
@@ -46,17 +50,17 @@ class HistorialFiltro {
   const HistorialFiltro({
     this.query = '',
     this.estado = historialEstadoTerminadas,
+    this.tipo = tallerFiltroTodos,
     this.vehiculo = tallerFiltroTodos,
     this.taller = tallerFiltroTodos,
-    this.origen,
     this.rango,
   });
 
   final String query;
   final String estado;
+  final String tipo;
   final String vehiculo;
   final String taller;
-  final OrigenOrdenReparacion? origen;
 
   /// Rango sobre la fecha de salida (o de entrada si no hay salida)
   final DateTimeRange? rango;
@@ -64,139 +68,179 @@ class HistorialFiltro {
   bool get activo =>
       query.isNotEmpty ||
       estado != historialEstadoTerminadas ||
+      tipo.isNotEmpty ||
       vehiculo.isNotEmpty ||
       taller.isNotEmpty ||
-      origen != null ||
       rango != null;
 
-  bool _estadoOk(EstadoOrdenReparacion e) {
-    if (estado == historialEstadoTodas) {
-      return true;
-    }
-    if (estado == historialEstadoTerminadas) {
-      return e == EstadoOrdenReparacion.finalizada || e == EstadoOrdenReparacion.cerrada;
-    }
-    return e.value == estado;
+  HistorialFiltro copyWith({
+    String? query,
+    String? estado,
+    String? tipo,
+    String? vehiculo,
+    String? taller,
+    DateTimeRange? rango,
+    bool clearRango = false,
+  }) {
+    return HistorialFiltro(
+      query: query ?? this.query,
+      estado: estado ?? this.estado,
+      tipo: tipo ?? this.tipo,
+      vehiculo: vehiculo ?? this.vehiculo,
+      taller: taller ?? this.taller,
+      rango: clearRango ? null : rango ?? this.rango,
+    );
   }
 
-  bool matches(OrdenReparacionEntity o) {
+  bool _estadoOk(HistorialSituacion s) {
+    switch (estado) {
+      case historialEstadoTodas:
+        return true;
+      case historialEstadoAnuladas:
+        return s == HistorialSituacion.anulada;
+      default:
+        return s == HistorialSituacion.terminada;
+    }
+  }
+
+  bool matches(HistorialEntrada e) {
     final String q = query.trim().toLowerCase();
-    final bool texto = q.isEmpty ||
-        o.numeroOrden.toLowerCase().contains(q) ||
-        (o.vehiculoMatricula?.toLowerCase().contains(q) ?? false) ||
-        (o.tallerNombre?.toLowerCase().contains(q) ?? false) ||
-        (o.diagnostico?.toLowerCase().contains(q) ?? false);
+    final bool texto =
+        q.isEmpty ||
+        (e.referencia?.toLowerCase().contains(q) ?? false) ||
+        (e.vehiculoMatricula?.toLowerCase().contains(q) ?? false) ||
+        (e.taller?.toLowerCase().contains(q) ?? false) ||
+        e.concepto.toLowerCase().contains(q) ||
+        (e.orden?.diagnostico?.toLowerCase().contains(q) ?? false) ||
+        (e.mantenimiento?.descripcion.toLowerCase().contains(q) ?? false);
     return texto &&
-        _estadoOk(o.estado) &&
-        (vehiculo.isEmpty || o.vehiculoMatricula == vehiculo) &&
-        (taller.isEmpty || o.tallerNombre == taller) &&
-        (origen == null || o.origen == origen) &&
-        tallerEnRango(historialFechaSalida(o) ?? o.fechaEntrada, rango);
+        _estadoOk(e.situacion) &&
+        (tipo.isEmpty || e.tipo.name == tipo) &&
+        (vehiculo.isEmpty || e.vehiculoMatricula == vehiculo) &&
+        (taller.isEmpty || e.taller == taller) &&
+        tallerEnRango(e.fechaSalida ?? e.fechaEntrada, rango);
   }
 }
 
-/// Columnas de la rejilla del historial
-final List<GestionColumn<OrdenReparacionEntity>> historialColumns = <GestionColumn<OrdenReparacionEntity>>[
-  GestionColumn<OrdenReparacionEntity>(
-    label: 'Nº orden',
-    flex: 2,
-    sortValue: (OrdenReparacionEntity o) => o.numeroOrden,
-    cell: (OrdenReparacionEntity o) => TallerCellText(_numero(o), bold: true),
+/// Columnas de la rejilla del historial (índice 7 = Salida, orden por defecto)
+final List<GestionColumn<HistorialEntrada>> historialColumns = <GestionColumn<HistorialEntrada>>[
+  GestionColumn<HistorialEntrada>(
+    label: 'Tipo',
+    width: 140,
+    sortValue: (HistorialEntrada e) => e.tipo.index,
+    filterValue: (HistorialEntrada e) => e.tipo.displayName,
+    cell: (HistorialEntrada e) => GestionDotLabel(label: e.tipo.displayName, color: historialTipoColor(e.tipo)),
   ),
-  GestionColumn<OrdenReparacionEntity>(
+  GestionColumn<HistorialEntrada>(
+    label: 'Referencia',
+    flex: 2,
+    sortValue: (HistorialEntrada e) => e.referencia ?? '',
+    cell: (HistorialEntrada e) => TallerCellText(GestionFormatters.texto(e.referencia), bold: true),
+  ),
+  GestionColumn<HistorialEntrada>(
     label: 'Vehículo',
     flex: 2,
-    sortValue: (OrdenReparacionEntity o) => (o.vehiculoMatricula ?? '').toLowerCase(),
-    filterValue: (OrdenReparacionEntity o) => o.vehiculoMatricula ?? '',
-    cell: (OrdenReparacionEntity o) => TallerCellText(GestionFormatters.texto(o.vehiculoMatricula)),
+    sortValue: (HistorialEntrada e) => (e.vehiculoMatricula ?? '').toLowerCase(),
+    filterValue: (HistorialEntrada e) => e.vehiculoMatricula ?? '',
+    cell: (HistorialEntrada e) => TallerCellText(GestionFormatters.texto(e.vehiculoMatricula)),
   ),
-  GestionColumn<OrdenReparacionEntity>(
+  GestionColumn<HistorialEntrada>(
     label: 'Taller',
     flex: 3,
-    sortValue: (OrdenReparacionEntity o) => (o.tallerNombre ?? '').toLowerCase(),
-    filterValue: (OrdenReparacionEntity o) => o.tallerNombre ?? '',
-    cell: (OrdenReparacionEntity o) => TallerCellText(GestionFormatters.texto(o.tallerNombre)),
+    sortValue: (HistorialEntrada e) => (e.taller ?? '').toLowerCase(),
+    filterValue: (HistorialEntrada e) => e.taller ?? '',
+    cell: (HistorialEntrada e) => TallerCellText(GestionFormatters.texto(e.taller)),
   ),
-  GestionColumn<OrdenReparacionEntity>(
-    label: 'Origen',
-    flex: 2,
-    sortValue: (OrdenReparacionEntity o) => o.origen.displayName,
-    filterValue: (OrdenReparacionEntity o) => o.origen.displayName,
-    cell: (OrdenReparacionEntity o) => TallerCellText(o.origen.displayName),
+  GestionColumn<HistorialEntrada>(
+    label: 'Concepto',
+    flex: 3,
+    sortValue: (HistorialEntrada e) => e.concepto,
+    filterValue: (HistorialEntrada e) => e.concepto,
+    cell: (HistorialEntrada e) => TallerCellText(e.concepto),
   ),
-  GestionColumn<OrdenReparacionEntity>(
+  GestionColumn<HistorialEntrada>(
     label: 'Estado',
     flex: 2,
-    sortValue: (OrdenReparacionEntity o) => o.estado.index,
-    filterValue: (OrdenReparacionEntity o) => o.estado.displayName,
-    cell: (OrdenReparacionEntity o) =>
-        GestionDotLabel(label: o.estado.displayName, color: estadoOrdenColor(o.estado)),
+    sortValue: (HistorialEntrada e) => e.estadoTexto,
+    filterValue: (HistorialEntrada e) => e.estadoTexto,
+    cell: (HistorialEntrada e) => GestionDotLabel(
+      label: e.estadoTexto,
+      color: e.situacion == HistorialSituacion.anulada ? AppColors.inactive : AppColors.success,
+    ),
   ),
-  GestionColumn<OrdenReparacionEntity>(
+  GestionColumn<HistorialEntrada>(
     label: 'Entrada',
     width: 100,
-    sortValue: (OrdenReparacionEntity o) => o.fechaEntrada,
-    cell: (OrdenReparacionEntity o) => TallerCellText(GestionFormatters.fecha(o.fechaEntrada)),
+    sortValue: (HistorialEntrada e) => e.fechaEntrada,
+    cell: (HistorialEntrada e) => TallerCellText(GestionFormatters.fecha(e.fechaEntrada)),
   ),
-  GestionColumn<OrdenReparacionEntity>(
+  GestionColumn<HistorialEntrada>(
     label: 'Salida',
     width: 100,
-    sortValue: (OrdenReparacionEntity o) => historialFechaSalida(o) ?? DateTime(0),
-    cell: (OrdenReparacionEntity o) => TallerCellText(GestionFormatters.fecha(historialFechaSalida(o))),
+    sortValue: (HistorialEntrada e) => e.fechaSalida ?? DateTime(0),
+    cell: (HistorialEntrada e) => TallerCellText(GestionFormatters.fecha(e.fechaSalida)),
   ),
-  GestionColumn<OrdenReparacionEntity>(
+  GestionColumn<HistorialEntrada>(
     label: 'Días',
     width: 70,
     alignment: Alignment.centerRight,
-    sortValue: (OrdenReparacionEntity o) => historialDiasTaller(o) ?? -1,
-    cell: (OrdenReparacionEntity o) => TallerCellText(_dias(o)),
+    sortValue: (HistorialEntrada e) => e.dias ?? -1,
+    cell: (HistorialEntrada e) => TallerCellText(_dias(e)),
   ),
-  GestionColumn<OrdenReparacionEntity>(
-    label: 'Coste total',
+  GestionColumn<HistorialEntrada>(
+    label: 'Coste',
     width: 120,
     alignment: Alignment.centerRight,
-    sortValue: (OrdenReparacionEntity o) => o.costoTotal,
-    cell: (OrdenReparacionEntity o) => TallerCellText(GestionFormatters.moneda(o.costoTotal), bold: true),
+    sortValue: (HistorialEntrada e) => e.coste,
+    cell: (HistorialEntrada e) => TallerCellText(GestionFormatters.moneda(e.coste), bold: true),
   ),
 ];
 
-/// Resumen de la barra de estado: nº órdenes, coste total, coste medio y días medios
-List<String> resumenHistorial(List<OrdenReparacionEntity> todas, List<OrdenReparacionEntity> visibles) {
-  final List<OrdenReparacionEntity> validas =
-      visibles.where((OrdenReparacionEntity o) => o.estado != EstadoOrdenReparacion.anulada).toList();
-  final double total = validas.fold<double>(0, (double s, OrdenReparacionEntity o) => s + o.costoTotal);
-  final List<int> dias = validas.map(historialDiasTaller).whereType<int>().toList();
-  final String medioDias = dias.isEmpty
-      ? GestionFormatters.vacio
-      : (dias.reduce((int a, int b) => a + b) / dias.length).toStringAsFixed(1).replaceAll('.', ',');
+/// Resumen de la barra de estado: nº de entradas, coste y desglose por tipo (sin anuladas)
+List<String> resumenHistorial(List<HistorialEntrada> todas, List<HistorialEntrada> visibles) {
+  final List<HistorialEntrada> validas = visibles
+      .where((HistorialEntrada e) => e.situacion == HistorialSituacion.terminada)
+      .toList();
+  double coste(HistorialTipo? t) => validas
+      .where((HistorialEntrada e) => t == null || e.tipo == t)
+      .fold<double>(0, (double s, HistorialEntrada e) => s + e.coste);
   return <String>[
-    tallerRegistrosLabel(todas.length, visibles.length).replaceAll('registros', 'órdenes'),
-    'Coste total ${GestionFormatters.moneda(total)}',
-    'Coste medio ${GestionFormatters.moneda(validas.isEmpty ? 0 : total / validas.length)}',
-    'Días medios en taller $medioDias',
+    tallerRegistrosLabel(todas.length, visibles.length).replaceAll('registros', 'entradas'),
+    'Coste total ${GestionFormatters.moneda(coste(null))}',
+    for (final HistorialTipo t in HistorialTipo.values) '${t.displayName} ${GestionFormatters.moneda(coste(t))}',
   ];
 }
 
 /// Imprime el historial filtrado
-Future<void> imprimirHistorial(List<OrdenReparacionEntity> ordenes, {String? subtitle}) {
+Future<void> imprimirHistorial(List<HistorialEntrada> entradas, {String? subtitle}) {
   return GestionPrint.listado(
-    title: 'Historial de Reparaciones',
+    title: 'Historial de Mantenimiento y Reparaciones',
     subtitle: subtitle,
     headers: const <String>[
-      'Nº orden', 'Vehículo', 'Taller', 'Origen', 'Estado', 'Entrada', 'Salida', 'Días', 'Coste total',
+      'Tipo',
+      'Referencia',
+      'Vehículo',
+      'Taller',
+      'Concepto',
+      'Estado',
+      'Entrada',
+      'Salida',
+      'Días',
+      'Coste',
     ],
-    rows: ordenes
+    rows: entradas
         .map(
-          (OrdenReparacionEntity o) => <String>[
-            _numero(o),
-            GestionFormatters.texto(o.vehiculoMatricula),
-            GestionFormatters.texto(o.tallerNombre),
-            o.origen.displayName,
-            o.estado.displayName,
-            GestionFormatters.fecha(o.fechaEntrada),
-            GestionFormatters.fecha(historialFechaSalida(o)),
-            _dias(o),
-            GestionFormatters.moneda(o.costoTotal),
+          (HistorialEntrada e) => <String>[
+            e.tipo.displayName,
+            GestionFormatters.texto(e.referencia),
+            GestionFormatters.texto(e.vehiculoMatricula),
+            GestionFormatters.texto(e.taller),
+            e.concepto,
+            e.estadoTexto,
+            GestionFormatters.fecha(e.fechaEntrada),
+            GestionFormatters.fecha(e.fechaSalida),
+            _dias(e),
+            GestionFormatters.moneda(e.coste),
           ],
         )
         .toList(),

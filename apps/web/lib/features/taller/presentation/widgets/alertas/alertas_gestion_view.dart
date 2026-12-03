@@ -1,9 +1,11 @@
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
-import 'package:ambutrack_web/features/taller/presentation/bloc/alerta_mantenimiento.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/alertas_mantenimiento_bloc.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/alertas_mantenimiento_event.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/alertas_mantenimiento_state.dart';
+import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alerta_gestion_dialog.dart';
+import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alerta_presentacion.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alertas_columns.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alertas_detail_panel.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alertas_filters.dart';
@@ -13,7 +15,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Pantalla de alertas de mantenimiento calculadas
+/// Mensaje de confirmación de cada acción
+const Map<AccionAlertaMantenimiento, String> _mensajesAccion = <AccionAlertaMantenimiento, String>{
+  AccionAlertaMantenimiento.marcarVista: 'Alerta marcada como vista. Volverá a pendiente si empeora.',
+  AccionAlertaMantenimiento.posponer: 'Alerta pospuesta. Volverá a pendiente en la fecha indicada o si pasa a crítica.',
+  AccionAlertaMantenimiento.reactivar: 'La alerta vuelve a estar pendiente.',
+  AccionAlertaMantenimiento.nota: 'Nota guardada.',
+};
+
+/// Pantalla de alertas de mantenimiento (persistentes, con estado e histórico)
 class AlertasGestionView extends StatefulWidget {
   const AlertasGestionView({super.key});
 
@@ -28,15 +38,15 @@ class _AlertasGestionViewState extends State<AlertasGestionView> {
   /// Filtros por columna (estilo Excel, varios valores por columna)
   GestionColumnFilters _colFilters = const GestionColumnFilters();
 
-  /// Sin ordenación de columna: se respeta el orden por severidad/urgencia del BLoC
+  /// Sin ordenación de columna: se respeta el orden por estado/severidad/urgencia del BLoC
   GestionSort _sort = const GestionSort();
   int _page = 0;
   int _pageSize = 25;
   String? _selectedId;
+  bool _accionEnCurso = false;
 
   /// Últimos datos cargados (evita parpadeos durante recargas)
-  List<AlertaMantenimiento>? _alertas;
-  List<String> _fuentesConError = <String>[];
+  List<AlertaMantenimientoEntity>? _alertas;
 
   @override
   void dispose() {
@@ -44,15 +54,16 @@ class _AlertasGestionViewState extends State<AlertasGestionView> {
     super.dispose();
   }
 
-  List<AlertaMantenimiento> get _todas => _alertas ?? <AlertaMantenimiento>[];
+  List<AlertaMantenimientoEntity> get _todas => _alertas ?? <AlertaMantenimientoEntity>[];
 
   /// Alertas con búsqueda y desplegables aplicados (base de los filtros de columna)
-  List<AlertaMantenimiento> get _base => _todas.where(_filtro.matches).toList();
+  List<AlertaMantenimientoEntity> get _base => _todas.where(_filtro.matches).toList();
 
-  List<AlertaMantenimiento> get _visibles => _sort.apply(_colFilters.apply(_base, alertasColumns), alertasColumns);
+  List<AlertaMantenimientoEntity> get _visibles =>
+      _sort.apply(_colFilters.apply(_base, alertasColumns), alertasColumns);
 
-  AlertaMantenimiento? get _selected {
-    for (final AlertaMantenimiento a in _todas) {
+  AlertaMantenimientoEntity? get _selected {
+    for (final AlertaMantenimientoEntity a in _todas) {
       if (a.id == _selectedId) {
         return a;
       }
@@ -61,14 +72,14 @@ class _AlertasGestionViewState extends State<AlertasGestionView> {
   }
 
   void _setFiltro(AlertasFiltro f) => setState(() {
-        _filtro = f;
-        _page = 0;
-      });
+    _filtro = f;
+    _page = 0;
+  });
 
   void _onColumnFiltersChanged(GestionColumnFilters f) => setState(() {
-        _colFilters = f;
-        _page = 0;
-      });
+    _colFilters = f;
+    _page = 0;
+  });
 
   bool get _hasFilters => _filtro.activo || !_colFilters.isEmpty;
 
@@ -80,31 +91,60 @@ class _AlertasGestionViewState extends State<AlertasGestionView> {
 
   void _refresh() => context.read<AlertasMantenimientoBloc>().add(const AlertasMantenimientoLoadRequested());
 
-  void _abrir(AlertaMantenimiento a) {
+  void _abrir(AlertaMantenimientoEntity a) {
     debugPrint('🔔 AlertasGestionView: navegando a ${a.tipo.route} (${a.id})');
     context.go(a.tipo.route);
+  }
+
+  Future<void> _accion(AlertaMantenimientoEntity a, AccionAlertaMantenimiento accion) async {
+    AlertaGestionResultado? datos;
+    if (accion == AccionAlertaMantenimiento.posponer || accion == AccionAlertaMantenimiento.nota) {
+      datos = await showAlertaGestionDialog(context, alerta: a, posponer: accion == AccionAlertaMantenimiento.posponer);
+      if (datos == null || !mounted) {
+        return;
+      }
+    }
+    setState(() => _accionEnCurso = true);
+    context.read<AlertasMantenimientoBloc>().add(
+      AlertasMantenimientoAccionRequested(id: a.id, accion: accion, hasta: datos?.hasta, nota: datos?.nota),
+    );
   }
 
   void _onStateChanged(BuildContext context, AlertasMantenimientoState state) {
     if (state is AlertasMantenimientoLoaded) {
       setState(() {
         _alertas = state.alertas;
-        _fuentesConError = state.fuentesConError;
+        _accionEnCurso = false;
       });
-      if (state.fuentesConError.isNotEmpty) {
-        showResultDialog(
-          context: context,
-          title: 'Alertas incompletas',
-          message: 'Algunas fuentes de datos no se pudieron cargar; las alertas pueden estar incompletas.',
-          details: 'Sin datos de: ${state.fuentesConError.join(', ')}',
-          type: ResultType.warning,
-        );
-      }
+    }
+    if (state is AlertasMantenimientoAccionSuccess) {
+      showResultDialog(
+        context: context,
+        title: 'Alerta actualizada',
+        message: _mensajesAccion[state.accion]!,
+        type: ResultType.success,
+        durationMs: 1800,
+      );
+    } else if (state is AlertasMantenimientoAccionFailure) {
+      showResultDialog(
+        context: context,
+        title: 'No se pudo actualizar la alerta',
+        message: 'La acción no se ha aplicado.',
+        details: state.message,
+        type: ResultType.error,
+      );
+    } else if (state is AlertasMantenimientoLoaded && state.refrescoFallido) {
+      showResultDialog(
+        context: context,
+        title: 'Alertas sin recalcular',
+        message: 'No se pudo recalcular en el servidor; se muestran las alertas del último cálculo.',
+        type: ResultType.warning,
+      );
     } else if (state is AlertasMantenimientoError && _alertas != null) {
       showResultDialog(
         context: context,
         title: 'Error en alertas',
-        message: 'No se pudieron recalcular las alertas de mantenimiento.',
+        message: 'No se pudieron cargar las alertas de mantenimiento.',
         details: state.message,
         type: ResultType.error,
       );
@@ -116,8 +156,8 @@ class _AlertasGestionViewState extends State<AlertasGestionView> {
     return BlocConsumer<AlertasMantenimientoBloc, AlertasMantenimientoState>(
       listener: _onStateChanged,
       builder: (BuildContext context, AlertasMantenimientoState state) {
-        final List<AlertaMantenimiento> visibles = _visibles;
-        final AlertaMantenimiento? selected = _selected;
+        final List<AlertaMantenimientoEntity> visibles = _visibles;
+        final AlertaMantenimientoEntity? selected = _selected;
         return GestionLayout(
           toolbar: TallerConsultaToolbar(
             title: 'Alertas de Mantenimiento',
@@ -141,21 +181,21 @@ class _AlertasGestionViewState extends State<AlertasGestionView> {
             onColumnFiltersChanged: _onColumnFiltersChanged,
             onClear: _hasFilters ? _clearFilters : null,
           ),
-          content: TallerGestionGridContent<AlertaMantenimiento>(
+          content: TallerGestionGridContent<AlertaMantenimientoEntity>(
             hasData: _alertas != null,
-            isLoading: state is AlertasMantenimientoLoading,
-            errorTitle: 'Error al calcular alertas',
+            isLoading: state is AlertasMantenimientoLoading || _accionEnCurso,
+            errorTitle: 'Error al cargar alertas',
             errorMessage: state is AlertasMantenimientoError ? state.message : null,
             columns: alertasColumns,
             rows: tallerPageOf(visibles, _page, _pageSize),
-            rowId: (AlertaMantenimiento a) => a.id,
+            rowId: (AlertaMantenimientoEntity a) => a.id,
             firstRowNumber: _page * _pageSize + 1,
             selectedId: _selectedId,
             sort: _sort,
             emptyMessage: _hasFilters
                 ? 'Ninguna alerta coincide con los filtros'
-                : 'No hay alertas de mantenimiento pendientes',
-            onSelect: (AlertaMantenimiento a) => setState(() => _selectedId = a.id),
+                : 'No hay alertas de mantenimiento sin resolver',
+            onSelect: (AlertaMantenimientoEntity a) => setState(() => _selectedId = a.id),
             onActivate: _abrir,
             onSort: (GestionSort s) => setState(() => _sort = s),
             onRetry: _refresh,
@@ -163,9 +203,9 @@ class _AlertasGestionViewState extends State<AlertasGestionView> {
             onFiltersChanged: _onColumnFiltersChanged,
             filterSource: _base,
           ),
-          detailPanel: AlertasDetailPanel(alerta: selected, onAbrir: _abrir),
+          detailPanel: AlertasDetailPanel(alerta: selected, onAbrir: _abrir, onAccion: _accion),
           statusBar: GestionStatusBar(
-            items: resumenAlertas(_todas, visibles, _fuentesConError),
+            items: resumenAlertas(_todas, visibles),
             pagination: GestionPagination(
               page: _page,
               pageSize: _pageSize,

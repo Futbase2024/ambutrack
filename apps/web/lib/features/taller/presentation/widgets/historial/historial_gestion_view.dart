@@ -1,6 +1,6 @@
-import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
+import 'package:ambutrack_web/features/taller/presentation/bloc/historial_entrada.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/historial_reparaciones_bloc.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/historial_reparaciones_event.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/historial_reparaciones_state.dart';
@@ -15,7 +15,7 @@ import 'package:go_router/go_router.dart';
 
 const String _rutaOrdenes = '/taller/ordenes-reparacion';
 
-/// Pantalla de consulta del historial de reparaciones
+/// Pantalla de consulta del historial unificado: reparaciones, mantenimientos e ITV
 class HistorialGestionView extends StatefulWidget {
   const HistorialGestionView({super.key});
 
@@ -29,13 +29,15 @@ class _HistorialGestionViewState extends State<HistorialGestionView> {
 
   /// Filtros por columna (estilo Excel, varios valores por columna)
   GestionColumnFilters _colFilters = const GestionColumnFilters();
-  GestionSort _sort = const GestionSort(columnIndex: 6, ascending: false);
+
+  /// Orden por defecto: salida más reciente primero (columna 7)
+  GestionSort _sort = const GestionSort(columnIndex: 7, ascending: false);
   int _page = 0;
   int _pageSize = 25;
   String? _selectedId;
 
   /// Últimos datos cargados (evita parpadeos durante recargas)
-  List<OrdenReparacionEntity>? _ordenes;
+  List<HistorialEntrada>? _entradas;
 
   @override
   void dispose() {
@@ -43,32 +45,31 @@ class _HistorialGestionViewState extends State<HistorialGestionView> {
     super.dispose();
   }
 
-  List<OrdenReparacionEntity> get _todas => _ordenes ?? <OrdenReparacionEntity>[];
+  List<HistorialEntrada> get _todas => _entradas ?? <HistorialEntrada>[];
 
-  /// Órdenes con búsqueda y desplegables aplicados (base de los filtros de columna)
-  List<OrdenReparacionEntity> get _base => _todas.where(_filtro.matches).toList();
+  /// Entradas con búsqueda y desplegables aplicados (base de los filtros de columna)
+  List<HistorialEntrada> get _base => _todas.where(_filtro.matches).toList();
 
-  List<OrdenReparacionEntity> get _visibles =>
-      _sort.apply(_colFilters.apply(_base, historialColumns), historialColumns);
+  List<HistorialEntrada> get _visibles => _sort.apply(_colFilters.apply(_base, historialColumns), historialColumns);
 
-  OrdenReparacionEntity? get _selected {
-    for (final OrdenReparacionEntity o in _todas) {
-      if (o.id == _selectedId) {
-        return o;
+  HistorialEntrada? get _selected {
+    for (final HistorialEntrada e in _todas) {
+      if (e.id == _selectedId) {
+        return e;
       }
     }
     return null;
   }
 
   void _setFiltro(HistorialFiltro f) => setState(() {
-        _filtro = f;
-        _page = 0;
-      });
+    _filtro = f;
+    _page = 0;
+  });
 
   void _onColumnFiltersChanged(GestionColumnFilters f) => setState(() {
-        _colFilters = f;
-        _page = 0;
-      });
+    _colFilters = f;
+    _page = 0;
+  });
 
   bool get _hasFilters => _filtro.activo || !_colFilters.isEmpty;
 
@@ -82,12 +83,21 @@ class _HistorialGestionViewState extends State<HistorialGestionView> {
 
   void _onStateChanged(BuildContext context, HistorialReparacionesState state) {
     if (state is HistorialReparacionesLoaded) {
-      setState(() => _ordenes = state.ordenes);
-    } else if (state is HistorialReparacionesError && _ordenes != null) {
+      setState(() => _entradas = state.entradas);
+      if (state.fuentesConError.isNotEmpty) {
+        showResultDialog(
+          context: context,
+          title: 'Historial incompleto',
+          message: 'Algunas fuentes no se pudieron cargar; el historial puede estar incompleto.',
+          details: 'Sin datos de: ${state.fuentesConError.join(', ')}',
+          type: ResultType.warning,
+        );
+      }
+    } else if (state is HistorialReparacionesError && _entradas != null) {
       showResultDialog(
         context: context,
         title: 'Error en el historial',
-        message: 'No se pudo recargar el historial de reparaciones.',
+        message: 'No se pudo recargar el historial.',
         details: state.message,
         type: ResultType.error,
       );
@@ -99,10 +109,10 @@ class _HistorialGestionViewState extends State<HistorialGestionView> {
     return BlocConsumer<HistorialReparacionesBloc, HistorialReparacionesState>(
       listener: _onStateChanged,
       builder: (BuildContext context, HistorialReparacionesState state) {
-        final List<OrdenReparacionEntity> visibles = _visibles;
+        final List<HistorialEntrada> visibles = _visibles;
         return GestionLayout(
           toolbar: TallerConsultaToolbar(
-            title: 'Historial de Reparaciones',
+            title: 'Historial de Mantenimiento y Reparaciones',
             icon: Icons.history,
             onRefresh: _refresh,
             onPrint: visibles.isEmpty
@@ -120,39 +130,36 @@ class _HistorialGestionViewState extends State<HistorialGestionView> {
           filterBar: HistorialFilters(
             searchController: _searchController,
             filtro: _filtro,
-            vehiculos: tallerOpcionesDe(_todas.map((OrdenReparacionEntity o) => o.vehiculoMatricula)),
-            talleres: tallerOpcionesDe(_todas.map((OrdenReparacionEntity o) => o.tallerNombre)),
+            vehiculos: tallerOpcionesDe(_todas.map((HistorialEntrada e) => e.vehiculoMatricula)),
+            talleres: tallerOpcionesDe(_todas.map((HistorialEntrada e) => e.taller)),
             onChanged: _setFiltro,
             columnFilters: _colFilters,
             onColumnFiltersChanged: _onColumnFiltersChanged,
             onClear: _hasFilters ? _clearFilters : null,
           ),
-          content: TallerGestionGridContent<OrdenReparacionEntity>(
-            hasData: _ordenes != null,
+          content: TallerGestionGridContent<HistorialEntrada>(
+            hasData: _entradas != null,
             isLoading: state is HistorialReparacionesLoading,
             errorTitle: 'Error al cargar el historial',
             errorMessage: state is HistorialReparacionesError ? state.message : null,
             columns: historialColumns,
             rows: tallerPageOf(visibles, _page, _pageSize),
-            rowId: (OrdenReparacionEntity o) => o.id,
+            rowId: (HistorialEntrada e) => e.id,
             firstRowNumber: _page * _pageSize + 1,
             selectedId: _selectedId,
             sort: _sort,
             emptyMessage: _hasFilters
-                ? 'Ninguna orden coincide con los filtros'
-                : 'Todavía no hay reparaciones terminadas',
-            onSelect: (OrdenReparacionEntity o) => setState(() => _selectedId = o.id),
-            onActivate: (OrdenReparacionEntity o) => setState(() => _selectedId = o.id),
+                ? 'Ninguna entrada coincide con los filtros'
+                : 'Todavía no hay reparaciones, mantenimientos ni ITV realizados',
+            onSelect: (HistorialEntrada e) => setState(() => _selectedId = e.id),
+            onActivate: (HistorialEntrada e) => setState(() => _selectedId = e.id),
             onSort: (GestionSort s) => setState(() => _sort = s),
             onRetry: _refresh,
             filters: _colFilters,
             onFiltersChanged: _onColumnFiltersChanged,
             filterSource: _base,
           ),
-          detailPanel: HistorialDetailPanel(
-            orden: _selected,
-            onVerOrdenes: () => context.go(_rutaOrdenes),
-          ),
+          detailPanel: HistorialDetailPanel(entrada: _selected, onNavegar: (String ruta) => context.go(ruta)),
           statusBar: GestionStatusBar(
             items: resumenHistorial(_todas, visibles),
             pagination: GestionPagination(

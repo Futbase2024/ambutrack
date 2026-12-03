@@ -1,4 +1,4 @@
-import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_web/features/taller/presentation/bloc/historial_entrada.dart';
 import 'package:equatable/equatable.dart';
 
 /// Estados del HistorialReparacionesBloc
@@ -17,14 +17,17 @@ class HistorialReparacionesLoading extends HistorialReparacionesState {
   const HistorialReparacionesLoading();
 }
 
-/// Órdenes finalizadas, cerradas y anuladas
+/// Historial unificado: reparaciones, mantenimientos e ITV
 class HistorialReparacionesLoaded extends HistorialReparacionesState {
-  const HistorialReparacionesLoaded({required this.ordenes});
+  const HistorialReparacionesLoaded({required this.entradas, this.fuentesConError = const <String>[]});
 
-  final List<OrdenReparacionEntity> ordenes;
+  final List<HistorialEntrada> entradas;
+
+  /// Fuentes que no se pudieron cargar (el historial puede estar incompleto)
+  final List<String> fuentesConError;
 
   @override
-  List<Object?> get props => <Object?>[ordenes];
+  List<Object?> get props => <Object?>[entradas, fuentesConError];
 }
 
 class HistorialReparacionesError extends HistorialReparacionesState {

@@ -1,10 +1,10 @@
-import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
+import 'package:ambutrack_web/features/taller/presentation/bloc/historial_entrada.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/consulta/taller_consulta_common.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/historial/historial_columns.dart';
 import 'package:flutter/material.dart';
 
-/// Barra de filtros del historial de reparaciones
+/// Barra de filtros del historial unificado
 class HistorialFilters extends StatelessWidget {
   const HistorialFilters({
     required this.searchController,
@@ -29,26 +29,6 @@ class HistorialFilters extends StatelessWidget {
   final ValueChanged<GestionColumnFilters> onColumnFiltersChanged;
   final VoidCallback? onClear;
 
-  HistorialFiltro _with({
-    String? query,
-    String? estado,
-    String? vehiculo,
-    String? taller,
-    OrigenOrdenReparacion? origen,
-    bool clearOrigen = false,
-    DateTimeRange? rango,
-    bool clearRango = false,
-  }) {
-    return HistorialFiltro(
-      query: query ?? filtro.query,
-      estado: estado ?? filtro.estado,
-      vehiculo: vehiculo ?? filtro.vehiculo,
-      taller: taller ?? filtro.taller,
-      origen: clearOrigen ? null : origen ?? filtro.origen,
-      rango: clearRango ? null : rango ?? filtro.rango,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return TallerConsultaFilterBar(
@@ -56,44 +36,39 @@ class HistorialFilters extends StatelessWidget {
         GestionSearchField(
           controller: searchController,
           width: 240,
-          hint: 'Buscar nº orden, matrícula, taller...',
-          onChanged: (String v) => onChanged(_with(query: v)),
+          hint: 'Buscar referencia, matrícula, taller...',
+          onChanged: (String v) => onChanged(filtro.copyWith(query: v)),
+        ),
+        GestionFilterDropdown<String>(
+          label: 'Tipo',
+          value: filtro.tipo,
+          options: historialTipoOptions,
+          onChanged: (String v) => onChanged(filtro.copyWith(tipo: v)),
         ),
         GestionFilterDropdown<String>(
           label: 'Estado',
           value: filtro.estado,
           options: historialEstadoOptions,
-          onChanged: (String v) => onChanged(_with(estado: v)),
+          onChanged: (String v) => onChanged(filtro.copyWith(estado: v)),
         ),
         GestionFilterDropdown<String>(
           label: 'Vehículo',
           value: vehiculos.containsKey(filtro.vehiculo) ? filtro.vehiculo : tallerFiltroTodos,
           options: vehiculos,
-          onChanged: (String v) => onChanged(_with(vehiculo: v)),
+          onChanged: (String v) => onChanged(filtro.copyWith(vehiculo: v)),
         ),
         GestionFilterDropdown<String>(
           label: 'Taller',
           value: talleres.containsKey(filtro.taller) ? filtro.taller : tallerFiltroTodos,
           options: talleres,
-          onChanged: (String v) => onChanged(_with(taller: v)),
-        ),
-        GestionFilterDropdown<String>(
-          label: 'Origen',
-          value: filtro.origen?.value ?? tallerFiltroTodos,
-          options: <String, String>{
-            tallerFiltroTodos: 'Todos',
-            for (final OrigenOrdenReparacion o in OrigenOrdenReparacion.values) o.value: o.displayName,
-          },
-          onChanged: (String v) => onChanged(
-            v.isEmpty ? _with(clearOrigen: true) : _with(origen: OrigenOrdenReparacion.fromString(v)),
-          ),
+          onChanged: (String v) => onChanged(filtro.copyWith(taller: v)),
         ),
         TallerDateRangeFilter(
           label: 'Salida',
           rango: filtro.rango,
-          onChanged: (DateTimeRange? r) => onChanged(_with(rango: r, clearRango: r == null)),
+          onChanged: (DateTimeRange? r) => onChanged(filtro.copyWith(rango: r, clearRango: r == null)),
         ),
-        GestionColumnFilterChips<OrdenReparacionEntity>(
+        GestionColumnFilterChips<HistorialEntrada>(
           filters: columnFilters,
           columns: historialColumns,
           onChanged: onColumnFiltersChanged,
