@@ -9,7 +9,6 @@ import 'core/config/supabase_config.dart';
 import 'core/di/injection.dart';
 import 'core/services/push_notifications_service.dart';
 import 'features/notificaciones/services/local_notifications_service.dart';
-import 'core/monitoring/error_monitoring.dart';
 
 /// Entry point para Android en modo DESARROLLO
 void main() async {
@@ -50,6 +49,5 @@ void main() async {
   await getIt<PushNotificationsService>().inicializar();
 
   // Ejecutar app
-  // Monitor de errores: solo activo si se compila con --dart-define=SENTRY_DSN=...
-  await ErrorMonitoring.run(environment: 'development', appRunner: () => runApp(const App()));
+  runApp(const App());
 }

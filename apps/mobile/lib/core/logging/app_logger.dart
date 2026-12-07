@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import '../monitoring/error_monitoring.dart';
 
 /// Sistema de logging centralizado y estructurado
 ///
@@ -9,8 +8,6 @@ import '../monitoring/error_monitoring.dart';
 /// - Formato legible con emojis
 /// - Filtrado por entorno (dev/prod)
 /// - Timestamps automáticos
-///
-/// NOTA: Para producción, integrar con Sentry o Firebase Crashlytics
 class AppLogger {
   // Configuración
   static bool enableDebugLogs = kDebugMode;
@@ -83,11 +80,6 @@ class AppLogger {
 
     if (stackTrace != null) {
       debugPrint('  └─ Stack:\n${stackTrace.toString().split('\n').take(5).join('\n')}');
-    }
-
-    // Crash reporting (Sentry): solo si la app se compiló con SENTRY_DSN
-    if (error != null) {
-      ErrorMonitoring.capture(error, stackTrace, message: message);
     }
   }
 

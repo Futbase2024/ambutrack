@@ -16,7 +16,7 @@ Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso o parcial · `[?]` pen
 | 1. Seguridad Supabase | 🟢 11/12 (1.7: solo falta publicar móvil/escritorio y la fase 2) |
 | 2. Rendimiento BD | ✅ 6/6 |
 | 3. Web: funcionalidad pendiente | 🟡 7/10 (faltan 3.6, 3.7 y 3.8) |
-| 4. Móvil y escritorio | 🟡 5/7 (4.3 falta Android; 4.4 falta DSN; 4.6 decisión) |
+| 4. Móvil y escritorio | 🟡 6/7 (4.3 falta Android; 4.4 descartado; 4.6 decisión) |
 | 5. Deuda técnica | 🟡 6/10 (5.6, 5.7, 5.8, 5.9 y 5.10 hechas) |
 
 ---
@@ -200,11 +200,10 @@ de forma intencionada): comprobaciones de rol que usan las políticas RLS (`is_a
   - **Android sin verificar:** `dispositivos_push` no tiene ningún dispositivo Android. Falta entrar con la app nueva
     en un Android y repetir la prueba.
   - ~~`app_version` llegaba vacío~~ → corregido el 07/12: se envía `versión+build` (`package_info_plus`).
-- [~] **4.4** Sentry: nuevo `apps/mobile/scripts/build_release.sh <apk|appbundle|ipa> [prod|dev]`.
-  - Toma la clave de la variable `SENTRY_DSN` o del archivo `apps/mobile/.sentry_dsn`, que está en `.gitignore`.
-  - Sin clave compila igual y avisa.
-  - Documentado en `FLAVORS_SETUP.md`.
-  - **Falta (usuario):** crear la clave y compilar las versiones de tienda con el script.
+- [x] **4.4** ~~Sentry~~ → **descartado** (07/12, decisión del usuario: no se va a usar). Quitados `sentry_flutter`
+  de web y móvil, `ErrorMonitoring`, la llamada desde `AppLogger` y `scripts/build_release.sh`. Las apps se
+  compilan con los comandos normales de `FLAVORS_SETUP.md`. El `Package.resolved` de iOS se limpia solo en la
+  próxima compilación de iOS.
 - [x] **4.5** Borrados `vehiculo/.../caducidades_page.dart`, la ruta `/vehiculo/checklist` con `ChecklistMensualPage`
   y 7 widgets que solo usaban ellas (`checklist_mensual_contenido`, `checklist_categoria_section`,
   `checklist_inputs`, `resultado_option`, `verificar_item_dialog`, `caducidad_card` y `caducidades_resumen` de

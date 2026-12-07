@@ -88,18 +88,6 @@ flutter run --flavor prod -t lib/main_android.dart --release
 
 ## 🔧 Build APK/IPA
 
-> **Para publicar, usa `scripts/build_release.sh`**: pasa la clave de Sentry (`SENTRY_DSN`) para que se
-> registren los errores. Sin ella la app funciona igual, pero no envía errores.
->
-> ```bash
-> # La clave se toma de la variable SENTRY_DSN o del archivo apps/mobile/.sentry_dsn (ignorado por git)
-> scripts/build_release.sh appbundle prod   # Play Store
-> scripts/build_release.sh ipa prod         # App Store
-> scripts/build_release.sh apk dev
-> ```
->
-> Los comandos de abajo compilan **sin** Sentry.
-
 ### Android:
 
 ```bash
