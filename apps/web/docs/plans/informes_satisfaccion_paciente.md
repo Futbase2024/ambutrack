@@ -1,6 +1,6 @@
 # Propuesta: Informe de Satisfacción del Paciente
 
-> Estado: **propuesta** (no implementado en base de datos).
+> **Estado (07/12/2026)**: 📋 PENDIENTE — sin tablas de encuestas/valoraciones en migraciones ni en `ambutrack_core_datasource`; `satisfaccion_paciente_page.dart` sigue en estado vacío.
 > Página actual: `lib/features/informes/presentation/pages/satisfaccion_paciente_page.dart` (estado vacío).
 
 ## 1. Situación actual

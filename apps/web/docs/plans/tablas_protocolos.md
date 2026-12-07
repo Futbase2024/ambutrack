@@ -1,6 +1,6 @@
 # Propuesta: Tabla maestra `/tablas/protocolos` (Protocolos y Normativas)
 
-> Estado: **PROPUESTA – no implementada** (no existe tabla en BD)
+> **Estado (07/12/2026)**: ✅ IMPLEMENTADO — migración `apps/web/supabase/migrations/060_create_protocolos_normativas.sql`, datasource `protocolos_normativas/` y `ProtocolosNormativasPage` en `/tablas/protocolos`.
 
 ## Contexto
 

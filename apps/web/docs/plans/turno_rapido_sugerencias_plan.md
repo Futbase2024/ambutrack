@@ -1,5 +1,7 @@
 # Turno rápido con sugerencias (formulario "Nuevo turno" + cuadrante)
 
+> **Estado (07/12/2026)**: ✅ IMPLEMENTADO — `lib/features/turnos/domain/services/sugerencia_turno_calculator.dart` + `turno_form/turno_form_rapido.dart` y `turno_form_sugerencias.dart`.
+
 ## Objetivo
 Poner un turno con el mínimo de clics, usando lo que la persona suele hacer.
 

@@ -2,7 +2,7 @@
 
 > **Fecha:** 2026-02-12
 > **Feature:** Historial de Averías (Incidencias de Vehículos)
-> **Estado:** Pendiente de aprobación
+> **Estado (07/12/2026)**: ✅ IMPLEMENTADO — `lib/features/vehiculos/historial_averias_page.dart` con `IncidenciaVehiculoBloc` y `widgets/gestion/averia_gestion_view.dart` (ya no es placeholder).
 
 ---
 

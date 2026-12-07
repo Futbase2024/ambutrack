@@ -3,7 +3,7 @@
 **Feature**: Gestión de formación, cursos y certificaciones del personal sanitario
 **Módulo**: Personal
 **Prioridad**: Alta
-**Estado**: Planificación
+> **Estado (07/12/2026)**: ✅ IMPLEMENTADO — datasources core `certificaciones/`, `cursos/`, `formacion_personal/` + `lib/features/personal/presentation/pages/formacion_page.dart`, `certificaciones_catalogo_page.dart`, `cursos_catalogo_page.dart`.
 
 ---
 

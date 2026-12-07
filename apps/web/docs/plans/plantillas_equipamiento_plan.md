@@ -1,5 +1,7 @@
 # Plan: Plantillas de equipamiento por tipo de vehículo
 
+> **Estado (07/12/2026)**: ✅ IMPLEMENTADO — pasos 1–6 hechos: migraciones `038`/`040`/`041`/`042`, datasource `plantillas_equipamiento/` y feature `lib/features/tablas/plantillas_equipamiento/` (quedan solo los riesgos anotados al final).
+
 > Fecha: 2026-11-06 · Rama: `features/taller_vehiculos`
 > Origen: Listado de dotación de ambulancia tipo A1 y A2 (Ambulancias Barbate, 23/02/2023)
 

@@ -3,7 +3,7 @@
 **Feature**: Gestión de documentación legal de vehículos (seguros, licencias, ITV, permisos)
 **Módulo**: Vehículos
 **Prioridad**: Alta
-**Estado**: Planificación
+> **Estado (07/12/2026)**: ✅ IMPLEMENTADO — migración `2025021500010_documentacion_vehiculos.sql`, datasource core `documentacion_vehiculos/` y feature `lib/features/vehiculos/documentacion/`.
 
 ---
 

@@ -1,5 +1,7 @@
 # Plan: Alta y gestión segura de usuarios
 
+> **Estado (07/12/2026)**: ✅ IMPLEMENTADO — Edge Function `apps/web/supabase/functions/admin-users`, datasource core `cuentas_usuario/` y `CambioClaveObligatorioGate` en web y móvil (`usuarios.debe_cambiar_password`).
+
 > Fecha: 2026-11-19 · Rama: `features/taller_vehiculos`
 
 ## Decisiones acordadas

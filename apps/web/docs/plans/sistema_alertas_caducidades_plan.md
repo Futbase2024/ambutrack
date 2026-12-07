@@ -1,5 +1,7 @@
 # Plan de Implementación: Sistema de Alertas de Caducidades
 
+> **Estado (07/12/2026)**: ✅ IMPLEMENTADO — migraciones `supabase/migrations/022_create_alertas_umbrales_config.sql` y `023_create_vw_alertas_caducidad_activas.sql` + feature `lib/features/alertas_caducidad/`.
+
 > **Fecha**: 2025-02-15
 > **Prioridad**: Alta
 > **Módulos afectados**: Core, Home, Vehículos, ITV, Documentación

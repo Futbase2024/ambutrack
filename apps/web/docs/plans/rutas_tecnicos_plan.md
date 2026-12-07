@@ -1,5 +1,7 @@
 # Plan de Implementación: Módulo de Rutas para Técnicos
 
+> **Estado (07/12/2026)**: ✅ IMPLEMENTADO (opción A, en memoria) — `rutas_bloc.dart` + `rutas_tecnicos_page.dart` en `lib/features/trafico_diario/`; la tabla `rutas_tecnico` (opción B, futuro) no se ha creado.
+
 **Fecha**: 2026-02-13
 **Autor**: Claude Code
 **Proyecto**: AmbuTrack Web

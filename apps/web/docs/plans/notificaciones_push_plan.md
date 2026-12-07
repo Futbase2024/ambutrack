@@ -1,6 +1,7 @@
 # Plan: Notificaciones push en la app móvil
 
-> Fecha: 2026-11-19 · Estado: **código terminado — falta configurar Firebase/Apple** (ver "Activación")
+> Fecha: 2026-11-19
+> **Estado (07/12/2026)**: 🟡 PARCIAL — falta: probar push en Android de punta a punta. iOS verificado (FCM + APNs); `dispositivos_push`, Edge Function `enviar-push` y `apps/mobile/lib/core/services/push_notifications_service.dart`.
 > Decisión: aprobada la opción A (Firebase **solo** para Cloud Messaging).
 
 ## Objetivo

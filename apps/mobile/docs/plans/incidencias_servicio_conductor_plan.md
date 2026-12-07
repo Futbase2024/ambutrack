@@ -1,5 +1,7 @@
 # Incidencias de servicio del conductor (no localizado, no contesta…)
 
+> **Estado (07/12/2026)**: ✅ IMPLEMENTADO — migración `supabase/migrations/20261204160000_incidencias_traslado.sql`, datasource `incidencias_traslado/` y bandeja web `/servicios/planificar/incidencias`.
+
 Implementado el 04/12/2026.
 
 ## Flujo

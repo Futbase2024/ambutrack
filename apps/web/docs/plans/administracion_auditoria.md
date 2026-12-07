@@ -1,6 +1,6 @@
 # Propuesta: Auditoría general y logs (`/administracion/auditorias-logs`)
 
-> **Estado**: PROPUESTA (no implementada en BD)
+> **Estado (07/12/2026)**: ✅ IMPLEMENTADO — migración `apps/web/supabase/migrations/031_create_audit_log.sql` + feature `lib/features/administracion/auditoria/` (listado, filtros, detalle de cambios, imprimir).
 > **Fecha**: 2026-11-05
 > **Pantalla actual**: `AuditoriasLogsPage` muestra un estado vacío explicando que está pendiente.
 

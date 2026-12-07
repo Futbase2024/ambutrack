@@ -1,6 +1,6 @@
 # Propuesta: Configuración general (`/administracion/configuracion-general` y `/configuracion`)
 
-> **Estado**: PROPUESTA de persistencia. La pantalla actual (`ConfiguracionGeneralPage`) es de **solo lectura**.
+> **Estado (07/12/2026)**: 📋 PENDIENTE — `ConfiguracionGeneralPage` sigue siendo de solo lectura; no existen `configuracion_parametros` ni `usuarios_preferencias` en migraciones.
 > **Fecha**: 2026-11-05
 
 ## 1. Qué existe hoy

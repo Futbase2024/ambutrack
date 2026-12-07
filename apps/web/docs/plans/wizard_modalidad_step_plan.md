@@ -1,5 +1,7 @@
 # Plan de Implementación - Wizard Modalidad (Paso 2)
 
+> **Estado (07/12/2026)**: ✅ IMPLEMENTADO (con estructura distinta) — `servicios/servicios/presentation/formulario/steps/step_2_modalidad/` (selector de recurrencia + tablas de configuración por día) y `lib/features/servicios/utils/time_calculator.dart`.
+
 ## Objetivo
 Implementar el Paso 2 "Modalidad" del wizard de creación de servicios, permitiendo configurar recurrencia y programación de horarios.
 

@@ -5,7 +5,7 @@
 > **Fecha**: 2026-02-12
 > **Prioridad**: MEDIA
 > **Estimación**: 2 semanas
-> **Estado**: 📋 PLANIFICACIÓN
+> **Estado (07/12/2026)**: ✅ IMPLEMENTADO — `lib/core/auth/permissions/crud_permissions.dart` usado en los BLoCs de personal, vehículos, servicios y usuarios + `test/unit/core/auth/permissions/crud_permissions_test.dart` (la matriz editable de permisos no forma parte de este plan).
 
 ---
 

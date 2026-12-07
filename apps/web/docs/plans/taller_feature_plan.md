@@ -1,7 +1,7 @@
 # 📋 Plan: Módulo Taller - Gestión Integral del Taller Mecánico
 
 > **Fecha**: 2026-06-09
-> **Estado**: Plan pendiente de aprobación
+> **Estado (07/12/2026)**: ✅ IMPLEMENTADO — migraciones `002_create_taller_tables.sql` y `030_create_ordenes_reparacion.sql` + `lib/features/taller/` (talleres, proveedores, kanban de órdenes, garantía, alertas persistentes, historial unificado).
 > **Branch**: `features/taller_vehiculos`
 
 ---

@@ -1,6 +1,6 @@
 # Plan de Implementación: Internacionalización (i18n)
 
-> **Estado**: 📋 Pendiente de aprobación
+> **Estado (07/12/2026)**: 📋 PENDIENTE — no hay `gen-l10n`/ARB; solo 1 archivo usa `context.tr()` (además el plan referencia rutas de otro proyecto).
 > **Fecha**: 2025-12-29
 > **Estimación**: ~150-180 strings únicos a internacionalizar
 > **Idiomas iniciales**: Español (base), English

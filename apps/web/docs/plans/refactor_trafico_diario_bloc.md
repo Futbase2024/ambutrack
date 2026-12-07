@@ -1,5 +1,7 @@
 # Plan de Refactorización: TraficoDiarioBloc
 
+> **Estado (07/12/2026)**: ✅ IMPLEMENTADO — `lib/features/trafico_diario/presentation/bloc/trafico_diario_bloc.dart` usado en `planificar_servicios_page.dart`; `ServiciosEvent` ya sin eventos de traslados.
+
 ## 🎯 Objetivo
 Separar la responsabilidad de gestión de traslados diarios del ServiciosBloc a un nuevo TraficoDiarioBloc, siguiendo el principio de Single Responsibility.
 

@@ -1,6 +1,6 @@
 # Propuesta: módulos Tráfico y Otros (rutas con `PlaceholderPage`)
 
-> **Estado**: PROPUESTA. No hay código implementado para estas rutas.
+> **Estado (07/12/2026)**: 🟡 PARCIAL — hecho: flota en tiempo real (`054_gps_tiempo_real.sql` + `lib/features/geolocalizacion/`, GPS solo con app abierta). Falta: alertas de tráfico, rutas alternativas, integración de mapas, prioridad semafórica, integraciones, backups y API/webhooks (rutas retiradas del router).
 > **Fecha**: 2026-11-05
 > **Alcance**: `/trafico/tiempo-real`, `/trafico/alertas`, `/trafico/rutas-alternativas`, `/trafico/integracion-mapas`, `/trafico/prioridad-semaforica`, `/otros/integraciones`, `/otros/backups`, `/otros/api-webhooks`.
 > Esfuerzo: **S** ≤ 3 días · **M** 1–2 semanas · **L** > 2 semanas.

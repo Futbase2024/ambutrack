@@ -1,6 +1,7 @@
 # Plan: Login, Entrada en Turno y Logout (app móvil)
 
-> Fecha: 2026-11-18 · Rama: `features/taller_vehiculos` · Estado: **implementado (pendiente de pruebas en dispositivo)**
+> Fecha: 2026-11-18 · Rama: `features/taller_vehiculos`
+> **Estado (07/12/2026)**: ✅ IMPLEMENTADO — `lib/core/widgets/dialogs/logout_flow.dart`, pasos en `registro_horario/presentation/widgets/inicio_turno/pasos/`, datasource `inicio_turno/` y `preferencias_dispositivo_service.dart`.
 
 ## Decisiones tomadas
 

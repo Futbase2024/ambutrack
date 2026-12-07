@@ -1,6 +1,6 @@
 # Propuesta: Tabla maestra `/tablas/vehiculos` (Catálogo de marcas y modelos)
 
-> Estado: **PROPUESTA – no implementada** (no existe tabla en BD)
+> **Estado (07/12/2026)**: 📋 PENDIENTE — no existen `tmarcas_vehiculo`/`tmodelos_vehiculo`; `/tablas/vehiculos` ya no es placeholder sino un índice (`CatalogoVehiculosPage`) que enlaza a tipos, categorías y plantillas.
 
 ## Contexto
 
