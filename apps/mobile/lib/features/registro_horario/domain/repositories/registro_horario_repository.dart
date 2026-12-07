@@ -7,6 +7,9 @@ abstract class RegistroHorarioRepository {
   /// Crea un nuevo registro de fichaje
   Future<RegistroHorarioEntity> crear(RegistroHorarioEntity registro);
 
+  /// Fichajes de [personalId] guardados sin conexión que aún no se han enviado
+  int pendientesDeEnvio(String personalId);
+
   /// Obtiene los registros de un personal específico
   Future<List<RegistroHorarioEntity>> obtenerPorPersonal(
     String personalId, {

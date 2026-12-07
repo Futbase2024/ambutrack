@@ -72,6 +72,12 @@ abstract class RegistroHorarioDataSource extends BaseDatasource<RegistroHorarioE
   /// Devuelve la entidad creada
   Future<RegistroHorarioEntity> registrarEntrada({
     required String personalId,
+
+    /// UUID generado en el cliente (cola offline): si ya existe, el reintento no duplica
+    String? id,
+
+    /// Hora real del fichaje (cola offline). Por defecto, ahora
+    DateTime? fechaHora,
     String? nombrePersonal,
     String? ubicacion,
     double? latitud,
@@ -96,6 +102,12 @@ abstract class RegistroHorarioDataSource extends BaseDatasource<RegistroHorarioE
   /// Devuelve la entidad creada
   Future<RegistroHorarioEntity> registrarSalida({
     required String personalId,
+
+    /// UUID generado en el cliente (cola offline): si ya existe, el reintento no duplica
+    String? id,
+
+    /// Hora real del fichaje (cola offline). Por defecto, ahora
+    DateTime? fechaHora,
     String? nombrePersonal,
     String? ubicacion,
     double? latitud,

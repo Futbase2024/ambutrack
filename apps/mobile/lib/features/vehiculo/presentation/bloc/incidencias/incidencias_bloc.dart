@@ -101,7 +101,7 @@ class IncidenciasBloc extends Bloc<IncidenciasEvent, IncidenciasState> {
       // (trigger trg_notificar_nueva_averia), venga la avería de la web o del móvil
       debugPrint('⚠️ IncidenciasBloc: ✅ Incidencia creada: ${created.id}');
 
-      emit(IncidenciaCreated(created));
+      emit(IncidenciaCreated(created, sinConexion: _repository.pendientesDeEnvio > 0));
 
       // Recargar lista después de crear
       add(IncidenciasLoadByVehiculoRequested(created.vehiculoId));

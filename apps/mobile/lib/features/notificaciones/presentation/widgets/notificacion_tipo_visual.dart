@@ -3,6 +3,43 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
+/// Prioridad de los mensajes que tráfico envía al conductor desde la web
+enum PrioridadMensajeTrafico {
+  normal(Icons.chat_bubble_rounded, AppColors.primary),
+  importante(Icons.priority_high_rounded, AppColors.warning),
+  urgente(Icons.warning_amber_rounded, AppColors.emergency);
+
+  const PrioridadMensajeTrafico(this.icono, this.color);
+
+  final IconData icono;
+  final Color color;
+
+  /// Prioridad del mensaje de tráfico; null si la notificación no lo es.
+  ///
+  /// Usa `metadata.prioridad`; los mensajes anteriores a ese campo se deducen
+  /// del título que pone la web ("URGENTE · Tráfico", "Aviso importante…").
+  static PrioridadMensajeTrafico? de(NotificacionEntity notificacion) {
+    final Map<String, dynamic> metadata = notificacion.metadata;
+    if (metadata['origen'] != 'planificacion_trafico') return null;
+    final Object? valor = metadata['prioridad'];
+    for (final PrioridadMensajeTrafico p in values) {
+      if (p.name == valor) return p;
+    }
+    final String titulo = notificacion.titulo.toLowerCase();
+    if (titulo.contains('urgente')) return urgente;
+    if (titulo.contains('importante')) return importante;
+    return normal;
+  }
+}
+
+/// Icono y color de una notificación concreta: los mensajes de tráfico según
+/// su prioridad; el resto según su tipo
+(IconData, Color) iconoYColorDeNotificacion(NotificacionEntity notificacion) {
+  final PrioridadMensajeTrafico? prioridad = PrioridadMensajeTrafico.de(notificacion);
+  if (prioridad != null) return (prioridad.icono, prioridad.color);
+  return iconoYColorNotificacion(notificacion.tipo);
+}
+
 /// Icono y color (AppColors) asociados a cada tipo de notificación
 (IconData, Color) iconoYColorNotificacion(NotificacionTipo tipo) {
   switch (tipo) {
@@ -20,6 +57,11 @@ import '../../../../core/theme/app_colors.dart';
       return (Icons.cancel_rounded, AppColors.error);
     case NotificacionTipo.checklistPendiente:
       return (Icons.checklist_rounded, AppColors.warning);
+    case NotificacionTipo.incidenciaTrasladoReportada:
+      return (Icons.warning_amber_rounded, AppColors.warning);
+    case NotificacionTipo.incidenciaTrasladoRespuesta:
+    case NotificacionTipo.incidenciaTrasladoActualizada:
+      return (Icons.support_agent_rounded, AppColors.primary);
     case NotificacionTipo.vacacionSolicitada:
     case NotificacionTipo.ausenciaSolicitada:
       return (Icons.event_rounded, AppColors.info);

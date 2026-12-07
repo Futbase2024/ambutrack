@@ -11,9 +11,15 @@ import '../../features/registro_horario/domain/repositories/registro_horario_rep
 import '../../features/registro_horario/data/repositories/turno_actual_repository_impl.dart';
 import '../../features/registro_horario/domain/repositories/turno_actual_repository.dart';
 import '../../features/registro_horario/presentation/bloc/registro_horario_bloc.dart';
+import '../../features/servicios/data/repositories/incidencias_servicio_repository_impl.dart';
+import '../../features/servicios/data/repositories/traslado_catalogos_repository_impl.dart';
 import '../../features/servicios/data/repositories/traslados_repository_impl.dart';
+import '../../features/servicios/domain/repositories/incidencias_servicio_repository.dart';
+import '../../features/servicios/domain/repositories/traslado_catalogos_repository.dart';
 import '../../features/servicios/domain/repositories/traslados_repository.dart';
 import '../../features/servicios/presentation/bloc/traslados_bloc.dart';
+import '../../features/servicios/presentation/cubit/incidencia_servicio_cubit.dart';
+import '../../features/servicios/presentation/cubit/traslado_detalle_extras_cubit.dart';
 import '../../features/servicios/services/sincronizacion_traslados_service.dart';
 import '../../features/tramites/data/repositories/ausencias_repository_impl.dart';
 import '../../features/tramites/data/repositories/tipos_ausencia_repository_impl.dart';
@@ -31,10 +37,6 @@ import '../../features/vehiculo/domain/repositories/checklist_vehiculo_repositor
 import '../../features/vehiculo/presentation/bloc/checklist/checklist_bloc.dart'
     as vehiculo_checklist;
 import '../../features/vehiculo/presentation/bloc/vehiculo_asignado/vehiculo_asignado_bloc.dart';
-import '../../features/vehiculo/data/repositories/stock_repository_impl.dart';
-import '../../features/vehiculo/domain/repositories/stock_repository.dart';
-import '../../features/vehiculo/presentation/bloc/caducidades/caducidades_bloc.dart'
-    as vehiculo_caducidades;
 import '../../features/caducidades/data/repositories/caducidades_repository_impl.dart';
 import '../../features/caducidades/domain/repositories/caducidades_repository.dart';
 import '../../features/caducidades/presentation/bloc/caducidades_bloc.dart';
@@ -54,6 +56,7 @@ import '../../features/alertas_turno/presentation/cubit/alertas_turno_cubit.dart
 import '../../features/perfil/data/repositories/ajustes_dispositivo_repository_impl.dart';
 import '../../features/perfil/domain/repositories/ajustes_dispositivo_repository.dart';
 import '../services/push_notifications_service.dart';
+import '../services/sincronizacion_offline_service.dart';
 import '../services/app_lock_service.dart';
 import '../services/cola_offline_service.dart';
 import '../services/preferencias_dispositivo_service.dart';
@@ -83,6 +86,8 @@ Future<void> configureDependencies() async {
   final ColaOfflineService colaOffline = ColaOfflineService();
   await colaOffline.init();
   getIt.registerSingleton<ColaOfflineService>(colaOffline);
+  // Reenvío de fichajes, checklists e incidencias guardados sin conexión
+  getIt.registerSingleton<SincronizacionOfflineService>(SincronizacionOfflineService(cola: colaOffline));
 
   // Bloqueo por inactividad (huella / PIN)
   getIt.registerLazySingleton<AppLockService>(
@@ -130,7 +135,7 @@ Future<void> configureDependencies() async {
 
   // Repository
   getIt.registerLazySingleton<RegistroHorarioRepository>(
-    () => RegistroHorarioRepositoryImpl(),
+    () => RegistroHorarioRepositoryImpl(offline: getIt<SincronizacionOfflineService>()),
   );
 
   getIt.registerLazySingleton<TurnoActualRepository>(
@@ -171,6 +176,22 @@ Future<void> configureDependencies() async {
     () => TrasladosBloc(getIt<TrasladosRepository>()),
   );
 
+  // Catálogos del detalle (centros, tipos de ambulancia) + Cubit de extras
+  getIt.registerLazySingleton<TrasladoCatalogosRepository>(
+    () => TrasladoCatalogosRepositoryImpl(),
+  );
+  getIt.registerFactory<TrasladoDetalleExtrasCubit>(
+    () => TrasladoDetalleExtrasCubit(getIt<TrasladoCatalogosRepository>()),
+  );
+
+  // Incidencias de servicio (no localizado, rechaza...) → coordinación
+  getIt.registerLazySingleton<IncidenciasServicioRepository>(
+    () => IncidenciasServicioRepositoryImpl(offline: getIt<SincronizacionOfflineService>()),
+  );
+  getIt.registerFactory<IncidenciaServicioCubit>(
+    () => IncidenciaServicioCubit(getIt<IncidenciasServicioRepository>(), getIt<ColaOfflineService>()),
+  );
+
   // ===== TRÁMITES =====
 
   // Repositories (el datasource se crea internamente usando el factory del core package)
@@ -208,7 +229,7 @@ Future<void> configureDependencies() async {
 
   // Repository
   getIt.registerLazySingleton<IncidenciasRepository>(
-    () => IncidenciasRepositoryImpl(),
+    () => IncidenciasRepositoryImpl(offline: getIt<SincronizacionOfflineService>()),
   );
 
   // BLoC (Factory para crear nueva instancia en cada página)
@@ -259,20 +280,6 @@ Future<void> configureDependencies() async {
     () => EquipamientoBloc(getIt<EquipamientoRepository>()),
   );
 
-  // ===== STOCK Y CADUCIDADES =====
-
-  // Repository
-  getIt.registerLazySingleton<StockRepository>(
-    () => StockRepositoryImpl(),
-  );
-
-  // BLoC antiguo de caducidades (vehiculo feature)
-  getIt.registerFactory<vehiculo_caducidades.CaducidadesBloc>(
-    () => vehiculo_caducidades.CaducidadesBloc(
-      stockRepository: getIt<StockRepository>(),
-    ),
-  );
-
   // ===== CADUCIDADES (Nueva feature) =====
 
   // Repository
@@ -291,7 +298,7 @@ Future<void> configureDependencies() async {
 
   // Repository
   getIt.registerLazySingleton<ChecklistRepository>(
-    () => ChecklistRepositoryImpl(),
+    () => ChecklistRepositoryImpl(offline: getIt<SincronizacionOfflineService>()),
   );
 
   // BLoC (Factory para crear nueva instancia en cada página)
@@ -320,4 +327,12 @@ Future<void> configureDependencies() async {
       localNotificationsService: getIt<LocalNotificationsService>(),
     ),
   );
+
+  // Los repositorios con cola offline registran su procesador al crearse:
+  // se crean ya para poder enviar lo pendiente desde el arranque
+  getIt<RegistroHorarioRepository>();
+  getIt<IncidenciasRepository>();
+  getIt<ChecklistRepository>();
+  getIt<IncidenciasServicioRepository>();
+  getIt<SincronizacionOfflineService>().iniciar();
 }

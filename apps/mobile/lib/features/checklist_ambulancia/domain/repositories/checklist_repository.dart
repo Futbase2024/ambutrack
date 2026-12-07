@@ -41,6 +41,9 @@ abstract class ChecklistRepository {
     ChecklistVehiculoEntity checklist,
   );
 
+  /// Checklists guardados sin conexión que aún no se han enviado
+  int get pendientesDeEnvio;
+
   /// Actualiza un checklist existente
   ///
   /// Permite modificar observaciones o corregir datos

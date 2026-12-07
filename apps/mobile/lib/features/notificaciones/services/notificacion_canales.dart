@@ -49,6 +49,21 @@ abstract final class NotificacionCanales {
     ),
   ];
 
+  /// Tipo con el que suena la notificación: los mensajes de tráfico (alerta)
+  /// solo suenan como emergencia si son urgentes. [prioridad] viene de
+  /// `metadata.prioridad` o del `data.prioridad` del push.
+  static NotificacionTipo tipoSonido(NotificacionTipo tipo, String? prioridad) {
+    if (tipo != NotificacionTipo.alerta) return tipo;
+    switch (prioridad) {
+      case 'normal':
+        return NotificacionTipo.info;
+      case 'importante':
+        return NotificacionTipo.trasladoAsignado;
+      default:
+        return tipo;
+    }
+  }
+
   /// Tipos con prioridad alta (aparecen como banner aunque la app esté abierta)
   static bool _esAlta(NotificacionTipo tipo) =>
       tipo == NotificacionTipo.trasladoAsignado ||

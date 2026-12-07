@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../utils/id_cliente.dart';
 import '../../entities/registro_horario_entity.dart';
 import '../../models/registro_horario_supabase_model.dart';
 
@@ -15,6 +16,8 @@ mixin SupabaseRegistroHorarioOperations {
 
   Future<RegistroHorarioEntity> registrarEntrada({
     required String personalId,
+    String? id,
+    DateTime? fechaHora,
     String? nombrePersonal,
     String? ubicacion,
     double? latitud,
@@ -26,8 +29,9 @@ mixin SupabaseRegistroHorarioOperations {
     String? notas,
   }) async {
     try {
-      final now = DateTime.now();
+      final now = fechaHora ?? DateTime.now();
       final data = {
+        if (IdCliente.esValido(id)) 'id': id,
         'personal_id': personalId,
         'nombre_personal': nombrePersonal,
         'tipo': 'entrada',
@@ -70,6 +74,8 @@ mixin SupabaseRegistroHorarioOperations {
 
   Future<RegistroHorarioEntity> registrarSalida({
     required String personalId,
+    String? id,
+    DateTime? fechaHora,
     String? nombrePersonal,
     String? ubicacion,
     double? latitud,
@@ -80,8 +86,9 @@ mixin SupabaseRegistroHorarioOperations {
     String? notas,
   }) async {
     try {
-      final now = DateTime.now();
+      final now = fechaHora ?? DateTime.now();
       final data = {
+        if (IdCliente.esValido(id)) 'id': id,
         'personal_id': personalId,
         'nombre_personal': nombrePersonal,
         'tipo': 'salida',

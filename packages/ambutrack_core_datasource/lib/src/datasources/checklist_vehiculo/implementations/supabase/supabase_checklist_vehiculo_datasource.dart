@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../utils/id_cliente.dart';
 import '../../../turnos/entities/turno_entity.dart';
 import '../../../turnos/turno_factory.dart';
 import '../../checklist_vehiculo_contract.dart';
@@ -183,8 +184,8 @@ class SupabaseChecklistVehiculoDataSource
       // 1. Crear el checklist principal
       final checklistModel =
           ChecklistVehiculoSupabaseModel.fromEntity(checklist);
-      final checklistJson = checklistModel.toJson();
-      checklistJson.remove('id');
+      // El id del cliente se conserva si es un UUID: el reintento de la cola offline no duplica
+      final checklistJson = IdCliente.conservarSiValido(checklistModel.toJson());
       checklistJson.remove('created_at');
       checklistJson.remove('updated_at');
 

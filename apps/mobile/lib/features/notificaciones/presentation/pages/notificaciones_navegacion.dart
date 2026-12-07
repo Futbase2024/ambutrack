@@ -2,8 +2,12 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/dialogs/dialogs.dart';
+import '../../../tramites/domain/repositories/ausencias_repository.dart';
+import '../../../tramites/domain/repositories/tipos_ausencia_repository.dart';
+import '../../../tramites/domain/repositories/vacaciones_repository.dart';
 import '../widgets/incidencia/incidencia_detalle_sheet.dart';
 
 /// Navega a la pantalla correspondiente según el tipo de notificación
@@ -13,6 +17,9 @@ void navegarSegunTipoNotificacion(BuildContext context, NotificacionEntity notif
     case NotificacionTipo.trasladoIniciado:
     case NotificacionTipo.trasladoFinalizado:
     case NotificacionTipo.trasladoCancelado:
+    case NotificacionTipo.incidenciaTrasladoReportada:
+    case NotificacionTipo.incidenciaTrasladoRespuesta:
+    case NotificacionTipo.incidenciaTrasladoActualizada:
       // Navegar a la lista general de Mis Servicios
       debugPrint('📍 [Notificaciones] Navegando a Mis Servicios');
       context.push('/servicios');
@@ -28,14 +35,12 @@ void navegarSegunTipoNotificacion(BuildContext context, NotificacionEntity notif
     case NotificacionTipo.vacacionSolicitada:
     case NotificacionTipo.vacacionAprobada:
     case NotificacionTipo.vacacionRechazada:
-      // Feature de vacaciones no implementado en mobile
-      _mostrarMensaje(context, 'Las vacaciones se gestionan desde la aplicación web');
+      _abrirVacacion(context, notificacion.entidadId);
 
     case NotificacionTipo.ausenciaSolicitada:
     case NotificacionTipo.ausenciaAprobada:
     case NotificacionTipo.ausenciaRechazada:
-      // Feature de ausencias no implementado en mobile
-      _mostrarMensaje(context, 'Las ausencias se gestionan desde la aplicación web');
+      _abrirAusencia(context, notificacion.entidadId);
 
     case NotificacionTipo.agendaPendiente:
       _mostrarMensaje(context, 'La agenda de pendientes se gestiona desde la aplicación web');
@@ -67,6 +72,50 @@ void navegarSegunTipoNotificacion(BuildContext context, NotificacionEntity notif
     case NotificacionTipo.info:
       // Solo marcar como leída, sin navegación adicional
       break;
+  }
+}
+
+/// Abre el detalle de la vacación; si no se puede cargar, la lista de trámites
+Future<void> _abrirVacacion(BuildContext context, String? id) async {
+  if (id == null) {
+    await context.push('/tramites');
+    return;
+  }
+  try {
+    final VacacionesEntity vacacion = await getIt<VacacionesRepository>().getById(id);
+    if (context.mounted) {
+      debugPrint('📍 [Notificaciones] Abriendo vacación $id');
+      await context.push('/tramites/vacacion/$id', extra: vacacion);
+    }
+  } catch (e) {
+    debugPrint('⚠️ [Notificaciones] No se pudo cargar la vacación $id: $e');
+    if (context.mounted) {
+      await context.push('/tramites');
+    }
+  }
+}
+
+/// Abre el detalle de la ausencia; si no se puede cargar, la lista de trámites
+Future<void> _abrirAusencia(BuildContext context, String? id) async {
+  if (id == null) {
+    await context.push('/tramites');
+    return;
+  }
+  try {
+    final AusenciaEntity ausencia = await getIt<AusenciasRepository>().getById(id);
+    final TipoAusenciaEntity tipo = await getIt<TiposAusenciaRepository>().getById(ausencia.idTipoAusencia);
+    if (context.mounted) {
+      debugPrint('📍 [Notificaciones] Abriendo ausencia $id');
+      await context.push(
+        '/tramites/ausencia/$id',
+        extra: <String, dynamic>{'ausencia': ausencia, 'tipo': tipo},
+      );
+    }
+  } catch (e) {
+    debugPrint('⚠️ [Notificaciones] No se pudo cargar la ausencia $id: $e');
+    if (context.mounted) {
+      await context.push('/tramites');
+    }
   }
 }
 

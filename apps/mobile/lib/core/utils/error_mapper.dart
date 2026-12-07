@@ -39,6 +39,9 @@ class ErrorMapper {
     return _pistasRed.any(texto.contains);
   }
 
+  /// Indica que el registro no existe (borrado o no visible por RLS)
+  static bool esNoEncontrado(Object error) => error is PostgrestException && error.code == 'PGRST116';
+
   /// Mensaje claro para el usuario. [accion] da contexto ("cambiar el estado").
   static String mensaje(Object error, {String? accion}) {
     final String base = _mensajeBase(error);

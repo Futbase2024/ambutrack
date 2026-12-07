@@ -2,13 +2,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../features/caducidades/presentation/pages/caducidades_page.dart';
 import '../../../features/equipamiento/presentation/pages/equipamiento_page.dart';
-import '../../../features/vehiculo/presentation/pages/checklist/checklist_mensual_page.dart';
 import '../../../features/vehiculo/presentation/pages/historial/historial_page.dart';
 import '../../../features/vehiculo/presentation/pages/incidencias/reportar_incidencia_page.dart';
 import '../../../features/vehiculo/presentation/pages/vehiculo_page.dart';
 import 'route_transitions.dart';
 
-/// Vehículo con incidencias, checklist mensual, equipamiento, caducidades e historial
+/// Vehículo con incidencias, equipamiento, caducidades e historial
 GoRoute vehiculoRoute() => animatedRoute(
       path: '/vehiculo',
       name: 'vehiculo',
@@ -19,12 +18,6 @@ GoRoute vehiculoRoute() => animatedRoute(
           path: 'reportar-incidencia',
           name: 'reportar-incidencia',
           builder: (_) => const ReportarIncidenciaPage(),
-        ),
-        // Checklist mensual
-        animatedRoute(
-          path: 'checklist',
-          name: 'checklist-mensual',
-          builder: (_) => const ChecklistMensualPage(),
         ),
         // Equipamiento (dotación por plantilla)
         animatedRoute(

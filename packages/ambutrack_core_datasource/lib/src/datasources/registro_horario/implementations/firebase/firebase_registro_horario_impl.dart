@@ -515,6 +515,8 @@ class FirebaseRegistroHorarioDataSource
   @override
   Future<RegistroHorarioEntity> registrarEntrada({
     required String personalId,
+    String? id,
+    DateTime? fechaHora,
     String? nombrePersonal,
     String? ubicacion,
     double? latitud,
@@ -553,6 +555,8 @@ class FirebaseRegistroHorarioDataSource
   @override
   Future<RegistroHorarioEntity> registrarSalida({
     required String personalId,
+    String? id,
+    DateTime? fechaHora,
     String? nombrePersonal,
     String? ubicacion,
     double? latitud,

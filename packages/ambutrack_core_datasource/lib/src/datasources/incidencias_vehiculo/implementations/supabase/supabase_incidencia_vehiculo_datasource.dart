@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../utils/id_cliente.dart';
 import '../../incidencia_vehiculo_contract.dart';
 import '../../entities/incidencia_vehiculo_entity.dart';
 import '../../models/incidencia_vehiculo_supabase_model.dart';
@@ -130,7 +131,8 @@ class SupabaseIncidenciaVehiculoDataSource
 
       final model = IncidenciaVehiculoSupabaseModel.fromEntity(incidencia);
       final json = model.toJson();
-      json.remove('id');
+      // El id del cliente se conserva si es un UUID: el reintento de la cola offline no duplica
+      IdCliente.conservarSiValido(json);
       json.remove('created_at');
       json.remove('updated_at');
 

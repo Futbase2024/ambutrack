@@ -1,3 +1,4 @@
+import '../../../../core/widgets/offline/con_banner_pendientes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -84,17 +85,19 @@ class _ChecklistAmbulanciaPageContentState extends State<_ChecklistAmbulanciaPag
             foregroundColor: Colors.white,
           ),
           body: SafeArea(
-            child: switch (state) {
-              VehiculoAsignadoBuscando() => const CargandoMensajeView(),
-              VehiculoAsignadoResuelto(vehiculoId: null) => SinVehiculoAsignadoView(
+            child: ConBannerPendientes(
+              child: switch (state) {
+                VehiculoAsignadoBuscando() => const CargandoMensajeView(),
+                VehiculoAsignadoResuelto(vehiculoId: null) => SinVehiculoAsignadoView(
                   mostrarBotonSeleccion: true,
                   onSeleccionarManual: _seleccionarVehiculo,
                 ),
-              VehiculoAsignadoResuelto() => ChecklistHistorialBody(
+                VehiculoAsignadoResuelto() => ChecklistHistorialBody(
                   onCrearChecklist: _navegarANuevoChecklist,
                   onAbrirDetalle: _navegarADetalle,
                 ),
-            },
+              },
+            ),
           ),
           floatingActionButton: vehiculoId != null
               ? FloatingActionButton.extended(

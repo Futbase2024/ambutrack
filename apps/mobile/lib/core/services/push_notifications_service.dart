@@ -173,6 +173,7 @@ class PushNotificationsService {
       titulo: n?.title ?? '',
       mensaje: n?.body ?? '',
       entidadId: entidadId == null || entidadId.isEmpty ? null : entidadId,
+      prioridad: mensaje.data['prioridad'] as String?,
     ));
   }
 

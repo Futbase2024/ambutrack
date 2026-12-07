@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import 'notificacion_tipo_visual.dart';
 
 /// Diálogo de notificación in-app que aparece en medio de la pantalla
 ///
@@ -19,7 +20,11 @@ class NotificacionInAppDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final config = _getNotificationConfig(notificacion.tipo);
+    // Mensajes de tráfico: icono y color según prioridad (normal/importante/urgente)
+    final PrioridadMensajeTrafico? prioridad = PrioridadMensajeTrafico.de(notificacion);
+    final _NotificationConfig config = prioridad != null
+        ? _NotificationConfig(icon: prioridad.icono, color: prioridad.color)
+        : _getNotificationConfig(notificacion.tipo);
 
     return Dialog(
       shape: RoundedRectangleBorder(

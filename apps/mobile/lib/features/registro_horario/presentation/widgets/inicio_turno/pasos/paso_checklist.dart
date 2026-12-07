@@ -36,17 +36,7 @@ class PasoChecklist extends StatelessWidget {
             ),
           )
         else
-          Row(
-            children: <Widget>[
-              const Expanded(child: TituloSeccionInicio('Revisión rápida')),
-              TextButton.icon(
-                onPressed: cubit.marcarTodoCorrecto,
-                icon: const Icon(Icons.done_all_rounded, size: 18),
-                label: const Text('Todo OK'),
-                style: TextButton.styleFrom(foregroundColor: AppColors.success),
-              ),
-            ],
-          ),
+          const TituloSeccionInicio('Revisión rápida'),
         for (int i = 0; i < state.checklistNombres.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),

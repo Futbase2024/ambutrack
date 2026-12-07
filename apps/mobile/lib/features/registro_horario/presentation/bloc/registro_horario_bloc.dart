@@ -131,7 +131,7 @@ class RegistroHorarioBloc
         precisionGps: event.precisionGps,
         notas: event.observaciones,
       ));
-      emit(const RegistroHorarioSuccess('Entrada fichada correctamente.'));
+      emit(RegistroHorarioSuccess('Entrada fichada correctamente.${_avisoSinConexion(personal.id)}'));
       add(const ObtenerContextoTurno());
     } catch (e) {
       debugPrint('❌ [RegistroHorarioBloc] Error al fichar entrada sin vehículo: $e');
@@ -199,11 +199,10 @@ class RegistroHorarioBloc
         notas: event.observaciones,
       ));
       final DateTime? inicio = inicioJornada ?? (hayEntrada ? entrada?.fechaHora : null);
-      emit(RegistroHorarioSuccess(
-        inicio != null
-            ? 'Jornada finalizada. Tiempo trabajado: ${RegistroHorarioBuilder.duracion(DateTime.now().difference(inicio))}.'
-            : 'Salida fichada correctamente',
-      ));
+      final String mensaje = inicio != null
+          ? 'Jornada finalizada. Tiempo trabajado: ${RegistroHorarioBuilder.duracion(DateTime.now().difference(inicio))}.'
+          : 'Salida fichada correctamente';
+      emit(RegistroHorarioSuccess(mensaje + _avisoSinConexion(personal.id)));
       add(const ObtenerContextoTurno());
     } catch (e) {
       debugPrint('❌ [RegistroHorarioBloc] Error al fichar salida: $e');
@@ -303,6 +302,12 @@ class RegistroHorarioBloc
       emit(RegistroHorarioError('Error al obtener contexto: $e'));
     }
   }
+
+  /// Texto extra si el fichaje se ha quedado en el móvil por falta de red
+  String _avisoSinConexion(String personalId) => _registroRepository.pendientesDeEnvio(personalId) > 0
+      ? '\n\nSin conexión: el fichaje se ha guardado en el móvil con su hora real y se enviará '
+          'automáticamente al recuperar la cobertura.'
+      : '';
 
   EstadoFichaje _estadoActual(RegistroHorarioEntity? ultimo) {
     return ultimo?.tipo.toLowerCase() == 'entrada'

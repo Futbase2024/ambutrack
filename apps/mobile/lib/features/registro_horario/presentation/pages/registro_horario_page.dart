@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import '../../../../core/widgets/offline/con_banner_pendientes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/menu/app_menu.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -65,127 +66,129 @@ class _RegistroHorarioPageState extends State<RegistroHorarioPage> {
         ),
       ),
       body: SafeArea(
-        child: BlocConsumer<RegistroHorarioBloc, RegistroHorarioState>(
-          listener: (context, state) {
-            if (state is RegistroHorarioSuccess || state is RegistroHorarioError) {
-              mostrarResultadoRegistro(context, state, fichaje: _fichajeEnCurso);
-              _fichajeEnCurso = FichajeEnCurso.ninguno;
-            }
-          },
-          builder: (context, state) {
-            // Estado inicial (cargando)
-            if (state is RegistroHorarioInitial) {
-              return const _LoadingView();
-            }
+        child: ConBannerPendientes(
+          child: BlocConsumer<RegistroHorarioBloc, RegistroHorarioState>(
+            listener: (context, state) {
+              if (state is RegistroHorarioSuccess || state is RegistroHorarioError) {
+                mostrarResultadoRegistro(context, state, fichaje: _fichajeEnCurso);
+                _fichajeEnCurso = FichajeEnCurso.ninguno;
+              }
+            },
+            builder: (context, state) {
+              // Estado inicial (cargando)
+              if (state is RegistroHorarioInitial) {
+                return const _LoadingView();
+              }
 
-            // Estado de fichando
-            if (state is RegistroHorarioFichando) {
-              return const _FichandoView();
-            }
+              // Estado de fichando
+              if (state is RegistroHorarioFichando) {
+                return const _FichandoView();
+              }
 
-            // Estado cargado con contexto
-            if (state is RegistroHorarioLoadedWithContext) {
-              return RefreshIndicator(
-                color: AppColors.primary,
-                onRefresh: () async {
-                  context
-                      .read<RegistroHorarioBloc>()
-                      .add(const ObtenerContextoTurno());
-                },
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // 1. Reloj, estado y jornada en curso
-                      TurnoEstadoCard(
-                        estadoActual: state.estadoActual,
-                        ultimoRegistro: state.ultimoRegistro,
-                      ),
-                      const SizedBox(height: 28),
-
-                      // 2. Botón circular con huella dactilar
-                      Center(
-                        child: BotonRegistroCircularWidget(
+              // Estado cargado con contexto
+              if (state is RegistroHorarioLoadedWithContext) {
+                return RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: () async {
+                    context
+                        .read<RegistroHorarioBloc>()
+                        .add(const ObtenerContextoTurno());
+                  },
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // 1. Reloj, estado y jornada en curso
+                        TurnoEstadoCard(
                           estadoActual: state.estadoActual,
-                          onFichar: (lat, lon, precision, observaciones) {
-                            _onFichar(context, state.estadoActual, lat, lon,
-                                precision, observaciones);
-                          },
+                          ultimoRegistro: state.ultimoRegistro,
+                        ),
+                        const SizedBox(height: 28),
+
+                        // 2. Botón circular con huella dactilar
+                        Center(
+                          child: BotonRegistroCircularWidget(
+                            estadoActual: state.estadoActual,
+                            onFichar: (lat, lon, precision, observaciones) {
+                              _onFichar(context, state.estadoActual, lat, lon,
+                                  precision, observaciones);
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+
+                        // 3. Información del turno
+                        const AppMenuSeccion('Mi turno'),
+                        InfoTurnoGrupo(
+                          vehiculo: state.vehiculo,
+                          companero: state.companero,
+                          ultimoRegistro: state.ultimoRegistro,
+                          proximoTurno: state.proximoTurno,
+                          onCambiarVehiculo: _puedeCambiarVehiculo(state)
+                              ? () => _mostrarDialogoCambioVehiculo(
+                                    context,
+                                    state.vehiculo!,
+                                  )
+                              : null,
+                          onVerUbicacion: _tieneUbicacion(state.ultimoRegistro)
+                              ? () => _mostrarMapaUbicacion(
+                                    context,
+                                    state.ultimoRegistro!,
+                                  )
+                              : null,
+                        ),
+                        const SizedBox(height: 28),
+
+                        // 4. Historial
+                        HistorialFichajesWidget(historial: state.historial),
+                        const SizedBox(height: 16),
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              // Estado cargado simple (backward compatibility)
+              if (state is RegistroHorarioLoaded) {
+                // Mostrar versión simplificada sin contexto
+                return const Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CircularProgressIndicator(),
+                      SizedBox(height: 16),
+                      Text(
+                        'Cargando información contextual...',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.gray600,
                         ),
                       ),
-                      const SizedBox(height: 28),
-
-                      // 3. Información del turno
-                      const AppMenuSeccion('Mi turno'),
-                      InfoTurnoGrupo(
-                        vehiculo: state.vehiculo,
-                        companero: state.companero,
-                        ultimoRegistro: state.ultimoRegistro,
-                        proximoTurno: state.proximoTurno,
-                        onCambiarVehiculo: _puedeCambiarVehiculo(state)
-                            ? () => _mostrarDialogoCambioVehiculo(
-                                  context,
-                                  state.vehiculo!,
-                                )
-                            : null,
-                        onVerUbicacion: _tieneUbicacion(state.ultimoRegistro)
-                            ? () => _mostrarMapaUbicacion(
-                                  context,
-                                  state.ultimoRegistro!,
-                                )
-                            : null,
-                      ),
-                      const SizedBox(height: 28),
-
-                      // 4. Historial
-                      HistorialFichajesWidget(historial: state.historial),
-                      const SizedBox(height: 16),
                     ],
                   ),
-                ),
-              );
-            }
+                );
+              }
 
-            // Estado cargado simple (backward compatibility)
-            if (state is RegistroHorarioLoaded) {
-              // Mostrar versión simplificada sin contexto
+              // Estado de error
+              if (state is RegistroHorarioError) {
+                return _ErrorView(
+                  mensaje: state.mensaje,
+                  onReintentar: () {
+                    context
+                        .read<RegistroHorarioBloc>()
+                        .add(const ObtenerContextoTurno());
+                  },
+                );
+              }
+
+              // Estado desconocido
               return const Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: 16),
-                    Text(
-                      'Cargando información contextual...',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppColors.gray600,
-                      ),
-                    ),
-                  ],
-                ),
+                child: Text('Estado desconocido'),
               );
-            }
-
-            // Estado de error
-            if (state is RegistroHorarioError) {
-              return _ErrorView(
-                mensaje: state.mensaje,
-                onReintentar: () {
-                  context
-                      .read<RegistroHorarioBloc>()
-                      .add(const ObtenerContextoTurno());
-                },
-              );
-            }
-
-            // Estado desconocido
-            return const Center(
-              child: Text('Estado desconocido'),
-            );
-          },
+            },
+          ),
         ),
       ),
     );

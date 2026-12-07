@@ -1,0 +1,150 @@
+import 'dart:io';
+
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_mobile/features/checklist_ambulancia/domain/repositories/checklist_repository.dart';
+import 'package:ambutrack_mobile/features/checklist_ambulancia/presentation/bloc/checklist_bloc.dart';
+import 'package:ambutrack_mobile/features/checklist_ambulancia/presentation/bloc/checklist_event.dart';
+import 'package:ambutrack_mobile/features/checklist_ambulancia/presentation/bloc/checklist_state.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockRepo extends Mock implements ChecklistRepository {}
+
+final DateTime _ahora = DateTime(2026, 12, 3, 8);
+
+ItemChecklistEntity _item(int orden, String nombre) => ItemChecklistEntity(
+  id: 'i$orden',
+  checklistId: '',
+  categoria: CategoriaChecklist.values.first,
+  itemNombre: nombre,
+  resultado: ResultadoItem.presente,
+  orden: orden,
+  createdAt: _ahora,
+);
+
+void main() {
+  late _MockRepo repo;
+  late ChecklistBloc bloc;
+  final TipoChecklist tipo = TipoChecklist.values.first;
+
+  setUpAll(() {
+    registerFallbackValue(TipoChecklist.values.first);
+    registerFallbackValue(
+      ChecklistVehiculoEntity(
+        id: 'x',
+        vehiculoId: 'v',
+        realizadoPor: 'p',
+        realizadoPorNombre: 'P',
+        fechaRealizacion: _ahora,
+        tipo: TipoChecklist.values.first,
+        kilometraje: 0,
+        items: const <ItemChecklistEntity>[],
+        itemsPresentes: 0,
+        itemsAusentes: 0,
+        checklistCompleto: true,
+        empresaId: 'e',
+        createdAt: _ahora,
+      ),
+    );
+  });
+
+  setUp(() {
+    repo = _MockRepo();
+    when(
+      () => repo.getPlantillaItems(any()),
+    ).thenAnswer((_) async => <ItemChecklistEntity>[_item(1, 'Desfibrilador'), _item(2, 'Oxígeno')]);
+    bloc = ChecklistBloc(repository: repo);
+  });
+
+  tearDown(() => bloc.close());
+
+  Future<void> iniciar() async {
+    bloc.add(ChecklistEvent.iniciarNuevoChecklist(vehiculoId: 'v1', tipo: tipo));
+    await bloc.stream.firstWhere(
+      (ChecklistState s) => s.maybeWhen(
+        creandoChecklist:
+            (String v, TipoChecklist t, List<ItemChecklistEntity> i, Map<int, ResultadoItem> r, Map<int, String> o) =>
+                true,
+        orElse: () => false,
+      ),
+    );
+  }
+
+  const ChecklistEvent guardar = ChecklistEvent.guardarChecklist(
+    kilometraje: 1500,
+    empresaId: 'e1',
+    realizadoPor: 'p1',
+    realizadoPorNombre: 'ANA LÓPEZ',
+  );
+
+  String? mensajeError(ChecklistState s) => s.maybeWhen(error: (String m, String? v) => m, orElse: () => null);
+
+  test('no guarda si faltan ítems por verificar', () async {
+    await iniciar();
+    bloc
+      ..add(const ChecklistEvent.actualizarItem(index: 0, resultado: ResultadoItem.presente))
+      ..add(guardar);
+
+    final ChecklistState error = await bloc.stream.firstWhere((ChecklistState s) => mensajeError(s) != null);
+    expect(mensajeError(error), contains('(1/2)'));
+    verifyNever(() => repo.crearChecklist(any()));
+  });
+
+  test('un ítem ausente necesita observación', () async {
+    await iniciar();
+    bloc
+      ..add(const ChecklistEvent.actualizarItem(index: 0, resultado: ResultadoItem.presente))
+      ..add(const ChecklistEvent.actualizarItem(index: 1, resultado: ResultadoItem.ausente))
+      ..add(guardar);
+
+    final ChecklistState error = await bloc.stream.firstWhere((ChecklistState s) => mensajeError(s) != null);
+    expect(mensajeError(error), contains('observaciones'));
+  });
+
+  test('guarda con estadísticas correctas y el kilometraje', () async {
+    when(
+      () => repo.crearChecklist(any()),
+    ).thenAnswer((Invocation i) async => i.positionalArguments.first as ChecklistVehiculoEntity);
+    await iniciar();
+    bloc
+      ..add(const ChecklistEvent.actualizarItem(index: 0, resultado: ResultadoItem.presente))
+      ..add(
+        const ChecklistEvent.actualizarItem(index: 1, resultado: ResultadoItem.ausente, observaciones: 'Botella vacía'),
+      )
+      ..add(guardar);
+
+    final ChecklistState s = await bloc.stream.firstWhere(
+      (ChecklistState s) => s.maybeWhen(checklistGuardado: (ChecklistVehiculoEntity c) => true, orElse: () => false),
+    );
+    final ChecklistVehiculoEntity c = s.maybeWhen(
+      checklistGuardado: (ChecklistVehiculoEntity c) => c,
+      orElse: () => throw StateError(''),
+    );
+    expect(c.itemsPresentes, 1);
+    expect(c.itemsAusentes, 1);
+    expect(c.checklistCompleto, isFalse);
+    expect(c.kilometraje, 1500);
+    expect(c.items[1].observaciones, 'Botella vacía');
+  });
+
+  test('si falla el guardado avisa y conserva lo rellenado', () async {
+    when(() => repo.crearChecklist(any())).thenThrow(const SocketException('sin red'));
+    await iniciar();
+    final List<ChecklistState> estados = <ChecklistState>[];
+    final sub = bloc.stream.listen(estados.add);
+    bloc
+      ..add(const ChecklistEvent.actualizarItem(index: 0, resultado: ResultadoItem.presente))
+      ..add(const ChecklistEvent.actualizarItem(index: 1, resultado: ResultadoItem.presente))
+      ..add(guardar);
+    await bloc.stream.firstWhere((ChecklistState s) => mensajeError(s) != null);
+    await Future<void>.delayed(Duration.zero);
+    await sub.cancel();
+
+    final Map<int, ResultadoItem>? resultados = bloc.state.maybeWhen(
+      creandoChecklist:
+          (String v, TipoChecklist t, List<ItemChecklistEntity> i, Map<int, ResultadoItem> r, Map<int, String> o) => r,
+      orElse: () => null,
+    );
+    expect(resultados, hasLength(2), reason: 'vuelve al borrador con los 2 ítems verificados');
+  });
+}

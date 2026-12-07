@@ -187,6 +187,7 @@ class LocalNotificationsService {
       titulo: notificacion.titulo,
       mensaje: notificacion.mensaje,
       entidadId: notificacion.entidadId,
+      prioridad: notificacion.metadata['prioridad'] as String?,
     );
   }
 
@@ -197,8 +198,11 @@ class LocalNotificationsService {
     required String titulo,
     required String mensaje,
     String? entidadId,
+    String? prioridad,
   }) async {
-    final AndroidNotificationChannel canal = NotificacionCanales.canal(NotificacionCanales.canalId(tipo));
+    // Sonido/vibración/canal según prioridad; el subtítulo mantiene el tipo real
+    final NotificacionTipo sonido = NotificacionCanales.tipoSonido(tipo, prioridad);
+    final AndroidNotificationChannel canal = NotificacionCanales.canal(NotificacionCanales.canalId(sonido));
 
     try {
       await _plugin.show(
@@ -210,25 +214,25 @@ class LocalNotificationsService {
             canal.id,
             canal.name,
             channelDescription: canal.description,
-            importance: NotificacionCanales.importancia(tipo),
-            priority: NotificacionCanales.prioridad(tipo),
+            importance: NotificacionCanales.importancia(sonido),
+            priority: NotificacionCanales.prioridad(sonido),
             playSound: true,
             enableVibration: true,
-            vibrationPattern: NotificacionCanales.vibracion(tipo),
+            vibrationPattern: NotificacionCanales.vibracion(sonido),
             largeIcon: const DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
             styleInformation: BigTextStyleInformation(
               mensaje,
               contentTitle: titulo,
             ),
-            category: NotificacionCanales.categoriaAndroid(tipo),
+            category: NotificacionCanales.categoriaAndroid(sonido),
           ),
           iOS: DarwinNotificationDetails(
             presentSound: true,
             presentBadge: true,
             presentAlert: true,
-            sound: NotificacionCanales.sonidoIos(tipo),
+            sound: NotificacionCanales.sonidoIos(sonido),
             subtitle: tipo.label,
-            interruptionLevel: NotificacionCanales.interrupcionIos(tipo),
+            interruptionLevel: NotificacionCanales.interrupcionIos(sonido),
           ),
         ),
         payload: jsonEncode({

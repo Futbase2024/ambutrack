@@ -2,17 +2,46 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/services/sincronizacion_offline_service.dart';
 import '../../domain/repositories/incidencias_repository.dart';
 
 /// Implementación del repositorio de incidencias del vehículo.
+///
+/// Sin conexión, la incidencia se guarda en la cola offline (con su id) y se
+/// envía al recuperar la cobertura.
 @LazySingleton(as: IncidenciasRepository)
-class IncidenciasRepositoryImpl implements IncidenciasRepository {
-  IncidenciasRepositoryImpl()
+class IncidenciasRepositoryImpl implements IncidenciasRepository, ProcesadorOffline {
+  IncidenciasRepositoryImpl({SincronizacionOfflineService? offline})
       : _dataSource = IncidenciaVehiculoDataSourceFactory.createSupabase(),
-        _vehiculosDataSource = VehiculoDataSourceFactory.createSupabase();
+        _vehiculosDataSource = VehiculoDataSourceFactory.createSupabase(),
+        _offline = offline {
+    _offline?.registrar(this);
+  }
+
+  static const String tipoOperacion = 'incidencia_vehiculo';
 
   final IncidenciaVehiculoDataSource _dataSource;
   final VehiculoDataSource _vehiculosDataSource;
+  final SincronizacionOfflineService? _offline;
+
+  @override
+  String get tipo => tipoOperacion;
+
+  @override
+  int get pendientesDeEnvio => _offline?.pendientesDe(tipoOperacion) ?? 0;
+
+  /// Reenvío desde la cola. Si el kilometraje ya no es válido (otro lo subió
+  /// mientras tanto), se guarda la incidencia sin tocar el del vehículo.
+  @override
+  Future<void> enviar(Map<String, dynamic> payload) async {
+    final IncidenciaVehiculoEntity incidencia = IncidenciaVehiculoSupabaseModel.fromJson(payload).toEntity();
+    try {
+      await _crearOnline(incidencia);
+    } on ArgumentError catch (e) {
+      debugPrint('⚠️ IncidenciasRepository: kilometraje no aplicable al reenviar ($e)');
+      await _dataSource.create(incidencia);
+    }
+  }
 
   @override
   Future<List<IncidenciaVehiculoEntity>> getAll() async {
@@ -43,8 +72,24 @@ class IncidenciasRepositoryImpl implements IncidenciasRepository {
   }
 
   @override
-  Future<IncidenciaVehiculoEntity> create(
-      IncidenciaVehiculoEntity incidencia) async {
+  Future<IncidenciaVehiculoEntity> create(IncidenciaVehiculoEntity incidencia) async {
+    final SincronizacionOfflineService? offline = _offline;
+    if (offline == null) {
+      return _crearOnline(incidencia);
+    }
+    IncidenciaVehiculoEntity? creada;
+    await offline.enviarOEncolar(
+      tipo: tipoOperacion,
+      clave: incidencia.id,
+      payload: IncidenciaVehiculoSupabaseModel.fromEntity(incidencia).toJson(),
+      creadaEn: incidencia.fechaReporte,
+      enviar: () async => creada = await _crearOnline(incidencia),
+    );
+    return creada ?? incidencia;
+  }
+
+  /// Alta en el servidor: valida el kilometraje y lo actualiza en el vehículo
+  Future<IncidenciaVehiculoEntity> _crearOnline(IncidenciaVehiculoEntity incidencia) async {
     debugPrint(
         '📦 IncidenciasRepository: Creando incidencia para vehículo: ${incidencia.vehiculoId}');
 

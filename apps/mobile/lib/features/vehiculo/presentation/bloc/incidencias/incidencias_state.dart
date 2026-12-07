@@ -78,12 +78,15 @@ final class IncidenciasError extends IncidenciasState {
 
 /// Incidencia creada exitosamente.
 final class IncidenciaCreated extends IncidenciasState {
-  const IncidenciaCreated(this.incidencia);
+  const IncidenciaCreated(this.incidencia, {this.sinConexion = false});
 
   final IncidenciaVehiculoEntity incidencia;
 
+  /// Guardada en el móvil por falta de red: se enviará al recuperar la cobertura
+  final bool sinConexion;
+
   @override
-  List<Object?> get props => [incidencia];
+  List<Object?> get props => [incidencia, sinConexion];
 }
 
 /// Incidencia actualizada exitosamente.

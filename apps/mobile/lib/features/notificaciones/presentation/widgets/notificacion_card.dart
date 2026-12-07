@@ -60,7 +60,7 @@ class NotificacionCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                _NotificationIcon(tipo: notificacion.tipo),
+                _NotificationIcon(notificacion: notificacion),
                 const SizedBox(width: AppSizes.spacingMedium),
                 Expanded(child: _ContenidoNotificacion(notificacion: notificacion)),
               ],
@@ -176,13 +176,13 @@ class _ContenidoNotificacion extends StatelessWidget {
 
 /// Icono de notificación según el tipo
 class _NotificationIcon extends StatelessWidget {
-  const _NotificationIcon({required this.tipo});
+  const _NotificationIcon({required this.notificacion});
 
-  final NotificacionTipo tipo;
+  final NotificacionEntity notificacion;
 
   @override
   Widget build(BuildContext context) {
-    final (IconData icon, Color color) = iconoYColorNotificacion(tipo);
+    final (IconData icon, Color color) = iconoYColorDeNotificacion(notificacion);
 
     return Container(
       width: 48,

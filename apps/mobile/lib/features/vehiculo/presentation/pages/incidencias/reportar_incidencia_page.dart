@@ -53,10 +53,13 @@ class _ReportarIncidenciaView extends StatelessWidget {
     if (state is IncidenciaCreated) {
       showProfessionalResultDialog(
         context,
-        title: 'Incidencia Reportada',
-        message: 'El equipo de mantenimiento ha sido notificado y se pondrá en contacto contigo lo antes posible.',
-        icon: Icons.check_circle_outline,
-        iconColor: AppColors.success,
+        title: state.sinConexion ? 'Incidencia guardada sin conexión' : 'Incidencia Reportada',
+        message: state.sinConexion
+            ? 'No hay cobertura. La incidencia se ha guardado en el móvil y se enviará automáticamente '
+                'al recuperar la conexión; entonces se avisará al equipo de mantenimiento.'
+            : 'El equipo de mantenimiento ha sido notificado y se pondrá en contacto contigo lo antes posible.',
+        icon: state.sinConexion ? Icons.cloud_upload_outlined : Icons.check_circle_outline,
+        iconColor: state.sinConexion ? AppColors.warning : AppColors.success,
         onClose: () {
           if (context.mounted) Navigator.of(context).pop();
         },

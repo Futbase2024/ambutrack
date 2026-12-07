@@ -15,6 +15,7 @@ import '../core/theme/app_theme.dart';
 import '../core/widgets/app_lock/app_lock_gate.dart';
 import '../core/widgets/app_lock/oferta_biometria.dart';
 import '../core/widgets/cambio_clave/cambio_clave_obligatorio_gate.dart';
+import '../core/widgets/teclado/cerrar_teclado_al_tocar_fuera.dart';
 import '../features/alertas_turno/presentation/cubit/alertas_turno_cubit.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/auth/presentation/bloc/auth_event.dart';
@@ -47,6 +48,9 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   final AlertasTurnoCubit _alertasTurno = getIt<AlertasTurnoCubit>();
   final PushNotificationsService _push = getIt<PushNotificationsService>();
   bool _isNotificacionesBlocInitialized = false;
+
+  /// Usuario con el que se suscribió NotificacionesBloc (para detectar cambios de cuenta)
+  String? _usuarioNotificaciones;
   bool _sesionBloqueable = false;
   bool _loginEnCurso = false;
 
@@ -111,9 +115,17 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     _actualizarPush(state);
     debugPrint('🔔 [App] Estado de AuthBloc cambiado: ${state.runtimeType}');
 
-    if (!_isNotificacionesBlocInitialized && state is AuthAuthenticated) {
+    if (state is! AuthAuthenticated) {
+      return;
+    }
+    if (!_isNotificacionesBlocInitialized) {
       debugPrint('🔔 [App] Usuario autenticado (stream), inicializando NotificacionesBloc...');
       _initializeNotificacionesBloc();
+    } else if (_usuarioNotificaciones != state.user.id) {
+      // Cambio de cuenta sin cerrar la app: el Realtime seguía filtrado por el usuario anterior
+      debugPrint('🔔 [App] Cambio de usuario: reiniciando NotificacionesBloc');
+      _usuarioNotificaciones = state.user.id;
+      _notificacionesBloc?.add(const NotificacionesEvent.started());
     }
   }
 
@@ -174,6 +186,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   /// Inicializa el NotificacionesBloc
   void _initializeNotificacionesBloc() {
+    final AuthState auth = _authBloc.state;
+    _usuarioNotificaciones = auth is AuthAuthenticated ? auth.user.id : null;
     _notificacionesBloc = getIt<NotificacionesBloc>();
     _notificacionesBloc!.add(const NotificacionesEvent.started());
 
@@ -302,6 +316,13 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       case NotificacionTipo.vestuarioRechazado:
       case NotificacionTipo.vestuarioEntregado:
         return '/vestuario';
+      case NotificacionTipo.vacacionSolicitada:
+      case NotificacionTipo.vacacionAprobada:
+      case NotificacionTipo.vacacionRechazada:
+      case NotificacionTipo.ausenciaSolicitada:
+      case NotificacionTipo.ausenciaAprobada:
+      case NotificacionTipo.ausenciaRechazada:
+        return '/tramites';
       default:
         return '/servicios';
     }
@@ -352,8 +373,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
         // Bloqueo por inactividad (huella / PIN) sobre toda la app y, debajo,
         // cambio obligatorio del PIN provisional
-        builder: (BuildContext context, Widget? child) => AppLockGate(
-          child: CambioClaveObligatorioGate(child: child ?? const SizedBox.shrink()),
+        builder: (BuildContext context, Widget? child) => CerrarTecladoAlTocarFuera(
+          child: AppLockGate(
+            child: CambioClaveObligatorioGate(child: child ?? const SizedBox.shrink()),
+          ),
         ),
       ),
     );

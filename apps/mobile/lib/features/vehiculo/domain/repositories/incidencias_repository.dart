@@ -17,6 +17,9 @@ abstract class IncidenciasRepository {
   /// Crear una nueva incidencia.
   Future<IncidenciaVehiculoEntity> create(IncidenciaVehiculoEntity incidencia);
 
+  /// Incidencias guardadas sin conexión que aún no se han enviado
+  int get pendientesDeEnvio;
+
   /// Actualizar una incidencia existente.
   Future<IncidenciaVehiculoEntity> update(IncidenciaVehiculoEntity incidencia);
 

@@ -69,7 +69,10 @@ class _PasoEstadoVehiculoState extends State<PasoEstadoVehiculo> {
           decoration: InputDecoration(
             hintText: kmAnterior != null && kmAnterior > 0 ? '${kmAnterior.round()}' : '000000',
             suffixText: 'km',
-            helperText: kmAnterior != null && kmAnterior > 0 ? 'Último registrado: ${kmAnterior.round()} km' : null,
+            helperText: kmAnterior != null && kmAnterior > 0
+                ? 'En el sistema: ${kmAnterior.round()} km · Edítalo si el cuentakilómetros marca otra cifra'
+                : null,
+            helperMaxLines: 2,
             prefixIcon: const Icon(Icons.speed_rounded),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSizes.radiusMedium)),
           ),

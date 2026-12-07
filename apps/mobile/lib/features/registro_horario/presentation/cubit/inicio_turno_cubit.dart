@@ -42,6 +42,7 @@ class InicioTurnoCubit extends Cubit<InicioTurnoState> {
         vehiculos: vehiculos,
         plantillas: plantillas,
         vehiculoSeleccionado: vehiculoTurno,
+        km: _kmSistema(vehiculoTurno),
         plantillaSeleccionada: _plantillaSugerida(plantillas),
         checklistNombres: extras[0]! as List<String>,
         documentos: extras[1]! as List<DocumentoPersonalEntity>,
@@ -85,15 +86,31 @@ class InicioTurnoCubit extends Cubit<InicioTurnoState> {
   void filtrar(String texto) => emit(state.copyWith(filtro: texto));
 
   Future<void> seleccionarVehiculo(VehiculoEntity vehiculo) async {
-    emit(state.copyWith(vehiculoSeleccionado: vehiculo, ocupantes: const <OcupanteVehiculoEntity>[], limpiarKm: true));
+    final int? kmSistema = _kmSistema(vehiculo);
+    emit(state.copyWith(
+      vehiculoSeleccionado: vehiculo,
+      ocupantes: const <OcupanteVehiculoEntity>[],
+      km: kmSistema,
+      limpiarKm: kmSistema == null,
+    ));
     await _cargarOcupacion(vehiculo.id);
+  }
+
+  /// Km registrados en el sistema para precargar el paso 4 (editables por el usuario).
+  /// Se redondea hacia arriba para no quedar por debajo del último registro
+  static int? _kmSistema(VehiculoEntity? vehiculo) {
+    final double? km = vehiculo?.kmActual;
+    return km != null && km > 0 ? km.ceil() : null;
   }
 
   /// Selecciona el vehículo leído por QR (id, matrícula o nº interno). false si no existe
   Future<bool> seleccionarPorCodigo(String codigo) async {
+    // El QR impreso desde la web contiene el uuid (con guiones): se compara sin normalizar
+    final String crudo = codigo.trim().toLowerCase();
     final String c = codigo.trim().toUpperCase().replaceAll(RegExp(r'[\s-]'), '');
+    debugPrint('🔎 [InicioTurnoCubit] QR leído: "$codigo"');
     for (final VehiculoEntity v in state.vehiculos) {
-      final bool coincide = v.id.toUpperCase() == c ||
+      final bool coincide = v.id.toLowerCase() == crudo ||
           v.matricula.toUpperCase().replaceAll(RegExp(r'[\s-]'), '') == c ||
           (v.numeroInterno?.toUpperCase() == c);
       if (coincide) {
@@ -134,12 +151,6 @@ class InicioTurnoCubit extends Cubit<InicioTurnoState> {
 
   void observar(int indice, String texto) {
     emit(state.copyWith(observaciones: <int, String>{...state.observaciones, indice: texto}));
-  }
-
-  void marcarTodoCorrecto() {
-    emit(state.copyWith(
-      respuestas: <int, bool>{for (int i = 0; i < state.checklistNombres.length; i++) i: true},
-    ));
   }
 
   // ===== Resumen =====
