@@ -14,7 +14,6 @@ import '../../../../tablas/motivos_traslado/domain/repositories/motivo_traslado_
 import '../../../../tablas/tipos_vehiculo/domain/repositories/tipo_vehiculo_repository.dart';
 import '../../../domain/entities/configuracion_dia.dart';
 import '../../../domain/entities/configuracion_modalidad.dart';
-import '../../../domain/entities/dia_semana.dart';
 import '../../../pacientes/domain/repositories/paciente_repository.dart';
 import '../../domain/entities/servicio_entity.dart';
 import '../../domain/repositories/servicio_recurrente_repository.dart';
@@ -729,20 +728,25 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
 
     switch (_modalidad) {
       case ModalidadServicio.semanal:
+      case ModalidadServicio.semanasAlternas:
         if (_diasSemanaSeleccionados.isNotEmpty) {
-          final List<Map<String, dynamic>> dias = _diasSemanaSeleccionados.map((int diaInt) {
-            return ConfiguracionDia.semanal(
-              diaSemana: DiaSemana.fromValor(diaInt),
-              ida: true,
-              horaIda: _horaEnCentro,
-              tiempoEspera: tiempoEspera,
-              vuelta: tieneVuelta,
-            ).toJson();
-          }).toList();
-
-          _configuracionModalidad = <String, dynamic>{'dias': dias};
-          debugPrint('✅ Configuración semanal construida con ${dias.length} días');
+          _configuracionModalidad = configuracionSemanalParaEdicion(
+            diasSemana: _diasSemanaSeleccionados,
+            horaIda: _horaEnCentro,
+            tiempoEspera: tiempoEspera,
+            vuelta: tieneVuelta,
+          );
+          debugPrint('✅ Configuración ${_modalidad.name} construida con ${_diasSemanaSeleccionados.length} días');
         }
+        break;
+
+      case ModalidadServicio.diasAlternos:
+        _configuracionModalidad = configuracionDiasAlternosParaEdicion(
+          horaIda: _horaEnCentro,
+          tiempoEspera: tiempoEspera,
+          vuelta: tieneVuelta,
+        );
+        debugPrint('✅ Configuración de días alternos construida (cada $_intervaloDias días)');
         break;
 
       case ModalidadServicio.mensual:
@@ -785,11 +789,6 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
         debugPrint('ℹ️ Modalidad ${_modalidad.name} no requiere configuración de días');
         break;
 
-      case ModalidadServicio.diasAlternos:
-      case ModalidadServicio.semanasAlternas:
-        // TODO(dev): Implementar cuando se definan estos formatos en ServicioEntity
-        debugPrint('⚠️ Modalidad ${_modalidad.name} no soportada aún en modo edición');
-        break;
     }
   }
 
