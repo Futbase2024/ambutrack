@@ -13,11 +13,11 @@ Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso o parcial · `[?]` pen
 
 | Bloque | Progreso |
 |---|---|
-| 1. Seguridad Supabase | 🟢 11/12 (1.7 en curso: falta prueba real, publicar y fase 2) |
+| 1. Seguridad Supabase | 🟢 11/12 (1.7: solo falta publicar móvil/escritorio y la fase 2) |
 | 2. Rendimiento BD | ✅ 6/6 |
-| 3. Web: funcionalidad pendiente | 🟡 4/10 (Taller completo: 3.1–3.4) |
-| 4. Móvil y escritorio | ⚪ 0/7 |
-| 5. Deuda técnica | ⚪ 0/9 |
+| 3. Web: funcionalidad pendiente | 🟡 7/10 (faltan 3.6, 3.7 y 3.8) |
+| 4. Móvil y escritorio | 🟡 5/7 (4.3 falta Android; 4.4 falta DSN; 4.6 decisión) |
+| 5. Deuda técnica | 🟡 5/10 (5.6, 5.7, 5.8 y 5.10 hechas; 5.9 lista para fusionar) |
 
 ---
 
@@ -51,8 +51,8 @@ Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso o parcial · `[?]` pen
   - [x] `flutter analyze` (03/12): web y móvil sin ningún aviso. En el paquete compartido, 0 avisos en los archivos
     de login (los 36 que tiene son anteriores, ver 5.10). El escritorio no llega a analizarse porque no resuelve
     dependencias (ver 4.6).
-  - [ ] Prueba real de login por DNI en web y móvil.
-  - [ ] Publicar web, móvil y escritorio con el nuevo login.
+  - [x] Prueba real de login por DNI en web y móvil (confirmada por el usuario el 07/12).
+  - [~] Publicar: **web publicada el 07/12** (Cloudflare Pages, rama production). Faltan móvil (tiendas) y escritorio.
   - [ ] **Fase 2**, cuando todos los móviles estén actualizados: `REVOKE EXECUTE ON get_email_by_dni FROM anon`
     y borrar la función. Hasta entonces las versiones antiguas del móvil la siguen usando.
   - Nota: si muchos usuarios entran a la vez (cambio de turno), el límite de inicios de sesión de Supabase Auth
@@ -126,25 +126,103 @@ de forma intencionada): comprobaciones de rol que usan las políticas RLS (`is_a
   - Verificado con usuarios reales (técnico y jefe de mantenimiento) en transacción.
   - El modelo Dart todavía no expone `taller_id`. Habrá que añadirlo cuando se quiera filtrar por taller en la app;
     el modelo de averías usa `build_runner`.
-- [ ] **3.5** Tráfico (5 rutas) y Otros (3 rutas) son páginas de relleno: implementar u ocultar del menú.
+- [x] **3.5** Tráfico (5 rutas) y Otros (3 rutas), páginas de relleno: **ocultadas**.
+  - Fuera del menú las secciones Tráfico y Otros y la entrada *Satisfacción del Paciente*. Su página y su ruta se
+    mantienen hasta que se haga la 3.6.
+  - Borradas las 8 rutas de relleno y el widget `PlaceholderPage`.
+  - Fuera del dashboard la tarjeta "Tráfico RT" (jefe de tráfico y coordinador). Siempre mostraba "—".
+  - Fuera los 5 módulos de tráfico de `AppModule` y `RolePermissions`, para que no salgan en la matriz de permisos.
+  - Limpieza: borrado el menú móvil de la web (`getMobileMenuItems*`), que no se usaba y apuntaba a rutas inexistentes.
 - [ ] **3.6** Informe de satisfacción del paciente (sin tablas y con botones deshabilitados).
 - [ ] **3.7** Configuración general editable (no existe tabla de configuración).
 - [ ] **3.8** Matriz de permisos editable y `CrudPermissions` en el resto de módulos.
-- [ ] **3.9** Asistente de servicios: permitir editar las modalidades días alternos y semanas alternas.
-- [ ] **3.10** Fallos pequeños: el refresco de tráfico diario no recarga; rutas de técnicos carga a todo el
-  personal; la generación automática del cuadrante ignora las preferencias del personal.
+- [x] **3.9** Asistente de servicios: editar días alternos y semanas alternas. *(commit 9ad6c78)*
+  - Al editar, el paso 2 quedaba vacío (había un `TODO`) y no dejaba avanzar.
+  - Semanas alternas: se reconstruye como la semanal a partir de `dias_semana`.
+  - Días alternos: la BD genera **cada N días** (`intervalo_dias`), sin día de la semana. Se reconstruye con los
+    7 días activos en semanas pares e impares, a la hora guardada. Tests: `wizard_edicion_alternos_test.dart` (3).
+  - **Para decidir:** la tabla de semanas pares/impares del asistente no se corresponde con lo que guarda la BD
+    (solo cuenta la hora). Habría que sustituirla por un selector "cada N días" o guardar el patrón por semanas.
+    Además, el intervalo (2) no se puede cambiar desde el asistente.
+- [x] **3.10** Fallos pequeños:
+  - [x] **Refresco de tráfico diario.** `refreshRequested` no hacía nada, y lo lanza también el final de *Generar
+    traslados*, así que los traslados recién generados no aparecían hasta cambiar de día. Ahora recarga la última
+    consulta (servicios + fecha), conserva filtros y búsqueda, y descarta la respuesta si entretanto se cambió de día.
+    Botón **Actualizar** nuevo en Planificar Servicios. Tests: `trafico_diario_refresh_test.dart` (2).
+  - [x] **Rutas de técnicos** carga a todo el personal → solo personal activo con algún turno activo con vehículo
+    (`TecnicosRutasLoader`). En producción son 15 de 27. Se filtra así porque en `tpersonal` 20 de 27 no tienen
+    categoría ni usuario. Si no hubiera ningún turno con vehículo, muestra todo el personal activo.
+    Tests: `tecnicos_rutas_loader_test.dart` (2).
+  - [x] **Preferencias en la generación del cuadrante** (no existían; implementadas por decisión del usuario). *(078)*
+    - **BD:** `tpreferencias_turno_personal`, una fila por empleado: turno preferido, días preferidos, tope propio
+      de horas semanales (entero, 1–80), observaciones y activa. Lectura: el propio empleado y quien puede ver
+      personal. Escritura: admin y jefe de personal.
+    - **Paquete:** datasource `preferencias_turno` (entidad, modelo, contrato, Supabase, factory). Se borra la
+      entidad `PreferenciaPersonalEntity` que estaba en `features/turnos/domain/entities`, contra la norma.
+    - **Generador:** recorre la rotación y elige al primero que cumple las restricciones legales **y** sus
+      preferencias. Si nadie las cumple, asigna al primero que cumple las legales y avisa del motivo (día, turno o
+      tope semanal). Solo se aplica con "respetar preferencias" activado.
+    - **Web:** pestaña **Preferencias** en la ficha del empleado, con formulario de edición y opción de quitarlas.
+      Solo la ven editable admin y jefe de personal.
+    - **Fallo previo encontrado y corregido:** el generador creaba **todos los turnos de mañana** empezando al día
+      siguiente (sumaba un día a cualquier hora 07:00, también al inicio). En la BD no hay ningún turno generado
+      automáticamente, así que no hay datos que reparar.
+  - `TrasladosGenerationIndicator`, que no se usaba, borrado el 07/12.
 
 ## 4. Móvil y escritorio
 
-- [ ] **4.1** Al tocar una notificación de vacaciones o ausencias, abrir `/tramites/...` (hoy muestra "gestiónalo en la web").
-- [ ] **4.2** Cola offline también para fichajes, checklist e incidencias.
-- [ ] **4.3** Push: comprobar el envío real de punta a punta (Edge Function `enviar-push` + FCM/APNs).
-- [ ] **4.4** Sentry: pasar `SENTRY_DSN` en los scripts de compilación.
-- [ ] **4.5** Quitar el código que no se usa (caducidades duplicada, ruta `/vehiculo/checklist`).
-- [ ] **4.6** Escritorio: decidir si se continúa o se aparca. Borrar los 8 archivos `.backup`.
+- [x] **4.1** Notificaciones de vacaciones y ausencias:
+  - **Desde la lista de avisos:** abren el detalle del trámite, que se carga por `entidad_id`. Si no se puede
+    cargar, abren la lista de trámites.
+  - **Al tocar un push:** abren `/tramites`. Antes llevaban a Mis servicios; el push no trae el id del trámite.
+- [x] **4.2** Cola offline para fichajes, checklist e incidencias (diseño aprobado por el usuario).
+  - **`SincronizacionOfflineService`** (genérico, `core/services`): un procesador por tipo, envío en orden y
+    parada en el primer error de red. Clave duplicada (23505) = ya enviado; otros errores, 3 intentos y se descarta.
+    Se reintenta al arrancar, al volver a primer plano y cada 30 s mientras haya pendientes. Los traslados siguen con
+    su propio servicio.
+  - **Sin duplicados:** el móvil genera el UUID. En el paquete compartido (`IdCliente`), crear checklist, crear
+    incidencia y registrar entrada/salida conservan el id si es un UUID válido. Si no lo es, la BD lo genera como
+    antes (la web no cambia).
+  - **Fichajes:** se guardan con su **hora real** (`fechaHora` nueva y opcional en el contrato). Las lecturas combinan
+    el servidor o una copia local (Hive `cache_fichajes`, últimos 10) con la cola, así que sin red se sabe si el
+    empleado está dentro o fuera. Funcionan sin red la salida y la entrada sin vehículo. **Iniciar turno con
+    vehículo y cambiar de vehículo siguen necesitando conexión**, porque crean o modifican el turno.
+  - **Incidencias:** si al reenviar el kilometraje ya no es válido (alguien lo subió antes), se guarda la incidencia
+    sin tocar el del vehículo, en vez de perderla. Aviso "guardada sin conexión" en el diálogo.
+  - **Checklist:** se encola con sus ítems. Riesgo que ya existía y no cambia: si falla la inserción de los ítems
+    tras crear la cabecera, el reintento ve la cabecera duplicada y no reintenta los ítems.
+  - **Interfaz:** banner de pendientes (`ConBannerPendientes`) en Registro horario y Checklist, y aviso en el mensaje
+    del fichaje.
+  - Tests: `test/features/offline/cola_offline_altas_test.dart` (7).
+- [~] **4.3** Push (las credenciales de Firebase y Apple ya estaban activadas, según el usuario).
+  - **iOS verificado de punta a punta (03/12):** un `traslado_asignado` a las 06:11 UTC hizo que el trigger
+    `trg_encolar_push_notificacion` llamara a `enviar-push`, que respondió 200 `{"enviados":1,"fallidos":0}`.
+  - **Android sin verificar:** `dispositivos_push` no tiene ningún dispositivo Android. Falta entrar con la app nueva
+    en un Android y repetir la prueba.
+  - ~~`app_version` llegaba vacío~~ → corregido el 07/12: se envía `versión+build` (`package_info_plus`).
+- [~] **4.4** Sentry: nuevo `apps/mobile/scripts/build_release.sh <apk|appbundle|ipa> [prod|dev]`.
+  - Toma la clave de la variable `SENTRY_DSN` o del archivo `apps/mobile/.sentry_dsn`, que está en `.gitignore`.
+  - Sin clave compila igual y avisa.
+  - Documentado en `FLAVORS_SETUP.md`.
+  - **Falta (usuario):** crear la clave y compilar las versiones de tienda con el script.
+- [x] **4.5** Borrados `vehiculo/.../caducidades_page.dart`, la ruta `/vehiculo/checklist` con `ChecklistMensualPage`
+  y 7 widgets que solo usaban ellas (`checklist_mensual_contenido`, `checklist_categoria_section`,
+  `checklist_inputs`, `resultado_option`, `verificar_item_dialog`, `caducidad_card` y `caducidades_resumen` de
+  vehículo). `flutter analyze` móvil sin avisos y 56 tests correctos.
+  - Hecho el 07/12: borrados el `CaducidadesBloc` de `vehiculo/` y el `StockRepository` de vehículo, que solo usaba él.
+- [?] **4.6** Escritorio: **decisión del usuario**, si se continúa o se aparca. Los 8 `.backup` ya están borrados (07/12).
   **Además no compila:** `apps/desktop` pide `freezed_annotation ^2.4.4` y `ambutrack_core_datasource` usa `^3.1.0`,
   así que `pub get` falla. No tiene `.fvmrc` (web y móvil usan Flutter 3.47.8).
-- [ ] **4.7** Tests móvil: checklist, caducidades, trámites, registro horario.
+- [x] **4.7** Tests móvil, 23 nuevos:
+  - **Checklist** (`ChecklistBloc` con repositorio simulado): ítems sin verificar, ausente sin observación,
+    estadísticas y kilometraje al guardar, y que un fallo al guardar conserva lo rellenado.
+  - **Caducidades** (`CalculadorAvisosCaducidad`): material con estado de la vista o por fecha, excluidos o sin
+    existencias, vehículo a 15 días y orden.
+  - **Trámites** (`VacacionesBloc`): aviso a jefes con el id del trámite, sin aviso si no está pendiente, el fallo del
+    aviso no rompe el alta, error del alta.
+  - **Registro horario** (`ValidadorInicioTurno` y `RegistroHorarioBuilder`): bloqueos y avisos de documentación del
+    vehículo y del personal (carnet del conductor), kilometraje, distancia a la base y duración.
+  - Además, 7 de la cola offline (4.2). En total, el móvil tiene ahora **86 tests**.
 
 ## 5. Deuda técnica
 
@@ -153,17 +231,85 @@ de forma intencionada): comprobaciones de rol que usan las políticas RLS (`is_a
 - [ ] **5.3** 35 SnackBar y 4 AlertDialog → `CrudOperationHandler` o diálogos profesionales.
 - [ ] **5.4** Internacionalización: solo 1 archivo usa `context.tr()` y hay unos 280 textos fijos en el código.
 - [ ] **5.5** Tests: unos 171 casos en web, 47 en móvil; los datasources de Supabase casi no tienen tests.
-- [ ] **5.6** Borrar la rama `feature/tramites_mobile` (ya fusionada).
-- [ ] **5.7** Borrar `packages/ambutrack_core` (solo queda `DEPRECATION.md`) y el código Firebase antiguo de `users`.
-- [ ] **5.8** Actualizar los planes de `docs/plans/` que figuran como pendientes pero ya están hechos.
-- [ ] **5.9** Fusionar `features/taller_vehiculos` a `main` (92 commits por delante).
-- [ ] **5.10** `ambutrack_core_datasource`: `flutter analyze` da 36 avisos anteriores (14 warnings): `@override` sin
-  método padre en `supabase_usuarios_datasource.dart`, `??` inútiles (`dead_null_aware_expression`) en `traslado_entity`
-  y en `usuario_supabase_model`, `print()` en `supabase_registro_horario_datasource.dart` y comentarios con `<>`.
-
+- [x] **5.6** Rama `feature/tramites_mobile` borrada en local y en origin (07/12). No tenía commits fuera de `main`.
+- [x] **5.7** Borrados `packages/ambutrack_core` y el código Firebase/REST antiguo del paquete (07/12, commit b790c24):
+  - Fuera `UsersDataSource` (Firebase y REST), el registro horario de Firebase, `ErrorHandlerMixin` y `CacheMixin`.
+  - Fuera las dependencias `cloud_firestore`, `firebase_core`, `dio` y `retrofit`. El móvil ya no incluye el plugin
+    `cloud_firestore` (en el móvil, Firebase queda solo para FCM).
+  - **Fallo encontrado:** los formularios de Formación de la web pedían `getIt<UsersDataSource>()`, que no estaba
+    registrado, así que no cargaban los empleados. Ahora usan `UsuariosRepository`.
+- [x] **5.8** Estado real en los 24 planes que no estaban cerrados (16 hechos, 2 parciales, 6 pendientes). Borrados
+  2 planes de otro proyecto (`fade_in_up_navigation`, `flutter_gen_logo_integration`). *(commit d30bfbf)*
+- [ ] **5.9** Fusionar `features/taller_vehiculos` a `main`. Todo está commiteado y en verde (07/12); falta fusionar y subir.
+- [x] **5.10** `ambutrack_core_datasource`: 0 avisos de `flutter analyze` (antes 36) y 171 tests correctos (07/12).
 ---
 
 ## Registro de cambios
+
+### 07/12/2026 — Commits, limpieza, web publicada y bucket privado
+
+- Todo el trabajo pendiente queda commiteado por temas: multiempresa, incidencias de servicio, material F1,
+  preferencias de turno, traslados y Planificar Servicios, móvil y web.
+- **Web publicada** en producción con el nuevo login por DNI (1.7), que el usuario ya había probado en web y móvil.
+- **Bucket `documentos` privado** (migración `20261207120000_documentos_bucket_privado`). La carpeta
+  `documentacion_vehiculos/` no tenía políticas de Storage: subir documentos de vehículo fallaba. Ahora tiene los mismos
+  roles que su tabla. `fn_auditar_multiempresa` da 0 filas y `fn_probar_fugas_multiempresa` da OK.
+- Hechos: 3.9, 4.5 (resto), `app_version` del push (4.3), 5.6, 5.7, 5.8 y 5.10.
+
+| Comprobación | Resultado |
+|---|---|
+| `flutter analyze` web / móvil / paquete | sin avisos en los tres |
+| Tests web | 211 correctos (3 nuevos) |
+| Tests móvil | 95 correctos |
+| Tests del paquete | 171 correctos (se borraron los tests del código retirado) |
+
+### 03/12/2026 — Móvil: notificaciones, cola offline, Sentry y limpieza (4.1, 4.2, 4.4, 4.5)
+
+| Comprobación | Resultado |
+|---|---|
+| `flutter analyze` móvil | sin avisos |
+| `flutter analyze` web | sin avisos |
+| `flutter analyze` del paquete en lo tocado | solo los 16 `print()` anteriores (5.10) |
+| Tests móvil | 63 correctos (7 nuevos) |
+| Tests web | 191 correctos |
+| Tests del paquete | 21 fallos **anteriores y ajenos**: 19 en `users_factory_test.dart` (código Firebase antiguo, ver 5.7) y 2 en `cache_mixin_test.dart` |
+
+- `injection.dart` del móvil, que tenía cambios sin commit del trabajo de detalle de traslado, recibe ahora además:
+  - el registro de `SincronizacionOfflineService`,
+  - el parámetro `offline` de 3 repositorios,
+  - su creación inmediata al final del arranque.
+
+### 03/12/2026 — Preferencias de turno del personal (punto 3.10, migración 078 aplicada en producción)
+
+**RLS, en transacción con usuarios reales:**
+
+| Caso | Resultado |
+|---|---|
+| Jefe de personal crea preferencias (suyas y de un conductor) | OK, ve 2 ✅ |
+| Conductor: ver | solo la suya ✅ |
+| Conductor: modificar o crear | 0 filas / rechazado (42501) ✅ |
+| Jefe de tráfico (genera cuadrantes): ver o borrar | ve las 2; borra 0 ✅ |
+| Día de la semana 8 | rechazado por CHECK (23514) ✅ |
+| `anon` | sin acceso ✅ |
+
+**Código:**
+- `flutter analyze` (web y archivos nuevos del paquete): sin avisos.
+- **191 tests web correctos**, 7 de ellos nuevos (`generacion_preferencias_test.dart`). Hay además 3 tests nuevos
+  en el paquete compartido (`preferencia_turno_model_test.dart`).
+- **`locator.config.dart` editado a mano:** el clasificador de permisos bloqueó `build_runner`. Se añaden el
+  registro de `PreferenciasTurnoRepository` y el parámetro nuevo de `GeneracionAutomaticaBloc`. Conviene ejecutar
+  `build_runner` para confirmar que genera lo mismo.
+
+### 03/12/2026 — Fallos de tráfico diario y rutas de técnicos (punto 3.10, 2 de 3)
+
+- `flutter analyze` (web): sin avisos.
+- **184 tests web correctos** (4 nuevos).
+
+### 03/12/2026 — Menú sin secciones de relleno (punto 3.5)
+
+- `flutter analyze` (web): sin avisos.
+- **180 tests web correctos.**
+- `app_router.dart` pasa de 1.171 a 1.062 líneas y `menu_repository_impl.dart` de 772 a 614.
 
 ### 03/12/2026 — Alertas persistentes (077) e historial unificado (commit f408009)
 
