@@ -14,6 +14,7 @@ class MulticentroBloc extends Bloc<MulticentroEvent, MulticentroState> {
       : super(const MulticentroInitial()) {
     on<MulticentroLoadRequested>(_onLoadRequested);
     on<MulticentroEmpresaGuardarRequested>(_onGuardar);
+    on<MulticentroEmpresaAltaRequested>(_onAlta);
   }
 
   final EmpresasTenantRepository _empresasRepository;
@@ -28,11 +29,13 @@ class MulticentroBloc extends Bloc<MulticentroEvent, MulticentroState> {
       final List<Object> results = await Future.wait<Object>(<Future<Object>>[
         _empresasRepository.getAll(),
         _usuariosRepository.getAll(),
+        _comprobarSuperadmin(),
       ]);
       final List<EmpresaTenantEntity> empresas = results[0] as List<EmpresaTenantEntity>;
       final List<UserEntity> usuarios = results[1] as List<UserEntity>;
+      final bool esSuperadmin = results[2] as bool;
       debugPrint('✅ MulticentroBloc: ${empresas.length} empresas, ${usuarios.length} usuarios');
-      emit(MulticentroLoaded(empresas: empresas, usuarios: usuarios));
+      emit(MulticentroLoaded(empresas: empresas, usuarios: usuarios, esSuperadmin: esSuperadmin));
     } catch (e) {
       debugPrint('❌ MulticentroBloc Error: $e');
       emit(MulticentroError(message: e.toString()));
@@ -68,6 +71,7 @@ class MulticentroBloc extends Bloc<MulticentroEvent, MulticentroState> {
                 if (e.id == guardada.id) guardada else e,
             ],
             usuarios: previo.usuarios,
+            esSuperadmin: previo.esSuperadmin,
           ),
         );
       } else {
@@ -75,6 +79,47 @@ class MulticentroBloc extends Bloc<MulticentroEvent, MulticentroState> {
       }
     } catch (e) {
       debugPrint('❌ MulticentroBloc: error al guardar empresa: $e');
+      emit(MulticentroGuardarError(e.toString()));
+      emit(previo);
+    }
+  }
+
+  /// Si la comprobación falla se trata como usuario normal (no bloquea la carga)
+  Future<bool> _comprobarSuperadmin() async {
+    try {
+      return await _empresasRepository.esSuperadmin();
+    } catch (e) {
+      debugPrint('⚠️ MulticentroBloc: no se pudo comprobar superadmin: $e');
+      return false;
+    }
+  }
+
+  Future<void> _onAlta(
+    MulticentroEmpresaAltaRequested event,
+    Emitter<MulticentroState> emit,
+  ) async {
+    final MulticentroState previo = state;
+    try {
+      final String empresaId = await _empresasRepository.altaEmpresa(
+        nombre: event.nombre,
+        cif: event.cif,
+        email: event.email,
+        telefono: event.telefono,
+        direccion: event.direccion,
+      );
+      debugPrint('✅ MulticentroBloc: empresa ${event.nombre} creada ($empresaId)');
+      emit(MulticentroEmpresaCreada(empresaId: empresaId, nombre: event.nombre));
+      // Recarga la lista sin pasar por Loading (evita parpadeo de la tabla)
+      final List<EmpresaTenantEntity> empresas = await _empresasRepository.getAll();
+      emit(
+        MulticentroLoaded(
+          empresas: empresas,
+          usuarios: previo is MulticentroLoaded ? previo.usuarios : const <UserEntity>[],
+          esSuperadmin: previo is MulticentroLoaded && previo.esSuperadmin,
+        ),
+      );
+    } catch (e) {
+      debugPrint('❌ MulticentroBloc: error en el alta de empresa: $e');
       emit(MulticentroGuardarError(e.toString()));
       emit(previo);
     }

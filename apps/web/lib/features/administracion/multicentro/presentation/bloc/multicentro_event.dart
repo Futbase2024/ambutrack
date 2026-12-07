@@ -38,3 +38,23 @@ class MulticentroEmpresaGuardarRequested extends MulticentroEvent {
   @override
   List<Object?> get props => <Object?>[empresa, logoBytes?.length, logoExtension, quitarLogo];
 }
+
+/// Alta de una empresa nueva vía RPC `fn_alta_empresa` (solo superadmin)
+class MulticentroEmpresaAltaRequested extends MulticentroEvent {
+  const MulticentroEmpresaAltaRequested({
+    required this.nombre,
+    this.cif,
+    this.email,
+    this.telefono,
+    this.direccion,
+  });
+
+  final String nombre;
+  final String? cif;
+  final String? email;
+  final String? telefono;
+  final String? direccion;
+
+  @override
+  List<Object?> get props => <Object?>[nombre, cif, email, telefono, direccion];
+}

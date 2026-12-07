@@ -4,7 +4,8 @@
 // `admin-users` con action = 'reset_password'.
 //
 // Mismas reglas que admin-users:
-// - admin          → cualquier usuario
+// - superadmin     → cualquier usuario (plataforma_superadmins)
+// - admin          → cualquier usuario de SU empresa
 // - jefe_personal  → solo usuarios con rol operativo de su empresa
 // - resto          → prohibido
 // La clave queda como provisional (debe_cambiar_password = true).
@@ -75,9 +76,14 @@ Deno.serve(async (req) => {
     if (!objetivo) {
       return respuesta(404, { error: 'Usuario no encontrado' });
     }
-    if (llamante.rol !== 'admin') {
+    const { data: superadmin } = await admin
+      .from('plataforma_superadmins')
+      .select('usuario_id')
+      .eq('usuario_id', user.id)
+      .maybeSingle();
+    if (superadmin === null) {
       const mismaEmpresa = llamante.empresa_id !== null && llamante.empresa_id === objetivo.empresa_id;
-      if (!ROLES_OPERATIVOS.includes(objetivo.rol) || !mismaEmpresa) {
+      if (!mismaEmpresa || (llamante.rol !== 'admin' && !ROLES_OPERATIVOS.includes(objetivo.rol))) {
         return respuesta(403, { error: 'No tienes permiso para gestionar este usuario' });
       }
     }

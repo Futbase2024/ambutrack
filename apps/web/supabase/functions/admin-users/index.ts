@@ -3,7 +3,8 @@
 // Gestión de cuentas de usuario con la API de administración (service_role).
 //
 // Quién puede hacer qué (se valida AQUÍ, en servidor):
-// - admin          → todo, cualquier rol, cualquier empresa
+// - superadmin     → todo, cualquier rol, cualquier empresa (plataforma_superadmins)
+// - admin          → todo, cualquier rol, solo en SU empresa
 // - jefe_personal  → crear / editar / restablecer clave / activar usuarios
 //                    con rol operativo y de SU empresa. No elimina.
 // - cualquiera     → change_own_password (cambiar su propia clave)
@@ -37,6 +38,7 @@ interface Llamante {
   email: string | null;
   rol: string;
   empresa_id: string | null;
+  superadmin: boolean;
 }
 
 interface Objetivo {
@@ -80,24 +82,27 @@ function exigirRolAsignable(llamante: Llamante, rol: unknown): string {
 }
 
 function exigirPuedeActuarSobre(llamante: Llamante, objetivo: Objetivo): void {
-  if (llamante.rol === 'admin') {
+  if (llamante.superadmin) {
     return;
   }
   const mismaEmpresa = llamante.empresa_id !== null && llamante.empresa_id === objetivo.empresa_id;
-  if (!ROLES_OPERATIVOS.includes(objetivo.rol) || !mismaEmpresa) {
+  if (!mismaEmpresa) {
+    throw new ErrorHttp(403, 'No tienes permiso para gestionar este usuario');
+  }
+  if (llamante.rol !== 'admin' && !ROLES_OPERATIVOS.includes(objetivo.rol)) {
     throw new ErrorHttp(403, 'No tienes permiso para gestionar este usuario');
   }
 }
 
-/** El jefe de personal siempre trabaja en su empresa; el admin elige */
-function empresaDestino(llamante: Llamante, empresaId: unknown): string | null {
-  if (llamante.rol !== 'admin') {
-    if (!llamante.empresa_id) {
-      throw new ErrorHttp(403, 'Tu usuario no tiene empresa asignada');
-    }
-    return llamante.empresa_id;
+/** Admin y jefe de personal trabajan siempre en su empresa; solo el superadmin elige */
+function empresaDestino(llamante: Llamante, empresaId: unknown): string {
+  if (llamante.superadmin && typeof empresaId === 'string' && empresaId.length > 0) {
+    return empresaId;
   }
-  return typeof empresaId === 'string' && empresaId.length > 0 ? empresaId : null;
+  if (!llamante.empresa_id) {
+    throw new ErrorHttp(403, 'Tu usuario no tiene empresa asignada');
+  }
+  return llamante.empresa_id;
 }
 
 // ---------------------------------------------------------------------------
@@ -242,7 +247,8 @@ async function actualizar(admin: SupabaseClient, llamante: Llamante, p: Record<s
   const objetivo = await cargarObjetivo(admin, exigirId(p.user_id));
   exigirPuedeActuarSobre(llamante, objetivo);
   const rol = exigirRolAsignable(llamante, p.rol);
-  const empresaId = empresaDestino(llamante, p.empresa_id);
+  // Se conserva la empresa del usuario; solo el superadmin puede moverlo a otra
+  const empresaId = llamante.superadmin ? texto(p.empresa_id) ?? objetivo.empresa_id : objetivo.empresa_id;
   const activo = p.activo !== false;
 
   if (objetivo.id === llamante.id && (rol !== objetivo.rol || !activo)) {
@@ -314,6 +320,7 @@ async function eliminar(admin: SupabaseClient, llamante: Llamante, p: Record<str
     throw new ErrorHttp(403, 'Solo un administrador puede eliminar usuarios');
   }
   const objetivo = await cargarObjetivo(admin, exigirId(p.user_id));
+  exigirPuedeActuarSobre(llamante, objetivo);
   if (objetivo.id === llamante.id) {
     throw new ErrorHttp(400, 'No puedes eliminar tu propio usuario');
   }
@@ -376,7 +383,18 @@ Deno.serve(async (req) => {
     if (!perfil || perfil.activo === false) {
       return respuesta(403, { error: 'Usuario no autorizado' });
     }
-    const llamante: Llamante = { id: user.id, email: user.email ?? null, rol: perfil.rol, empresa_id: perfil.empresa_id };
+    const { data: superadmin } = await admin
+      .from('plataforma_superadmins')
+      .select('usuario_id')
+      .eq('usuario_id', user.id)
+      .maybeSingle();
+    const llamante: Llamante = {
+      id: user.id,
+      email: user.email ?? null,
+      rol: perfil.rol,
+      empresa_id: perfil.empresa_id,
+      superadmin: superadmin !== null,
+    };
 
     // 2. Acción
     const payload = (await req.json()) as Record<string, unknown>;

@@ -3,6 +3,7 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/bloc/multicentro_bloc.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/bloc/multicentro_event.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/bloc/multicentro_state.dart';
+import 'package:ambutrack_web/features/administracion/multicentro/presentation/widgets/empresa_alta/empresa_alta_form_dialog.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/widgets/empresa_documentos/empresa_documentos_form_dialog.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/widgets/multicentro_columns.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/widgets/multicentro_detail_panel.dart';
@@ -66,12 +67,25 @@ class _MulticentroGestionViewState extends State<MulticentroGestionView> {
     );
   }
 
+  /// Alta de empresa (solo superadmin; la RPC también lo valida en BD)
+  Future<void> _nuevaEmpresa() {
+    final MulticentroBloc bloc = context.read<MulticentroBloc>();
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext _) => BlocProvider<MulticentroBloc>.value(
+        value: bloc,
+        child: const EmpresaAltaFormDialog(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<MulticentroBloc, MulticentroState>(
       // Los estados de guardado son transitorios: solo los escucha el formulario
       buildWhen: (MulticentroState _, MulticentroState s) =>
-          s is! MulticentroEmpresaGuardada && s is! MulticentroGuardarError,
+          s is! MulticentroEmpresaGuardada && s is! MulticentroGuardarError && s is! MulticentroEmpresaCreada,
       builder: (BuildContext context, MulticentroState state) {
         final MulticentroLoaded? data = state is MulticentroLoaded ? state : null;
         final List<EmpresaRow> todas = data == null
@@ -83,6 +97,7 @@ class _MulticentroGestionViewState extends State<MulticentroGestionView> {
         final List<EmpresaRow> visibles =
             _sort.apply(_colFilters.apply(base, multicentroColumns), multicentroColumns);
         final EmpresaTenantEntity? selected = _findSelected(data);
+        final bool esSuperadmin = data?.esSuperadmin ?? false;
 
         return GestionLayout(
           toolbar: GestionToolbar(
@@ -90,11 +105,19 @@ class _MulticentroGestionViewState extends State<MulticentroGestionView> {
             icon: Icons.business_center,
             groups: <List<GestionToolbarAction>>[
               <GestionToolbarAction>[
+                if (esSuperadmin)
+                  GestionToolbarAction(
+                    icon: Icons.add_business_outlined,
+                    label: 'Nueva empresa',
+                    tooltip: 'Dar de alta una empresa con sus catálogos base',
+                    primary: true,
+                    onPressed: _nuevaEmpresa,
+                  ),
                 GestionToolbarAction(
                   icon: Icons.edit_outlined,
                   label: 'Logo y datos',
                   tooltip: 'Editar el logo y los datos que aparecen en los partes diarios',
-                  primary: true,
+                  primary: !esSuperadmin,
                   onPressed: selected == null ? null : () => _editar(selected),
                 ),
               ],

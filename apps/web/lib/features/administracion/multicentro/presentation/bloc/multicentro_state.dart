@@ -19,10 +19,13 @@ class MulticentroLoading extends MulticentroState {
 
 /// Empresas cargadas junto con los usuarios (para contar usuarios por empresa)
 class MulticentroLoaded extends MulticentroState {
-  const MulticentroLoaded({required this.empresas, required this.usuarios});
+  const MulticentroLoaded({required this.empresas, required this.usuarios, this.esSuperadmin = false});
 
   final List<EmpresaTenantEntity> empresas;
   final List<UserEntity> usuarios;
+
+  /// El usuario es superadmin de plataforma (puede dar de alta empresas)
+  final bool esSuperadmin;
 
   /// Usuarios asignados a la empresa [empresaId]
   List<UserEntity> usuariosDe(String empresaId) =>
@@ -32,7 +35,7 @@ class MulticentroLoaded extends MulticentroState {
   int get usuariosSinEmpresa => usuarios.where((UserEntity u) => u.empresaId == null).length;
 
   @override
-  List<Object?> get props => <Object?>[empresas, usuarios];
+  List<Object?> get props => <Object?>[empresas, usuarios, esSuperadmin];
 }
 
 class MulticentroError extends MulticentroState {
@@ -62,4 +65,15 @@ class MulticentroGuardarError extends MulticentroState {
 
   @override
   List<Object?> get props => <Object?>[message];
+}
+
+/// Estado transitorio: empresa dada de alta (lo escucha el formulario de alta)
+class MulticentroEmpresaCreada extends MulticentroState {
+  const MulticentroEmpresaCreada({required this.empresaId, required this.nombre});
+
+  final String empresaId;
+  final String nombre;
+
+  @override
+  List<Object?> get props => <Object?>[empresaId, nombre];
 }

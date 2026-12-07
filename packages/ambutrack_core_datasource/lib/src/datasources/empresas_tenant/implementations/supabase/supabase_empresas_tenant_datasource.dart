@@ -97,4 +97,57 @@ class SupabaseEmpresasTenantDataSource implements EmpresasTenantDataSource {
       throw Exception('Error al eliminar logos: $e');
     }
   }
+
+  @override
+  Future<bool> esSuperadmin() async {
+    try {
+      final dynamic response = await _supabase.rpc<dynamic>('fn_es_superadmin');
+      return response == true;
+    } catch (e) {
+      throw Exception('Error al comprobar superadmin: $e');
+    }
+  }
+
+  @override
+  Future<void> cambiarEmpresaActiva(String empresaId) async {
+    try {
+      await _supabase.rpc<dynamic>(
+        'fn_cambiar_empresa_activa',
+        params: <String, dynamic>{'p_empresa_id': empresaId},
+      );
+    } catch (e) {
+      throw Exception('Error al cambiar la empresa activa: $e');
+    }
+  }
+
+  @override
+  Future<String> altaEmpresa({
+    required String nombre,
+    String? cif,
+    String? email,
+    String? telefono,
+    String? direccion,
+  }) async {
+    try {
+      final dynamic response = await _supabase.rpc<dynamic>(
+        'fn_alta_empresa',
+        params: <String, dynamic>{
+          'p_nombre': nombre,
+          'p_cif': _vacioANull(cif),
+          'p_email': _vacioANull(email),
+          'p_telefono': _vacioANull(telefono),
+          'p_direccion': _vacioANull(direccion),
+        },
+      );
+      return response.toString();
+    } catch (e) {
+      throw Exception('Error al dar de alta la empresa: $e');
+    }
+  }
+
+  /// Convierte textos vacíos en null para no guardar cadenas vacías
+  static String? _vacioANull(String? valor) {
+    final String? limpio = valor?.trim();
+    return (limpio == null || limpio.isEmpty) ? null : limpio;
+  }
 }

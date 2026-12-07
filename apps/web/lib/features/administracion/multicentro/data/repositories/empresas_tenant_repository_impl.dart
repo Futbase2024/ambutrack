@@ -37,4 +37,33 @@ class EmpresasTenantRepositoryImpl implements EmpresasTenantRepository {
   Future<void> eliminarLogos(String empresaId) async {
     return _dataSource.eliminarLogos(empresaId);
   }
+
+  @override
+  Future<bool> esSuperadmin() async {
+    return _dataSource.esSuperadmin();
+  }
+
+  @override
+  Future<void> cambiarEmpresaActiva(String empresaId) async {
+    debugPrint('📦 EmpresasTenantRepository: Cambiando empresa activa a $empresaId');
+    return _dataSource.cambiarEmpresaActiva(empresaId);
+  }
+
+  @override
+  Future<String> altaEmpresa({
+    required String nombre,
+    String? cif,
+    String? email,
+    String? telefono,
+    String? direccion,
+  }) async {
+    debugPrint('📦 EmpresasTenantRepository: Alta de empresa $nombre');
+    return _dataSource.altaEmpresa(
+      nombre: nombre,
+      cif: cif,
+      email: email,
+      telefono: telefono,
+      direccion: direccion,
+    );
+  }
 }
