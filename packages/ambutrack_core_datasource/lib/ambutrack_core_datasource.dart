@@ -20,17 +20,8 @@
 // ## Uso básico:
 //
 // ```dart
-// // Crear un datasource de Firebase
-// final userDataSource = UsersDataSourceFactory.createFirebase();
-//
-// // Crear un datasource REST
-// final userDataSource = UsersDataSourceFactory.createRest(
-//   baseUrl: 'https://api.example.com',
-// );
-//
-// // Usar el datasource
-// final user = await userDataSource.getById('user123');
-// final newUser = await userDataSource.create(UserEntity(...));
+// final dataSource = VehiculoDataSourceFactory.createSupabase();
+// final vehiculos = await dataSource.getAll();
 // ```
 
 // Core - Clases base y interfaces principales
@@ -40,8 +31,6 @@ export 'src/core/base_model.dart';
 
 // Datasources - Módulos de datasources disponibles
 export 'src/datasources/users/entities/users_entity.dart';
-export 'src/datasources/users/users_contract.dart';
-export 'src/datasources/users/users_factory.dart' show UsersDataSourceFactory, DataSourceType;
 
 // Auth
 export 'src/datasources/auth/auth_contract.dart';

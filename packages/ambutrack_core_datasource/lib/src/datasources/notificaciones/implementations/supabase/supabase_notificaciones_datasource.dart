@@ -12,11 +12,12 @@ import '../../notificaciones_contract.dart';
 /// - Consultas optimizadas con índices
 /// - Filtrado por usuario y estado de lectura
 class SupabaseNotificacionesDataSource implements NotificacionesDataSource {
+  /// [empresaId] se mantiene por compatibilidad: el filtrado por empresa lo
+  /// hace la RLS de `tnotificaciones` (multiempresa).
   SupabaseNotificacionesDataSource({
+    // ignore: avoid_unused_constructor_parameters
     required String empresaId,
-  }) : _empresaId = empresaId;
-
-  final String _empresaId;
+  });
   static const String _tableName = 'tnotificaciones';
 
   /// Cliente de Supabase

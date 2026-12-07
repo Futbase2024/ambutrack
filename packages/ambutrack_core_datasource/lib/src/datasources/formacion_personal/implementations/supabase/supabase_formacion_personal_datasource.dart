@@ -79,9 +79,6 @@ class SupabaseFormacionPersonalDataSource implements FormacionPersonalDataSource
     debugPrint('📦 FormacionPersonalDataSource: Obteniendo formación vigente...');
 
     try {
-      final DateTime now = DateTime.now();
-      final DateTime thirtyDaysLater = now.add(const Duration(days: 30));
-
       final List<dynamic> data = await _supabase
           .from(_tableName)
           .select()

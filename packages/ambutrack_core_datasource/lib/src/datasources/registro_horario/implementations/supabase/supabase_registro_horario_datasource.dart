@@ -255,11 +255,11 @@ class SupabaseRegistroHorarioDataSource
       final DateTime fechaInicioUtc = fechaInicio.toUtc();
       final DateTime fechaFinUtc = fechaFin.toUtc();
 
-      print('🔍 [DataSource] Consultando tabla: $_tableName');
-      print('   Desde (local): ${fechaInicio.toUtc().toIso8601String()}');
-      print('   Desde (UTC):   ${fechaInicioUtc.toUtc().toIso8601String()}');
-      print('   Hasta (local): ${fechaFin.toUtc().toIso8601String()}');
-      print('   Hasta (UTC):   ${fechaFinUtc.toUtc().toIso8601String()}');
+      debugPrint('🔍 [DataSource] Consultando tabla: $_tableName');
+      debugPrint('   Desde (local): ${fechaInicio.toUtc().toIso8601String()}');
+      debugPrint('   Desde (UTC):   ${fechaInicioUtc.toUtc().toIso8601String()}');
+      debugPrint('   Hasta (local): ${fechaFin.toUtc().toIso8601String()}');
+      debugPrint('   Hasta (UTC):   ${fechaFinUtc.toUtc().toIso8601String()}');
 
       // Consultar con filtro de fecha en UTC
       // TODO: Agregar JOIN con tvehiculos cuando exista la foreign key
@@ -270,18 +270,18 @@ class SupabaseRegistroHorarioDataSource
           .lte('fecha_hora', fechaFinUtc.toUtc().toIso8601String())
           .order('fecha_hora', ascending: false);
 
-      print('   Registros encontrados con filtro: ${(response as List).length}');
+      debugPrint('   Registros encontrados con filtro: ${(response as List).length}');
 
       if ((response as List).isNotEmpty) {
-        print('   Muestra de registros (hasta 5):');
+        debugPrint('   Muestra de registros (hasta 5):');
         final int limit = (response as List).length > 5 ? 5 : (response as List).length;
         for (int i = 0; i < limit; i++) {
           final json = (response as List)[i];
-          print('   ${i + 1}. ${json['nombre_personal'] ?? 'SIN NOMBRE'} (${json['tipo']}) - ${json['fecha_hora']}');
+          debugPrint('   ${i + 1}. ${json['nombre_personal'] ?? 'SIN NOMBRE'} (${json['tipo']}) - ${json['fecha_hora']}');
         }
       } else {
-        print('   ⚠️  No se encontraron registros con filtro de fecha');
-        print('   📅 Consultando últimos 10 registros sin filtro para diagnóstico...');
+        debugPrint('   ⚠️  No se encontraron registros con filtro de fecha');
+        debugPrint('   📅 Consultando últimos 10 registros sin filtro para diagnóstico...');
 
         final allResponse = await _supabase
             .from(_tableName)
@@ -290,13 +290,13 @@ class SupabaseRegistroHorarioDataSource
             .limit(10);
 
         if ((allResponse as List).isNotEmpty) {
-          print('   📊 Total de registros encontrados sin filtro: ${(allResponse as List).length}');
-          print('   📅 Últimos registros en la tabla:');
+          debugPrint('   📊 Total de registros encontrados sin filtro: ${(allResponse as List).length}');
+          debugPrint('   📅 Últimos registros en la tabla:');
           for (final json in (allResponse as List)) {
-            print('   - ${json['nombre_personal'] ?? 'SIN NOMBRE'} (${json['tipo']}) - ${json['fecha_hora']}');
+            debugPrint('   - ${json['nombre_personal'] ?? 'SIN NOMBRE'} (${json['tipo']}) - ${json['fecha_hora']}');
           }
         } else {
-          print('   ⚠️  La tabla está completamente vacía');
+          debugPrint('   ⚠️  La tabla está completamente vacía');
         }
       }
 
@@ -304,8 +304,8 @@ class SupabaseRegistroHorarioDataSource
           .map((json) => RegistroHorarioSupabaseModel.fromJson(json).toEntity())
           .toList();
     } catch (e, stackTrace) {
-      print('❌ [DataSource] Error: $e');
-      print('   StackTrace: $stackTrace');
+      debugPrint('❌ [DataSource] Error: $e');
+      debugPrint('   StackTrace: $stackTrace');
       throw Exception('Error al obtener registros por rango: $e');
     }
   }

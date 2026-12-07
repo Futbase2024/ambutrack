@@ -182,7 +182,6 @@ class SupabaseUsuarioDataSource implements UsuarioDataSource {
     }
   }
 
-  @override
   Future<bool> exists(String id) async {
     debugPrint('🔍 SupabaseUsuarioDataSource: Verificando existencia de usuario $id');
 
@@ -203,7 +202,6 @@ class SupabaseUsuarioDataSource implements UsuarioDataSource {
     }
   }
 
-  @override
   Stream<List<UserEntity>> watchAll() {
     debugPrint('👁️ SupabaseUsuarioDataSource: Iniciando stream de usuarios');
 
@@ -238,7 +236,6 @@ class SupabaseUsuarioDataSource implements UsuarioDataSource {
         });
   }
 
-  @override
   Stream<UserEntity?> watchById(String id) {
     debugPrint('👁️ SupabaseUsuarioDataSource: Iniciando stream de usuario $id');
 
@@ -270,7 +267,6 @@ class SupabaseUsuarioDataSource implements UsuarioDataSource {
         });
   }
 
-  @override
   Future<List<UserEntity>> createBatch(List<UserEntity> entities) async {
     debugPrint('🚀 SupabaseUsuarioDataSource: Creando ${entities.length} usuarios en batch');
 
@@ -295,7 +291,6 @@ class SupabaseUsuarioDataSource implements UsuarioDataSource {
     }
   }
 
-  @override
   Future<List<UserEntity>> updateBatch(List<UserEntity> entities) async {
     debugPrint('📝 SupabaseUsuarioDataSource: Actualizando ${entities.length} usuarios en batch');
 
@@ -316,7 +311,6 @@ class SupabaseUsuarioDataSource implements UsuarioDataSource {
     }
   }
 
-  @override
   Future<void> deleteBatch(List<String> ids) async {
     debugPrint('🗑️ SupabaseUsuarioDataSource: Eliminando ${ids.length} usuarios en batch');
 
@@ -334,7 +328,6 @@ class SupabaseUsuarioDataSource implements UsuarioDataSource {
     }
   }
 
-  @override
   Future<int> count() async {
     debugPrint('🔢 SupabaseUsuarioDataSource: Contando usuarios');
 
@@ -345,7 +338,7 @@ class SupabaseUsuarioDataSource implements UsuarioDataSource {
           .select('id')
           .count(CountOption.exact);
 
-      final int total = response.count ?? 0;
+      final int total = response.count;
       debugPrint('✅ SupabaseUsuarioDataSource: Total de usuarios: $total');
 
       return total;
@@ -355,7 +348,6 @@ class SupabaseUsuarioDataSource implements UsuarioDataSource {
     }
   }
 
-  @override
   Future<void> clear() async {
     debugPrint('⚠️ SupabaseUsuarioDataSource: Limpiando todos los usuarios (operación peligrosa)');
 

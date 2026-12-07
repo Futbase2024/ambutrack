@@ -35,7 +35,7 @@ class UbicacionEntity extends Equatable {
   /// Rumbo en grados (0-360) (opcional)
   final double? rumbo;
 
-  /// Convierte la ubicación a Map<String, dynamic>
+  /// Convierte la ubicación a `Map<String, dynamic>`
   /// Compatible con el formato que se guarda en JSONB en Supabase
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
@@ -49,7 +49,7 @@ class UbicacionEntity extends Equatable {
     };
   }
 
-  /// Crea una UbicacionEntity desde Map<String, dynamic>
+  /// Crea una UbicacionEntity desde `Map<String, dynamic>`
   /// Compatible con el formato que se lee de JSONB en Supabase
   factory UbicacionEntity.fromJson(Map<String, dynamic> json) {
     return UbicacionEntity(

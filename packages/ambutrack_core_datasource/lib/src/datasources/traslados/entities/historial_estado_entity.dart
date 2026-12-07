@@ -51,7 +51,7 @@ class HistorialEstadoEntity extends Equatable {
   /// Fecha de creación del registro
   final DateTime? createdAt;
 
-  /// Convierte el historial a Map<String, dynamic>
+  /// Convierte el historial a `Map<String, dynamic>`
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'id': id,
@@ -68,7 +68,7 @@ class HistorialEstadoEntity extends Equatable {
     };
   }
 
-  /// Crea un HistorialEstadoEntity desde Map<String, dynamic>
+  /// Crea un HistorialEstadoEntity desde `Map<String, dynamic>`
   factory HistorialEstadoEntity.fromJson(Map<String, dynamic> json) {
     return HistorialEstadoEntity(
       id: json['id'] as String,

@@ -1,8 +1,6 @@
 // Users module barrel file
 //
-// Exports all public interfaces for the users datasource module
-// This includes entities, contracts, and factory, but NOT implementations
+// Solo exporta la entidad: las cuentas se gestionan con el datasource de
+// `usuarios` (Supabase) y la Edge Function `admin-users`.
 
 export 'entities/users_entity.dart';
-export 'users_contract.dart';
-export 'users_factory.dart';

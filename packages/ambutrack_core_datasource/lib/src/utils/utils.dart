@@ -4,4 +4,3 @@
 
 export 'exceptions/exceptions.dart';
 export 'typedefs/typedefs.dart';
-export 'mixins/mixins.dart';

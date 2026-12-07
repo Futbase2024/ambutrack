@@ -13,9 +13,6 @@ void main() {
 
       // User module
       expect(UserEntity, isNotNull);
-      expect(UsersDataSource, isNotNull);
-      expect(UsersDataSourceFactory, isNotNull);
-      expect(DataSourceType, isNotNull);
 
       // Exceptions
       expect(DataSourceException, isNotNull);
@@ -25,12 +22,6 @@ void main() {
 
       // Package info
       expect(packageVersion, equals('0.1.0'));
-    });
-
-    test('DataSourceType enum has expected values', () {
-      expect(DataSourceType.values, contains(DataSourceType.firebase));
-      expect(DataSourceType.values, contains(DataSourceType.rest));
-      expect(DataSourceType.values, contains(DataSourceType.mock));
     });
 
     test('package version is correctly set', () {

@@ -158,7 +158,7 @@ class UsuarioSupabaseModel {
       empresaNombre: entity.empresaNombre,
       personalId: entity.personalId,
       createdAt: entity.createdAt,
-      updatedAt: entity.updatedAt ?? DateTime.now(),
+      updatedAt: entity.updatedAt,
     );
   }
 

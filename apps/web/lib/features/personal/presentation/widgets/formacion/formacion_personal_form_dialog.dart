@@ -10,6 +10,7 @@ import 'package:ambutrack_web/features/personal/domain/repositories/certificacio
 import 'package:ambutrack_web/features/personal/domain/repositories/curso_repository.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/formacion_personal_repository.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/formacion_personal_form_body.dart';
+import 'package:ambutrack_web/features/usuarios/domain/repositories/usuarios_repository.dart';
 import 'package:flutter/material.dart';
 
 /// Diálogo para crear/editar formación personal
@@ -69,7 +70,7 @@ class _FormacionPersonalFormDialogState extends State<FormacionPersonalFormDialo
       final List<Object?> results = await Future.wait(<Future<Object?>>[
         getIt<CertificacionRepository>().getActivas(),
         getIt<CursoRepository>().getActivos(),
-        getIt<UsersDataSource>().getAll(),
+        getIt<UsuariosRepository>().getAll(),
       ]);
 
       if (!mounted) {

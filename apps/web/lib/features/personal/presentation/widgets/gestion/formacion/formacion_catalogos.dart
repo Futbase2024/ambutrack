@@ -3,6 +3,7 @@ import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/certificacion_repository.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/curso_repository.dart';
+import 'package:ambutrack_web/features/usuarios/domain/repositories/usuarios_repository.dart';
 import 'package:flutter/foundation.dart';
 
 /// Nombres de usuarios, certificaciones y cursos para mostrar la formación
@@ -26,7 +27,7 @@ class FormacionCatalogos {
   static Future<FormacionCatalogos> load() async {
     try {
       final List<Object?> results = await Future.wait(<Future<Object?>>[
-        getIt<UsersDataSource>().getAll(),
+        getIt<UsuariosRepository>().getAll(),
         getIt<CertificacionRepository>().getAll(),
         getIt<CursoRepository>().getAll(),
       ]);
