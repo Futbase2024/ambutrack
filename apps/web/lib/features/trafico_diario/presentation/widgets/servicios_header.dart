@@ -147,7 +147,7 @@ class ServiciosHeader extends StatelessWidget {
 }
 
 /// Barra de estado de la planificación: traslados del día y estado de la
-/// generación (sustituye al banner `TrasladosGenerationIndicator`)
+/// generación
 class PlanificarServiciosStatusBar extends StatelessWidget {
   const PlanificarServiciosStatusBar({
     required this.trasladosDelDia,

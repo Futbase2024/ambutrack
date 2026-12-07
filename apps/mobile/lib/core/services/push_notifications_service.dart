@@ -5,6 +5,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../features/notificaciones/services/local_notifications_service.dart';
 
@@ -140,11 +141,26 @@ class PushNotificationsService {
   }
 
   Future<void> _registrar(String token) async {
-    await _dispositivos.registrar(token: token, plataforma: Platform.isIOS ? 'ios' : 'android');
+    await _dispositivos.registrar(
+      token: token,
+      plataforma: Platform.isIOS ? 'ios' : 'android',
+      appVersion: await _versionApp(),
+    );
     _tokenRegistrado = token;
     _ultimoRegistro = DateTime.now();
     _local.pushActivo = true;
     debugPrint('✅ [Push] Dispositivo registrado');
+  }
+
+  /// Versión instalada ("1.2.3+45"); null si no se puede leer (no bloquea el registro)
+  Future<String?> _versionApp() async {
+    try {
+      final PackageInfo info = await PackageInfo.fromPlatform();
+      return '${info.version}+${info.buildNumber}';
+    } catch (e) {
+      debugPrint('⚠️ [Push] No se pudo leer la versión de la app: $e');
+      return null;
+    }
   }
 
   /// En iOS el token FCM necesita antes el de APNs (puede tardar unos segundos)
