@@ -21,11 +21,6 @@ sealed class CaducidadesEvent with _$CaducidadesEvent {
     String? filtro,
   }) = _FiltrarPorEstado;
 
-  /// Cargar alertas activas
-  const factory CaducidadesEvent.cargarAlertas({
-    required String vehiculoId,
-  }) = _CargarAlertas;
-
   /// Solicitar reposición de un item
   const factory CaducidadesEvent.solicitarReposicion({
     required String vehiculoId,
@@ -45,12 +40,6 @@ sealed class CaducidadesEvent with _$CaducidadesEvent {
     required String reportadoPorNombre,
     required String empresaId,
   }) = _RegistrarIncidencia;
-
-  /// Resolver alerta de caducidad
-  const factory CaducidadesEvent.resolverAlerta({
-    required String alertaId,
-    required String usuarioId,
-  }) = _ResolverAlerta;
 
   /// Actualizar item de stock
   const factory CaducidadesEvent.actualizarItem({

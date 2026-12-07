@@ -581,84 +581,32 @@ class SupabaseStockDataSource implements StockDataSource {
   Future<StockEntity> transferirAVehiculo({
     required String idStock,
     required String vehiculoId,
-    required double cantidad,
+    required int cantidad,
     required String motivo,
-    String? lote,
-    DateTime? fechaCaducidad,
   }) async {
     try {
-      debugPrint('📦 Stock DS: Transfiriendo stock a vehículo');
-      debugPrint('   - Stock ID: $idStock');
-      debugPrint('   - Vehículo: $vehiculoId');
-      debugPrint('   - Cantidad: $cantidad');
-      debugPrint('   - Motivo: $motivo');
+      debugPrint('📦 Stock DS: Transfiriendo $cantidad uds del stock $idStock al vehículo $vehiculoId');
 
-      // Llamar a la función RPC de Supabase para transferir stock
-      await _supabase.rpc(
+      final dynamic resultado = await _supabase.rpc<dynamic>(
         'transferir_stock_a_vehiculo',
         params: <String, dynamic>{
           'p_stock_id': idStock,
           'p_vehiculo_id': vehiculoId,
           'p_cantidad': cantidad,
           'p_motivo': motivo,
-          'p_lote': lote,
-          'p_fecha_caducidad': fechaCaducidad?.toIso8601String(),
         },
       );
 
-      debugPrint('📦 Stock DS: ✅ Transferencia exitosa');
+      final String accion = resultado is Map ? '${resultado['accion']}' : '?';
+      debugPrint('📦 Stock DS: ✅ Transferencia exitosa ($accion)');
 
-      // Obtener el stock actualizado
       final StockEntity? stockActualizado = await getById(idStock);
-
       if (stockActualizado == null) {
         throw Exception('No se pudo obtener el stock actualizado');
       }
-
       return stockActualizado;
     } catch (e) {
       debugPrint('📦 Stock DS: ❌ Error al transferir a vehículo: $e');
-      rethrow;
-    }
-  }
-
-  @override
-  Future<StockEntity> transferirEntreAlmacenes({
-    required String idStockOrigen,
-    required String almacenDestinoId,
-    required double cantidad,
-    required String motivo,
-  }) async {
-    try {
-      debugPrint('📦 Stock DS: Transfiriendo stock entre almacenes');
-      debugPrint('   - Stock origen ID: $idStockOrigen');
-      debugPrint('   - Almacén destino: $almacenDestinoId');
-      debugPrint('   - Cantidad: $cantidad');
-      debugPrint('   - Motivo: $motivo');
-
-      // Llamar a la función RPC de Supabase para transferir entre almacenes
-      await _supabase.rpc(
-        'transferir_stock_entre_almacenes',
-        params: <String, dynamic>{
-          'p_stock_origen_id': idStockOrigen,
-          'p_almacen_destino_id': almacenDestinoId,
-          'p_cantidad': cantidad,
-          'p_motivo': motivo,
-        },
-      );
-
-      debugPrint('📦 Stock DS: ✅ Transferencia exitosa');
-
-      // Obtener el stock actualizado
-      final StockEntity? stockActualizado = await getById(idStockOrigen);
-
-      if (stockActualizado == null) {
-        throw Exception('No se pudo obtener el stock actualizado');
-      }
-
-      return stockActualizado;
-    } catch (e) {
-      debugPrint('📦 Stock DS: ❌ Error al transferir entre almacenes: $e');
       rethrow;
     }
   }

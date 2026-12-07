@@ -94,7 +94,7 @@ class _CaducidadesPageContent extends StatelessWidget {
           return state.when(
             initial: () => const AppListSkeleton(),
             loading: () => const AppListSkeleton(),
-            loaded: (items, alertas, vehiculoId, filtro, total, ok, proximos, criticos, caducados, refresh) =>
+            loaded: (items, vehiculoId, filtro, total, ok, proximos, criticos, caducados, refresh) =>
                 CaducidadesLoadedView(
               items: items,
               totalItems: total,

@@ -59,32 +59,18 @@ abstract class StockDataSource implements BaseDatasource<StockEntity> {
   /// Stream para observar el stock de un producto
   Stream<List<StockEntity>> watchByProducto(String idProducto);
 
-  /// Transfiere stock desde un almacén a un vehículo
+  /// Transfiere unidades de un lote del almacén a un vehículo (RPC `transferir_stock_a_vehiculo`).
   ///
-  /// - Reduce cantidad en el almacén origen
-  /// - Registra el movimiento de salida
+  /// - Lote y caducidad se toman de la fila de stock origen.
+  /// - En el vehículo se suma al mismo lote; si no lo tiene, se rellena la fila de plantilla
+  ///   vacía o se crea una línea aparte.
+  /// - Registra el movimiento de tipo `transferencia`.
   ///
   /// Retorna el stock actualizado del almacén
   Future<StockEntity> transferirAVehiculo({
     required String idStock,
     required String vehiculoId,
-    required double cantidad,
-    required String motivo,
-    String? lote,
-    DateTime? fechaCaducidad,
-  });
-
-  /// Transfiere stock entre dos almacenes
-  ///
-  /// - Reduce cantidad en el almacén origen
-  /// - Incrementa o crea stock en el almacén destino
-  /// - Registra ambos movimientos
-  ///
-  /// Retorna el stock actualizado del almacén origen
-  Future<StockEntity> transferirEntreAlmacenes({
-    required String idStockOrigen,
-    required String almacenDestinoId,
-    required double cantidad,
+    required int cantidad,
     required String motivo,
   });
 }

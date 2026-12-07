@@ -160,6 +160,8 @@ class AlertasProximasBanner extends StatelessWidget {
         return Icons.miscellaneous_services;
       case AlertaTipo.equipamiento:
         return Icons.medical_services;
+      case AlertaTipo.materialAlmacen:
+        return Icons.warehouse;
     }
   }
 
@@ -179,6 +181,8 @@ class AlertasProximasBanner extends StatelessWidget {
         return 'Revisión';
       case AlertaTipo.equipamiento:
         return 'Equipamiento';
+      case AlertaTipo.materialAlmacen:
+        return 'Material en almacén';
     }
   }
 }

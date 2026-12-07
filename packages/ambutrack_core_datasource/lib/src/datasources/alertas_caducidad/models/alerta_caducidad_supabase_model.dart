@@ -97,6 +97,8 @@ class AlertaCaducidadSupabaseModel {
         return AlertaTipo.mantenimiento;
       case 'equipamiento':
         return AlertaTipo.equipamiento;
+      case 'material_almacen':
+        return AlertaTipo.materialAlmacen;
       default:
         debugPrint('⚠️ Tipo de alerta desconocido: $tipo, usando itv como fallback');
         return AlertaTipo.itv;

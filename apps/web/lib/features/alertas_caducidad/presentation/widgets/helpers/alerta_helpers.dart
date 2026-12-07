@@ -70,6 +70,13 @@ AlertaTipoConfig getAlertaTipoConfig(AlertaTipo tipo) {
         label: 'Equipamiento',
         routeName: 'flota_stock_vehiculo',
       );
+    case AlertaTipo.materialAlmacen:
+      return const AlertaTipoConfig(
+        icon: Icons.warehouse,
+        color: AppColors.warning,
+        label: 'Material en almacén',
+        routeName: 'almacen_dashboard',
+      );
   }
 }
 

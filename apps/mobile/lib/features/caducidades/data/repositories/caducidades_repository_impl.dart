@@ -62,29 +62,6 @@ class CaducidadesRepositoryImpl implements CaducidadesRepository {
   }
 
   @override
-  Future<List<AlertaStockEntity>> getAlertasCaducidad({
-    required String vehiculoId,
-  }) async {
-    debugPrint('⚠️ CaducidadesRepository: Obteniendo alertas de caducidad...');
-
-    final alertas = await _stockDataSource.getAlertasVehiculo(vehiculoId);
-
-    // Filtrar solo alertas de caducidad
-    final alertasCaducidad = alertas
-        .where(
-          (alerta) =>
-              alerta.tipoAlerta == TipoAlerta.caducidadProxima ||
-              alerta.tipoAlerta == TipoAlerta.caducado,
-        )
-        .toList();
-
-    debugPrint(
-      '✅ CaducidadesRepository: ${alertasCaducidad.length} alertas de caducidad',
-    );
-    return alertasCaducidad;
-  }
-
-  @override
   Future<void> solicitarReposicion({
     required String vehiculoId,
     required String productoId,
@@ -141,16 +118,6 @@ class CaducidadesRepositoryImpl implements CaducidadesRepository {
     debugPrint('✅ CaducidadesRepository: Incidencia creada con ID ${creada.id}');
 
     return creada;
-  }
-
-  @override
-  Future<void> resolverAlerta({
-    required String alertaId,
-    required String usuarioId,
-  }) async {
-    debugPrint('✅ CaducidadesRepository: Resolviendo alerta $alertaId...');
-    await _stockDataSource.resolverAlerta(alertaId, usuarioId);
-    debugPrint('✅ CaducidadesRepository: Alerta resuelta');
   }
 
   @override

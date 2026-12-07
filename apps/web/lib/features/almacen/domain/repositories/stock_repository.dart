@@ -51,20 +51,11 @@ abstract class StockRepository {
   });
 
   /// Transfiere stock desde un almacén a un vehículo
+  /// (lote y caducidad se toman de la fila de stock origen)
   Future<StockEntity> transferirAVehiculo({
     required String idStock,
     required String vehiculoId,
-    required double cantidad,
-    required String motivo,
-    String? lote,
-    DateTime? fechaCaducidad,
-  });
-
-  /// Transfiere stock entre dos almacenes
-  Future<StockEntity> transferirEntreAlmacenes({
-    required String idStockOrigen,
-    required String almacenDestinoId,
-    required double cantidad,
+    required int cantidad,
     required String motivo,
   });
 

@@ -218,10 +218,8 @@ class StockRepositoryImpl implements StockRepository {
   Future<StockEntity> transferirAVehiculo({
     required String idStock,
     required String vehiculoId,
-    required double cantidad,
+    required int cantidad,
     required String motivo,
-    String? lote,
-    DateTime? fechaCaducidad,
   }) async {
     debugPrint('📦 StockRepository: Transfiriendo $cantidad unidades a vehículo $vehiculoId...');
     try {
@@ -230,36 +228,11 @@ class StockRepositoryImpl implements StockRepository {
         vehiculoId: vehiculoId,
         cantidad: cantidad,
         motivo: motivo,
-        lote: lote,
-        fechaCaducidad: fechaCaducidad,
       );
       debugPrint('📦 StockRepository: ✅ Transferencia a vehículo exitosa');
       return transferred;
     } catch (e) {
       debugPrint('📦 StockRepository: ❌ Error al transferir a vehículo: $e');
-      rethrow;
-    }
-  }
-
-  @override
-  Future<StockEntity> transferirEntreAlmacenes({
-    required String idStockOrigen,
-    required String almacenDestinoId,
-    required double cantidad,
-    required String motivo,
-  }) async {
-    debugPrint('📦 StockRepository: Transfiriendo $cantidad unidades entre almacenes...');
-    try {
-      final StockEntity transferred = await _dataSource.transferirEntreAlmacenes(
-        idStockOrigen: idStockOrigen,
-        almacenDestinoId: almacenDestinoId,
-        cantidad: cantidad,
-        motivo: motivo,
-      );
-      debugPrint('📦 StockRepository: ✅ Transferencia entre almacenes exitosa');
-      return transferred;
-    } catch (e) {
-      debugPrint('📦 StockRepository: ❌ Error al transferir entre almacenes: $e');
       rethrow;
     }
   }

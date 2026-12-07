@@ -101,56 +101,22 @@ class StockAjustarCantidadRequested extends StockEvent {
   List<Object?> get props => <Object?>[stockId, cantidad, motivo];
 }
 
-/// Solicita transferir stock a un vehículo
+/// Solicita transferir stock a un vehículo (lote y caducidad salen de la fila de stock)
 class StockTransferirAVehiculoRequested extends StockEvent {
   const StockTransferirAVehiculoRequested({
     required this.stockId,
     required this.vehiculoId,
     required this.cantidad,
     required this.motivo,
-    this.lote,
-    this.fechaCaducidad,
   });
 
   final String stockId;
   final String vehiculoId;
-  final double cantidad;
-  final String motivo;
-  final String? lote;
-  final DateTime? fechaCaducidad;
-
-  @override
-  List<Object?> get props => <Object?>[
-        stockId,
-        vehiculoId,
-        cantidad,
-        motivo,
-        lote,
-        fechaCaducidad,
-      ];
-}
-
-/// Solicita transferir stock entre almacenes
-class StockTransferirEntreAlmacenesRequested extends StockEvent {
-  const StockTransferirEntreAlmacenesRequested({
-    required this.stockOrigenId,
-    required this.almacenDestinoId,
-    required this.cantidad,
-    required this.motivo,
-  });
-
-  final String stockOrigenId;
-  final String almacenDestinoId;
-  final double cantidad;
+  final int cantidad;
   final String motivo;
 
   @override
-  List<Object?> get props => <Object?>[
-        stockOrigenId,
-        almacenDestinoId,
-        cantidad,
-        motivo,
-      ];
+  List<Object?> get props => <Object?>[stockId, vehiculoId, cantidad, motivo];
 }
 
 /// Solicita suscribirse a cambios en todo el stock

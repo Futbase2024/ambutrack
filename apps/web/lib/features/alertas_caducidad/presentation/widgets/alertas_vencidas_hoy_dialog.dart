@@ -456,6 +456,8 @@ class _AlertaCard extends StatelessWidget {
         return AppColors.success;
       case AlertaTipo.equipamiento:
         return AppColors.emergency;
+      case AlertaTipo.materialAlmacen:
+        return AppColors.warning;
     }
   }
 
@@ -475,6 +477,8 @@ class _AlertaCard extends StatelessWidget {
         return Icons.miscellaneous_services;
       case AlertaTipo.equipamiento:
         return Icons.medical_services;
+      case AlertaTipo.materialAlmacen:
+        return Icons.warehouse;
     }
   }
 
@@ -494,6 +498,8 @@ class _AlertaCard extends StatelessWidget {
         return 'Revisión';
       case AlertaTipo.equipamiento:
         return 'Equipamiento';
+      case AlertaTipo.materialAlmacen:
+        return 'Material en almacén';
     }
   }
 }

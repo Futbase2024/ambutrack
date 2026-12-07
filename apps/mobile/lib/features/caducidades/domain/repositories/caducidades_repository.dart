@@ -2,7 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 
 /// Contrato del repositorio de caducidades
 ///
-/// Gestiona el acceso a stock con caducidades, alertas y reposiciones
+/// Gestiona el acceso a stock con caducidades y reposiciones
 abstract class CaducidadesRepository {
   /// Obtiene stock de un vehículo filtrado por estado de caducidad
   ///
@@ -11,13 +11,6 @@ abstract class CaducidadesRepository {
   Future<List<StockVehiculoEntity>> getStockConCaducidades({
     required String vehiculoId,
     String? estadoCaducidad,
-  });
-
-  /// Obtiene alertas activas de caducidad de un vehículo
-  ///
-  /// [vehiculoId] ID del vehículo
-  Future<List<AlertaStockEntity>> getAlertasCaducidad({
-    required String vehiculoId,
   });
 
   /// Solicita reposición de un item caducado/próximo a caducar
@@ -51,15 +44,6 @@ abstract class CaducidadesRepository {
     required String reportadoPor,
     required String reportadoPorNombre,
     required String empresaId,
-  });
-
-  /// Resuelve una alerta de caducidad
-  ///
-  /// [alertaId] ID de la alerta
-  /// [usuarioId] ID del usuario que resuelve
-  Future<void> resolverAlerta({
-    required String alertaId,
-    required String usuarioId,
   });
 
   /// Actualiza un item de stock

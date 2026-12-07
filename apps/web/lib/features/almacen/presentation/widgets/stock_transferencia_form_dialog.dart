@@ -10,14 +10,14 @@ import 'package:ambutrack_web/features/almacen/presentation/bloc/producto/produc
 import 'package:ambutrack_web/features/almacen/presentation/bloc/stock/stock_bloc.dart';
 import 'package:ambutrack_web/features/almacen/presentation/bloc/stock/stock_event.dart';
 import 'package:ambutrack_web/features/almacen/presentation/bloc/stock/stock_state.dart';
-import 'package:ambutrack_web/features/almacen/presentation/widgets/form/almacen_cantidad_stepper.dart';
+import 'package:ambutrack_web/features/almacen/presentation/widgets/form/stock_transferencia_form_body.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_bloc.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_event.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Diálogo para transferir stock entre almacenes o vehículos
+/// Diálogo para transferir un lote del almacén a un vehículo
 class StockTransferenciaFormDialog extends StatefulWidget {
   const StockTransferenciaFormDialog({
     super.key,
@@ -181,10 +181,8 @@ class _StockTransferenciaFormDialogState extends State<StockTransferenciaFormDia
             StockTransferirAVehiculoRequested(
               stockId: widget.stock.id,
               vehiculoId: vehiculo.id,
-              cantidad: _cantidadTransferir.toDouble(),
+              cantidad: _cantidadTransferir,
               motivo: _motivoController.text.trim(),
-              lote: widget.stock.lote,
-              fechaCaducidad: widget.stock.fechaCaducidad,
             ),
           );
     }
@@ -229,7 +227,7 @@ class _StockTransferenciaFormDialogState extends State<StockTransferenciaFormDia
               child: AppLoadingIndicator(message: 'Cargando datos...'),
             )
           else
-            _TransferenciaBody(
+            StockTransferenciaFormBody(
               stock: widget.stock,
               producto: _producto,
               cantidad: _cantidadTransferir,
@@ -241,85 +239,6 @@ class _StockTransferenciaFormDialogState extends State<StockTransferenciaFormDia
             ),
         ],
       ),
-    );
-  }
-}
-
-/// Campos del formulario de transferencia de stock
-class _TransferenciaBody extends StatelessWidget {
-  const _TransferenciaBody({
-    required this.stock,
-    required this.producto,
-    required this.cantidad,
-    required this.onCantidad,
-    required this.vehiculos,
-    required this.vehiculo,
-    required this.onVehiculo,
-    required this.motivo,
-  });
-
-  final StockEntity stock;
-  final ProductoEntity? producto;
-  final int cantidad;
-  final ValueChanged<int> onCantidad;
-  final List<String> vehiculos;
-  final String? vehiculo;
-  final ValueChanged<String?> onVehiculo;
-  final TextEditingController motivo;
-
-  @override
-  Widget build(BuildContext context) {
-    final ProductoEntity? p = producto;
-    final String unidad = p?.unidadMedida ?? '';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        const GestionFormSection(title: 'Origen', first: true),
-        if (p != null) ...<Widget>[
-          GestionFormRow(label: 'Producto', child: GestionFormReadOnly(value: p.nombre)),
-          GestionFormRow(label: 'Categoría', child: GestionFormReadOnly(value: p.categoria?.label ?? '-')),
-        ],
-        GestionFormRow(
-          label: 'Disponible',
-          child: GestionFormReadOnly(value: '${stock.cantidadActual} $unidad'.trim()),
-        ),
-        if (stock.ubicacionFisica != null)
-          GestionFormRow(label: 'Ubicación', child: GestionFormReadOnly(value: stock.ubicacionFisica!)),
-        const GestionFormSection(title: 'Transferencia'),
-        GestionFormRow(
-          label: 'Cantidad',
-          required: true,
-          child: AlmacenCantidadStepper(
-            value: cantidad.toDouble(),
-            min: 1,
-            max: stock.cantidadActual.toDouble(),
-            unit: p != null ? unidad : null,
-            onChanged: (double v) => onCantidad(v.toInt()),
-          ),
-        ),
-        GestionFormRow(
-          label: 'Vehículo',
-          required: true,
-          child: GestionSearchField<String>(
-            value: vehiculo,
-            required: true,
-            hint: 'Selecciona el vehículo',
-            options: vehiculos.map((String v) => GestionOption<String>(v, v)).toList(growable: false),
-            onChanged: onVehiculo,
-          ),
-        ),
-        GestionFormRow(
-          label: 'Motivo',
-          required: true,
-          multiline: true,
-          child: GestionTextField(
-            controller: motivo,
-            hint: 'Motivo de la transferencia',
-            maxLines: 3,
-            validator: (String? v) => (v == null || v.trim().isEmpty) ? 'El motivo es obligatorio' : null,
-          ),
-        ),
-      ],
     );
   }
 }

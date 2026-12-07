@@ -71,7 +71,7 @@ class _AlertasCaducidadHomeSectionState extends State<AlertasCaducidadHomeSectio
       child: BlocBuilder<CaducidadesBloc, CaducidadesState>(
         builder: (context, state) {
           final List<StockVehiculoEntity> items = state.maybeWhen(
-            loaded: (items, _, _, _, _, _, _, _, _, _) => items,
+            loaded: (items, _, _, _, _, _, _, _, _) => items,
             orElse: () => const <StockVehiculoEntity>[],
           );
           final _ResumenAlertas resumen = _ResumenAlertas.desde(items);

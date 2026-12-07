@@ -292,6 +292,8 @@ class _AlertaCriticaTile extends StatelessWidget {
         return Icons.handyman;
       case AlertaTipo.equipamiento:
         return Icons.medical_services;
+      case AlertaTipo.materialAlmacen:
+        return Icons.warehouse;
     }
   }
 
@@ -311,6 +313,8 @@ class _AlertaCriticaTile extends StatelessWidget {
         return 'Mantenimiento';
       case AlertaTipo.equipamiento:
         return 'Equipamiento del vehículo';
+      case AlertaTipo.materialAlmacen:
+        return 'Material en almacén';
     }
   }
 

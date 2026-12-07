@@ -16,6 +16,8 @@ class MovimientoStockSupabaseModel {
     required this.cantidad,
     this.idAlmacenOrigen,
     this.idAlmacenDestino,
+    this.vehiculoId,
+    this.vehiculoDestinoId,
     this.cantidadAnterior,
     this.cantidadNueva,
     this.lote,
@@ -30,10 +32,11 @@ class MovimientoStockSupabaseModel {
 
   final String id;
 
-  /// Tipo de movimiento (enum serializado como string en DB)
-  final String tipo; // 'ENTRADA_COMPRA', 'TRANSFERENCIA_A_VEHICULO', etc.
+  /// Tipo tal como lo guarda la BD (CHECK: entrada | salida | ajuste | caducidad | transferencia).
+  /// Ver [tipoDesdeBd] y [tipoABd].
+  final String tipo;
 
-  @JsonKey(name: 'id_producto')
+  @JsonKey(name: 'producto_id')
   final String idProducto;
 
   @JsonKey(name: 'id_almacen_origen')
@@ -41,6 +44,12 @@ class MovimientoStockSupabaseModel {
 
   @JsonKey(name: 'id_almacen_destino')
   final String? idAlmacenDestino;
+
+  @JsonKey(name: 'vehiculo_id')
+  final String? vehiculoId;
+
+  @JsonKey(name: 'vehiculo_destino_id')
+  final String? vehiculoDestinoId;
 
   final double cantidad;
 
@@ -80,10 +89,17 @@ class MovimientoStockSupabaseModel {
   MovimientoStockEntity toEntity() {
     return MovimientoStockEntity(
       id: id,
-      tipo: TipoMovimientoStock.fromCode(tipo),
+      tipo: tipoDesdeBd(
+        tipo,
+        idAlmacenOrigen: idAlmacenOrigen,
+        idAlmacenDestino: idAlmacenDestino,
+        vehiculoDestinoId: vehiculoDestinoId,
+      ),
       idProducto: idProducto,
       idAlmacenOrigen: idAlmacenOrigen,
       idAlmacenDestino: idAlmacenDestino,
+      vehiculoId: vehiculoId,
+      vehiculoDestinoId: vehiculoDestinoId,
       cantidad: cantidad,
       cantidadAnterior: cantidadAnterior,
       cantidadNueva: cantidadNueva,
@@ -102,10 +118,12 @@ class MovimientoStockSupabaseModel {
   factory MovimientoStockSupabaseModel.fromEntity(MovimientoStockEntity entity) {
     return MovimientoStockSupabaseModel(
       id: entity.id,
-      tipo: entity.tipo.code,
+      tipo: tipoABd(entity.tipo),
       idProducto: entity.idProducto,
       idAlmacenOrigen: entity.idAlmacenOrigen,
       idAlmacenDestino: entity.idAlmacenDestino,
+      vehiculoId: entity.vehiculoId,
+      vehiculoDestinoId: entity.vehiculoDestinoId,
       cantidad: entity.cantidad,
       cantidadAnterior: entity.cantidadAnterior,
       cantidadNueva: entity.cantidadNueva,
@@ -118,5 +136,60 @@ class MovimientoStockSupabaseModel {
       observaciones: entity.observaciones,
       createdAt: entity.createdAt,
     );
+  }
+
+  /// Traduce el tipo de la BD al enum de la app.
+  ///
+  /// La BD solo distingue `entrada | salida | ajuste | caducidad | transferencia`; el sentido de
+  /// una transferencia se deduce de los almacenes y del vehículo de destino. Los códigos antiguos
+  /// en mayúsculas (`TRANSFERENCIA_A_VEHICULO`…) se siguen aceptando.
+  static TipoMovimientoStock tipoDesdeBd(
+    String tipo, {
+    String? idAlmacenOrigen,
+    String? idAlmacenDestino,
+    String? vehiculoDestinoId,
+  }) {
+    switch (tipo.toLowerCase()) {
+      case 'transferencia':
+        if (vehiculoDestinoId != null && idAlmacenOrigen != null) {
+          return TipoMovimientoStock.transferenciaAVehiculo;
+        }
+        if (idAlmacenDestino != null && idAlmacenOrigen == null) {
+          return TipoMovimientoStock.transferenciaDeVehiculo;
+        }
+        return TipoMovimientoStock.transferenciaEntreVehiculos;
+      case 'salida':
+        return vehiculoDestinoId != null
+            ? TipoMovimientoStock.transferenciaAVehiculo
+            : TipoMovimientoStock.consumoServicio;
+      case 'entrada':
+        return TipoMovimientoStock.entradaCompra;
+      case 'caducidad':
+        return TipoMovimientoStock.bajaCaducidad;
+      case 'ajuste':
+        return TipoMovimientoStock.ajusteInventario;
+      default:
+        return TipoMovimientoStock.fromCode(tipo);
+    }
+  }
+
+  /// Traduce el enum de la app al valor que admite el CHECK de la BD.
+  static String tipoABd(TipoMovimientoStock tipo) {
+    switch (tipo) {
+      case TipoMovimientoStock.entradaCompra:
+        return 'entrada';
+      case TipoMovimientoStock.transferenciaAVehiculo:
+      case TipoMovimientoStock.transferenciaDeVehiculo:
+      case TipoMovimientoStock.transferenciaEntreVehiculos:
+        return 'transferencia';
+      case TipoMovimientoStock.consumoServicio:
+      case TipoMovimientoStock.bajaDeterioro:
+      case TipoMovimientoStock.devolucionProveedor:
+        return 'salida';
+      case TipoMovimientoStock.ajusteInventario:
+        return 'ajuste';
+      case TipoMovimientoStock.bajaCaducidad:
+        return 'caducidad';
+    }
   }
 }

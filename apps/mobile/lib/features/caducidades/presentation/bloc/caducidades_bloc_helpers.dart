@@ -27,7 +27,7 @@ class _DatosCargados {
 /// Extrae los datos del estado si está en `loaded`; si no, devuelve null
 _DatosCargados? _datosCargados(CaducidadesState state) {
   return state.maybeWhen(
-    loaded: (items, alertas, vehiculoId, filtroActual, total, ok, proximos, criticos, caducados, isRefreshing) =>
+    loaded: (items, vehiculoId, filtroActual, total, ok, proximos, criticos, caducados, isRefreshing) =>
         _DatosCargados(items: items, vehiculoId: vehiculoId, filtroActual: filtroActual),
     orElse: () => null,
   );
@@ -109,7 +109,6 @@ class _EstadisticasCaducidad {
 void _logDatosCargados(
   List<StockVehiculoEntity> items,
   _EstadisticasCaducidad stats,
-  int alertasActivas,
 ) {
   debugPrint('✅ CaducidadesBloc: Datos cargados');
   debugPrint('   - Total items: ${stats.total}');
@@ -117,7 +116,6 @@ void _logDatosCargados(
   debugPrint('   - Próximos: ${stats.proximos}');
   debugPrint('   - Críticos: ${stats.criticos}');
   debugPrint('   - Caducados: ${stats.caducados}');
-  debugPrint('   - Alertas activas: $alertasActivas');
 
   if (items.isNotEmpty) {
     debugPrint('📊 Estados de items:');

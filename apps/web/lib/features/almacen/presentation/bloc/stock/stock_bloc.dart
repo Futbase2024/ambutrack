@@ -28,7 +28,6 @@ class StockBloc extends Bloc<StockEvent, StockState> {
     on<StockDeleteRequested>(_onDeleteRequested);
     on<StockAjustarCantidadRequested>(_onAjustarCantidadRequested);
     on<StockTransferirAVehiculoRequested>(_onTransferirAVehiculoRequested);
-    on<StockTransferirEntreAlmacenesRequested>(_onTransferirEntreAlmacenesRequested);
     on<StockWatchAllRequested>(_onWatchAllRequested);
     on<StockWatchByAlmacenRequested>(_onWatchByAlmacenRequested);
     on<StockWatchByVehiculoRequested>(_onWatchByVehiculoRequested);
@@ -393,8 +392,6 @@ class StockBloc extends Bloc<StockEvent, StockState> {
         vehiculoId: event.vehiculoId,
         cantidad: event.cantidad,
         motivo: event.motivo,
-        lote: event.lote,
-        fechaCaducidad: event.fechaCaducidad,
       );
 
       debugPrint('✅ StockBloc: Transferencia a vehículo exitosa');
@@ -404,49 +401,6 @@ class StockBloc extends Bloc<StockEvent, StockState> {
       emit(StockLoaded(stocks));
     } catch (e, stackTrace) {
       debugPrint('❌ StockBloc: Error al transferir a vehículo: $e');
-      debugPrint('Stack trace: $stackTrace');
-
-      // Mantener el estado anterior si existe
-      if (state is StockLoaded) {
-        emit(StockLoaded((state as StockLoaded).stocks));
-      }
-
-      emit(StockError('Error al transferir stock: $e'));
-    }
-  }
-
-  /// Maneja la transferencia de stock entre almacenes
-  Future<void> _onTransferirEntreAlmacenesRequested(
-    StockTransferirEntreAlmacenesRequested event,
-    Emitter<StockState> emit,
-  ) async {
-    debugPrint('🔄 StockBloc: Transfiriendo stock entre almacenes...');
-    debugPrint('   - Stock origen ID: ${event.stockOrigenId}');
-    debugPrint('   - Almacén destino ID: ${event.almacenDestinoId}');
-    debugPrint('   - Cantidad: ${event.cantidad}');
-
-    // Emitir loading pero mantener los datos actuales
-    if (state is StockLoaded) {
-      emit(StockLoaded((state as StockLoaded).stocks, isLoading: true));
-    } else {
-      emit(const StockLoading());
-    }
-
-    try {
-      await _repository.transferirEntreAlmacenes(
-        idStockOrigen: event.stockOrigenId,
-        almacenDestinoId: event.almacenDestinoId,
-        cantidad: event.cantidad,
-        motivo: event.motivo,
-      );
-
-      debugPrint('✅ StockBloc: Transferencia entre almacenes exitosa');
-
-      // Recargar el stock para reflejar los cambios
-      final List<StockEntity> stocks = await _repository.getAll();
-      emit(StockLoaded(stocks));
-    } catch (e, stackTrace) {
-      debugPrint('❌ StockBloc: Error al transferir entre almacenes: $e');
       debugPrint('Stack trace: $stackTrace');
 
       // Mantener el estado anterior si existe

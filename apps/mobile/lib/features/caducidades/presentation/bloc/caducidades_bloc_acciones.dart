@@ -2,15 +2,9 @@ part of 'caducidades_bloc.dart';
 
 /// Acciones de escritura del [CaducidadesBloc]
 ///
-/// Reposición, incidencia, resolución de alertas, edición y borrado de items.
+/// Reposición, incidencia, edición y borrado de items.
 mixin _CaducidadesAccionesMixin on Bloc<CaducidadesEvent, CaducidadesState> {
   CaducidadesRepository get _repository;
-
-  Future<void> _cargarDatos(
-    Emitter<CaducidadesState> emit,
-    String vehiculoId,
-    String? filtro,
-  );
 
   /// Error cuando el item a modificar ya no está en la lista cargada
   void _emitirItemNoDisponible(Emitter<CaducidadesState> emit, String vehiculoId) {
@@ -94,26 +88,6 @@ mixin _CaducidadesAccionesMixin on Bloc<CaducidadesEvent, CaducidadesState> {
           vehiculoId: vehiculoId,
         ),
       );
-    }
-  }
-
-  Future<void> _onResolverAlerta(
-    Emitter<CaducidadesState> emit,
-    String alertaId,
-    String usuarioId,
-  ) async {
-    debugPrint('✅ CaducidadesBloc: Resolviendo alerta $alertaId...');
-
-    try {
-      await _repository.resolverAlerta(alertaId: alertaId, usuarioId: usuarioId);
-
-      // Recargar datos después de resolver
-      final _DatosCargados? datos = _datosCargados(state);
-      if (datos != null) {
-        await _cargarDatos(emit, datos.vehiculoId, datos.filtroActual);
-      }
-    } catch (e) {
-      debugPrint('❌ CaducidadesBloc: Error al resolver alerta - $e');
     }
   }
 

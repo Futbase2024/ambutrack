@@ -15,7 +15,6 @@ sealed class CaducidadesState with _$CaducidadesState {
   /// Caducidades cargadas
   const factory CaducidadesState.loaded({
     required List<StockVehiculoEntity> items,
-    required List<AlertaStockEntity> alertas,
     required String vehiculoId,
     String? filtroActual, // null, 'ok', 'proximo', 'critico', 'caducado'
     @Default(0) int totalItems,

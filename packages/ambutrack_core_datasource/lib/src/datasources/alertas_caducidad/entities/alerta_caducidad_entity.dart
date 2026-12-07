@@ -23,6 +23,10 @@ enum AlertaTipo {
   /// Caducidades de la dotación del vehículo (plantillas de equipamiento).
   /// Una alerta por vehículo; `entidadId` = ID del vehículo.
   equipamiento,
+
+  /// Lotes del almacén con caducidad próxima o vencida.
+  /// Una alerta por almacén; `entidadId` = ID del almacén.
+  materialAlmacen,
 }
 
 /// Severidad de la alerta basada en días restantes

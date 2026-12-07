@@ -61,12 +61,10 @@ class CaducidadesBloc extends Bloc<CaducidadesEvent, CaducidadesState> with _Cad
       started: (vehiculoId) => _onStarted(emit, vehiculoId),
       cargarCaducidades: (vehiculoId) => _onCargarCaducidades(emit, vehiculoId),
       filtrarPorEstado: (filtro) => _onFiltrarPorEstado(emit, filtro),
-      cargarAlertas: (vehiculoId) => _onCargarAlertas(emit, vehiculoId),
       solicitarReposicion: (vehiculoId, productoId, nombre, cantidad, motivo, usuarioId) =>
           _onSolicitarReposicion(emit, vehiculoId, productoId, nombre, cantidad, motivo, usuarioId),
       registrarIncidencia: (vehiculoId, titulo, descripcion, reportadoPor, reportadoPorNombre, empresaId) =>
           _onRegistrarIncidencia(emit, vehiculoId, titulo, descripcion, reportadoPor, reportadoPorNombre, empresaId),
-      resolverAlerta: (alertaId, usuarioId) => _onResolverAlerta(emit, alertaId, usuarioId),
       actualizarItem: (itemId, cantidad, fecha, lote, ubicacion, obs) => _onActualizarItem(
         emit,
         _CambiosItem(
@@ -115,15 +113,6 @@ class CaducidadesBloc extends Bloc<CaducidadesEvent, CaducidadesState> with _Cad
     await _cargarDatos(emit, datos.vehiculoId, filtro);
   }
 
-  Future<void> _onCargarAlertas(
-    Emitter<CaducidadesState> emit,
-    String vehiculoId,
-  ) async {
-    debugPrint('⚠️ CaducidadesBloc: Cargando alertas...');
-    // Las alertas se cargan automáticamente en _cargarDatos
-    await _cargarDatos(emit, vehiculoId, null);
-  }
-
   Future<void> _onRefrescar(Emitter<CaducidadesState> emit) async {
     final _DatosCargados? datos = _datosCargados(state);
     if (datos == null) {
@@ -135,7 +124,6 @@ class CaducidadesBloc extends Bloc<CaducidadesEvent, CaducidadesState> with _Cad
 
   // ===== Método auxiliar para cargar datos =====
 
-  @override
   Future<void> _cargarDatos(
     Emitter<CaducidadesState> emit,
     String vehiculoId,
@@ -154,18 +142,13 @@ class CaducidadesBloc extends Bloc<CaducidadesEvent, CaducidadesState> with _Cad
         estadoCaducidad: filtro,
       );
 
-      // Cargar alertas activas
-      final List<AlertaStockEntity> alertas = await _repository.getAlertasCaducidad(
-        vehiculoId: vehiculoId,
-      );
-
+      // El estado de cada item (ok/próximo/crítico/caducado) se calcula por fecha
       final _EstadisticasCaducidad stats = _EstadisticasCaducidad.desde(items);
-      _logDatosCargados(items, stats, alertas.length);
+      _logDatosCargados(items, stats);
 
       emit(
         CaducidadesState.loaded(
           items: items,
-          alertas: alertas,
           vehiculoId: vehiculoId,
           filtroActual: filtro,
           totalItems: stats.total,

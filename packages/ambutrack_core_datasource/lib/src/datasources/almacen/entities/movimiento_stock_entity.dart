@@ -74,6 +74,8 @@ class MovimientoStockEntity extends Equatable {
     required this.cantidad,
     this.idAlmacenOrigen,
     this.idAlmacenDestino,
+    this.vehiculoId,
+    this.vehiculoDestinoId,
     this.cantidadAnterior,
     this.cantidadNueva,
     this.lote,
@@ -100,6 +102,12 @@ class MovimientoStockEntity extends Equatable {
 
   /// ID del almacén de destino (null si es consumo/baja)
   final String? idAlmacenDestino;
+
+  /// ID del vehículo afectado (stock de vehículo)
+  final String? vehiculoId;
+
+  /// ID del vehículo de destino (traspasos almacén → vehículo)
+  final String? vehiculoDestinoId;
 
   /// Cantidad del movimiento
   final double cantidad;
@@ -141,6 +149,8 @@ class MovimientoStockEntity extends Equatable {
         idProducto,
         idAlmacenOrigen,
         idAlmacenDestino,
+        vehiculoId,
+        vehiculoDestinoId,
         cantidad,
         cantidadAnterior,
         cantidadNueva,
@@ -160,6 +170,8 @@ class MovimientoStockEntity extends Equatable {
     String? idProducto,
     String? idAlmacenOrigen,
     String? idAlmacenDestino,
+    String? vehiculoId,
+    String? vehiculoDestinoId,
     double? cantidad,
     double? cantidadAnterior,
     double? cantidadNueva,
@@ -178,6 +190,8 @@ class MovimientoStockEntity extends Equatable {
       idProducto: idProducto ?? this.idProducto,
       idAlmacenOrigen: idAlmacenOrigen ?? this.idAlmacenOrigen,
       idAlmacenDestino: idAlmacenDestino ?? this.idAlmacenDestino,
+      vehiculoId: vehiculoId ?? this.vehiculoId,
+      vehiculoDestinoId: vehiculoDestinoId ?? this.vehiculoDestinoId,
       cantidad: cantidad ?? this.cantidad,
       cantidadAnterior: cantidadAnterior ?? this.cantidadAnterior,
       cantidadNueva: cantidadNueva ?? this.cantidadNueva,

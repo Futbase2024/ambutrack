@@ -328,6 +328,8 @@ class AlertasCaducidadBloc
         return 'mantenimiento';
       case AlertaTipo.equipamiento:
         return 'equipamiento';
+      case AlertaTipo.materialAlmacen:
+        return 'material_almacen';
     }
   }
 

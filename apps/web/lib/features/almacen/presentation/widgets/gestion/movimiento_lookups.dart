@@ -9,25 +9,30 @@ import 'package:ambutrack_web/features/personal/domain/repositories/personal_rep
 import 'package:ambutrack_web/features/servicios/servicios/domain/entities/servicio_entity.dart';
 import 'package:ambutrack_web/features/servicios/servicios/domain/repositories/servicio_repository.dart';
 import 'package:ambutrack_web/features/usuarios/domain/repositories/usuarios_repository.dart';
+import 'package:ambutrack_web/features/vehiculos/domain/repositories/vehiculo_repository.dart';
 import 'package:flutter/foundation.dart';
 
 /// Nombres legibles de las referencias de un movimiento de stock
 class MovimientoNombres {
-  const MovimientoNombres({this.almacenOrigen, this.almacenDestino, this.servicio, this.usuario});
+  const MovimientoNombres({this.almacenOrigen, this.almacenDestino, this.vehiculo, this.servicio, this.usuario});
 
   final String? almacenOrigen;
   final String? almacenDestino;
+
+  /// Matrícula del vehículo de destino (o del vehículo afectado)
+  final String? vehiculo;
   final String? servicio;
   final String? usuario;
 }
 
-/// Resuelve (con caché en memoria) los nombres de almacenes, servicios y usuarios
+/// Resuelve (con caché en memoria) los nombres de almacenes, vehículos, servicios y usuarios
 /// referenciados por los movimientos de stock. Si algo falla, devuelve el id original.
 class MovimientoLookups {
   MovimientoLookups._();
 
   static Future<Map<String, String>>? _almacenes;
   static Future<Map<String, String>>? _usuarios;
+  static Future<Map<String, String>>? _vehiculos;
   static final Map<String, Future<String?>> _servicios = <String, Future<String?>>{};
 
   /// Resuelve todos los nombres del movimiento [m]
@@ -36,12 +41,15 @@ class MovimientoLookups {
       _almacenesMap(),
       _usuariosMap(),
       _servicio(m.idServicio),
+      _vehiculosMap(),
     ]);
     final Map<String, String> almacenes = r[0]! as Map<String, String>;
     final Map<String, String> usuarios = r[1]! as Map<String, String>;
+    final Map<String, String> vehiculos = r[3]! as Map<String, String>;
     return MovimientoNombres(
       almacenOrigen: _nombre(almacenes, m.idAlmacenOrigen),
       almacenDestino: _nombre(almacenes, m.idAlmacenDestino),
+      vehiculo: _nombre(vehiculos, m.vehiculoDestinoId ?? m.vehiculoId),
       servicio: (r[2] as String?) ?? m.idServicio,
       usuario: _nombre(usuarios, m.usuarioId),
     );
@@ -62,6 +70,21 @@ class MovimientoLookups {
     } catch (e) {
       debugPrint('❌ MovimientoLookups: error al cargar almacenes: $e');
       _almacenes = null;
+      return <String, String>{};
+    }
+  }
+
+  static Future<Map<String, String>> _vehiculosMap() {
+    return _vehiculos ??= _loadVehiculos();
+  }
+
+  static Future<Map<String, String>> _loadVehiculos() async {
+    try {
+      final List<VehiculoEntity> lista = await getIt<VehiculoRepository>().getAll();
+      return <String, String>{for (final VehiculoEntity v in lista) v.id: v.matricula};
+    } catch (e) {
+      debugPrint('⚠️ MovimientoLookups: no se pudieron cargar vehículos: $e');
+      _vehiculos = null;
       return <String, String>{};
     }
   }

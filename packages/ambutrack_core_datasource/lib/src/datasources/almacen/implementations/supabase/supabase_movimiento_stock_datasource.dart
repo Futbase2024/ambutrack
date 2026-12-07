@@ -69,7 +69,7 @@ class SupabaseMovimientoStockDataSource implements MovimientoStockDataSource {
       final List<dynamic> data = await _supabase
           .from(_tableName)
           .select()
-          .eq('id_producto', idProducto)
+          .eq('producto_id', idProducto)
           .order('created_at', ascending: false)
           .limit(100);
 
@@ -141,12 +141,14 @@ class SupabaseMovimientoStockDataSource implements MovimientoStockDataSource {
       final List<dynamic> data = await _supabase
           .from(_tableName)
           .select()
-          .eq('tipo', tipo.code)
+          .eq('tipo', MovimientoStockSupabaseModel.tipoABd(tipo))
           .order('created_at', ascending: false)
           .limit(100);
 
+      // La BD agrupa varios tipos de la app en un mismo valor: se afina en memoria
       final List<MovimientoStockEntity> movimientos = data
           .map((json) => MovimientoStockSupabaseModel.fromJson(json).toEntity())
+          .where((MovimientoStockEntity m) => m.tipo == tipo)
           .toList();
 
       debugPrint('=æ Movimiento DS:  ${movimientos.length} movimientos de ${tipo.label}');
@@ -478,7 +480,7 @@ class SupabaseMovimientoStockDataSource implements MovimientoStockDataSource {
     return _supabase
         .from(_tableName)
         .stream(primaryKey: ['id'])
-        .eq('id_producto', idProducto)
+        .eq('producto_id', idProducto)
         .order('created_at', ascending: false)
         .limit(100)
         .map((data) => data

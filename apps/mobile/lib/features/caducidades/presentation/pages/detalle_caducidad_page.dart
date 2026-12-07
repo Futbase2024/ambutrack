@@ -60,7 +60,7 @@ class DetalleCaducidadPage extends StatelessWidget {
         builder: (context, state) {
           // Buscar el item actualizado en la lista; mientras carga, usar el original
           final StockVehiculoEntity itemActual = state.maybeWhen(
-            loaded: (items, alertas, vehiculoIdEstado, filtro, total, ok, proximos, criticos, caducados, refresh) =>
+            loaded: (items, vehiculoIdEstado, filtro, total, ok, proximos, criticos, caducados, refresh) =>
                 items.firstWhere((StockVehiculoEntity i) => i.id == item.id, orElse: () => item),
             orElse: () => item,
           );
