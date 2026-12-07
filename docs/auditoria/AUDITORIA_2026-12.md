@@ -17,7 +17,7 @@ Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso o parcial · `[?]` pen
 | 2. Rendimiento BD | ✅ 6/6 |
 | 3. Web: funcionalidad pendiente | 🟡 7/10 (faltan 3.6, 3.7 y 3.8) |
 | 4. Móvil y escritorio | 🟡 5/7 (4.3 falta Android; 4.4 falta DSN; 4.6 decisión) |
-| 5. Deuda técnica | 🟡 5/10 (5.6, 5.7, 5.8 y 5.10 hechas; 5.9 lista para fusionar) |
+| 5. Deuda técnica | 🟡 6/10 (5.6, 5.7, 5.8, 5.9 y 5.10 hechas) |
 
 ---
 
@@ -240,7 +240,7 @@ de forma intencionada): comprobaciones de rol que usan las políticas RLS (`is_a
     registrado, así que no cargaban los empleados. Ahora usan `UsuariosRepository`.
 - [x] **5.8** Estado real en los 24 planes que no estaban cerrados (16 hechos, 2 parciales, 6 pendientes). Borrados
   2 planes de otro proyecto (`fade_in_up_navigation`, `flutter_gen_logo_integration`). *(commit d30bfbf)*
-- [ ] **5.9** Fusionar `features/taller_vehiculos` a `main`. Todo está commiteado y en verde (07/12); falta fusionar y subir.
+- [x] **5.9** Fusionar `features/taller_vehiculos` a `main`. ✅ 07/12: fusión por avance rápido (110 commits) y subida a GitHub.
 - [x] **5.10** `ambutrack_core_datasource`: 0 avisos de `flutter analyze` (antes 36) y 171 tests correctos (07/12).
 ---
 
