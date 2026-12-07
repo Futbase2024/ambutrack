@@ -1,7 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/turnos/domain/entities/configuracion_generacion_entity.dart';
-import 'package:ambutrack_web/features/turnos/domain/entities/preferencia_personal_entity.dart';
 import 'package:ambutrack_web/features/turnos/domain/entities/resultado_generacion_entity.dart';
 import 'package:ambutrack_web/features/turnos/domain/services/turno_ausencias_checker.dart';
 
@@ -13,7 +12,7 @@ abstract class GeneracionAutomaticaService {
     required DateTime fechaFin,
     required List<PersonalEntity> personal,
     required ConfiguracionGeneracionEntity configuracion,
-    List<PreferenciaPersonalEntity>? preferencias,
+    List<PreferenciaTurnoEntity>? preferencias,
     List<TurnoEntity>? turnosExistentes,
 
     /// Ausencias/vacaciones aprobadas. Si es null, el servicio las carga.

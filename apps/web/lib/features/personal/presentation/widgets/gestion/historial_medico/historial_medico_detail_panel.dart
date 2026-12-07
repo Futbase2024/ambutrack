@@ -1,14 +1,12 @@
-import 'dart:js_interop';
+import 'dart:async';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/storage_documento.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/historial/registro_historial_tab.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/historial_medico/historial_medico_gestion_columns.dart';
 import 'package:flutter/material.dart';
-
-@JS('window.open')
-external JSObject? _windowOpen(String url, String target);
 
 /// Ficha lateral del reconocimiento médico seleccionado
 class HistorialMedicoDetailPanel extends StatelessWidget {
@@ -168,7 +166,7 @@ class _HistorialDocumento extends StatelessWidget {
         child: TextButton.icon(
           onPressed: () {
             debugPrint('👁️ HistorialMedico: abriendo documento $u');
-            _windowOpen(u, '_blank');
+            unawaited(StorageDocumento.abrir(u));
           },
           icon: const Icon(Icons.open_in_new, size: 14),
           label: const Text('Ver documento', style: TextStyle(fontSize: 12.5)),

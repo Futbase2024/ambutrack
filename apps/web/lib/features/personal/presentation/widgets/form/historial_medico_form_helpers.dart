@@ -1,7 +1,7 @@
-// ignore: avoid_web_libraries_in_flutter, deprecated_member_use
-import 'dart:html' as html;
+import 'dart:async';
 
 import 'package:ambutrack_web/core/di/locator.dart';
+import 'package:ambutrack_web/core/utils/storage_documento.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
@@ -64,10 +64,9 @@ class HistorialMedicoFormHelpers {
     }
   }
 
-  /// Abre el documento existente en una nueva pestaña
+  /// Abre el documento existente en una nueva pestaña (URL firmada: el bucket es privado)
   static void abrir(String url) {
-    html.window.open(url, '_blank');
-    debugPrint('👁️ Abriendo documento: $url');
+    unawaited(StorageDocumento.abrir(url));
   }
 
   /// Sube [file] y devuelve su URL pública. Lanza excepción si falla.

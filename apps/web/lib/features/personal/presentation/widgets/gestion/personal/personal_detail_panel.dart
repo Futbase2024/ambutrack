@@ -6,6 +6,7 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/per
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_general_tab.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_gestion_columns.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_lookups.dart';
+import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_preferencias_tab.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_related_tabs.dart';
 import 'package:flutter/material.dart';
 
@@ -46,6 +47,10 @@ class PersonalDetailPanel extends StatelessWidget {
         ),
         GestionDetailTab(label: 'Equipamiento', child: PersonalEquipamientoTab(personalId: p.id)),
         GestionDetailTab(label: 'Vestuario', child: PersonalVestuarioTab(personalId: p.id)),
+        GestionDetailTab(
+          label: 'Preferencias',
+          child: PersonalPreferenciasTab(personalId: p.id, nombre: p.nombreCompleto),
+        ),
         GestionDetailTab(label: 'Cambios', child: RegistroHistorialTab(tabla: 'tpersonal', registroId: p.id)),
       ],
       actions: <Widget>[

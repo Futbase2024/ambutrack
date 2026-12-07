@@ -2,10 +2,10 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/turnos/data/services/indisponibilidad_personal_loader.dart';
 import 'package:ambutrack_web/features/turnos/domain/entities/configuracion_generacion_entity.dart';
-import 'package:ambutrack_web/features/turnos/domain/entities/preferencia_personal_entity.dart';
 import 'package:ambutrack_web/features/turnos/domain/entities/resultado_generacion_entity.dart';
 import 'package:ambutrack_web/features/turnos/domain/services/estadisticas_generacion_calculator.dart';
 import 'package:ambutrack_web/features/turnos/domain/services/generacion_automatica_service.dart';
+import 'package:ambutrack_web/features/turnos/domain/services/preferencias_turno_evaluator.dart';
 import 'package:ambutrack_web/features/turnos/domain/services/turno_ausencias_checker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
@@ -21,7 +21,7 @@ class GeneracionAutomaticaServiceImpl implements GeneracionAutomaticaService {
     required DateTime fechaFin,
     required List<PersonalEntity> personal,
     required ConfiguracionGeneracionEntity configuracion,
-    List<PreferenciaPersonalEntity>? preferencias,
+    List<PreferenciaTurnoEntity>? preferencias,
     List<TurnoEntity>? turnosExistentes,
     List<PeriodoIndisponibilidad>? indisponibilidades,
   }) async {
@@ -49,28 +49,27 @@ class GeneracionAutomaticaServiceImpl implements GeneracionAutomaticaService {
       TipoTurno.noche,
     ];
 
+    final Map<String, PreferenciaTurnoEntity> preferenciasPorPersona = PreferenciasTurnoEvaluator.indexar(preferencias);
+
     // Índice para rotación equitativa
     int indicePersonal = 0;
 
     // Generar turnos día por día
     for (int dia = 0; dia < totalDias; dia++) {
       final DateTime fecha = fechaInicio.add(Duration(days: dia));
-      final int diaSemana = fecha.weekday; // 1=Lunes, 7=Domingo
 
       debugPrint('📆 Generando turnos para ${fecha.toString().split(' ')[0]} (día ${dia + 1}/$totalDias)');
 
       // Generar 3 turnos por día (Mañana, Tarde, Noche)
       for (final TipoTurno tipoTurno in tiposTurnoPorDia) {
-        // Buscar personal disponible siguiendo rotación
-        PersonalEntity? personalAsignado;
-        int intentos = 0;
-
-        while (personalAsignado == null && intentos < personal.length) {
-          final PersonalEntity candidato = personal[indicePersonal % personal.length];
-          indicePersonal++;
-          intentos++;
-
-          // Verificar si el candidato puede tomar este turno
+        // Recorre el personal en rotación: se queda con el primero que cumple las
+        // restricciones legales y sus preferencias; si nadie las cumple, con el
+        // primero que cumple las legales (y avisa de qué preferencias no respeta)
+        _Candidato? elegido;
+        _Candidato? reserva;
+        for (int i = 0; i < personal.length && elegido == null; i++) {
+          final int posicion = (indicePersonal + i) % personal.length;
+          final PersonalEntity candidato = personal[posicion];
           final TurnoEntity turnoTemporal = _crearTurnoTemporal(
             idPersonal: candidato.id,
             fecha: fecha,
@@ -98,49 +97,42 @@ class GeneracionAutomaticaServiceImpl implements GeneracionAutomaticaService {
             continue;
           }
 
-          // Validar restricciones legales
-          final List<TurnoEntity> turnosCandidato = todosTurnos
-              .where((TurnoEntity t) => t.idPersonal == candidato.id)
-              .toList();
-
-          if (validarRestriccionesLegales(
+          final List<TurnoEntity> turnosCandidato =
+              todosTurnos.where((TurnoEntity t) => t.idPersonal == candidato.id).toList();
+          if (!validarRestriccionesLegales(
             turnoNuevo: turnoTemporal,
             turnosExistentesPersonal: turnosCandidato,
             configuracion: configuracion,
           )) {
-            // Verificar preferencias si está habilitado
-            if (configuracion.respetarPreferencias && preferencias != null) {
-              final PreferenciaPersonalEntity? pref = preferencias
-                  .where((PreferenciaPersonalEntity p) =>
-                      p.idPersonal == candidato.id && p.activo)
-                  .firstOrNull;
+            continue;
+          }
 
-              if (pref != null) {
-                // Verificar día de la semana preferido
-                if (pref.diasSemanaPreferidos.isNotEmpty &&
-                    !pref.diasSemanaPreferidos.contains(diaSemana)) {
-                  advertencias.add(AdvertenciaGeneracion(
-                    mensaje:
-                        '${candidato.nombre} ${candidato.apellidos} asignado fuera de sus días preferidos',
-                    idPersonal: candidato.id,
-                    fecha: fecha,
-                  ));
-                }
+          final List<String> motivos = configuracion.respetarPreferencias
+              ? PreferenciasTurnoEvaluator.incumplimientos(
+                  pref: preferenciasPorPersona[candidato.id],
+                  turno: turnoTemporal,
+                  turnosPersona: turnosCandidato,
+                )
+              : const <String>[];
+          final _Candidato opcion = _Candidato(candidato, posicion, motivos);
+          if (motivos.isEmpty) {
+            elegido = opcion;
+          } else {
+            reserva ??= opcion;
+          }
+        }
 
-                // Verificar tipo de turno preferido
-                if (pref.tipoTurnoPreferido != null &&
-                    pref.tipoTurnoPreferido != tipoTurno) {
-                  advertencias.add(AdvertenciaGeneracion(
-                    mensaje:
-                        '${candidato.nombre} ${candidato.apellidos} asignado a turno no preferido',
-                    idPersonal: candidato.id,
-                    fecha: fecha,
-                  ));
-                }
-              }
-            }
-
-            personalAsignado = candidato;
+        final _Candidato? asignado = elegido ?? reserva;
+        final PersonalEntity? personalAsignado = asignado?.persona;
+        if (asignado != null) {
+          indicePersonal = asignado.posicion + 1;
+          for (final String motivo in asignado.motivos) {
+            advertencias.add(AdvertenciaGeneracion(
+              mensaje: '${asignado.persona.nombre} ${asignado.persona.apellidos}: $motivo '
+                  '(${tipoTurno.nombre}, ${fecha.toString().split(' ')[0]})',
+              idPersonal: asignado.persona.id,
+              fecha: fecha,
+            ));
           }
         }
 
@@ -306,7 +298,7 @@ class GeneracionAutomaticaServiceImpl implements GeneracionAutomaticaService {
       nombrePersonal: '', // Temporal, no se usa para validación
       tipoTurno: tipoTurno,
       fechaInicio: _parsearFechaHora(fecha, horarios['inicio']!),
-      fechaFin: _parsearFechaHora(fecha, horarios['fin']!),
+      fechaFin: _fin(fecha, horarios),
       horaInicio: horarios['inicio']!,
       horaFin: horarios['fin']!,
     );
@@ -325,7 +317,7 @@ class GeneracionAutomaticaServiceImpl implements GeneracionAutomaticaService {
       nombrePersonal: '', // Se poblará desde el repositorio
       tipoTurno: tipoTurno,
       fechaInicio: _parsearFechaHora(fecha, horarios['inicio']!),
-      fechaFin: _parsearFechaHora(fecha, horarios['fin']!),
+      fechaFin: _fin(fecha, horarios),
       horaInicio: horarios['inicio']!,
       horaFin: horarios['fin']!,
       observaciones: 'Generado automáticamente',
@@ -347,17 +339,14 @@ class GeneracionAutomaticaServiceImpl implements GeneracionAutomaticaService {
 
   DateTime _parsearFechaHora(DateTime fecha, String hora) {
     final List<String> partes = hora.split(':');
-    final int horas = int.parse(partes[0]);
-    final int minutos = int.parse(partes[1]);
+    return DateTime(fecha.year, fecha.month, fecha.day, int.parse(partes[0]), int.parse(partes[1]));
+  }
 
-    DateTime resultado = DateTime(fecha.year, fecha.month, fecha.day, horas, minutos);
-
-    // Si el turno termina antes de que empiece (ej: noche 23:00-07:00), agregar 1 día al fin
-    if (hora == '07:00' && horas < 12) {
-      resultado = resultado.add(const Duration(days: 1));
-    }
-
-    return resultado;
+  /// Fin del turno: si no es posterior al inicio (noche 23:00-07:00), acaba al día siguiente
+  DateTime _fin(DateTime fecha, Map<String, String> horarios) {
+    final DateTime inicio = _parsearFechaHora(fecha, horarios['inicio']!);
+    final DateTime fin = _parsearFechaHora(fecha, horarios['fin']!);
+    return fin.isAfter(inicio) ? fin : fin.add(const Duration(days: 1));
   }
 
   /// Carga ausencias/vacaciones aprobadas del período; si falla, avisa y sigue
@@ -377,4 +366,14 @@ class GeneracionAutomaticaServiceImpl implements GeneracionAutomaticaService {
       return <PeriodoIndisponibilidad>[];
     }
   }
+}
+
+/// Persona que puede cubrir un turno, su posición en la rotación y las
+/// preferencias suyas que no se respetarían
+class _Candidato {
+  const _Candidato(this.persona, this.posicion, this.motivos);
+
+  final PersonalEntity persona;
+  final int posicion;
+  final List<String> motivos;
 }

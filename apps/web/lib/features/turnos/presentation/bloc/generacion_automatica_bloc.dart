@@ -1,8 +1,8 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/personal_repository.dart';
-import 'package:ambutrack_web/features/turnos/domain/entities/preferencia_personal_entity.dart';
 import 'package:ambutrack_web/features/turnos/domain/entities/resultado_generacion_entity.dart';
+import 'package:ambutrack_web/features/turnos/domain/repositories/preferencias_turno_repository.dart';
 import 'package:ambutrack_web/features/turnos/domain/repositories/turnos_repository.dart';
 import 'package:ambutrack_web/features/turnos/domain/services/generacion_automatica_service.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/generacion_automatica_event.dart';
@@ -18,6 +18,7 @@ class GeneracionAutomaticaBloc
     this._generacionService,
     this._turnosRepository,
     this._personalRepository,
+    this._preferenciasRepository,
   ) : super(const GeneracionAutomaticaInitial()) {
     on<GeneracionAutomaticaSolicitada>(_onGeneracionSolicitada);
     on<GeneracionAutomaticaConfirmada>(_onGeneracionConfirmada);
@@ -27,6 +28,7 @@ class GeneracionAutomaticaBloc
   final GeneracionAutomaticaService _generacionService;
   final TurnosRepository _turnosRepository;
   final PersonalRepository _personalRepository;
+  final PreferenciasTurnoRepository _preferenciasRepository;
 
   ResultadoGeneracionEntity? _resultadoActual;
 
@@ -61,8 +63,11 @@ class GeneracionAutomaticaBloc
 
       debugPrint('📅 Turnos existentes en período: ${turnosPeriodo.length}');
 
-      // 3. Obtener preferencias (por ahora vacío, se puede implementar después)
-      final List<PreferenciaPersonalEntity> preferencias = <PreferenciaPersonalEntity>[];
+      // 3. Preferencias del personal (solo si la configuración pide respetarlas)
+      final List<PreferenciaTurnoEntity> preferencias = event.configuracion.respetarPreferencias
+          ? await _preferenciasRepository.getAll()
+          : const <PreferenciaTurnoEntity>[];
+      debugPrint('⭐ Preferencias de turno: ${preferencias.length}');
 
       // 4. Generar cuadrante
       final ResultadoGeneracionEntity resultado =
