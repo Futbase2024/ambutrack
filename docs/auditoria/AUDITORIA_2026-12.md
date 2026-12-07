@@ -139,11 +139,12 @@ de forma intencionada): comprobaciones de rol que usan las políticas RLS (`is_a
 - [x] **3.9** Asistente de servicios: editar días alternos y semanas alternas. *(commit 9ad6c78)*
   - Al editar, el paso 2 quedaba vacío (había un `TODO`) y no dejaba avanzar.
   - Semanas alternas: se reconstruye como la semanal a partir de `dias_semana`.
-  - Días alternos: la BD genera **cada N días** (`intervalo_dias`), sin día de la semana. Se reconstruye con los
-    7 días activos en semanas pares e impares, a la hora guardada. Tests: `wizard_edicion_alternos_test.dart` (3).
-  - **Para decidir:** la tabla de semanas pares/impares del asistente no se corresponde con lo que guarda la BD
-    (solo cuenta la hora). Habría que sustituirla por un selector "cada N días" o guardar el patrón por semanas.
-    Además, el intervalo (2) no se puede cambiar desde el asistente.
+  - Días alternos = **día sí, día no desde la fecha de inicio** (`intervalo_dias = 2`, así lo generan todas
+    las funciones de la BD). Decidido el 07/12: fuera las tablas de semanas pares/impares, que no se guardaban.
+    El paso 2 muestra la hora del paso 1, si hay vuelta y una vista previa de los próximos traslados
+    (`config_dias_alternos_info.dart`). Genera un solo trayecto de ida (y vuelta), como el diario; antes
+    creaba uno por cada día marcado. No había servicios de días alternos en la BD.
+    Tests: `wizard_modalidades_alternas_test.dart` (4).
 - [x] **3.10** Fallos pequeños:
   - [x] **Refresco de tráfico diario.** `refreshRequested` no hacía nada, y lo lanza también el final de *Generar
     traslados*, así que los traslados recién generados no aparecían hasta cambiar de día. Ahora recarga la última

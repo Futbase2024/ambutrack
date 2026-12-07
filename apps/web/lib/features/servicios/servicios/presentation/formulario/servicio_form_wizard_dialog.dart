@@ -639,37 +639,6 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
       }
     }
 
-    // Para modalidad de días alternos (pares e impares)
-    if (nuevaConfiguracion.containsKey('pares')) {
-      final List<dynamic>? pares = nuevaConfiguracion['pares'] as List<dynamic>?;
-      if (pares != null) {
-        // ignore: always_specify_types
-        nuevaConfiguracion['pares'] = pares.map((dia) {
-          if (dia is Map<String, dynamic>) {
-            return actualizarDia(dia);
-          }
-          return dia;
-        }).toList();
-        // ignore: always_specify_types
-        debugPrint('📅 ${(nuevaConfiguracion['pares'] as List).length} días PARES actualizados');
-      }
-    }
-
-    if (nuevaConfiguracion.containsKey('impares')) {
-      final List<dynamic>? impares = nuevaConfiguracion['impares'] as List<dynamic>?;
-      if (impares != null) {
-        // ignore: always_specify_types
-        nuevaConfiguracion['impares'] = impares.map((dia) {
-          if (dia is Map<String, dynamic>) {
-            return actualizarDia(dia);
-          }
-          return dia;
-        }).toList();
-        // ignore: always_specify_types
-        debugPrint('📅 ${(nuevaConfiguracion['impares'] as List).length} días IMPARES actualizados');
-      }
-    }
-
     // Para modalidad de fechas específicas
     if (nuevaConfiguracion.containsKey('fechas')) {
       final List<dynamic>? fechas = nuevaConfiguracion['fechas'] as List<dynamic>?;
@@ -740,15 +709,6 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
         }
         break;
 
-      case ModalidadServicio.diasAlternos:
-        _configuracionModalidad = configuracionDiasAlternosParaEdicion(
-          horaIda: _horaEnCentro,
-          tiempoEspera: tiempoEspera,
-          vuelta: tieneVuelta,
-        );
-        debugPrint('✅ Configuración de días alternos construida (cada $_intervaloDias días)');
-        break;
-
       case ModalidadServicio.mensual:
         if (_diasMesSeleccionados.isNotEmpty) {
           final List<Map<String, dynamic>> dias = _diasMesSeleccionados.map((int dia) {
@@ -785,6 +745,7 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
 
       case ModalidadServicio.unico:
       case ModalidadServicio.diario:
+      case ModalidadServicio.diasAlternos:
         // Estos tipos no necesitan configuración de días
         debugPrint('ℹ️ Modalidad ${_modalidad.name} no requiere configuración de días');
         break;
@@ -852,9 +813,16 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
     return true;
   }
 
+  /// Modalidades sin días que configurar: usan la fecha y la hora del Paso 1.
+  /// Días alternos es "día sí, día no" desde la fecha de inicio (lo genera la BD).
+  bool get _usaFechaHoraPaso1 =>
+      _modalidad == ModalidadServicio.unico ||
+      _modalidad == ModalidadServicio.diario ||
+      _modalidad == ModalidadServicio.diasAlternos;
+
   bool _validatePaso2() {
-    // ✅ SERVICIO ÚNICO y DIARIO: No necesitan validación (ya tienen fecha/hora del Paso 1)
-    if (_modalidad == ModalidadServicio.unico || _modalidad == ModalidadServicio.diario) {
+    // ✅ ÚNICO, DIARIO y DÍAS ALTERNOS: no necesitan validación (ya tienen fecha/hora del Paso 1)
+    if (_usaFechaHoraPaso1) {
       return true;
     }
 
@@ -868,23 +836,11 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
     if (_modalidad == ModalidadServicio.semanal ||
         _modalidad == ModalidadServicio.semanasAlternas ||
         _modalidad == ModalidadServicio.mensual ||
-        _modalidad == ModalidadServicio.diasAlternos ||
         _modalidad == ModalidadServicio.especifico) {
 
       List<dynamic> diasAValidar = <dynamic>[];
 
-      // Para Días Alternos, combinar pares e impares
-      if (_modalidad == ModalidadServicio.diasAlternos) {
-        final List<dynamic>? pares = _configuracionModalidad!['pares'] as List<dynamic>?;
-        final List<dynamic>? impares = _configuracionModalidad!['impares'] as List<dynamic>?;
-
-        if (pares != null) {
-          diasAValidar.addAll(pares);
-        }
-        if (impares != null) {
-          diasAValidar.addAll(impares);
-        }
-      } else if (_modalidad == ModalidadServicio.especifico) {
+      if (_modalidad == ModalidadServicio.especifico) {
         // Para Fechas Específicas, usar 'fechas'
         final List<dynamic>? fechas = _configuracionModalidad!['fechas'] as List<dynamic>?;
         debugPrint('🔍 Validando Fechas Específicas: fechas = $fechas');
@@ -975,9 +931,9 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
     }
     _trayectos.clear();
 
-    // ✅ CASO ESPECIAL: SERVICIO ÚNICO y DIARIO - Generar trayectos desde datos del Paso 1
-    if (_modalidad == ModalidadServicio.unico || _modalidad == ModalidadServicio.diario) {
-      debugPrint('📅 Modalidad ${_modalidad == ModalidadServicio.unico ? "SERVICIO ÚNICO" : "DIARIO"} detectada - Generando trayectos desde Paso 1');
+    // ✅ CASO ESPECIAL: ÚNICO, DIARIO y DÍAS ALTERNOS - Generar trayectos desde datos del Paso 1
+    if (_usaFechaHoraPaso1) {
+      debugPrint('📅 Modalidad ${_modalidad.name} - Generando trayectos desde Paso 1');
       _generarTrayectosSimples();
       return;
     }
@@ -993,19 +949,7 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
     // Obtener lista de días configurados según la modalidad
     List<dynamic> dias = <dynamic>[];
 
-    if (_modalidad == ModalidadServicio.diasAlternos) {
-      // Para Días Alternos, combinar pares e impares
-      final List<dynamic>? pares = _configuracionModalidad!['pares'] as List<dynamic>?;
-      final List<dynamic>? impares = _configuracionModalidad!['impares'] as List<dynamic>?;
-
-      if (pares != null) {
-        dias.addAll(pares);
-      }
-      if (impares != null) {
-        dias.addAll(impares);
-      }
-      debugPrint('✅ Días Alternos: ${pares?.length ?? 0} pares + ${impares?.length ?? 0} impares = ${dias.length} total');
-    } else if (_modalidad == ModalidadServicio.especifico) {
+    if (_modalidad == ModalidadServicio.especifico) {
       // Para Fechas Específicas, usar 'fechas'
       final List<dynamic>? fechas = _configuracionModalidad!['fechas'] as List<dynamic>?;
       if (fechas != null) {
@@ -1700,6 +1644,8 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
           motivoTraslado: _motivoTrasladoSeleccionado!,
           configuracionInicial: _configuracionModalidad,
           horaEnCentro: _horaEnCentro,
+          fechaInicio: _fechaInicioTratamiento,
+          fechaFin: _fechaFinTratamiento,
           onTipoRecurrenciaChanged: (TipoRecurrencia tipo) {
             setState(() {
               _modalidad = _mapTipoRecurrenciaToModalidad(tipo);
