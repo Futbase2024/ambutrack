@@ -91,16 +91,34 @@ async function tokenGoogle(cuenta: CuentaServicio): Promise<string> {
 // Mensaje
 // ---------------------------------------------------------------------------
 
+/** Prioridad de los mensajes de tráfico (fn_notificar_conductor); '' si no lo es */
+function prioridadMensaje(n: Notificacion): string {
+  if (n.tipo !== 'alerta' || n.metadata?.['origen'] !== 'planificacion_trafico') return '';
+  const p = n.metadata?.['prioridad'];
+  return p === 'normal' || p === 'importante' || p === 'urgente' ? p : '';
+}
+
 /** Mismos canales Android que crea la app (LocalNotificationsService) */
 function canalAndroid(n: Notificacion): string {
+  // Mensajes de tráfico: solo el urgente suena como emergencia
+  const prioridad = prioridadMensaje(n);
+  if (prioridad === 'normal') return 'info_v5';
+  if (prioridad === 'importante') return 'traslados_v5';
   if (n.tipo === 'alerta') return 'emergencias_v5';
   if (n.tipo.startsWith('traslado_')) return 'traslados_v5';
   if (n.tipo === 'alerta_caducidad') return 'caducidades_v5';
   if (n.tipo === 'incidencia_vehiculo_reportada') {
-    const prioridad = n.metadata?.['prioridad'];
-    return prioridad === 'critica' || prioridad === 'alta' ? 'emergencias_v5' : 'traslados_v5';
+    const gravedad = n.metadata?.['prioridad'];
+    return gravedad === 'critica' || gravedad === 'alta' ? 'emergencias_v5' : 'traslados_v5';
   }
   return 'info_v5';
+}
+
+/** iOS: en mensajes de tráfico, el normal no rompe el modo concentración */
+function apsPayload(n: Notificacion): Record<string, unknown> {
+  const prioridad = prioridadMensaje(n);
+  if (prioridad === '') return { sound: 'default' };
+  return { sound: 'default', 'interruption-level': prioridad === 'normal' ? 'active' : 'time-sensitive' };
 }
 
 function mensajeFcm(n: Notificacion, token: string): Record<string, unknown> {
@@ -114,6 +132,7 @@ function mensajeFcm(n: Notificacion, token: string): Record<string, unknown> {
         tipo: n.tipo,
         entidad_tipo: n.entidad_tipo ?? '',
         entidad_id: n.entidad_id ?? '',
+        prioridad: prioridadMensaje(n),
       },
       android: {
         priority: 'HIGH',
@@ -121,7 +140,7 @@ function mensajeFcm(n: Notificacion, token: string): Record<string, unknown> {
       },
       apns: {
         headers: { 'apns-priority': '10' },
-        payload: { aps: { sound: 'default' } },
+        payload: { aps: apsPayload(n) },
       },
     },
   };

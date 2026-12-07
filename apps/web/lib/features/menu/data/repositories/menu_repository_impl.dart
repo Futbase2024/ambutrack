@@ -137,6 +137,12 @@ class MenuRepositoryImpl implements MenuRepository {
           route: '/servicios/planificar',
         ),
         MenuItem(
+          key: 'servicios_incidencias',
+          label: 'Incidencias de Servicio',
+          icon: Icons.warning_amber_rounded,
+          route: '/servicios/planificar/incidencias',
+        ),
+        MenuItem(
           key: 'servicios_rutas',
           label: 'Rutas de Técnicos',
           icon: Icons.route,
@@ -364,46 +370,7 @@ class MenuRepositoryImpl implements MenuRepository {
       ],
     ),
 
-    // 6. Tráfico
-    const MenuItem(
-      key: 'trafico',
-      label: 'Tráfico',
-      icon: Icons.traffic,
-      children: <MenuItem>[
-        MenuItem(
-          key: 'trafico_estado_tiempo_real',
-          label: 'Estado en Tiempo Real',
-          icon: Icons.map,
-          route: '/trafico/tiempo-real',
-        ),
-        MenuItem(
-          key: 'trafico_alertas',
-          label: 'Alertas de Incidencias Viales',
-          icon: Icons.warning,
-          route: '/trafico/alertas',
-        ),
-        MenuItem(
-          key: 'trafico_rutas_alternativas',
-          label: 'Rutas Alternativas Optimizadas',
-          icon: Icons.alt_route,
-          route: '/trafico/rutas-alternativas',
-        ),
-        MenuItem(
-          key: 'trafico_integracion_mapas',
-          label: 'Integración con Mapas / DGT',
-          icon: Icons.layers,
-          route: '/trafico/integracion-mapas',
-        ),
-        MenuItem(
-          key: 'trafico_prioridad_semaforica',
-          label: 'Prioridad Semafórica',
-          icon: Icons.traffic_outlined,
-          route: '/trafico/prioridad-semaforica',
-        ),
-      ],
-    ),
-
-    // 7. Informes
+    // 6. Informes
     const MenuItem(
       key: 'informes',
       label: 'Informes',
@@ -440,12 +407,6 @@ class MenuRepositoryImpl implements MenuRepository {
           route: '/informes/estadisticas-flota',
         ),
         MenuItem(
-          key: 'informes_satisfaccion',
-          label: 'Satisfacción del Paciente',
-          icon: Icons.sentiment_satisfied,
-          route: '/informes/satisfaccion-paciente',
-        ),
-        MenuItem(
           key: 'informes_costes',
           label: 'Costes Operativos',
           icon: Icons.attach_money,
@@ -454,7 +415,7 @@ class MenuRepositoryImpl implements MenuRepository {
       ],
     ),
 
-    // 8. Taller
+    // 7. Taller
     const MenuItem(
       key: 'taller',
       label: 'Taller',
@@ -499,7 +460,7 @@ class MenuRepositoryImpl implements MenuRepository {
       ],
     ),
 
-    // 9. Almacén General
+    // 8. Almacén General
     const MenuItem(
       key: 'almacen',
       label: 'Almacén General',
@@ -532,7 +493,7 @@ class MenuRepositoryImpl implements MenuRepository {
       ],
     ),
 
-    // 10. Administración
+    // 9. Administración
     const MenuItem(
       key: 'administracion',
       label: 'Administración',
@@ -583,33 +544,6 @@ class MenuRepositoryImpl implements MenuRepository {
       ],
     ),
 
-    // 11. Otros
-    const MenuItem(
-      key: 'otros',
-      label: 'Otros',
-      icon: Icons.more_horiz,
-      children: <MenuItem>[
-        MenuItem(
-          key: 'otros_integraciones',
-          label: 'Integraciones (SMS, FCM, mapas)',
-          icon: Icons.integration_instructions,
-          route: '/otros/integraciones',
-        ),
-        MenuItem(
-          key: 'otros_backups',
-          label: 'Backups y Restauración',
-          icon: Icons.backup,
-          route: '/otros/backups',
-        ),
-        MenuItem(
-          key: 'otros_api',
-          label: 'API / Webhooks',
-          icon: Icons.api,
-          route: '/otros/api-webhooks',
-        ),
-      ],
-    ),
-
     // Configuración (botón separado en AppBar)
     const MenuItem(
       key: 'configuracion',
@@ -642,82 +576,6 @@ class MenuRepositoryImpl implements MenuRepository {
     ),
   ];
 
-  /// Items del menú móvil (estructura plana)
-  static final List<MenuItem> _mobileMenuItems = <MenuItem>[
-    const MenuItem(
-      key: 'dashboard',
-      label: 'Dashboard',
-      icon: Icons.dashboard,
-      route: '/',
-    ),
-    const MenuItem(
-      key: 'tablas',
-      label: 'Tablas',
-      icon: Icons.table_chart,
-      route: '/tablas',
-    ),
-    const MenuItem(
-      key: 'servicios',
-      label: 'Servicios',
-      icon: Icons.medical_services,
-      route: '/servicios',
-    ),
-    const MenuItem(
-      key: 'personal',
-      label: 'Personal',
-      icon: Icons.badge,
-      route: '/personal',
-    ),
-    const MenuItem(
-      key: 'flota',
-      label: 'Vehículos / Flota',
-      icon: Icons.local_shipping,
-      route: '/flota',
-    ),
-    const MenuItem(
-      key: 'trafico',
-      label: 'Tráfico',
-      icon: Icons.traffic,
-      route: '/trafico',
-    ),
-    const MenuItem(
-      key: 'informes',
-      label: 'Informes',
-      icon: Icons.assessment,
-      route: '/informes',
-    ),
-    const MenuItem(
-      key: 'taller',
-      label: 'Taller',
-      icon: Icons.construction,
-      route: '/taller',
-    ),
-    const MenuItem(
-      key: 'administracion',
-      label: 'Administración',
-      icon: Icons.admin_panel_settings,
-      route: '/administracion',
-    ),
-    const MenuItem(
-      key: 'otros',
-      label: 'Otros',
-      icon: Icons.more_horiz,
-      route: '/otros',
-    ),
-    const MenuItem(
-      key: 'configuracion',
-      label: 'Configuración',
-      icon: Icons.settings,
-      route: '/configuracion',
-    ),
-    const MenuItem(
-      key: 'perfil',
-      label: 'Perfil',
-      icon: Icons.account_circle,
-      route: '/perfil',
-    ),
-  ];
-
   @override
   List<MenuItem> getMainMenuItems() {
     return List<MenuItem>.unmodifiable(_mainMenuItems);
@@ -726,16 +584,6 @@ class MenuRepositoryImpl implements MenuRepository {
   @override
   List<MenuItem> getMainMenuItemsForRole(UserRole role) {
     return MenuFilter.filterForRole(_mainMenuItems, role);
-  }
-
-  @override
-  List<MenuItem> getMobileMenuItems() {
-    return List<MenuItem>.unmodifiable(_mobileMenuItems);
-  }
-
-  @override
-  List<MenuItem> getMobileMenuItemsForRole(UserRole role) {
-    return MenuFilter.filterForRole(_mobileMenuItems, role);
   }
 
   @override

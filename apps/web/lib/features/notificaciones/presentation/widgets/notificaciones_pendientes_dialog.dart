@@ -3,34 +3,48 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_sizes.dart';
 import 'package:ambutrack_web/features/notificaciones/presentation/bloc/notificacion_bloc.dart';
 import 'package:ambutrack_web/features/notificaciones/presentation/bloc/notificacion_event.dart';
+import 'package:ambutrack_web/features/notificaciones/presentation/widgets/notificacion_pendiente_card.dart';
 import 'package:ambutrack_web/features/notificaciones/presentation/widgets/notificacion_tipo_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Muestra un diálogo con todas las notificaciones pendientes (no leídas).
 ///
-/// Cada notificación tiene acciones:
-/// - "Visto": marca como leída individualmente
-/// - "Ver": marca como leída y navega a la página correspondiente
+/// - Pulsar una tarjeta: la marca como vista y navega a su pantalla
+/// - "Visto": la marca como vista sin navegar
+///
+/// El BLoC y el router se capturan aquí porque el diálogo se abre en el
+/// Navigator raíz, fuera del `BlocProvider<NotificacionBloc>` del layout.
 Future<void> showNotificacionesPendientesDialog({
   required BuildContext context,
   required List<NotificacionEntity> notificaciones,
 }) {
+  final NotificacionBloc bloc = context.read<NotificacionBloc>();
+  final GoRouter router = GoRouter.of(context);
   return showDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (BuildContext dialogContext) => _NotificacionesPendientesContent(
       notificaciones: notificaciones,
+      bloc: bloc,
+      router: router,
     ),
   );
 }
 
 /// Contenido del diálogo de notificaciones pendientes
 class _NotificacionesPendientesContent extends StatefulWidget {
-  const _NotificacionesPendientesContent({required this.notificaciones});
+  const _NotificacionesPendientesContent({
+    required this.notificaciones,
+    required this.bloc,
+    required this.router,
+  });
 
   final List<NotificacionEntity> notificaciones;
+  final NotificacionBloc bloc;
+  final GoRouter router;
 
   @override
   State<_NotificacionesPendientesContent> createState() =>
@@ -47,27 +61,34 @@ class _NotificacionesPendientesContentState
     _pendientes = List<NotificacionEntity>.from(widget.notificaciones);
   }
 
+  void _marcarLeida(NotificacionEntity notificacion) {
+    widget.bloc.add(NotificacionEvent.marcarComoLeida(notificacion.id));
+  }
+
   void _marcarVisto(NotificacionEntity notificacion) {
-    context.read<NotificacionBloc>().add(
-          NotificacionEvent.marcarComoLeida(notificacion.id),
-        );
+    _marcarLeida(notificacion);
     setState(() {
       _pendientes.removeWhere((NotificacionEntity n) => n.id == notificacion.id);
     });
-    if (_pendientes.isEmpty && mounted) {
+    if (_pendientes.isEmpty) {
       Navigator.of(context).pop();
     }
   }
 
+  void _abrir(NotificacionEntity notificacion) {
+    final String? routeName = getNotificacionTipoConfig(notificacion.tipo).routeName;
+    if (routeName == null) {
+      _marcarVisto(notificacion);
+      return;
+    }
+    _marcarLeida(notificacion);
+    Navigator.of(context).pop();
+    widget.router.goNamed(routeName);
+  }
+
   void _marcarTodoVisto() {
-    for (final NotificacionEntity n in _pendientes) {
-      context.read<NotificacionBloc>().add(
-            NotificacionEvent.marcarComoLeida(n.id),
-          );
-    }
-    if (mounted) {
-      Navigator.of(context).pop();
-    }
+    _pendientes.forEach(_marcarLeida);
+    Navigator.of(context).pop();
   }
 
   @override
@@ -92,6 +113,7 @@ class _NotificacionesPendientesContentState
               child: _PendientesLista(
                 pendientes: _pendientes,
                 onVisto: _marcarVisto,
+                onAbrir: _abrir,
               ),
             ),
             if (_pendientes.isNotEmpty) ...<Widget>[
@@ -178,10 +200,12 @@ class _PendientesLista extends StatelessWidget {
   const _PendientesLista({
     required this.pendientes,
     required this.onVisto,
+    required this.onAbrir,
   });
 
   final List<NotificacionEntity> pendientes;
   final void Function(NotificacionEntity) onVisto;
+  final void Function(NotificacionEntity) onAbrir;
 
   @override
   Widget build(BuildContext context) {
@@ -195,154 +219,14 @@ class _PendientesLista extends StatelessWidget {
           padding: EdgeInsets.only(
             bottom: index < pendientes.length - 1 ? AppSizes.spacing : 0,
           ),
-          child: _NotificacionPendienteCard(
+          child: NotificacionPendienteCard(
             key: ValueKey<String>(notif.id),
             notificacion: notif,
             onVisto: () => onVisto(notif),
+            onAbrir: () => onAbrir(notif),
           ),
         );
       },
-    );
-  }
-}
-
-/// Tarjeta individual de notificación pendiente
-class _NotificacionPendienteCard extends StatelessWidget {
-  const _NotificacionPendienteCard({
-    required this.notificacion,
-    required this.onVisto,
-    super.key,
-  });
-
-  final NotificacionEntity notificacion;
-  final VoidCallback onVisto;
-
-  @override
-  Widget build(BuildContext context) {
-    final NotificacionTipoConfig config = getNotificacionTipoConfig(notificacion.tipo);
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-        border: Border.all(
-          color: config.color.withValues(alpha: 0.3),
-        ),
-      ),
-      child: IntrinsicHeight(
-        child: Row(
-          children: <Widget>[
-            Container(
-              width: 5,
-              decoration: BoxDecoration(
-                color: config.color,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(AppSizes.radiusMedium),
-                  bottomLeft: Radius.circular(AppSizes.radiusMedium),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSizes.padding),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Container(
-                          padding: const EdgeInsets.all(AppSizes.spacingSmall),
-                          decoration: BoxDecoration(
-                            color: config.color.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-                          ),
-                          child: Icon(
-                            config.icon,
-                            size: AppSizes.iconMedium,
-                            color: config.color,
-                          ),
-                        ),
-                        const SizedBox(width: AppSizes.spacingSmall),
-                        Flexible(
-                          child: Text(
-                            config.label,
-                            style: GoogleFonts.inter(
-                              fontSize: AppSizes.fontXs,
-                              fontWeight: FontWeight.w600,
-                              color: config.color,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSizes.spacingSmall),
-                    Text(
-                      notificacion.titulo,
-                      style: GoogleFonts.inter(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.gray900,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (notificacion.mensaje.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: 2),
-                      Text(
-                        notificacion.mensaje,
-                        style: GoogleFonts.inter(
-                          fontSize: 13,
-                          color: AppColors.gray600,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                    const SizedBox(height: AppSizes.spacing),
-                    Row(
-                      children: <Widget>[
-                        TextButton(
-                          onPressed: onVisto,
-                          style: TextButton.styleFrom(
-                            foregroundColor: AppColors.warning,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSizes.spacingSmall,
-                              vertical: 6,
-                            ),
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-                              side: BorderSide(
-                                color: AppColors.warning.withValues(alpha: 0.3),
-                              ),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              const Icon(Icons.visibility_off_outlined, size: 15),
-                              const SizedBox(width: AppSizes.spacingXs),
-                              Text(
-                                'Visto',
-                                style: GoogleFonts.inter(
-                                  fontSize: AppSizes.fontXs,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

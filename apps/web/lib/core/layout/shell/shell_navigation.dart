@@ -35,9 +35,9 @@ class ShellNavigation {
   final List<MenuItem> _items;
 
   static const Map<String, List<String>> _grupos = <String, List<String>>{
-    'Operación': <String>['trafico', 'servicios', 'cuadrante'],
+    'Operación': <String>['servicios', 'cuadrante'],
     'Recursos': <String>['personal', 'vehiculos', 'taller', 'almacen'],
-    'Gestión': <String>['informes', 'administracion', 'tablas', 'otros'],
+    'Gestión': <String>['informes', 'administracion', 'tablas'],
   };
 
   /// Grupos en orden: inicio (dashboard), Operación, Recursos, Gestión y resto

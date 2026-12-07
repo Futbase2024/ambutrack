@@ -204,6 +204,8 @@ class _AlertaCaducidadCard extends StatelessWidget {
         return Icons.receipt_long_outlined;
       case AlertaTipo.equipamiento:
         return Icons.medical_services_outlined;
+      case AlertaTipo.materialAlmacen:
+        return Icons.warehouse_outlined;
     }
   }
 
@@ -223,6 +225,8 @@ class _AlertaCaducidadCard extends StatelessWidget {
         return 'REVISIÓN';
       case AlertaTipo.equipamiento:
         return 'EQUIPAMIENTO';
+      case AlertaTipo.materialAlmacen:
+        return 'MATERIAL EN ALMACÉN';
     }
   }
 
@@ -297,6 +301,11 @@ class _NotificacionesContent extends StatelessWidget {
         case NotificacionTipo.cambioTurno:
           // Navegar a tráfico diario
           context.go('/servicios/planificar');
+          break;
+        case NotificacionTipo.incidenciaTrasladoReportada:
+        case NotificacionTipo.incidenciaTrasladoRespuesta:
+        case NotificacionTipo.incidenciaTrasladoActualizada:
+          context.go('/servicios/planificar/incidencias');
           break;
         case NotificacionTipo.incidenciaVehiculoReportada:
         case NotificacionTipo.incidenciaVehiculoActualizada:

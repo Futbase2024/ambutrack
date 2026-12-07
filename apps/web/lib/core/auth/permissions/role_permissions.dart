@@ -124,7 +124,7 @@ class RolePermissions {
     ],
 
     // ===== JEFE DE TRÁFICO =====
-    // Operaciones, servicios, vehículos, tablas, tráfico, administración
+    // Operaciones, servicios, vehículos, tablas, administración
     UserRole.jefeTrafic: <AppModule>[
       AppModule.dashboard,
       AppModule.miPerfil,
@@ -155,12 +155,6 @@ class RolePermissions {
       // Operaciones
       AppModule.operaciones,
       AppModule.incidencias,
-      // Tráfico
-      AppModule.traficoTiempoReal,
-      AppModule.traficoAlertas,
-      AppModule.traficoRutasAlternativas,
-      AppModule.traficoIntegracion,
-      AppModule.traficoPrioridadSemaforica,
       // Taller
       AppModule.talleres,
       AppModule.ordenesReparacion,
@@ -198,7 +192,7 @@ class RolePermissions {
     ],
 
     // ===== COORDINADOR =====
-    // Supervisión operativa, incidencias, tráfico, tablas, administración
+    // Supervisión operativa, incidencias, tablas, administración
     UserRole.coordinador: <AppModule>[
       AppModule.dashboard,
       AppModule.miPerfil,
@@ -217,12 +211,6 @@ class RolePermissions {
       AppModule.operaciones,
       AppModule.incidencias,
       AppModule.comunicaciones,
-      // Tráfico
-      AppModule.traficoTiempoReal,
-      AppModule.traficoAlertas,
-      AppModule.traficoRutasAlternativas,
-      AppModule.traficoIntegracion,
-      AppModule.traficoPrioridadSemaforica,
       // Tablas maestras
       AppModule.centrosHospitalarios,
       AppModule.motivosTraslado,

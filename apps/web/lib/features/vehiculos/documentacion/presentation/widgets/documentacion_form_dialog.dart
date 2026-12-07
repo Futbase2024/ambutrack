@@ -1,9 +1,8 @@
 import 'dart:async';
-// ignore: avoid_web_libraries_in_flutter, deprecated_member_use
-import 'dart:html' as html;
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/storage_documento.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
@@ -194,8 +193,7 @@ class _DocumentacionFormDialogState extends State<DocumentacionFormDialog> {
   /// Ver documento existente en nueva pestaña
   void _verDocumento(String? url) {
     if (url != null && url.isNotEmpty) {
-      html.window.open(url, '_blank');
-      debugPrint('👁️ Abriendo documento: $url');
+      unawaited(StorageDocumento.abrir(url));
     }
   }
 

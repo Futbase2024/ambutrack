@@ -1,13 +1,11 @@
-import 'dart:js_interop';
+import 'dart:async';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/storage_documento.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/tablas/protocolos_normativas/presentation/widgets/gestion/protocolo_normativa_gestion_columns.dart';
 import 'package:flutter/material.dart';
-
-@JS('window.open')
-external JSObject? _windowOpen(String url, String target);
 
 /// Ficha lateral del protocolo seleccionado
 class ProtocoloDetailPanel extends StatelessWidget {
@@ -116,7 +114,7 @@ class _DocumentoLink extends StatelessWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: TextButton.icon(
-        onPressed: () => _windowOpen(url, '_blank'),
+        onPressed: () => unawaited(StorageDocumento.abrir(url)),
         icon: const Icon(Icons.open_in_new, size: 16),
         label: Text(url, maxLines: 1, overflow: TextOverflow.ellipsis),
         style: TextButton.styleFrom(

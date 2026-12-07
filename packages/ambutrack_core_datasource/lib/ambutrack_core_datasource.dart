@@ -64,6 +64,9 @@ export 'src/datasources/dispositivos_push/dispositivos_push_factory.dart' show D
 export 'src/datasources/preferencias_rejilla/entities/preferencia_rejilla_entity.dart';
 export 'src/datasources/preferencias_rejilla/preferencias_rejilla_contract.dart';
 export 'src/datasources/preferencias_rejilla/preferencias_rejilla_factory.dart' show PreferenciasRejillaDataSourceFactory;
+export 'src/datasources/preferencias_turno/entities/preferencia_turno_entity.dart';
+export 'src/datasources/preferencias_turno/preferencias_turno_contract.dart';
+export 'src/datasources/preferencias_turno/preferencias_turno_factory.dart' show PreferenciasTurnoDataSourceFactory;
 
 // TPersonal (tabla legacy de personal)
 export 'src/datasources/tpersonal/entities/tpersonal_entity.dart';
@@ -131,6 +134,14 @@ export 'src/datasources/motivos_traslado/motivo_traslado_contract.dart';
 export 'src/datasources/motivos_traslado/motivo_traslado_factory.dart' show MotivoTrasladoDataSourceFactory;
 export 'src/datasources/motivos_traslado/implementations/supabase/supabase_motivo_traslado_datasource.dart';
 export 'src/datasources/motivos_traslado/models/motivo_traslado_supabase_model.dart';
+
+// Incidencias de servicio (conductor → coordinación)
+export 'src/datasources/incidencias_traslado/entities/incidencia_traslado_entity.dart';
+export 'src/datasources/incidencias_traslado/entities/incidencia_traslado_enums.dart';
+export 'src/datasources/incidencias_traslado/entities/motivo_incidencia_traslado_entity.dart';
+export 'src/datasources/incidencias_traslado/incidencias_traslado_contract.dart';
+export 'src/datasources/incidencias_traslado/incidencias_traslado_factory.dart'
+    show IncidenciasTrasladoDataSourceFactory;
 
 export 'src/datasources/centros_hospitalarios/entities/centro_hospitalario_entity.dart';
 export 'src/datasources/centros_hospitalarios/centro_hospitalario_contract.dart';
@@ -385,7 +396,9 @@ export 'src/datasources/servicios_recurrentes/implementations/supabase/supabase_
 
 // Traslados
 export 'src/datasources/traslados/entities/traslado_entity.dart';
+export 'src/datasources/traslados/entities/traslado_datos_servicio_entity.dart';
 export 'src/datasources/traslados/entities/estado_traslado.dart';
+export 'src/datasources/traslados/entities/modo_traslado_textos.dart';
 export 'src/datasources/traslados/entities/evento_traslado_type.dart';
 export 'src/datasources/traslados/entities/ubicacion_entity.dart';
 export 'src/datasources/traslados/entities/historial_estado_entity.dart';
@@ -517,6 +530,7 @@ export 'src/datasources/solicitudes_vestuario/solicitudes_vestuario_factory.dart
 
 // Utils - Utilidades públicas
 export 'src/utils/exceptions/datasource_exception.dart';
+export 'src/utils/id_cliente.dart';
 export 'src/utils/typedefs/datasource_typedefs.dart';
 
 // ✅ ADMINISTRACIÓN - Empresas (multi-tenant, tabla `empresas`, solo lectura)

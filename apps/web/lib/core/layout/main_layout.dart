@@ -10,6 +10,7 @@ import 'package:ambutrack_web/features/notificaciones/presentation/bloc/notifica
 import 'package:ambutrack_web/features/notificaciones/presentation/bloc/notificacion_state.dart';
 import 'package:ambutrack_web/features/notificaciones/presentation/widgets/notificacion_tipo_config.dart';
 import 'package:ambutrack_web/features/notificaciones/presentation/widgets/notificaciones_pendientes_dialog.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/incidencias/incidencia_servicio_aviso_dialog.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/widgets/incidencias/incidencia_notificacion_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -198,6 +199,20 @@ class _NotificacionesListenerWrapperState
       showIncidenciaVehiculoDialog(context: context, notificacion: notif);
       // Resetear flag tras un frame para permitir futuras notificaciones
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() => _dialogShown = false);
+        }
+      });
+      return;
+    }
+
+    // Incidencia de servicio del conductor: aviso con acceso directo a gestionarla
+    if (notif.tipo == NotificacionTipo.incidenciaTrasladoReportada) {
+      showIncidenciaServicioAvisoDialog(
+        context: context,
+        notificacion: notif,
+        notificacionBloc: context.read<NotificacionBloc>(),
+      ).whenComplete(() {
         if (mounted) {
           setState(() => _dialogShown = false);
         }

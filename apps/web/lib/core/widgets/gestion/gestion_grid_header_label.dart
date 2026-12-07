@@ -34,42 +34,85 @@ class _HeaderLabel extends StatelessWidget {
   final IconData? icon;
   final bool iconOnly;
 
+  /// Espacio fijo del embudo (separación + botón con padding)
+  static const double _kFilterSpace = 20;
+
+  /// Espacio fijo de la flecha de orden (separación + icono)
+  static const double _kSortSpace = 16;
+
+  /// Mínimo que se reserva al título antes de mostrar los iconos auxiliares
+  static const double _kMinTitle = 20;
+
   @override
   Widget build(BuildContext context) {
-    final Color color = filtered ? AppColors.primary : AppColors.tableHeaderText;
-    final Widget title = _HeaderTitle(label: label, color: color, icon: icon, iconOnly: iconOnly && icon != null);
-    final Widget sortPart = !sortable
-        ? title
-        : InkWell(
-            onTap: onTap,
-            child: Row(
+    // En columnas estrechas (redimensionadas a mano) los iconos se ocultan
+    // por prioridad para no desbordar: primero la flecha de orden inactiva,
+    // después el embudo sin filtro activo.
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double ancho = constraints.maxWidth;
+        final bool showFilter = filterable && ancho >= _kFilterSpace + (filtered ? 0 : _kMinTitle);
+        final double resto = ancho - (showFilter ? _kFilterSpace : 0);
+        final bool showSort = sortable && resto >= _kSortSpace + (active ? 0 : _kMinTitle);
+        return Row(
+          children: <Widget>[
+            Expanded(
+              child: Tooltip(
+                message: label,
+                waitDuration: const Duration(milliseconds: 600),
+                child: Align(
+                  alignment: Alignment(alignment.x, 0),
+                  child: _HeaderSortPart(label: this, showArrow: showSort),
+                ),
+              ),
+            ),
+            if (showFilter) ...<Widget>[
+              const SizedBox(width: 2),
+              _HeaderFilterButton(filtered: filtered, onFilter: onFilter),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Título + flecha de orden (pulsable si la columna es ordenable)
+class _HeaderSortPart extends StatelessWidget {
+  const _HeaderSortPart({required this.label, required this.showArrow});
+
+  final _HeaderLabel label;
+  final bool showArrow;
+
+  @override
+  Widget build(BuildContext context) {
+    final _HeaderLabel l = label;
+    final Color color = l.filtered ? AppColors.primary : AppColors.tableHeaderText;
+    final Widget title = _HeaderTitle(
+      label: l.label,
+      color: color,
+      icon: l.icon,
+      iconOnly: l.iconOnly && l.icon != null,
+    );
+    if (!l.sortable) {
+      return title;
+    }
+    return InkWell(
+      onTap: l.onTap,
+      child: !showArrow
+          ? title
+          : Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Flexible(child: title),
                 const SizedBox(width: 3),
                 Icon(
-                  active ? (ascending ? Icons.arrow_upward : Icons.arrow_downward) : Icons.unfold_more,
+                  l.active ? (l.ascending ? Icons.arrow_upward : Icons.arrow_downward) : Icons.unfold_more,
                   size: 13,
-                  color: active ? AppColors.primary : AppColors.gray400,
+                  color: l.active ? AppColors.primary : AppColors.gray400,
                 ),
               ],
             ),
-          );
-    // El título ocupa todo el ancho libre (con su alineación); el embudo, a la derecha
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: Tooltip(
-            message: label,
-            waitDuration: const Duration(milliseconds: 600),
-            child: Align(alignment: Alignment(alignment.x, 0), child: sortPart),
-          ),
-        ),
-        if (filterable) ...<Widget>[
-          const SizedBox(width: 2),
-          _HeaderFilterButton(filtered: filtered, onFilter: onFilter),
-        ],
-      ],
     );
   }
 }

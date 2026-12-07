@@ -64,56 +64,63 @@ NotificacionTipoConfig getNotificacionTipoConfig(NotificacionTipo tipo) {
         icon: Icons.car_crash_outlined,
         color: AppColors.error,
         label: 'Incidencia de Vehículo',
-        routeName: 'historial_averias',
+        routeName: 'flota_historial_averias',
       );
     case NotificacionTipo.incidenciaVehiculoActualizada:
       return const NotificacionTipoConfig(
         icon: Icons.handyman_outlined,
         color: AppColors.success,
         label: 'Incidencia Actualizada',
-        routeName: 'historial_averias',
+        routeName: 'flota_historial_averias',
       );
     case NotificacionTipo.ausenciaSolicitada:
       return const NotificacionTipoConfig(
         icon: Icons.calendar_today_outlined,
         color: AppColors.info,
         label: 'Ausencia Solicitada',
+        routeName: 'personal_ausencias',
       );
     case NotificacionTipo.ausenciaAprobada:
       return const NotificacionTipoConfig(
         icon: Icons.check_circle_outline,
         color: AppColors.success,
         label: 'Ausencia Aprobada',
+        routeName: 'personal_ausencias',
       );
     case NotificacionTipo.ausenciaRechazada:
       return const NotificacionTipoConfig(
         icon: Icons.cancel_outlined,
         color: AppColors.error,
         label: 'Ausencia Rechazada',
+        routeName: 'personal_ausencias',
       );
     case NotificacionTipo.vacacionSolicitada:
       return const NotificacionTipoConfig(
         icon: Icons.calendar_today_outlined,
         color: AppColors.info,
         label: 'Vacaciones Solicitadas',
+        routeName: 'personal_vacaciones',
       );
     case NotificacionTipo.vacacionAprobada:
       return const NotificacionTipoConfig(
         icon: Icons.check_circle_outline,
         color: AppColors.success,
         label: 'Vacaciones Aprobadas',
+        routeName: 'personal_vacaciones',
       );
     case NotificacionTipo.vacacionRechazada:
       return const NotificacionTipoConfig(
         icon: Icons.cancel_outlined,
         color: AppColors.error,
         label: 'Vacaciones Rechazadas',
+        routeName: 'personal_vacaciones',
       );
     case NotificacionTipo.cambioTurno:
       return const NotificacionTipoConfig(
         icon: Icons.swap_horiz_outlined,
         color: AppColors.success,
         label: 'Cambio de Turno',
+        routeName: 'servicios_planificar',
       );
     case NotificacionTipo.trasladoAsignado:
       return const NotificacionTipoConfig(
@@ -144,6 +151,21 @@ NotificacionTipoConfig getNotificacionTipoConfig(NotificacionTipo tipo) {
         icon: Icons.block_outlined,
         color: AppColors.warning,
         label: 'Traslado Cancelado',
+      );
+    case NotificacionTipo.incidenciaTrasladoReportada:
+      return const NotificacionTipoConfig(
+        icon: Icons.warning_amber_rounded,
+        color: AppColors.warning,
+        label: 'Incidencia en Servicio',
+        routeName: 'servicios_incidencias',
+      );
+    case NotificacionTipo.incidenciaTrasladoRespuesta:
+    case NotificacionTipo.incidenciaTrasladoActualizada:
+      return const NotificacionTipoConfig(
+        icon: Icons.support_agent,
+        color: AppColors.info,
+        label: 'Incidencia Actualizada',
+        routeName: 'servicios_incidencias',
       );
     case NotificacionTipo.checklistPendiente:
       return const NotificacionTipoConfig(

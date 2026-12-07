@@ -18,7 +18,6 @@ const Map<String, String> _gruposPorSegmento = <String, String>{
   'servicios': 'Servicios',
   'operaciones': 'Operaciones',
   'informes': 'Informes',
-  'trafico': 'Tráfico',
   'taller': 'Taller',
   'almacen': 'Almacén',
   'tablas': 'Tablas maestras',

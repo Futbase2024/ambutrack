@@ -1,6 +1,7 @@
 import 'package:ambutrack_web/core/layout/shell/shell_navigation.dart';
 import 'package:ambutrack_web/core/layout/shell/shell_preferences.dart';
 import 'package:ambutrack_web/core/layout/shell/top_bar_actions.dart';
+import 'package:ambutrack_web/core/layout/shell/top_bar_empresa_selector.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -38,6 +39,8 @@ class AppTopBar extends StatelessWidget {
             const SizedBox(width: 6),
           ],
           Expanded(child: _Breadcrumb(destino: destino, path: path)),
+          // Solo visible para superadmin de plataforma
+          const TopBarEmpresaSelector(),
           _SearchButton(onTap: onSearch),
           const SizedBox(width: 10),
           const TopBarNotificaciones(),

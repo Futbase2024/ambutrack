@@ -406,6 +406,8 @@ import 'package:ambutrack_web/features/turnos/data/repositories/intercambio_repo
     as _i326;
 import 'package:ambutrack_web/features/turnos/data/repositories/plantilla_turno_repository_impl.dart'
     as _i60;
+import 'package:ambutrack_web/features/turnos/data/repositories/preferencias_turno_repository_impl.dart'
+    as _i9001;
 import 'package:ambutrack_web/features/turnos/data/repositories/turnos_repository_impl.dart'
     as _i212;
 import 'package:ambutrack_web/features/turnos/data/services/disponibilidad_service_impl.dart'
@@ -418,6 +420,8 @@ import 'package:ambutrack_web/features/turnos/domain/repositories/intercambio_re
     as _i753;
 import 'package:ambutrack_web/features/turnos/domain/repositories/plantilla_turno_repository.dart'
     as _i961;
+import 'package:ambutrack_web/features/turnos/domain/repositories/preferencias_turno_repository.dart'
+    as _i9002;
 import 'package:ambutrack_web/features/turnos/domain/repositories/turnos_repository.dart'
     as _i393;
 import 'package:ambutrack_web/features/turnos/domain/services/disponibilidad_service.dart'
@@ -688,6 +692,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i393.TurnosRepository>(
       () => _i212.TurnosRepositoryImpl(),
     );
+    gh.lazySingleton<_i9002.PreferenciasTurnoRepository>(
+      () => _i9001.PreferenciasTurnoRepositoryImpl(),
+    );
     gh.lazySingleton<_i1023.EspecialidadRepository>(
       () => _i53.EspecialidadRepositoryImpl(),
     );
@@ -956,6 +963,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i870.GeneracionAutomaticaService>(),
         gh<_i393.TurnosRepository>(),
         gh<_i373.PersonalRepository>(),
+        gh<_i9002.PreferenciasTurnoRepository>(),
       ),
     );
     gh.factory<_i728.AusenciasBloc>(

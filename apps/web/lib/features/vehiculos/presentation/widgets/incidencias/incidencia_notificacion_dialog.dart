@@ -165,7 +165,7 @@ class _IncidenciaDialogContent extends StatelessWidget {
     final GoRouter router = GoRouter.of(context);
     Navigator.of(context).pop();
     _marcarLeida(bloc);
-    router.pushNamed('historial_averias');
+    router.goNamed('flota_historial_averias');
   }
 
   Color _getPrioridadColor(String prioridad) {

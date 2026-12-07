@@ -164,6 +164,7 @@ class _CeldaGlobal extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         FittedBox(
+          fit: BoxFit.scaleDown,
           child: Text(
             '${celda.porcentaje}%',
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: texto, height: 1.1),

@@ -184,7 +184,7 @@ class DashboardRoleConfig {
     ),
   ];
 
-  // ─── Cards: Jefe de Tráfico (6 cards) ─────────────────────────────
+  // ─── Cards: Jefe de Tráfico (5 cards) ─────────────────────────────
 
   static const List<DashboardCardConfig> _jefeTraficCards =
       <DashboardCardConfig>[
@@ -219,16 +219,9 @@ class DashboardRoleConfig {
       subtitle: 'abiertas',
       route: '/administracion/incidencias',
     ),
-    DashboardCardConfig(
-      cardType: DashboardCardType.traficoTiempoReal,
-      title: 'Tráfico RT',
-      icon: Icons.satellite_alt_outlined,
-      accentColor: AppColors.info,
-      route: '/trafico/tiempo-real',
-    ),
   ];
 
-  // ─── Cards: Coordinador (6 cards) ─────────────────────────────────
+  // ─── Cards: Coordinador (5 cards) ─────────────────────────────────
 
   static const List<DashboardCardConfig> _coordinadorCards =
       <DashboardCardConfig>[
@@ -262,13 +255,6 @@ class DashboardRoleConfig {
       accentColor: AppColors.info,
       route: '/servicios/agenda-pendientes',
       addRoute: '/servicios/agenda-pendientes',
-    ),
-    DashboardCardConfig(
-      cardType: DashboardCardType.traficoTiempoReal,
-      title: 'Tráfico RT',
-      icon: Icons.satellite_alt_outlined,
-      accentColor: AppColors.info,
-      route: '/trafico/tiempo-real',
     ),
   ];
 

@@ -43,8 +43,7 @@ enum DashboardCardType {
   alertasTaller,
   almacen,
 
-  // Cards tráfico
-  traficoTiempoReal,
+  // Cards operaciones
   operaciones,
 
   // Cards self-service (conductor/sanitario)

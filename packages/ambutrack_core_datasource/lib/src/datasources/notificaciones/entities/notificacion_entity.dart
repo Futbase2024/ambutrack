@@ -20,6 +20,11 @@ enum NotificacionTipo {
   trasladoFinalizado('traslado_finalizado', 'Traslado Finalizado'),
   trasladoCancelado('traslado_cancelado', 'Traslado Cancelado'),
 
+  // Incidencias de servicio (conductor ↔ coordinación)
+  incidenciaTrasladoReportada('incidencia_traslado_reportada', 'Incidencia en Servicio'),
+  incidenciaTrasladoRespuesta('incidencia_traslado_respuesta', 'Respuesta de Coordinación'),
+  incidenciaTrasladoActualizada('incidencia_traslado_actualizada', 'Incidencia Actualizada'),
+
   // Checklist
   checklistPendiente('checklist_pendiente', 'Checklist Pendiente'),
 

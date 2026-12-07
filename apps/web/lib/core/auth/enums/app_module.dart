@@ -130,22 +130,6 @@ enum AppModule {
   /// Costes operativos
   reportesCostes('reportes_costes', 'Costes', '/informes/costes-operativos'),
 
-  // === TRÁFICO ===
-  /// Estado en tiempo real
-  traficoTiempoReal('trafico_tiempo_real', 'Tiempo Real', '/trafico/tiempo-real'),
-
-  /// Alertas viales
-  traficoAlertas('trafico_alertas', 'Alertas Viales', '/trafico/alertas'),
-
-  /// Rutas alternativas
-  traficoRutasAlternativas('trafico_rutas_alternativas', 'Rutas Alternativas', '/trafico/rutas-alternativas'),
-
-  /// Integración con mapas/DGT
-  traficoIntegracion('trafico_integracion', 'Integración Mapas', '/trafico/integracion-mapas'),
-
-  /// Prioridad semafórica
-  traficoPrioridadSemaforica('trafico_prioridad_semaforica', 'Prioridad Semafórica', '/trafico/prioridad-semaforica'),
-
   // === TALLER ===
   /// Catálogo de talleres
   talleres('talleres', 'Talleres', '/taller/talleres'),

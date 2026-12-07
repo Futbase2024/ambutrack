@@ -170,9 +170,6 @@ class RoleDashboardBuilder extends StatelessWidget {
       case DashboardCardType.almacen:
         return CardData(value: s.stockBajo.toString());
 
-      case DashboardCardType.traficoTiempoReal:
-        return const CardData(value: '—');
-
       case DashboardCardType.operaciones:
         return CardData(value: s.serviciosEnProceso.toString());
 

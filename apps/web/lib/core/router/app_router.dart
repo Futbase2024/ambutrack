@@ -4,7 +4,6 @@ import 'package:ambutrack_web/app/app.dart';
 import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/layout/main_layout.dart';
 import 'package:ambutrack_web/core/router/auth_guard.dart';
-import 'package:ambutrack_web/core/widgets/placeholder_page.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/pages/auditorias_logs_page.dart';
 import 'package:ambutrack_web/features/administracion/configuracion/presentation/pages/configuracion_general_page.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/pages/multicentro_page.dart';
@@ -81,6 +80,7 @@ import 'package:ambutrack_web/features/taller/presentation/pages/historial_repar
 import 'package:ambutrack_web/features/taller/presentation/pages/ordenes_reparacion_page.dart';
 import 'package:ambutrack_web/features/taller/presentation/pages/proveedores_taller_page.dart';
 import 'package:ambutrack_web/features/taller/presentation/pages/talleres_page.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/pages/incidencias_servicio_page.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/pages/planificar_servicios_page.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/pages/rutas_tecnicos_page.dart';
 import 'package:ambutrack_web/features/turnos/presentation/pages/plantillas_turnos_page.dart';
@@ -366,6 +366,15 @@ final GoRouter appRouter = GoRouter(
           pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
         key: state.pageKey,
         child: const PlanificarServiciosPage(),
+      ),
+        ),
+        // Incidencias de servicio reportadas por los conductores
+        GoRoute(
+          path: '/servicios/planificar/incidencias',
+          name: 'servicios_incidencias',
+          pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
+        key: state.pageKey,
+        child: const IncidenciasServicioPage(),
       ),
         ),
         // Rutas de Técnicos
@@ -774,73 +783,6 @@ final GoRouter appRouter = GoRouter(
           },
         ),
 
-        // ==================== TRÁFICO ====================
-        // Estado en Tiempo Real
-        GoRoute(
-          path: '/trafico/tiempo-real',
-          name: 'trafico_estado_tiempo_real',
-          pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
-        key: state.pageKey,
-        child: const PlaceholderPage(
-          title: 'Estado en Tiempo Real',
-          subtitle: 'Monitoreo de tráfico en vivo',
-          icon: Icons.map,
-        ),
-      ),
-        ),
-        // Alertas de Incidencias Viales
-        GoRoute(
-          path: '/trafico/alertas',
-          name: 'trafico_alertas',
-          pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
-        key: state.pageKey,
-        child: const PlaceholderPage(
-          title: 'Alertas de Incidencias Viales',
-          subtitle: 'Notificaciones de incidentes',
-          icon: Icons.warning,
-        ),
-      ),
-        ),
-        // Rutas Alternativas Optimizadas
-        GoRoute(
-          path: '/trafico/rutas-alternativas',
-          name: 'trafico_rutas_alternativas',
-          pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
-        key: state.pageKey,
-        child: const PlaceholderPage(
-          title: 'Rutas Alternativas Optimizadas',
-          subtitle: 'Sugerencias de rutas alternativas',
-          icon: Icons.alt_route,
-        ),
-      ),
-        ),
-        // Integración con Mapas / DGT
-        GoRoute(
-          path: '/trafico/integracion-mapas',
-          name: 'trafico_integracion_mapas',
-          pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
-        key: state.pageKey,
-        child: const PlaceholderPage(
-          title: 'Integración con Mapas / DGT',
-          subtitle: 'Datos de tráfico externo',
-          icon: Icons.layers,
-        ),
-      ),
-        ),
-        // Prioridad Semafórica
-        GoRoute(
-          path: '/trafico/prioridad-semaforica',
-          name: 'trafico_prioridad_semaforica',
-          pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
-        key: state.pageKey,
-        child: const PlaceholderPage(
-          title: 'Prioridad Semafórica',
-          subtitle: 'Gestión de prioridad en semáforos',
-          icon: Icons.traffic_outlined,
-        ),
-      ),
-        ),
-
         // ==================== INFORMES ====================
         // Servicios Realizados
         GoRoute(
@@ -1026,47 +968,6 @@ final GoRouter appRouter = GoRouter(
           pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
         key: state.pageKey,
         child: const ConfiguracionGeneralPage(),
-      ),
-        ),
-
-        // ==================== OTROS ====================
-        // Integraciones
-        GoRoute(
-          path: '/otros/integraciones',
-          name: 'otros_integraciones',
-          pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
-        key: state.pageKey,
-        child: const PlaceholderPage(
-          title: 'Integraciones',
-          subtitle: 'SMS, FCM, mapas y más',
-          icon: Icons.integration_instructions,
-        ),
-      ),
-        ),
-        // Backups y Restauración
-        GoRoute(
-          path: '/otros/backups',
-          name: 'otros_backups',
-          pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
-        key: state.pageKey,
-        child: const PlaceholderPage(
-          title: 'Backups y Restauración',
-          subtitle: 'Gestión de copias de seguridad',
-          icon: Icons.backup,
-        ),
-      ),
-        ),
-        // API / Webhooks
-        GoRoute(
-          path: '/otros/api-webhooks',
-          name: 'otros_api',
-          pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
-        key: state.pageKey,
-        child: const PlaceholderPage(
-          title: 'API / Webhooks',
-          subtitle: 'Configuración de integraciones',
-          icon: Icons.api,
-        ),
       ),
         ),
 
