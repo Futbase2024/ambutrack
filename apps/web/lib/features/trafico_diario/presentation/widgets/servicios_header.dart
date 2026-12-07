@@ -15,6 +15,7 @@ import 'package:intl/intl.dart';
 /// - Generar traslados (14 días) con confirmación
 /// - Mostrar/ocultar vista de 14 días
 /// - Ir a HOY
+/// - Actualizar los traslados del día (conserva filtros)
 /// - Navegación de día (anterior/siguiente) y DatePicker al pulsar la fecha
 class ServiciosHeader extends StatelessWidget {
   const ServiciosHeader({
@@ -44,7 +45,7 @@ class ServiciosHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isGenerating = context.select<TraficoDiarioBloc, bool>(
+    final (bool isGenerating, bool isRefreshing) = context.select<TraficoDiarioBloc, (bool, bool)>(
       (TraficoDiarioBloc bloc) => bloc.state.maybeWhen(
         loaded:
             (
@@ -55,8 +56,8 @@ class ServiciosHeader extends StatelessWidget {
               bool isRefreshing,
               bool isGenerating,
               DateTime? trasladosGeneradosHasta,
-            ) => isGenerating,
-        orElse: () => false,
+            ) => (isGenerating, isRefreshing),
+        orElse: () => (false, false),
       ),
     );
 
@@ -80,6 +81,13 @@ class ServiciosHeader extends StatelessWidget {
               onPressed: onToggle14DaysView,
             ),
           GestionToolbarAction(icon: Icons.today, label: 'Hoy', onPressed: () => onDayChanged(DateTime.now())),
+          GestionToolbarAction(
+            icon: Icons.refresh,
+            label: isRefreshing ? 'Actualizando...' : 'Actualizar',
+            onPressed: isRefreshing || isGenerating
+                ? null
+                : () => context.read<TraficoDiarioBloc>().add(const TraficoDiarioEvent.refreshRequested()),
+          ),
         ],
         <GestionToolbarAction>[
           if (onToggleCronograma != null)

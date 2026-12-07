@@ -14,6 +14,8 @@ import '../../bloc/traslados_bloc.dart';
 import '../../bloc/traslados_event.dart';
 import '../../bloc/traslados_state.dart';
 import '../estado_traslado_ui.dart';
+import '../lista/servicios_filtro.dart';
+import '../traslado_formato.dart';
 
 /// Flujo único de cambio de estado de un traslado (tarjeta y detalle)
 ///
@@ -49,15 +51,21 @@ class CambioEstadoFlow {
     EstadoTraslado nuevoEstado,
     bool pedirConfirmacion,
   ) async {
-    if (pedirConfirmacion) {
+    // Un traslado de otro día SIEMPRE pide confirmación (aunque el detalle use
+    // "deslizar para confirmar"): evita avanzar el traslado equivocado
+    final bool otroDia = !ServiciosFiltro.esDeHoy(traslado);
+    if (pedirConfirmacion || otroDia) {
       final bool? ok = await showProfessionalConfirmDialog(
         context,
-        title: 'Confirmar cambio de estado',
-        message: '¿Confirmas el cambio a "${nuevoEstado.label}"?',
+        title: otroDia ? 'Traslado de otro día' : 'Confirmar cambio de estado',
+        message: otroDia
+            ? 'Este traslado es del ${TrasladoFormato.fecha(traslado)}, NO de hoy.\n\n'
+                '¿Seguro que quieres cambiarlo a "${nuevoEstado.label}"?'
+            : '¿Confirmas el cambio a "${nuevoEstado.label}"?',
         confirmLabel: 'Confirmar',
         cancelLabel: 'Cancelar',
-        icon: nuevoEstado.icono,
-        iconColor: nuevoEstado.color,
+        icon: otroDia ? Icons.event_busy_outlined : nuevoEstado.icono,
+        iconColor: otroDia ? AppColors.warning : nuevoEstado.color,
       );
       if (ok != true || !context.mounted) return false;
     }

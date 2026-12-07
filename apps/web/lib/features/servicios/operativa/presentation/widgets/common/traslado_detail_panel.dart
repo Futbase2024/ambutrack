@@ -69,7 +69,16 @@ class _TrasladoGeneralTab extends StatelessWidget {
         GestionDetailField(label: 'Origen', value: TrasladoGestion.origen(t)),
         GestionDetailField(label: 'Destino', value: TrasladoGestion.destino(t)),
         const GestionDetailSection(title: 'Requisitos'),
-        GestionDetailField(label: 'Requisitos', value: _requisitos(t)),
+        GestionDetailField(
+          label: 'Cómo viaja',
+          value: ModoTrasladoTextos.etiqueta(
+            t.modoTraslado,
+            camilla: t.requiereCamilla ?? false,
+            silla: t.requiereSillaRuedas ?? false,
+          ),
+        ),
+        GestionDetailField(label: 'Acompañantes', value: ModoTrasladoTextos.acompanantes(t.numAcompanantes)),
+        GestionDetailField(label: 'Necesita ayuda', value: (t.requiereAyuda ?? false) ? 'Sí' : 'No'),
         const GestionDetailSection(title: 'Observaciones'),
         GestionDetailField(label: 'Observaciones', value: t.observaciones),
         GestionDetailField(label: 'Internas', value: t.observacionesInternas),
@@ -81,15 +90,6 @@ class _TrasladoGeneralTab extends StatelessWidget {
     );
   }
 
-  static String? _requisitos(TrasladoEntity t) {
-    final List<String> r = <String>[
-      if (t.requiereCamilla ?? false) 'Camilla',
-      if (t.requiereSillaRuedas ?? false) 'Silla de ruedas',
-      if (t.requiereAyuda ?? false) 'Ayuda',
-      if (t.requiereAcompanante ?? false) 'Acompañante',
-    ];
-    return r.isEmpty ? null : r.join(', ');
-  }
 }
 
 class _TrasladoRecursosTab extends StatelessWidget {

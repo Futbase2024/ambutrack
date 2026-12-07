@@ -67,7 +67,7 @@ class _AsignarConductorDialogState extends State<AsignarConductorDialog> {
   final Map<String, GlobalKey> _keys = <String, GlobalKey>{};
   String? _seleccionado;
   bool _verNoAptos = false;
-  bool _incluirPareja = true;
+  bool _incluirPareja = false;
   bool _cerrado = false;
   (String, DateTime)? _ultimoClic;
 

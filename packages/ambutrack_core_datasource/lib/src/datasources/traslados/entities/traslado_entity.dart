@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../motivos_traslado/entities/motivo_traslado_entity.dart';
 import '../../pacientes/entities/paciente_entity.dart';
 import 'estado_traslado.dart';
+import 'traslado_datos_servicio_entity.dart';
 
 /// Entidad de dominio para Traslados
 /// Representa una instancia concreta de transporte generada desde un servicio recurrente
@@ -67,6 +68,13 @@ class TrasladoEntity extends Equatable {
     this.requiereCamilla,
     this.requiereAyuda,
     this.requiereAcompanante,
+    this.modoTraslado,
+    this.numAcompanantes = 0,
+    this.observacionesMedicas,
+    this.idTipoAmbulancia,
+    this.origenUbicacionCentro,
+    this.destinoUbicacionCentro,
+    this.datosServicio,
   });
 
   // IDENTIFICACIÓN ÚNICA
@@ -182,6 +190,26 @@ class TrasladoEntity extends Equatable {
   final bool? requiereAyuda;
   final bool? requiereAcompanante;
 
+  /// Cómo viaja el paciente: 'sentado', 'silla_ruedas', 'camilla',
+  /// 'camilla_palas', 'silla_electrica', 'otros' (heredado del servicio)
+  final String? modoTraslado;
+
+  /// Número de acompañantes del paciente (heredado del servicio)
+  final int numAcompanantes;
+
+  // DATOS DE SOLO LECTURA (para el detalle)
+  final String? observacionesMedicas;
+
+  /// ID en `tipos_vehiculo` (columna `tipo_ambulancia`)
+  final String? idTipoAmbulancia;
+
+  /// Planta/consulta/servicio dentro del centro de origen o destino
+  final String? origenUbicacionCentro;
+  final String? destinoUbicacionCentro;
+
+  /// Datos de la cabecera del servicio (hora de vuelta, observaciones...)
+  final TrasladoDatosServicioEntity? datosServicio;
+
   /// Getter para verificar si el traslado está en curso
   bool get estaEnCurso {
     if (estado == null) return false;
@@ -255,34 +283,15 @@ class TrasladoEntity extends Equatable {
   /// Nombre completo del paciente (si está disponible)
   /// Requiere que el paciente esté cargado en la relación
   String? get pacienteNombre {
-    if (paciente == null) {
-      // Debug logging para diagnosticar problema
-      // ignore: avoid_print
-      print('⚠️ [TrasladoEntity] pacienteNombre: paciente es null para traslado $id');
-      return null;
-    }
-    final String nombre = paciente!.nombre ?? '';
-    final String apellido1 = paciente!.primerApellido ?? '';
-    final String? apellido2 = paciente!.segundoApellido;
-
-    // Debug logging
-    // ignore: avoid_print
-    print('📋 [TrasladoEntity] pacienteNombre: id=$id, nombre="$nombre", apellido1="$apellido1", apellido2=$apellido2');
-
-    if (nombre.isEmpty && apellido1.isEmpty) {
-      // ignore: avoid_print
-      print('⚠️ [TrasladoEntity] pacienteNombre: nombre y apellido1 están vacíos para traslado $id');
-      return null;
-    }
-
-    final resultado = apellido2 != null && apellido2.isNotEmpty
+    final PacienteEntity? p = paciente;
+    if (p == null) return null;
+    final String nombre = p.nombre;
+    final String apellido1 = p.primerApellido;
+    final String? apellido2 = p.segundoApellido;
+    if (nombre.isEmpty && apellido1.isEmpty) return null;
+    return apellido2 != null && apellido2.isNotEmpty
         ? '$nombre $apellido1 $apellido2'.trim()
         : '$nombre $apellido1'.trim();
-
-    // ignore: avoid_print
-    print('✅ [TrasladoEntity] pacienteNombre: "$resultado" para traslado $id');
-
-    return resultado;
   }
 
   /// Alias para idPersonalConductor (compatibilidad)
@@ -313,10 +322,6 @@ class TrasladoEntity extends Equatable {
   /// Alias para fechaCancelado (compatibilidad)
   DateTime? get fechaCancelacion => fechaCancelado;
 
-  /// Observaciones médicas (no disponible en esta entidad)
-  /// Devuelve null por compatibilidad con código legacy
-  String? get observacionesMedicas => null;
-
   /// Alias para motivoCancelacion (compatibilidad)
   String? get observacionesCancelacion => motivoCancelacion;
 
@@ -332,9 +337,12 @@ class TrasladoEntity extends Equatable {
   /// Devuelve null por compatibilidad. Cargar desde UsuarioDataSource
   String? get usuarioCancelacion => null;
 
-  /// Indica si requiere equipamiento especial (propiedad del servicio, no del traslado)
-  /// Devuelve null por compatibilidad. Cargar desde ServicioEntity asociado
-  bool? get requiereEquipamientoEspecial => null;
+  /// Indica si requiere camilla, silla de ruedas, ayuda o acompañante
+  bool get requiereEquipamientoEspecial =>
+      (requiereCamilla ?? false) ||
+      (requiereSillaRuedas ?? false) ||
+      (requiereAyuda ?? false) ||
+      (requiereAcompanante ?? false);
 
   /// Origen completo (alias de origen)
   /// Para compatibilidad con código legacy
@@ -351,10 +359,6 @@ class TrasladoEntity extends Equatable {
   /// Población de destino (extraída del destino si es posible)
   /// Devuelve null si no se puede determinar
   String? get poblacionDestino => null;
-
-  /// Tipo de ambulancia (propiedad del vehículo, no del traslado)
-  /// Devuelve null por compatibilidad. Cargar desde VehiculoEntity asociado
-  String? get tipoAmbulancia => null;
 
   /// Población del paciente (propiedad del paciente, no del traslado)
   /// Devuelve null por compatibilidad. Cargar desde PacienteEntity asociado
@@ -425,6 +429,13 @@ class TrasladoEntity extends Equatable {
     bool? requiereCamilla,
     bool? requiereAyuda,
     bool? requiereAcompanante,
+    String? modoTraslado,
+    int? numAcompanantes,
+    String? observacionesMedicas,
+    String? idTipoAmbulancia,
+    String? origenUbicacionCentro,
+    String? destinoUbicacionCentro,
+    TrasladoDatosServicioEntity? datosServicio,
   }) {
     return TrasladoEntity(
       id: id ?? this.id,
@@ -486,6 +497,13 @@ class TrasladoEntity extends Equatable {
       requiereCamilla: requiereCamilla ?? this.requiereCamilla,
       requiereAyuda: requiereAyuda ?? this.requiereAyuda,
       requiereAcompanante: requiereAcompanante ?? this.requiereAcompanante,
+      modoTraslado: modoTraslado ?? this.modoTraslado,
+      numAcompanantes: numAcompanantes ?? this.numAcompanantes,
+      observacionesMedicas: observacionesMedicas ?? this.observacionesMedicas,
+      idTipoAmbulancia: idTipoAmbulancia ?? this.idTipoAmbulancia,
+      origenUbicacionCentro: origenUbicacionCentro ?? this.origenUbicacionCentro,
+      destinoUbicacionCentro: destinoUbicacionCentro ?? this.destinoUbicacionCentro,
+      datosServicio: datosServicio ?? this.datosServicio,
     );
   }
 
@@ -550,5 +568,12 @@ class TrasladoEntity extends Equatable {
         requiereCamilla,
         requiereAyuda,
         requiereAcompanante,
+        modoTraslado,
+        numAcompanantes,
+        observacionesMedicas,
+        idTipoAmbulancia,
+        origenUbicacionCentro,
+        destinoUbicacionCentro,
+        datosServicio,
       ];
 }

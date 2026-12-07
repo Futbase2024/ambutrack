@@ -5,6 +5,7 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_sizes.dart';
 import '../../../../../core/theme/app_text_styles.dart';
 import '../traslado_formato.dart';
+import '../traslado_movilidad.dart';
 
 /// Etiqueta del badge: "SALIENDO" se muestra como "EN RUTA"
 String etiquetaEstadoCard(EstadoTraslado? estado) {
@@ -77,28 +78,40 @@ class CardEstado extends StatelessWidget {
   }
 }
 
-/// Iconos de requisitos especiales (camilla, silla, ayuda, acompañante)
+/// Requisito del paciente pintado en la tarjeta (icono + texto accesible)
+typedef RequisitoCard = ({IconData icon, String texto, int? cantidad});
+
+/// Iconos de requisitos especiales (modo de traslado, ayuda, acompañantes).
+/// Pulsación larga sobre un icono muestra su significado.
 class CardRequisitos extends StatelessWidget {
   const CardRequisitos({super.key, required this.traslado, this.grandes = false});
 
   final TrasladoEntity traslado;
   final bool grandes;
 
-  static List<(IconData, String)> iconos(TrasladoEntity t) => <(IconData, String)>[
-        if (t.requiereCamilla ?? false) (Icons.bed, 'Camilla'),
-        if (t.requiereSillaRuedas ?? false) (Icons.accessible, 'Silla de ruedas'),
-        if (t.requiereAyuda ?? false) (Icons.people, 'Ayuda'),
-        if (t.requiereAcompanante ?? false) (Icons.person_add, 'Acompañante'),
-      ];
+  static List<RequisitoCard> iconos(TrasladoEntity t) {
+    final ModoTraslado modo = ModoTraslado.de(t);
+    final int acompanantes = TrasladoMovilidad.acompanantes(t);
+    return <RequisitoCard>[
+      if (modo.esEspecial) (icon: modo.icon, texto: modo.texto, cantidad: null),
+      if (t.requiereAyuda ?? false) (icon: Icons.people, texto: 'Necesita ayuda', cantidad: null),
+      if (acompanantes > 0)
+        (
+          icon: Icons.person_add,
+          texto: TrasladoMovilidad.textoAcompanantes(t),
+          cantidad: acompanantes > 1 ? acompanantes : null,
+        ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (!(traslado.requiereEquipamientoEspecial ?? false)) return const SizedBox.shrink();
-    final List<(IconData, String)> lista = iconos(traslado);
+    final List<RequisitoCard> lista = iconos(traslado);
+    if (lista.isEmpty) return const SizedBox.shrink();
     if (grandes) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.end,
-        children: <Widget>[for (final (IconData i, String l) in lista) _Circulo(icon: i, label: l)],
+        children: <Widget>[for (final RequisitoCard r in lista) _Circulo(requisito: r)],
       );
     }
     return Container(
@@ -111,8 +124,13 @@ class CardRequisitos extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: <Widget>[
-          for (final (IconData i, String l) in lista)
-            Flexible(child: FittedBox(child: Icon(i, color: AppColors.info, semanticLabel: l))),
+          for (final RequisitoCard r in lista)
+            Flexible(
+              child: Tooltip(
+                message: r.texto,
+                child: FittedBox(child: _IconoConCantidad(requisito: r, size: 24)),
+              ),
+            ),
         ],
       ),
     );
@@ -120,19 +138,47 @@ class CardRequisitos extends StatelessWidget {
 }
 
 class _Circulo extends StatelessWidget {
-  const _Circulo({required this.icon, required this.label});
+  const _Circulo({required this.requisito});
 
-  final IconData icon;
-  final String label;
+  final RequisitoCard requisito;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 48,
-      height: 48,
-      margin: const EdgeInsets.only(left: 6),
-      decoration: BoxDecoration(color: AppColors.info.withValues(alpha: 0.15), shape: BoxShape.circle),
-      child: Icon(icon, size: 24, color: AppColors.info, semanticLabel: label),
+    return Tooltip(
+      message: requisito.texto,
+      child: Container(
+        width: 48,
+        height: 48,
+        margin: const EdgeInsets.only(left: 6),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: AppColors.info.withValues(alpha: 0.15), shape: BoxShape.circle),
+        child: _IconoConCantidad(requisito: requisito, size: 24),
+      ),
+    );
+  }
+}
+
+/// Icono con el número al lado cuando hay más de uno (p. ej. 2 acompañantes)
+class _IconoConCantidad extends StatelessWidget {
+  const _IconoConCantidad({required this.requisito, required this.size});
+
+  final RequisitoCard requisito;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final Icon icono = Icon(requisito.icon, size: size, color: AppColors.info, semanticLabel: requisito.texto);
+    final int? cantidad = requisito.cantidad;
+    if (cantidad == null) return icono;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        icono,
+        Text(
+          '$cantidad',
+          style: AppTextStyles.bodySmall.copyWith(color: AppColors.info, fontWeight: FontWeight.w800),
+        ),
+      ],
     );
   }
 }

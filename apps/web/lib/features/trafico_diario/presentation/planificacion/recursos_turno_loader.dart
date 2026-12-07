@@ -1,3 +1,4 @@
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/fichajes_turno_loader.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recurso_turno.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -49,7 +50,7 @@ class RecursosTurnoLoader {
         );
       }
       debugPrint('✅ RecursosTurno: ${porConductor.length} conductores con turno el ${inicioDia.toIso8601String()}');
-      return porConductor.values.toList();
+      return await FichajesTurnoLoader.aplicar(porConductor.values.toList(), inicioDia);
     } catch (e) {
       debugPrint('❌ RecursosTurno: error cargando conductores con turno: $e');
       return <RecursoTurno>[];

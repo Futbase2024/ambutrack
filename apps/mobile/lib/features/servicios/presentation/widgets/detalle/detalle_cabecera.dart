@@ -7,7 +7,7 @@ import '../../../../../core/theme/app_text_styles.dart';
 import '../estado_traslado_ui.dart';
 import '../traslado_formato.dart';
 
-/// Cabecera del detalle: estado, código, hora de la cita y progreso del servicio
+/// Cabecera del detalle: estado, motivo, ida/vuelta, código, hora de la cita y progreso
 class DetalleCabecera extends StatelessWidget {
   const DetalleCabecera({super.key, required this.traslado});
 
@@ -17,6 +17,7 @@ class DetalleCabecera extends StatelessWidget {
   Widget build(BuildContext context) {
     final EstadoTraslado? estado = EstadoTraslado.fromValue(traslado.estado);
     final String? relativa = TrasladoFormato.relativa(traslado);
+    final String? motivo = traslado.motivoTraslado?.nombre;
     return Container(
       width: double.infinity,
       color: AppColors.primary,
@@ -24,10 +25,17 @@ class DetalleCabecera extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
+          Wrap(
+            spacing: AppSizes.spacingSmall,
+            runSpacing: AppSizes.spacingSmall,
             children: <Widget>[
-              Flexible(child: _Chip(icon: estado?.icono ?? Icons.help_outline, texto: estado?.label ?? 'N/A')),
-              const SizedBox(width: 12),
+              _Chip(icon: estado?.icono ?? Icons.help_outline, texto: estado?.label ?? 'N/A'),
+              if ((motivo ?? '').isNotEmpty) _Chip(icon: Icons.local_hospital, texto: motivo!.toUpperCase()),
+              if (traslado.tipoTraslado != null)
+                _Chip(
+                  icon: traslado.tipoTraslado == 'vuelta' ? Icons.u_turn_left : Icons.arrow_forward,
+                  texto: traslado.tipoTrasladoFormateado.toUpperCase(),
+                ),
               if ((traslado.codigo ?? '').isNotEmpty) _Chip(texto: traslado.codigo!, alpha: 0.15),
             ],
           ),

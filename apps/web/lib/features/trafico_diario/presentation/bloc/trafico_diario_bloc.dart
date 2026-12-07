@@ -62,6 +62,10 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
 
   final TrasladoRepository _trasladoRepository;
 
+  /// Última consulta cargada, para que el refresco sepa qué recargar
+  List<String> _ultimosIds = const <String>[];
+  DateTime? _ultimaFecha;
+
   Future<void> _onStarted(Emitter<TraficoDiarioState> emit) async {
     emit(const TraficoDiarioState.initial());
   }
@@ -75,6 +79,8 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
 
     // Cancelar suscripción Realtime anterior al cambiar de fecha/servicios
     unawaited(_realtimeSubscription?.cancel());
+    _ultimosIds = idsServiciosRecurrentes;
+    _ultimaFecha = fecha;
 
     emit(const TraficoDiarioState.loading());
 
@@ -114,46 +120,65 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
     }
   }
 
+  /// Recarga los traslados de la última consulta (servicios + fecha) conservando
+  /// filtros y búsqueda. Lo usa el botón Refrescar y el final de la generación.
   Future<void> _onRefreshRequested(Emitter<TraficoDiarioState> emit) async {
-    debugPrint('🔄 TraficoDiarioBloc: Refrescando traslados');
+    final DateTime? fecha = _ultimaFecha;
+    if (fecha == null) {
+      debugPrint('🔄 TraficoDiarioBloc: Nada que refrescar (no hay consulta previa)');
+      return;
+    }
+    final List<String> ids = _ultimosIds;
+    debugPrint('🔄 TraficoDiarioBloc: Refrescando ${ids.length} servicios para ${fecha.toIso8601String().split('T')[0]}');
+    emit(_conTraslados(state, refrescando: true));
 
-    // Obtener estado actual
-    state.whenOrNull(
+    try {
+      final List<TrasladoEntity> traslados = ids.isEmpty
+          ? <TrasladoEntity>[]
+          : await _trasladoRepository.getByServiciosYFecha(idsServiciosRecurrentes: ids, fecha: fecha);
+
+      // Si entretanto se cambió de día, esta respuesta ya no vale
+      if (_ultimaFecha != fecha || !identical(_ultimosIds, ids)) {
+        return;
+      }
+      emit(_conTraslados(state, traslados: traslados, refrescando: false));
+      _iniciarSuscripcionRealtime(traslados);
+      debugPrint('🔄 TraficoDiarioBloc: ✅ ${traslados.length} traslados tras refrescar');
+    } catch (e) {
+      debugPrint('🔄 TraficoDiarioBloc: ❌ Error al refrescar: $e');
+      emit(_conTraslados(state, refrescando: false));
+    }
+  }
+
+  /// Estado `loaded` a partir del actual, sustituyendo traslados y la marca de refresco
+  static TraficoDiarioState _conTraslados(
+    TraficoDiarioState actual, {
+    required bool refrescando,
+    List<TrasladoEntity>? traslados,
+  }) {
+    return actual.maybeWhen(
       loaded: (
-        List<TrasladoEntity> traslados,
+        List<TrasladoEntity> previos,
         String searchQuery,
         String? estadoFilter,
         String? centroFilter,
         bool isRefreshing,
         bool isGenerating,
         DateTime? trasladosGeneradosHasta,
-      ) {
-        // Marcar como refrescando
-        emit(
+      ) =>
           TraficoDiarioState.loaded(
-            traslados: traslados,
+            traslados: traslados ?? previos,
             searchQuery: searchQuery,
             estadoFilter: estadoFilter,
             centroFilter: centroFilter,
-            isRefreshing: true,
+            isRefreshing: refrescando,
             isGenerating: isGenerating,
             trasladosGeneradosHasta: trasladosGeneradosHasta,
           ),
-        );
-
-        // Aquí necesitarías volver a cargar los traslados
-        // Por ahora solo marcamos como no refrescando
-        emit(
-          TraficoDiarioState.loaded(
-            traslados: traslados,
-            searchQuery: searchQuery,
-            estadoFilter: estadoFilter,
-            centroFilter: centroFilter,
-            isGenerating: isGenerating,
-            trasladosGeneradosHasta: trasladosGeneradosHasta,
-          ),
-        );
-      },
+      orElse: () => TraficoDiarioState.loaded(
+        traslados: traslados ?? const <TrasladoEntity>[],
+        isRefreshing: refrescando,
+      ),
     );
   }
 
@@ -816,12 +841,16 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
 
         debugPrint('✅ TraficoDiarioBloc: Traslado ${traslado.id} actualizado en posición $index');
 
+        // Se conserva el resto del estado (antes se perdía trasladosGeneradosHasta)
         emit(
           TraficoDiarioState.loaded(
             traslados: trasladosActualizados,
             searchQuery: searchQuery,
             estadoFilter: estadoFilter,
             centroFilter: centroFilter,
+            isRefreshing: isRefreshing,
+            isGenerating: isGenerating,
+            trasladosGeneradosHasta: trasladosGeneradosHasta,
           ),
         );
       },

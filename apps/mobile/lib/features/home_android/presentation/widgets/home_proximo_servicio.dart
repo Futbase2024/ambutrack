@@ -11,6 +11,8 @@ import '../../../servicios/presentation/bloc/traslados_bloc.dart';
 import '../../../servicios/presentation/bloc/traslados_event.dart';
 import '../../../servicios/presentation/bloc/traslados_state.dart';
 import '../../../servicios/presentation/widgets/estado_traslado_badge.dart';
+import '../../../servicios/presentation/widgets/lista/servicios_filtro.dart';
+import '../../../servicios/presentation/widgets/aviso_traslado_otro_dia.dart';
 
 /// Tarjeta con el próximo servicio asignado al técnico
 class HomeProximoServicio extends StatelessWidget {
@@ -21,11 +23,14 @@ class HomeProximoServicio extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<TrasladosBloc>(
-      create: (_) => getIt<TrasladosBloc>()..add(CargarTrasladosActivos(idConductor)),
+      // Carga + Realtime: asignaciones, desasignaciones y anulaciones se reflejan al instante
+      create: (_) => getIt<TrasladosBloc>()..add(IniciarStreamEventos(idConductor)),
       child: BlocBuilder<TrasladosBloc, TrasladosState>(
+        // Los estados transitorios (asignado, desasignado, avisos) no deben pintar el esqueleto
+        buildWhen: (_, TrasladosState c) => c is TrasladosLoaded || c is TrasladosLoading || c is TrasladosError,
         builder: (context, state) {
           if (state is TrasladosLoaded) {
-            final List<TrasladoEntity> pendientes = _ordenar(state.traslados);
+            final List<TrasladoEntity> pendientes = ServiciosFiltro.proximosParaInicio(state.traslados);
             if (pendientes.isEmpty) {
               return const _SinServicios();
             }
@@ -38,25 +43,6 @@ class HomeProximoServicio extends StatelessWidget {
         },
       ),
     );
-  }
-
-  /// Estados en los que la ambulancia ya está realizando el servicio
-  static const Set<String> _enMarcha = <String>{'en_origen', 'saliendo_origen', 'en_transito', 'en_destino'};
-
-  /// Primero el servicio en marcha; después por hora programada
-  static List<TrasladoEntity> _ordenar(List<TrasladoEntity> traslados) {
-    final List<TrasladoEntity> lista = traslados.where((t) => t.estaEnCurso).toList();
-    lista.sort((a, b) {
-      final bool aMarcha = _enMarcha.contains(a.estado);
-      final bool bMarcha = _enMarcha.contains(b.estado);
-      if (aMarcha != bMarcha) {
-        return aMarcha ? -1 : 1;
-      }
-      final DateTime fa = a.horaProgramada ?? a.fecha ?? DateTime(2100);
-      final DateTime fb = b.horaProgramada ?? b.fecha ?? DateTime(2100);
-      return fa.compareTo(fb);
-    });
-    return lista;
   }
 }
 
@@ -124,6 +110,10 @@ class _ServicioCard extends StatelessWidget {
               if (estado != null) EstadoTrasladoBadge(estado: estado),
             ],
           ),
+          if (!ServiciosFiltro.esDeHoy(traslado)) ...<Widget>[
+            const SizedBox(height: 10),
+            AvisoTrasladoOtroDia(traslado: traslado),
+          ],
           const SizedBox(height: 14),
           _Parada(icon: Icons.trip_origin_rounded, color: AppColors.secondary, texto: traslado.origenCompleto),
           const Padding(

@@ -68,6 +68,39 @@ void main() {
     });
   });
 
+  group('ServiciosFiltro.proximosParaInicio', () {
+    final DateTime ahora = DateTime(2026, 12, 3, 16);
+
+    TrasladoEntity t(String id, String estado, DateTime fecha, int hora, {int minuto = 0}) => TrasladoEntity(
+          id: id,
+          estado: estado,
+          fecha: fecha,
+          horaProgramada: DateTime(1970, 1, 1, hora, minuto),
+        );
+
+    test('NO muestra un pendiente de otro día aunque su hora sea anterior (caso real 25/11 vs 03/12)', () {
+      final List<TrasladoEntity> r = ServiciosFiltro.proximosParaInicio(<TrasladoEntity>[
+        t('viejo_25_11', 'asignado', DateTime(2026, 11, 25), 8, minuto: 45),
+        t('hoy', 'recibido_conductor', DateTime(2026, 12, 3), 9),
+      ], ahora: ahora);
+      expect(r.map((TrasladoEntity x) => x.id), <String>['hoy']);
+    });
+
+    test('mantiene el en marcha de ayer (cruza medianoche) y lo pone primero', () {
+      final List<TrasladoEntity> r = ServiciosFiltro.proximosParaInicio(<TrasladoEntity>[
+        t('hoy', 'asignado', DateTime(2026, 12, 3), 8),
+        t('ayer_en_marcha', 'en_destino', DateTime(2026, 12, 2), 23, minuto: 30),
+        t('hoy_fin', 'finalizado', DateTime(2026, 12, 3), 7),
+      ], ahora: ahora);
+      expect(r.map((TrasladoEntity x) => x.id), <String>['ayer_en_marcha', 'hoy']);
+    });
+
+    test('esDeHoy', () {
+      expect(ServiciosFiltro.esDeHoy(t('a', 'asignado', DateTime(2026, 12, 3), 9), ahora: ahora), isTrue);
+      expect(ServiciosFiltro.esDeHoy(t('b', 'asignado', DateTime(2026, 11, 25), 9), ahora: ahora), isFalse);
+    });
+  });
+
   group('HistoricoFiltro', () {
     test('no duplica "Recibido por Conductor" en los chips', () {
       final Iterable<String> valores = HistoricoFiltro.estados.map((EstadoTraslado e) => e.value);

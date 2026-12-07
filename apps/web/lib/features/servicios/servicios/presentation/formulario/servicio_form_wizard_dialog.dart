@@ -385,15 +385,9 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
       // Recursos médicos (Step 1): inverso del mapeo usado al guardar
       // (ServicioCreator / _actualizarServicio)
       _requiereAyudante = servicio.requiereAyuda;
-      // Movilidad: la tabla solo guarda requiere_camilla / requiere_silla_ruedas,
-      // por lo que 'camilla_palas' y 'silla_electrica' se cargan como su tipo base
-      _movilidad = servicio.requiereCamilla
-          ? 'camilla'
-          : servicio.requiereSillaRuedas
-              ? 'silla_ruedas'
-              : 'sentado';
-      // Acompañantes: la tabla solo guarda requiere_acompanante (bool)
-      _acompanantes = servicio.requiereAcompanante ? 1 : 0;
+      // Movilidad y acompañantes: columnas modo_traslado / num_acompanantes
+      _movilidad = servicio.modoTraslado;
+      _acompanantes = servicio.numAcompanantes;
       // Oxígeno: no existe columna en servicios/servicios_recurrentes/traslados,
       // se mantiene el valor por defecto (no se persiste)
 
@@ -1448,6 +1442,8 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
       requiereAcompanante: _acompanantes > 0,
       requiereSillaRuedas: _movilidad == 'silla_ruedas' || _movilidad == 'silla_electrica',
       requiereCamilla: _movilidad == 'camilla' || _movilidad == 'camilla_palas',
+      modoTraslado: _movilidad,
+      numAcompanantes: _acompanantes,
 
       // ✅ Configuración de recurrencia
       diasSemana: _diasSemanaSeleccionados.isNotEmpty ? _diasSemanaSeleccionados.toList() : null,

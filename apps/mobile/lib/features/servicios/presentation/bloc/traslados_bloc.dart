@@ -91,8 +91,17 @@ class TrasladosBloc extends Bloc<TrasladosEvent, TrasladosState> with _Traslados
     if (inicial != null && state is! TrasladosLoaded) {
       emit(TrasladosLoaded(traslados: <TrasladoEntity>[inicial], trasladoSeleccionado: inicial));
     }
+    final TrasladoEntity? anterior = _buscarEnEstado(event.id) ?? inicial;
     try {
       final TrasladoEntity traslado = await _repository.getById(event.id);
+      if (_fueRetirado(anterior, traslado)) {
+        emit(TrasladoNoDisponible(
+          idTraslado: traslado.id,
+          traslado: traslado,
+          estado: EstadoTraslado.fromValue(traslado.estado),
+        ));
+        return;
+      }
       final PacienteEntity? paciente = await _cargarPaciente(traslado);
 
       final TrasladosState actual = state;
@@ -112,6 +121,11 @@ class TrasladosBloc extends Bloc<TrasladosEvent, TrasladosState> with _Traslados
       }
     } catch (e, stackTrace) {
       AppLogger.failOperation('Cargar traslado', e, stackTrace, tag: _tag);
+      // Borrado o ya no visible para el conductor: no se deja en pantalla
+      if (ErrorMapper.esNoEncontrado(e)) {
+        emit(TrasladoNoDisponible(idTraslado: event.id, traslado: anterior));
+        return;
+      }
       // Si ya hay datos en pantalla no se pierden: solo se avisa
       final TrasladosState actual = state;
       final String mensaje = ErrorMapper.mensaje(e, accion: 'cargar el traslado');

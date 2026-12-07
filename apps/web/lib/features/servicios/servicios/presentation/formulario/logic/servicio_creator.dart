@@ -98,6 +98,9 @@ class ServicioCreator {
       'requiere_acompanante': acompanantes > 0,
       'requiere_silla_ruedas': movilidad == 'silla_ruedas' || movilidad == 'silla_electrica',
       'requiere_camilla': movilidad == 'camilla' || movilidad == 'camilla_palas',
+      // Detalle completo: la BD lo hereda a cada traslado generado
+      'modo_traslado': movilidad ?? 'sentado',
+      'num_acompanantes': acompanantes,
       'prioridad': 5,
       if (observaciones != null && observaciones.isNotEmpty) 'observaciones': observaciones,
       if (observacionesMedicas != null && observacionesMedicas.isNotEmpty)

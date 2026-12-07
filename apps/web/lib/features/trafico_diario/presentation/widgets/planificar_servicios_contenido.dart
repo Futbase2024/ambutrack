@@ -5,6 +5,8 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_acciones.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_datos_auxiliares.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recurso_turno.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/incidencias/incidencias_pendientes_banner.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_conductor_dialog.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_cronograma.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_row_actions.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/recursos_panel.dart';
@@ -73,6 +75,7 @@ class PlanificarServiciosContenido extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        const IncidenciasPendientesBanner(),
         if (show14DaysView) ...<Widget>[
           Traslados14DaysView(traslados: traslados, selectedDay: selectedDay, onDaySelected: onDaySelected),
           const SizedBox(height: 8),
@@ -92,8 +95,10 @@ class PlanificarServiciosContenido extends StatelessWidget {
                     recursos: recursos,
                     traslados: traslados,
                     analisis: analisis,
+                    ahora: ahora,
                     cargando: cargandoRecursos,
                     onAsignar: (List<String> ids, RecursoTurno r) => acciones.asignar(ids, r.conductorConVehiculo),
+                    onAbrirJornada: (RecursoTurno r) => _abrirJornada(context, r),
                     onRecargar: onRecargarRecursos,
                     onCerrar: onToggleRecursos,
                   ),
@@ -111,6 +116,30 @@ class PlanificarServiciosContenido extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Abre el detalle de la jornada del conductor `r`
+extension on PlanificarServiciosContenido {
+  void _abrirJornada(BuildContext context, RecursoTurno r) {
+    final TrasladoRowBuilder detalle = TrasladoRowBuilder(
+      serviciosPorTraslado: serviciosPorTraslado,
+      localidadesPorId: aux.localidadesPorId,
+      personalPorId: aux.personalPorId,
+      localidadesPorNombreHospital: aux.localidadesPorNombreHospital,
+      trasladosSeleccionados: seleccionados,
+      context: context,
+      onEditarServicio: onEditarServicio,
+    );
+    JornadaConductorDialog.show(
+      context: context,
+      recurso: r,
+      recursos: recursos,
+      dia: selectedDay,
+      ahora: ahora,
+      acciones: acciones,
+      onDetalle: detalle.mostrarDetalles,
     );
   }
 }

@@ -84,7 +84,11 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
     _aux.cargar().then((_) => mounted ? setState(() {}) : null);
     _cargarRecursos();
     _cargarPreferencias();
-    _reloj = Timer.periodic(const Duration(minutes: 1), (_) => setState(() => _ahora = DateTime.now()));
+    // Cada minuto: hora actual (urgencias, retrasos) y fichajes de los conductores
+    _reloj = Timer.periodic(const Duration(minutes: 1), (_) {
+      setState(() => _ahora = DateTime.now());
+      unawaited(_cargarRecursos(silencioso: true));
+    });
   }
 
   @override
@@ -107,10 +111,17 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
   void _guardarPreferencia(String key, {required bool value}) =>
       unawaited(SharedPreferences.getInstance().then((SharedPreferences p) => p.setBool(key, value)));
 
-  Future<void> _cargarRecursos() async {
-    setState(() => _cargandoRecursos = true);
+  /// [silencioso]: refresco periódico, sin spinner en el panel
+  Future<void> _cargarRecursos({bool silencioso = false}) async {
+    if (!silencioso) {
+      setState(() => _cargandoRecursos = true);
+    }
     final DateTime dia = _selectedDay;
     final List<RecursoTurno> recursos = await RecursosTurnoLoader.cargar(dia);
+    // El loader devuelve [] si falla: en el refresco periódico no se vacía el panel
+    if (silencioso && recursos.isEmpty && _recursos.isNotEmpty) {
+      return;
+    }
     if (mounted && dia == _selectedDay) {
       setState(() {
         _recursos = recursos;

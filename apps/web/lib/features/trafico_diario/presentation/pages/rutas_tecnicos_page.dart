@@ -11,6 +11,7 @@ import '../bloc/rutas_bloc.dart';
 import '../bloc/rutas_event.dart';
 import '../bloc/rutas_state.dart';
 import '../models/traslado_con_ruta_info.dart';
+import '../planificacion/tecnicos_rutas_loader.dart';
 import '../widgets/rutas/lista_traslados_ruta_widget.dart';
 import '../widgets/rutas/mapa_ruta_widget.dart';
 import '../widgets/rutas/resumen_ruta_widget.dart';
@@ -57,17 +58,19 @@ class _RutasTecnicosViewState extends State<_RutasTecnicosView> {
 
   Future<void> _cargarTecnicos() async {
     try {
-      final TPersonalDataSource dataSource = getIt<TPersonalDataSource>();
-      final List<TPersonalEntity> todosPersonal = await dataSource.getActivos();
-
-      // Filtrar solo técnicos que sean conductores (tienen traslados asignados potencialmente)
-      // Por ahora cargamos todo el personal activo
+      final List<TPersonalEntity> tecnicos = await TecnicosRutasLoader.cargar(getIt<TPersonalDataSource>());
+      if (!mounted) {
+        return;
+      }
       setState(() {
-        _tecnicos = todosPersonal;
+        _tecnicos = tecnicos;
         _isLoadingTecnicos = false;
       });
     } catch (e) {
       debugPrint('❌ Error cargando técnicos: $e');
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _tecnicos = <TPersonalEntity>[];
         _isLoadingTecnicos = false;

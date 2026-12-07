@@ -8,16 +8,22 @@ import '../../../../../core/theme/app_text_styles.dart';
 import '../../../../../core/widgets/buttons/slide_to_confirm.dart';
 import '../../bloc/traslados_bloc.dart';
 import '../../bloc/traslados_state.dart';
+import '../aviso_traslado_otro_dia.dart';
 import '../cambio_estado/cambio_estado_flow.dart';
 import '../estado_traslado_ui.dart';
+import '../incidencia/boton_reportar_incidencia.dart';
+import '../lista/servicios_filtro.dart';
 
 /// Barra inferior fija con la ÚNICA acción válida: el siguiente estado
 ///
 /// "Deslizar para confirmar" sustituye al diálogo de confirmación.
 class DetalleAccionInferior extends StatelessWidget {
-  const DetalleAccionInferior({super.key, required this.traslado});
+  const DetalleAccionInferior({super.key, required this.traslado, this.paciente});
 
   final TrasladoEntity traslado;
+
+  /// Para llamar al paciente desde el panel de incidencia
+  final PacienteEntity? paciente;
 
   @override
   Widget build(BuildContext context) {
@@ -42,17 +48,27 @@ class DetalleAccionInferior extends StatelessWidget {
                       c is CambiandoEstadoTraslado || p is CambiandoEstadoTraslado,
                   builder: (BuildContext context, TrasladosState state) {
                     final bool cargando = state is CambiandoEstadoTraslado && state.idTraslado == traslado.id;
-                    return SlideToConfirm(
-                      label: siguiente.accion,
-                      icon: siguiente.icono,
-                      color: siguiente.color,
-                      loading: cargando,
-                      onConfirm: () => CambioEstadoFlow.ejecutar(
-                        context,
-                        traslado: traslado,
-                        nuevoEstado: siguiente,
-                        pedirConfirmacion: false,
-                      ),
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        if (!ServiciosFiltro.esDeHoy(traslado)) ...<Widget>[
+                          AvisoTrasladoOtroDia(traslado: traslado),
+                          const SizedBox(height: 10),
+                        ],
+                        SlideToConfirm(
+                          label: siguiente.accion,
+                          icon: siguiente.icono,
+                          color: siguiente.color,
+                          loading: cargando,
+                          onConfirm: () => CambioEstadoFlow.ejecutar(
+                            context,
+                            traslado: traslado,
+                            nuevoEstado: siguiente,
+                            pedirConfirmacion: false,
+                          ),
+                        ),
+                        BotonReportarIncidencia(traslado: traslado, paciente: paciente),
+                      ],
                     );
                   },
                 ),

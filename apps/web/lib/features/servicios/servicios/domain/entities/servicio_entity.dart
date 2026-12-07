@@ -112,6 +112,15 @@ abstract class ServicioEntity with _$ServicioEntity {
     @JsonKey(name: 'requiere_camilla')
     @Default(false) bool requiereCamilla,
 
+    /// Cómo viaja el paciente: sentado, silla_ruedas, camilla, camilla_palas,
+    /// silla_electrica, otros. La BD deriva de aquí requiere_camilla/silla.
+    @JsonKey(name: 'modo_traslado')
+    @Default('sentado') String modoTraslado,
+
+    /// Número de acompañantes (la BD deriva requiere_acompanante)
+    @JsonKey(name: 'num_acompanantes')
+    @Default(0) int numAcompanantes,
+
     /// Prioridad del servicio (1=máxima, 10=mínima)
     @Default(5) int prioridad,
 

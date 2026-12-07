@@ -1,4 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
 import 'package:ambutrack_web/features/servicios/servicios/domain/entities/servicio_entity.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_bloc.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_event.dart';
@@ -96,12 +98,30 @@ class PlanificarAcciones {
     );
   }
 
-  /// Quita conductor y vehículo de [ids] (deshacible)
+  /// Pide confirmación y quita conductor y vehículo de [ids] (deshacible)
   void desasignar(List<String> ids) {
-    if (ids.isEmpty) {
+    if (ids.isNotEmpty) {
+      _confirmarYDesasignar(ids);
+    }
+  }
+
+  Future<void> _confirmarYDesasignar(List<String> ids) async {
+    final List<TrasladoEntity> antes = <TrasladoEntity>[for (final String id in ids) ?_traslado(id)];
+    final String detalle = antes.length == 1
+        ? 'el traslado de ${paciente(antes.first)}'
+        : '${_plural(ids.length)} seleccionados';
+    final bool? confirmado = await showSimpleConfirmationDialog(
+      context: context,
+      title: 'Desasignar conductor',
+      message: '¿Seguro que deseas quitar el conductor y el vehículo de $detalle?',
+      confirmText: 'Desasignar',
+      icon: Icons.person_remove_outlined,
+      iconColor: AppColors.warning,
+      confirmButtonColor: AppColors.warning,
+    );
+    if (confirmado != true || !context.mounted) {
       return;
     }
-    final List<TrasladoEntity> antes = <TrasladoEntity>[for (final String id in ids) ?_traslado(id)];
     _bloc.add(TraficoDiarioEvent.desasignarConductorMasivoRequested(idTraslados: ids));
     onSelectionChanged(<String>{});
     onDeshacer(AccionDeshacer(descripcion: '${_plural(ids.length)} sin conductor', deshacer: () => _restaurar(antes)));

@@ -52,19 +52,49 @@ Future<void> mostrarTrasladoDesasignadoDialog(
   );
 }
 
+/// Diálogo: el traslado abierto se ha anulado, cancelado o eliminado
+Future<void> mostrarTrasladoNoDisponibleDialog(
+  BuildContext context, {
+  TrasladoEntity? traslado,
+  EstadoTraslado? estado,
+  VoidCallback? alCerrar,
+}) {
+  final String titulo = estado == null ? 'Traslado no disponible' : 'Traslado ${estado.label.toLowerCase()}';
+  final String mensaje = estado == null
+      ? 'Este traslado se ha eliminado o ya no está asignado a ti.'
+      : 'Coordinación ha marcado este traslado como "${estado.label}". Ya no tienes que realizarlo.';
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext dialogContext) => _TrasladoAvisoDialog(
+      traslado: traslado,
+      icon: Icons.warning_amber_rounded,
+      color: AppColors.warning,
+      title: titulo,
+      message: mensaje,
+      buttonLabel: 'Entendido',
+      buttonColor: AppColors.warning,
+      onPressed: () {
+        Navigator.of(dialogContext).pop();
+        alCerrar?.call();
+      },
+    ),
+  );
+}
+
 class _TrasladoAvisoDialog extends StatelessWidget {
   const _TrasladoAvisoDialog({
-    required this.traslado,
     required this.icon,
     required this.color,
     required this.title,
     required this.buttonLabel,
     required this.buttonColor,
     required this.onPressed,
+    this.traslado,
     this.message,
   });
 
-  final TrasladoEntity traslado;
+  final TrasladoEntity? traslado;
   final IconData icon;
   final Color color;
   final String title;
@@ -94,8 +124,10 @@ class _TrasladoAvisoDialog extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(message!, style: AppTextStyles.body.copyWith(color: AppColors.gray700), textAlign: TextAlign.center),
               ],
-              const SizedBox(height: 20),
-              TrasladoResumenBox(traslado: traslado),
+              if (traslado != null) ...<Widget>[
+                const SizedBox(height: 20),
+                TrasladoResumenBox(traslado: traslado!),
+              ],
               const SizedBox(height: AppSizes.spacingLarge),
               SizedBox(
                 width: double.infinity,

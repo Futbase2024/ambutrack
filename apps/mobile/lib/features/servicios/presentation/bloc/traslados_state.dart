@@ -175,3 +175,20 @@ class TrasladoDesasignado extends TrasladosState {
   @override
   List<Object?> get props => [traslado];
 }
+
+/// El traslado abierto ya no está disponible para el conductor: se ha borrado,
+/// anulado, cancelado o ya no es visible (RLS). La pantalla de detalle se cierra.
+class TrasladoNoDisponible extends TrasladosState {
+  const TrasladoNoDisponible({required this.idTraslado, this.traslado, this.estado});
+
+  final String idTraslado;
+
+  /// Último dato conocido (para el resumen del diálogo)
+  final TrasladoEntity? traslado;
+
+  /// Estado final si sigue existiendo (anulado, cancelado...); null si ya no existe
+  final EstadoTraslado? estado;
+
+  @override
+  List<Object?> get props => [idTraslado, traslado, estado];
+}

@@ -4,6 +4,7 @@ import 'package:ambutrack_web/features/servicios/servicios/domain/entities/servi
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/detalle_traslado/detalle_comunes.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/detalle_traslado/detalle_footer.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/detalle_traslado/detalle_header.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/detalle_traslado/detalle_incidencias.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/detalle_traslado/detalle_paciente_ruta.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/detalle_traslado/detalle_seguimiento.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/detalle_traslado/detalle_servicio_recursos.dart';
@@ -147,6 +148,8 @@ class _DetalleSecciones extends StatelessWidget {
           color: AppColors.info,
           child: DetalleTimelineSection(traslado: traslado),
         ),
+        // SECCIÓN INCIDENCIAS (registro de lo reportado por el conductor)
+        DetalleIncidenciasSection(trasladoId: traslado.id),
         // SECCIÓN OBSERVACIONES
         if (DetalleTrasladoFormat.hayObservaciones(traslado, servicio)) ...<Widget>[
           const SizedBox(height: 10),

@@ -152,6 +152,9 @@ const List<GestionOption<String>> _movilidadOptions = <GestionOption<String>>[
   GestionOption<String>('otros', 'Otros', color: AppColors.textSecondaryLight),
 ];
 
+/// Máximo admitido por la BD (CHECK num_acompanantes BETWEEN 0 AND 10)
+const int _maxAcompanantes = 10;
+
 /// Contador de acompañantes (− valor +) con el alto de un campo estándar
 class _AcompanantesField extends StatelessWidget {
   const _AcompanantesField({
@@ -194,7 +197,7 @@ class _AcompanantesField extends StatelessWidget {
             color: AppColors.gray700,
             visualDensity: VisualDensity.compact,
             tooltip: 'Añadir acompañante',
-            onPressed: () => onChanged(value + 1),
+            onPressed: value < _maxAcompanantes ? () => onChanged(value + 1) : null,
           ),
         ],
       ),

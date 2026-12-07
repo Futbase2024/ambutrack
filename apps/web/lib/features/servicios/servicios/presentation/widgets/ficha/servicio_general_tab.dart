@@ -52,8 +52,16 @@ class ServicioGeneralTab extends StatelessWidget {
         GestionDetailField(label: 'Nacimiento', value: GestionFormatters.fecha(p?.fechaNacimiento)),
         GestionDetailField(label: 'Domicilio', value: p?.domicilioDireccion),
         const GestionDetailSection(title: 'Requisitos'),
+        GestionDetailField(
+          label: 'Cómo viaja',
+          value: ModoTrasladoTextos.etiqueta(
+            s.modoTraslado,
+            camilla: s.requiereCamilla,
+            silla: s.requiereSillaRuedas,
+          ),
+        ),
+        GestionDetailField(label: 'Acompañantes', value: ModoTrasladoTextos.acompanantes(s.numAcompanantes)),
         GestionDetailField(label: 'Necesita ayuda', value: s.requiereAyuda ? 'Sí' : 'No'),
-        GestionDetailField(label: 'Equipamiento', value: _requisitos(s)),
       ],
     );
   }
@@ -73,15 +81,6 @@ class ServicioGeneralTab extends StatelessWidget {
       return null;
     }
     return hora.length >= 5 ? hora.substring(0, 5) : hora;
-  }
-
-  static String _requisitos(ServicioEntity s) {
-    final List<String> items = <String>[
-      if (s.requiereSillaRuedas) 'Silla de ruedas',
-      if (s.requiereCamilla) 'Camilla',
-      if (s.requiereAcompanante) 'Acompañante',
-    ];
-    return items.isEmpty ? 'Ninguno' : items.join(', ');
   }
 }
 

@@ -9,7 +9,40 @@ class ServiciosFiltro {
     return f != null && f.year == hoy.year && f.month == hoy.month && f.day == hoy.day;
   }
 
+  /// `true` si el traslado está programado para hoy
+  static bool esDeHoy(TrasladoEntity t, {DateTime? ahora}) => _esHoy(t, ahora ?? DateTime.now());
+
   static bool _enCurso(TrasladoEntity t) => EstadoTraslado.fromValue(t.estado)?.estaEnCurso ?? false;
+
+  /// Estados en los que la ambulancia ya está realizando el servicio
+  static const Set<String> _enMarcha = <String>{'en_origen', 'saliendo_origen', 'en_transito', 'en_destino'};
+
+  /// Próximos servicios para la pantalla de inicio
+  ///
+  /// Solo los de HOY y, de otros días, los que ya están en marcha (un servicio
+  /// que cruza la medianoche). Los pendientes de días pasados NO aparecen: el
+  /// conductor los confundía con los de hoy (mismo paciente y hora parecida).
+  /// Orden: primero el que está en marcha; después por fecha y hora.
+  static List<TrasladoEntity> proximosParaInicio(List<TrasladoEntity> traslados, {DateTime? ahora}) {
+    final DateTime hoy = ahora ?? DateTime.now();
+    final List<TrasladoEntity> lista = traslados
+        .where((TrasladoEntity t) => _enCurso(t) && (_esHoy(t, hoy) || _enMarcha.contains(t.estado)))
+        .toList()
+      ..sort((TrasladoEntity a, TrasladoEntity b) {
+        final bool aMarcha = _enMarcha.contains(a.estado);
+        final bool bMarcha = _enMarcha.contains(b.estado);
+        if (aMarcha != bMarcha) return aMarcha ? -1 : 1;
+        return _momento(a).compareTo(_momento(b));
+      });
+    return lista;
+  }
+
+  /// Fecha + hora programada (sin hora: al final del día)
+  static DateTime _momento(TrasladoEntity t) {
+    final DateTime f = t.fecha ?? DateTime(2100);
+    final DateTime? h = t.horaProgramada;
+    return h == null ? DateTime(f.year, f.month, f.day, 23, 59) : DateTime(f.year, f.month, f.day, h.hour, h.minute);
+  }
 
   /// Traslados de hoy que siguen activos, ordenados por hora programada
   static List<TrasladoEntity> activosDeHoy(List<TrasladoEntity> traslados, {DateTime? ahora}) {

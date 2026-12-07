@@ -13,6 +13,8 @@ class TrasladoEventoEntity extends Equatable {
     required this.eventType,
     required this.timestamp,
     this.conductorId,
+    this.conductorAnteriorId,
+    this.conductorNuevoId,
     this.conductorNombre,
     this.vehiculoId,
     this.vehiculoMatricula,
@@ -38,6 +40,12 @@ class TrasladoEventoEntity extends Equatable {
 
   /// ID del conductor (si aplica)
   final String? conductorId;
+
+  /// Conductor antes del cambio (`traslados_eventos.old_conductor_id`)
+  final String? conductorAnteriorId;
+
+  /// Conductor después del cambio (`traslados_eventos.new_conductor_id`)
+  final String? conductorNuevoId;
 
   /// Nombre del conductor (si aplica)
   final String? conductorNombre;
@@ -66,11 +74,11 @@ class TrasladoEventoEntity extends Equatable {
   /// Fecha de creación del registro
   final DateTime? createdAt;
 
-  /// ID del conductor anterior (alias de conductorId para compatibilidad)
-  String? get oldConductorId => conductorId;
+  /// ID del conductor anterior (si no se conoce, cae a [conductorId])
+  String? get oldConductorId => conductorAnteriorId ?? conductorId;
 
-  /// ID del conductor nuevo (alias de conductorId para compatibilidad)
-  String? get newConductorId => conductorId;
+  /// ID del conductor nuevo (si no se conoce, cae a [conductorId])
+  String? get newConductorId => conductorNuevoId ?? conductorId;
 
   /// Estado anterior (alias de estadoAnterior para compatibilidad)
   String? get oldEstado => estadoAnterior;
@@ -78,7 +86,7 @@ class TrasladoEventoEntity extends Equatable {
   /// Estado nuevo (alias de estadoNuevo para compatibilidad)
   String? get newEstado => estadoNuevo;
 
-  /// Convierte el evento a Map<String, dynamic>
+  /// Convierte el evento a `Map<String, dynamic>`
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'id': id,
@@ -98,7 +106,7 @@ class TrasladoEventoEntity extends Equatable {
     };
   }
 
-  /// Crea un TrasladoEventoEntity desde Map<String, dynamic>
+  /// Crea un TrasladoEventoEntity desde `Map<String, dynamic>`
   factory TrasladoEventoEntity.fromJson(Map<String, dynamic> json) {
     return TrasladoEventoEntity(
       id: json['id'] as String,
@@ -107,6 +115,8 @@ class TrasladoEventoEntity extends Equatable {
           EventoTrasladoType.statusChanged,
       timestamp: DateTime.parse(json['timestamp'] as String),
       conductorId: json['conductor_id'] as String?,
+      conductorAnteriorId: json['old_conductor_id'] as String?,
+      conductorNuevoId: json['new_conductor_id'] as String?,
       conductorNombre: json['conductor_nombre'] as String?,
       vehiculoId: json['vehiculo_id'] as String?,
       vehiculoMatricula: json['vehiculo_matricula'] as String?,
@@ -130,6 +140,8 @@ class TrasladoEventoEntity extends Equatable {
     EventoTrasladoType? eventType,
     DateTime? timestamp,
     String? conductorId,
+    String? conductorAnteriorId,
+    String? conductorNuevoId,
     String? conductorNombre,
     String? vehiculoId,
     String? vehiculoMatricula,
@@ -146,6 +158,8 @@ class TrasladoEventoEntity extends Equatable {
       eventType: eventType ?? this.eventType,
       timestamp: timestamp ?? this.timestamp,
       conductorId: conductorId ?? this.conductorId,
+      conductorAnteriorId: conductorAnteriorId ?? this.conductorAnteriorId,
+      conductorNuevoId: conductorNuevoId ?? this.conductorNuevoId,
       conductorNombre: conductorNombre ?? this.conductorNombre,
       vehiculoId: vehiculoId ?? this.vehiculoId,
       vehiculoMatricula: vehiculoMatricula ?? this.vehiculoMatricula,
@@ -165,6 +179,8 @@ class TrasladoEventoEntity extends Equatable {
         eventType,
         timestamp,
         conductorId,
+        conductorAnteriorId,
+        conductorNuevoId,
         conductorNombre,
         vehiculoId,
         vehiculoMatricula,

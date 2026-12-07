@@ -7,7 +7,9 @@ import '../../../../../core/theme/app_text_styles.dart';
 import 'detalle_acciones_externas.dart';
 import 'detalle_seccion.dart';
 
-/// Sección PACIENTE: datos, teléfonos (tocar = llamar) y observaciones médicas
+/// Sección PACIENTE: identificación, aseguradora y teléfonos (tocar = llamar)
+///
+/// Las observaciones se muestran aparte, arriba, en `DetalleObservaciones`.
 class DetallePaciente extends StatelessWidget {
   const DetallePaciente({super.key, required this.traslado, this.paciente});
 
@@ -19,7 +21,6 @@ class DetallePaciente extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final PacienteEntity? p = paciente;
-    final String? obs = traslado.observacionesMedicas;
     return DetalleSeccion(
       icon: Icons.person,
       titulo: 'PACIENTE',
@@ -28,16 +29,12 @@ class DetallePaciente extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(traslado.pacienteNombre ?? 'No especificado', style: AppTextStyles.titleSmall),
-          if (_tiene(obs)) ...<Widget>[
-            const SizedBox(height: 12),
-            _ObservacionesMedicas(texto: obs!),
-          ],
           const SizedBox(height: 12),
           if (p != null) _DatosPaciente(paciente: p),
           if (p != null && _tiene(p.telefonoMovil)) _BotonLlamar(telefono: p.telefonoMovil!, icon: Icons.phone_android),
           if (p != null && _tiene(p.telefonoFijo)) _BotonLlamar(telefono: p.telefonoFijo!, icon: Icons.phone),
           if (p != null && _tiene(p.domicilioDireccion)) _Linea(Icons.home_outlined, p.domicilioDireccion!),
-          if (_tiene(traslado.poblacionPaciente)) _Linea(Icons.location_city, traslado.poblacionPaciente!),
+          if (p != null && _tiene(p.email)) _Linea(Icons.mail_outline, p.email!),
         ],
       ),
     );
@@ -55,10 +52,17 @@ class _DatosPaciente extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _Linea(Icons.badge_outlined, '${p.tipoDocumento}: ${p.documento}'),
+        if (DetallePaciente._tiene(p.documento)) _Linea(Icons.badge_outlined, '${p.tipoDocumento}: ${p.documento}'),
         _Linea(Icons.person_outline, '${p.edad} años • ${p.sexo}'),
         if (DetallePaciente._tiene(p.seguridadSocial)) _Linea(Icons.medical_services_outlined, 'SS: ${p.seguridadSocial}'),
         if (DetallePaciente._tiene(p.numHistoria)) _Linea(Icons.description_outlined, 'Historia: ${p.numHistoria}'),
+        if (DetallePaciente._tiene(p.mutuaAseguradora))
+          _Linea(
+            Icons.health_and_safety_outlined,
+            DetallePaciente._tiene(p.numPoliza)
+                ? 'Mutua: ${p.mutuaAseguradora} · Póliza ${p.numPoliza}'
+                : 'Mutua: ${p.mutuaAseguradora}',
+          ),
       ],
     );
   }
@@ -106,42 +110,6 @@ class _BotonLlamar extends StatelessWidget {
           alignment: Alignment.centerLeft,
           side: BorderSide(color: AppColors.primary.withValues(alpha: 0.4)),
         ),
-      ),
-    );
-  }
-}
-
-class _ObservacionesMedicas extends StatelessWidget {
-  const _ObservacionesMedicas({required this.texto});
-
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.4), width: 1.5),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          const Icon(Icons.medical_information, size: 20, color: AppColors.warning),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text('OBSERVACIONES MÉDICAS', style: AppTextStyles.overline.copyWith(color: AppColors.warning)),
-                const SizedBox(height: AppSizes.spacingXSmall),
-                Text(texto, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600)),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

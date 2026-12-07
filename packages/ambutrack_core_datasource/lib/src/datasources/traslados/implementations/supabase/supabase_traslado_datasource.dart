@@ -21,6 +21,10 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
   final SupabaseClient _supabase;
   static const String _tableName = 'traslados';
 
+  /// Traslado + paciente + motivo + cabecera del servicio (solo lectura)
+  static const String _select =
+      '*, pacientes(*), tmotivos_traslado(*), ${TrasladoSupabaseModel.selectServicio}';
+
   @override
   Future<List<TrasladoEntity>> getAll() async {
     try {
@@ -31,7 +35,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       // Incluir JOINs con pacientes y tmotivos_traslado para obtener datos embebidos
       final response = await _supabase
           .from(_tableName)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .order('fecha', ascending: false)
           .order('hora_programada', ascending: true);
 
@@ -60,7 +64,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       // Incluir JOINs con pacientes y tmotivos_traslado para obtener datos embebidos
       final response = await _supabase
           .from(_tableName)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .eq('id', id)
           .single();
 
@@ -97,7 +101,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       // Incluir JOINs con pacientes y tmotivos_traslado para obtener datos embebidos
       final response = await _supabase
           .from(_tableName)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .eq('id_servicio_recurrente', idServicioRecurrente)
           .order('fecha', ascending: false)
           .order('hora_programada', ascending: true);
@@ -132,7 +136,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       // Incluir JOINs con pacientes y tmotivos_traslado para obtener datos embebidos
       final response = await _supabase
           .from(_tableName)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .inFilter('id_servicio', idsServiciosRecurrentes)
           .order('fecha', ascending: false)
           .order('hora_programada', ascending: true);
@@ -186,7 +190,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       // Incluir JOINs con pacientes y tmotivos_traslado para obtener datos embebidos
       final response = await _supabase
           .from(_tableName)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .inFilter('id_servicio', idsServiciosRecurrentes)
           .eq('fecha', fechaString)
           .order('hora_programada', ascending: true);
@@ -220,7 +224,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       // Incluir JOINs con pacientes y tmotivos_traslado para obtener datos embebidos
       final response = await _supabase
           .from(_tableName)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .eq('id_servicio', servicioId)
           .order('fecha', ascending: false)
           .order('hora_programada', ascending: true);
@@ -252,7 +256,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       // Incluir JOINs con pacientes y tmotivos_traslado para obtener datos embebidos
       final response = await _supabase
           .from(_tableName)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .eq('id_paciente', idPaciente)
           .order('fecha', ascending: false)
           .order('hora_programada', ascending: true);
@@ -284,7 +288,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       // Incluir JOINs con pacientes y tmotivos_traslado para obtener datos embebidos
       final response = await _supabase
           .from(_tableName)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .eq('id_conductor', idConductor)
           .order('fecha', ascending: false)
           .order('hora_programada', ascending: true);
@@ -335,7 +339,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       // Incluir JOINs con pacientes y tmotivos_traslado para obtener datos embebidos
       final response = await _supabase
           .from(_tableName)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .eq('id_conductor', idConductor)
           .inFilter('estado', estadosActivos)
           .order('fecha', ascending: false)
@@ -381,7 +385,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       // Incluir JOINs con pacientes y tmotivos_traslado para obtener datos embebidos
       final response = await _supabase
           .from(_tableName)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .eq('id_vehiculo', idVehiculo)
           .order('fecha', ascending: false)
           .order('hora_programada', ascending: true);
@@ -416,7 +420,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       // Incluir JOINs con pacientes y tmotivos_traslado para obtener datos embebidos
       var query = _supabase
           .from(_tableName)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .eq('estado', estado.value);
 
       if (idConductor != null) {
@@ -456,7 +460,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       // Incluir JOINs con pacientes y tmotivos_traslado para obtener datos embebidos
       final response = await _supabase
           .from(_tableName)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .eq('fecha', fechaStr)
           .order('hora_programada', ascending: true);
 
@@ -494,7 +498,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       // Incluir JOINs con pacientes y tmotivos_traslado para obtener datos embebidos
       var query = _supabase
           .from(_tableName)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .gte('fecha', desdeStr)
           .lte('fecha', hastaStr);
 
@@ -546,7 +550,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       // Incluir JOINs con pacientes y tmotivos_traslado para obtener datos embebidos
       final response = await _supabase
           .from(_tableName)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .inFilter('estado', estadosEnCurso)
           .order('fecha', ascending: false)
           .order('hora_programada', ascending: true);
@@ -578,7 +582,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       // Incluir JOINs con pacientes y tmotivos_traslado para obtener datos embebidos
       final response = await _supabase
           .from(_tableName)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .eq('estado', 'pendiente')
           .or('id_conductor.is.null,id_vehiculo.is.null')
           .order('fecha', ascending: false)
@@ -615,7 +619,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       // Incluir JOINs con pacientes y tmotivos_traslado para obtener datos embebidos
       final response = await _supabase
           .from(_tableName)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .ilike('codigo', '%$query%')
           .order('fecha', ascending: false)
           .order('hora_programada', ascending: true);
@@ -656,7 +660,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       final response = await _supabase
           .from(_tableName)
           .insert(json)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .single();
 
       debugPrint(
@@ -693,7 +697,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
           .from(_tableName)
           .update(updateData)
           .eq('id', id)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .single();
 
       debugPrint(
@@ -723,11 +727,10 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
         '📦 SupabaseTrasladoDataSource: Cambiando estado de traslado $idTraslado a ${nuevoEstado.value}',
       );
 
-      // Obtener estado anterior
-      final trasladoActual = await getById(idTraslado);
-      final estadoAnterior = trasladoActual.estado;
-
-      // Actualizar estado usando updateEstado (que ya maneja las cronas)
+      // Actualizar estado usando updateEstado (que ya maneja las cronas).
+      // El historial lo registra el trigger `registrar_cambio_estado_traslado`
+      // con la hora y ubicación de la crona y el usuario autenticado: NO
+      // insertar aquí (antes cada cambio quedaba duplicado).
       final trasladoActualizado = await updateEstado(
         id: idTraslado,
         nuevoEstado: nuevoEstado.value,
@@ -735,19 +738,12 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
         fechaCambio: fechaCambio,
       );
 
-      // Registrar en historial de estados
-      await _supabase.from('historial_estados_traslado').insert({
-        'id_traslado': idTraslado,
-        'estado_anterior': estadoAnterior,
-        'estado_nuevo': nuevoEstado.value,
-        'fecha_cambio': (fechaCambio ?? DateTime.now()).toIso8601String(),
-        'id_usuario': idUsuario,
-        if (ubicacion != null) 'ubicacion': ubicacion.toJson(),
-        if (observaciones != null) 'observaciones': observaciones,
-      });
+      if (observaciones != null && observaciones.isNotEmpty) {
+        await _anotarUltimoCambio(idTraslado, nuevoEstado.value, observaciones);
+      }
 
       debugPrint(
-        '📦 SupabaseTrasladoDataSource: ✅ Estado cambiado y registrado en historial',
+        '📦 SupabaseTrasladoDataSource: ✅ Estado cambiado (historial vía trigger)',
       );
 
       return trasladoActualizado;
@@ -756,6 +752,28 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
         '📦 SupabaseTrasladoDataSource: ❌ Error al cambiar estado: $e',
       );
       rethrow;
+    }
+  }
+
+  /// Añade observaciones a la fila de historial que acaba de crear el trigger
+  Future<void> _anotarUltimoCambio(String idTraslado, String estado, String observaciones) async {
+    try {
+      final Map<String, dynamic>? fila = await _supabase
+          .from('historial_estados_traslado')
+          .select('id')
+          .eq('id_traslado', idTraslado)
+          .eq('estado_nuevo', estado)
+          .order('fecha_cambio', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      if (fila == null) return;
+      await _supabase
+          .from('historial_estados_traslado')
+          .update(<String, dynamic>{'observaciones': observaciones})
+          .eq('id', fila['id'] as String);
+    } catch (e) {
+      // El cambio de estado ya está guardado: no se falla por la observación
+      debugPrint('📦 SupabaseTrasladoDataSource: ⚠️ No se pudo anotar la observación: $e');
     }
   }
 
@@ -862,7 +880,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
           .from(_tableName)
           .update(updateData)
           .eq('id', id)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .single();
 
       debugPrint(
@@ -954,7 +972,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
           .from(_tableName)
           .update(updateData)
           .eq('id', id)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .single();
 
       debugPrint(
@@ -1020,7 +1038,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
           .from(_tableName)
           .update(updateData)
           .eq('id', idLimpio)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .single();
 
       debugPrint(
@@ -1068,7 +1086,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
           .from(_tableName)
           .update(updateData)
           .eq('id', id)
-          .select('*, pacientes(*), tmotivos_traslado(*)')
+          .select(_select)
           .single();
 
       debugPrint(
@@ -1302,22 +1320,43 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       return Stream.value([]);
     }
 
-    return _supabase
-        .from(_tableName)
-        .stream(primaryKey: ['id'])
-        .eq('id', ids.first) // Supabase stream doesn't support .in() directly
-        .map((data) {
-          debugPrint(
-            '📦 SupabaseTrasladoDataSource: 🔄 Stream actualizó ${data.length} traslados con paciente y motivo',
-          );
-          // Filtrar por los IDs solicitados
-          final filtrados = data
-              .where((json) => ids.contains(json['id'] as String))
-              .toList();
-          return filtrados
-              .map((json) => TrasladoSupabaseModel.fromJson(json).toEntity())
-              .toList();
+    // Antes: `.stream().eq('id', ids.first)` → solo se escuchaba el PRIMER
+    // traslado y llegaba sin paciente/servicio embebidos.
+    // Ahora: canal Realtime sobre la tabla (filtrado en cliente, como
+    // streamEventosConductor) y, por cada cambio, se relee la fila completa.
+    final Set<String> vigilados = ids.toSet();
+    final RealtimeChannel channel =
+        _supabase.channel('traslados_watch_${DateTime.now().microsecondsSinceEpoch}');
+    late final StreamController<List<TrasladoEntity>> controller;
+    controller = StreamController<List<TrasladoEntity>>(
+      onCancel: () async {
+        debugPrint('🔌 SupabaseTrasladoDataSource: cerrando stream de ${vigilados.length} traslados');
+        await _supabase.removeChannel(channel);
+        await controller.close();
+      },
+    );
+
+    channel
+        .onPostgresChanges(
+          event: PostgresChangeEvent.update,
+          schema: 'public',
+          table: _tableName,
+          callback: (PostgresChangePayload payload) async {
+            final String? id = payload.newRecord['id'] as String?;
+            if (id == null || !vigilados.contains(id) || controller.isClosed) return;
+            try {
+              final TrasladoEntity actualizado = await getById(id);
+              if (!controller.isClosed) controller.add(<TrasladoEntity>[actualizado]);
+            } catch (e) {
+              debugPrint('⚠️ SupabaseTrasladoDataSource: no se pudo releer el traslado $id: $e');
+            }
+          },
+        )
+        .subscribe((RealtimeSubscribeStatus status, Object? error) {
+          debugPrint('📡 SupabaseTrasladoDataSource: watchByIds → $status${error != null ? ' ($error)' : ''}');
         });
+
+    return controller.stream;
   }
 
   @override
@@ -1365,154 +1404,74 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
         });
   }
 
+  /// Eventos del conductor desde el registro `traslados_eventos` (lo rellena el
+  /// trigger `log_traslado_evento`).
+  ///
+  /// ⚠️ No se escucha la tabla `traslados`: su RLS solo deja ver la fila al
+  /// conductor asignado, así que al desasignarle Realtime NO le envía el UPDATE.
+  /// La RLS de `traslados_eventos` sí deja leer el evento al conductor anterior
+  /// y al nuevo, por lo que la desasignación llega al instante.
   @override
   Stream<TrasladoEventoEntity> streamEventosConductor([String? idConductor]) {
-    debugPrint(
-      '📦 SupabaseTrasladoDataSource: Iniciando stream de eventos para conductor',
-    );
-
-    final miId = idConductor ?? _supabase.auth.currentUser?.id;
+    final String? miId = idConductor ?? _supabase.auth.currentUser?.id;
     if (miId == null) {
-      debugPrint('⚠️ [TrasladosDataSource] No hay ID de conductor disponible, retornando stream vacío');
-      return const Stream.empty();
+      debugPrint('⚠️ [TrasladosDataSource] Sin ID de conductor: stream de eventos vacío');
+      return const Stream<TrasladoEventoEntity>.empty();
     }
 
-    debugPrint('✅ [TrasladosDataSource] ID del conductor: $miId (origen: ${idConductor != null ? "parámetro" : "auth"})');
-
-    // Crear canal Realtime para escuchar cambios en la tabla traslados
-    // Usar un ID único para el canal basado en si recibimos parámetro o no
-    final sourceIndicator = idConductor != null ? 'param' : 'auth';
-    final channelName = 'traslados_eventos_conductor_${miId}_$sourceIndicator';
-    debugPrint('📡 [TrasladosDataSource] Creando canal: $channelName');
-
-    final channel = _supabase.channel(channelName);
-
-    // Stream controller para emitir eventos con callback de cancelación
-    // Declarar como nullable para poder referenciarlo en onCancel
-    StreamController<TrasladoEventoEntity>? streamController;
-    streamController = StreamController<TrasladoEventoEntity>(
-      onCancel: () {
-        debugPrint('🔌 [TrasladosDataSource] Cancelando stream de eventos');
-        _supabase.removeChannel(channel);
-        streamController?.close();
+    final RealtimeChannel channel =
+        _supabase.channel('traslados_eventos_${miId}_${DateTime.now().microsecondsSinceEpoch}');
+    late final StreamController<TrasladoEventoEntity> controller;
+    controller = StreamController<TrasladoEventoEntity>(
+      onCancel: () async {
+        debugPrint('🔌 [TrasladosDataSource] Cerrando stream de eventos');
+        await _supabase.removeChannel(channel);
+        await controller.close();
       },
     );
 
-    // Contador para generar IDs únicos de eventos temporales
-    var eventoCounter = 0;
-
-    // Suscribirse a cambios en la tabla traslados (INSERT, UPDATE, DELETE)
-    // ⚠️ NOTA: No usamos filtro Realtime porque tiene problemas de confiabilidad
-    // En su lugar, escuchamos TODOS los cambios y filtramos en el callback
-    debugPrint('📡 [TrasladosDataSource] Suscribiendo a TODOS los cambios en tabla $_tableName');
-    debugPrint('   - Filtrado por cliente: id_conductor == $miId');
-
     channel
         .onPostgresChanges(
-          event: PostgresChangeEvent.all,
+          event: PostgresChangeEvent.insert,
           schema: 'public',
-          table: _tableName,
-          callback: (payload, [ref]) {
-            debugPrint('📦 [TrasladosDataSource] ⭐⭐⭐ CAMBIO DETECTADO EN TRASLADOS ⭐⭐⭐');
-            debugPrint('   - Event type: ${payload.eventType}');
-            debugPrint('   - Old: ${payload.oldRecord}');
-            debugPrint('   - New: ${payload.newRecord}');
-
-            final oldRecord = payload.oldRecord as Map<String, dynamic>?;
-            final newRecord = payload.newRecord as Map<String, dynamic>?;
-
-            // Determinar el tipo de evento basado en el cambio
-            EventoTrasladoType? eventType;
-            String? trasladoId;
-            String? oldConductorId;
-            String? newConductorId;
-            String? oldEstado;
-            String? newEstado;
-
-            if (newRecord != null) {
-              trasladoId = newRecord['id'] as String?;
-              newConductorId = newRecord['id_conductor'] as String?;
-              newEstado = newRecord['estado'] as String?;
-            }
-
-            if (oldRecord != null) {
-              oldConductorId = oldRecord['id_conductor'] as String?;
-              oldEstado = oldRecord['estado'] as String?;
-            }
-
-            if (trasladoId == null) {
-              debugPrint('⚠️ [TrasladosDataSource] No se pudo determinar trasladoId');
-              return;
-            }
-
-            debugPrint('   - Traslado ID: $trasladoId');
-            debugPrint('   - Mi ID: $miId');
-            debugPrint('   - Old conductor: $oldConductorId');
-            debugPrint('   - New conductor: $newConductorId');
-
-            // Analizar el tipo de evento basado en el eventType del payload
-            final eventTypeStr = payload.eventType.toString();
-
-            if (eventTypeStr.contains('insert')) {
-              // Si se inserta un traslado con mi conductor, es una asignación
-              if (newConductorId == miId) {
-                eventType = EventoTrasladoType.assigned;
-                debugPrint('✅ [TrasladosDataSource] INSERT: Traslado asignado a mí');
-              }
-            } else if (eventTypeStr.contains('update')) {
-              // Cambio de conductor
-              if (oldConductorId != newConductorId) {
-                if (newConductorId == miId) {
-                  eventType = EventoTrasladoType.reassigned;
-                  debugPrint('✅ [TrasladosDataSource] UPDATE: Traslado reasignado a mí');
-                } else if (oldConductorId == miId) {
-                  eventType = EventoTrasladoType.unassigned;
-                  debugPrint('✅ [TrasladosDataSource] UPDATE: Traslado desasignado de mí');
-                }
-              }
-              // Cambio de estado (mismo conductor)
-              else if (oldEstado != newEstado && newConductorId == miId) {
-                eventType = EventoTrasladoType.statusChanged;
-                debugPrint('✅ [TrasladosDataSource] UPDATE: Estado cambió de $oldEstado a $newEstado');
-              }
-            } else if (eventTypeStr.contains('delete')) {
-              // Traslado eliminado
-              if (oldConductorId == miId) {
-                eventType = EventoTrasladoType.cancelled;
-                debugPrint('✅ [TrasladosDataSource] DELETE: Traslado cancelado');
-              }
-            }
-
-            // Si determinamos un tipo de evento, emitirlo
-            if (eventType != null) {
-              eventoCounter++;
-              final evento = TrasladoEventoEntity(
-                // Generar ID temporal único para el evento Realtime
-                id: 'evt_${DateTime.now().millisecondsSinceEpoch}_$eventoCounter',
-                trasladoId: trasladoId,
-                eventType: eventType,
-                timestamp: DateTime.now(),
-                conductorId: newConductorId ?? oldConductorId,
-                estadoAnterior: oldEstado,
-                estadoNuevo: newEstado,
-              );
-              streamController!.add(evento);
-              debugPrint('📤 [TrasladosDataSource] ✅✅✅ EVENTO EMITIDO: ${eventType.label} ✅✅✅');
-            } else {
-              debugPrint('⚠️ [TrasladosDataSource] Evento NO procesado (no coincide con mi ID)');
-            }
+          table: 'traslados_eventos',
+          callback: (PostgresChangePayload payload) {
+            final TrasladoEventoEntity? evento = _eventoDesdeLedger(payload.newRecord, miId);
+            if (evento == null || controller.isClosed) return;
+            debugPrint('📤 [TrasladosDataSource] Evento ${evento.eventType.value} · ${evento.trasladoId}');
+            controller.add(evento);
           },
         )
-        .subscribe((status, [error]) {
-          debugPrint('📡 [TrasladosDataSource] Estado del canal: $status');
-          if (error != null) {
-            debugPrint('❌ [TrasladosDataSource] Error en suscripción: $error');
-          }
+        .subscribe((RealtimeSubscribeStatus status, Object? error) {
+          debugPrint('📡 [TrasladosDataSource] Canal de eventos → $status${error != null ? ' ($error)' : ''}');
+          if (error != null && !controller.isClosed) controller.addError(error);
         });
 
-    debugPrint('✅ [TrasladosDataSource] Stream de eventos iniciado correctamente');
+    return controller.stream;
+  }
 
-    return streamController.stream;
+  /// Convierte una fila de `traslados_eventos`; null si no afecta a [miId]
+  TrasladoEventoEntity? _eventoDesdeLedger(Map<String, dynamic> row, String miId) {
+    final String? trasladoId = row['traslado_id'] as String?;
+    final EventoTrasladoType? tipo = EventoTrasladoType.fromValue(row['event_type'] as String?);
+    final String? anterior = row['old_conductor_id'] as String?;
+    final String? nuevo = row['new_conductor_id'] as String?;
+    if (trasladoId == null || tipo == null || (anterior != miId && nuevo != miId)) return null;
+
+    final DateTime fecha = DateTime.tryParse(row['created_at'] as String? ?? '') ?? DateTime.now();
+    return TrasladoEventoEntity(
+      id: row['id'] as String? ?? 'evt_${fecha.microsecondsSinceEpoch}',
+      trasladoId: trasladoId,
+      eventType: tipo,
+      timestamp: fecha,
+      conductorId: nuevo ?? anterior,
+      conductorAnteriorId: anterior,
+      conductorNuevoId: nuevo,
+      estadoAnterior: row['old_estado'] as String?,
+      estadoNuevo: row['new_estado'] as String?,
+      metadata: row['metadata'] as Map<String, dynamic>?,
+      createdAt: fecha,
+    );
   }
 
   @override

@@ -4,6 +4,7 @@ import '../../motivos_traslado/entities/motivo_traslado_entity.dart';
 import '../../motivos_traslado/models/motivo_traslado_supabase_model.dart';
 import '../../pacientes/entities/paciente_entity.dart';
 import '../../pacientes/models/paciente_supabase_model.dart';
+import '../entities/traslado_datos_servicio_entity.dart';
 import '../entities/traslado_entity.dart';
 
 part 'traslado_supabase_model.g.dart';
@@ -93,6 +94,13 @@ class TrasladoSupabaseModel {
     this.requiereCamilla,
     this.requiereAyuda,
     this.requiereAcompanante,
+    this.modoTraslado,
+    this.numAcompanantes,
+    this.observacionesMedicas,
+    this.idTipoAmbulancia,
+    this.origenUbicacionCentro,
+    this.destinoUbicacionCentro,
+    this.servicio,
   });
 
   final String id;
@@ -268,6 +276,30 @@ class TrasladoSupabaseModel {
   @JsonKey(name: 'requiere_acompanante')
   final bool? requiereAcompanante;
 
+  // Los rellena la BD (herencia del servicio): no se envían al guardar
+  @JsonKey(name: 'modo_traslado', includeToJson: false)
+  final String? modoTraslado;
+
+  @JsonKey(name: 'num_acompanantes', includeToJson: false)
+  final int? numAcompanantes;
+
+  // SOLO LECTURA (detalle): no se envían al guardar para no pisar valores
+  @JsonKey(name: 'observaciones_medicas', includeToJson: false)
+  final String? observacionesMedicas;
+
+  @JsonKey(name: 'tipo_ambulancia', includeToJson: false)
+  final String? idTipoAmbulancia;
+
+  @JsonKey(name: 'origen_ubicacion_centro', includeToJson: false)
+  final String? origenUbicacionCentro;
+
+  @JsonKey(name: 'destino_ubicacion_centro', includeToJson: false)
+  final String? destinoUbicacionCentro;
+
+  /// Cabecera del servicio embebida (JOIN `servicios` vía `id_servicio`)
+  @JsonKey(name: 'servicios', includeToJson: false)
+  final Map<String, dynamic>? servicio;
+
   /// Deserialización desde JSON (Supabase → Model)
   factory TrasladoSupabaseModel.fromJson(Map<String, dynamic> json) =>
       _$TrasladoSupabaseModelFromJson(json);
@@ -339,6 +371,12 @@ class TrasladoSupabaseModel {
       requiereCamilla: entity.requiereCamilla,
       requiereAyuda: entity.requiereAyuda,
       requiereAcompanante: entity.requiereAcompanante,
+      modoTraslado: entity.modoTraslado,
+      numAcompanantes: entity.numAcompanantes,
+      observacionesMedicas: entity.observacionesMedicas,
+      idTipoAmbulancia: entity.idTipoAmbulancia,
+      origenUbicacionCentro: entity.origenUbicacionCentro,
+      destinoUbicacionCentro: entity.destinoUbicacionCentro,
     );
   }
 
@@ -426,7 +464,36 @@ class TrasladoSupabaseModel {
       requiereCamilla: requiereCamilla,
       requiereAyuda: requiereAyuda,
       requiereAcompanante: requiereAcompanante,
+      modoTraslado: modoTraslado,
+      numAcompanantes: numAcompanantes ?? 0,
+      observacionesMedicas: observacionesMedicas,
+      idTipoAmbulancia: idTipoAmbulancia,
+      origenUbicacionCentro: origenUbicacionCentro,
+      destinoUbicacionCentro: destinoUbicacionCentro,
+      datosServicio: _datosServicio(servicio),
     );
+  }
+
+  /// Columnas de `servicios` que se embeben en las consultas de traslados
+  static const String selectServicio =
+      'servicios(requiere_vuelta, hora_recogida, hora_vuelta, tipo_recurrencia, observaciones, observaciones_medicas)';
+
+  static TrasladoDatosServicioEntity? _datosServicio(Map<String, dynamic>? json) {
+    if (json == null) return null;
+    return TrasladoDatosServicioEntity(
+      requiereVuelta: json['requiere_vuelta'] as bool?,
+      horaRecogida: _horaCorta(json['hora_recogida'] as String?),
+      horaVuelta: _horaCorta(json['hora_vuelta'] as String?),
+      tipoRecurrencia: json['tipo_recurrencia'] as String?,
+      observaciones: json['observaciones'] as String?,
+      observacionesMedicas: json['observaciones_medicas'] as String?,
+    );
+  }
+
+  /// '13:25:00' → '13:25'
+  static String? _horaCorta(String? hora) {
+    if (hora == null || hora.length < 5) return hora;
+    return hora.substring(0, 5);
   }
 
   /// Helper para formatear TIME desde DateTime

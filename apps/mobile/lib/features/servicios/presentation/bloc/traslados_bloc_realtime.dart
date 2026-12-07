@@ -19,6 +19,14 @@ mixin _TrasladosRealtime on Bloc<TrasladosEvent, TrasladosState> {
     EstadoTraslado.noRealizado,
   };
 
+  /// Estados a los que coordinación lleva un traslado para retirarlo
+  static const Set<EstadoTraslado> _estadosRetirado = <EstadoTraslado>{
+    EstadoTraslado.cancelado,
+    EstadoTraslado.anulado,
+    EstadoTraslado.noRealizado,
+    EstadoTraslado.suspendido,
+  };
+
   TrasladosRepository get _repository;
   RealtimeConnectionManager get _connectionManager;
 
@@ -84,8 +92,8 @@ mixin _TrasladosRealtime on Bloc<TrasladosEvent, TrasladosState> {
         case EventoTrasladoType.unassigned:
           if (evento.oldConductorId == miId) _alQuitarme(evento.trasladoId, emit);
         case EventoTrasladoType.statusChanged:
-          await _alCambiarEstado(evento.trasladoId, emit);
         case EventoTrasladoType.cancelled:
+          await _alCambiarEstado(evento.trasladoId, emit);
         case EventoTrasladoType.started:
         case EventoTrasladoType.completed:
         case EventoTrasladoType.inTransit:
@@ -139,13 +147,48 @@ mixin _TrasladosRealtime on Bloc<TrasladosEvent, TrasladosState> {
   }
 
   Future<void> _alCambiarEstado(String idTraslado, Emitter<TrasladosState> emit) async {
-    if ((state as TrasladosLoaded).getTrasladoById(idTraslado) == null) return;
-    final TrasladoEntity traslado = await _repository.getById(idTraslado);
+    final TrasladosLoaded previo = state as TrasladosLoaded;
+    final TrasladoEntity? anterior = previo.trasladoSeleccionado?.id == idTraslado
+        ? previo.trasladoSeleccionado
+        : previo.getTrasladoById(idTraslado);
+    if (anterior == null) return;
+
+    final TrasladoEntity traslado;
+    try {
+      traslado = await _repository.getById(idTraslado);
+    } catch (e) {
+      if (!ErrorMapper.esNoEncontrado(e)) rethrow;
+      _retirar(idTraslado, anterior, null, emit);
+      return;
+    }
+    if (_fueRetirado(anterior, traslado)) {
+      _retirar(idTraslado, traslado, EstadoTraslado.fromValue(traslado.estado), emit);
+      return;
+    }
+
     final TrasladosState actual = state;
     if (actual is! TrasladosLoaded) return;
     emit(actual.copyWith(
       traslados: actual.reemplazar(traslado),
       trasladoSeleccionado: actual.trasladoSeleccionado?.id == idTraslado ? traslado : null,
     ));
+  }
+
+  /// El conductor lo tenía en curso y coordinación lo ha anulado/cancelado
+  bool _fueRetirado(TrasladoEntity? anterior, TrasladoEntity nuevo) {
+    final EstadoTraslado? previo = EstadoTraslado.fromValue(anterior?.estado);
+    final EstadoTraslado? actual = EstadoTraslado.fromValue(nuevo.estado);
+    return (previo?.estaEnCurso ?? false) && _estadosRetirado.contains(actual);
+  }
+
+  /// Quita el traslado de la lista; si estaba abierto, avisa para cerrar el detalle
+  void _retirar(String idTraslado, TrasladoEntity ultimo, EstadoTraslado? estado, Emitter<TrasladosState> emit) {
+    final TrasladosState actual = state;
+    if (actual is! TrasladosLoaded) return;
+    if (actual.trasladoSeleccionado?.id == idTraslado) {
+      emit(TrasladoNoDisponible(idTraslado: idTraslado, traslado: ultimo, estado: estado));
+      return;
+    }
+    emit(actual.copyWith(traslados: actual.traslados.where((TrasladoEntity t) => t.id != idTraslado).toList()));
   }
 }

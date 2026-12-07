@@ -2,6 +2,8 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recurso_turno.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/presencia_badge.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/recursos_panel_partes.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/servicios_table.dart';
 import 'package:flutter/material.dart';
 
@@ -15,8 +17,10 @@ class RecursosPanel extends StatelessWidget {
     required this.recursos,
     required this.traslados,
     required this.analisis,
+    required this.ahora,
     required this.cargando,
     required this.onAsignar,
+    required this.onAbrirJornada,
     required this.onRecargar,
     required this.onCerrar,
     super.key,
@@ -25,8 +29,14 @@ class RecursosPanel extends StatelessWidget {
   final List<RecursoTurno> recursos;
   final List<TrasladoEntity> traslados;
   final PlanificacionAnalisis analisis;
+
+  /// Hora actual (para el estado de fichaje: retraso, etc.)
+  final DateTime ahora;
   final bool cargando;
   final void Function(List<String> ids, RecursoTurno recurso) onAsignar;
+
+  /// Clic en un conductor: abre el detalle de su jornada
+  final ValueChanged<RecursoTurno> onAbrirJornada;
   final VoidCallback onRecargar;
   final VoidCallback onCerrar;
 
@@ -35,6 +45,12 @@ class RecursosPanel extends StatelessWidget {
     final Map<String, TrasladoEntity> porId = <String, TrasladoEntity>{
       for (final TrasladoEntity t in traslados) t.id: t,
     };
+    // Primero los que están trabajando; después por hora de inicio del turno
+    final List<RecursoTurno> orden = List<RecursoTurno>.of(recursos)
+      ..sort((RecursoTurno a, RecursoTurno b) {
+        final int p = a.presencia(ahora).estado.prioridad.compareTo(b.presencia(ahora).estado.prioridad);
+        return p != 0 ? p : (a.inicio ?? DateTime(0)).compareTo(b.inicio ?? DateTime(0));
+      });
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -52,19 +68,21 @@ class RecursosPanel extends StatelessWidget {
                 ? const _SinRecursos()
                 : ListView.separated(
                     padding: const EdgeInsets.all(8),
-                    itemCount: recursos.length,
+                    itemCount: orden.length,
                     separatorBuilder: (BuildContext context, int i) => const SizedBox(height: 6),
                     itemBuilder: (BuildContext context, int i) => _RecursoTile(
-                      recurso: recursos[i],
+                      recurso: orden[i],
+                      ahora: ahora,
                       asignados: traslados
                           .where(
                             (TrasladoEntity t) =>
-                                t.idConductor == recursos[i].idConductor &&
+                                t.idConductor == orden[i].idConductor &&
                                 GrupoPlanificacion.of(t) != GrupoPlanificacion.cancelados,
                           )
                           .toList(),
                       porId: porId,
                       onAsignar: onAsignar,
+                      onAbrir: () => onAbrirJornada(orden[i]),
                     ),
                   ),
           ),
@@ -141,12 +159,21 @@ class _SinRecursos extends StatelessWidget {
 
 /// Un conductor: recibe traslados arrastrados
 class _RecursoTile extends StatelessWidget {
-  const _RecursoTile({required this.recurso, required this.asignados, required this.porId, required this.onAsignar});
+  const _RecursoTile({
+    required this.recurso,
+    required this.ahora,
+    required this.asignados,
+    required this.porId,
+    required this.onAsignar,
+    required this.onAbrir,
+  });
 
   final RecursoTurno recurso;
+  final DateTime ahora;
   final List<TrasladoEntity> asignados;
   final Map<String, TrasladoEntity> porId;
   final void Function(List<String> ids, RecursoTurno recurso) onAsignar;
+  final VoidCallback onAbrir;
 
   /// Motivo por el que no se pueden soltar aquí (null = se puede)
   String? _rechazo(TrasladosArrastrados data) {
@@ -169,17 +196,27 @@ class _RecursoTile extends StatelessWidget {
             : motivo != null
             ? AppColors.error
             : AppColors.gray200;
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: ok.isNotEmpty
-                ? AppColors.primarySurface
-                : (motivo != null ? AppColors.error.withValues(alpha: 0.06) : Colors.white),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: borde, width: ok.isNotEmpty || motivo != null ? 2 : 1),
+        return Tooltip(
+          message: 'Ver la jornada completa',
+          waitDuration: const Duration(milliseconds: 600),
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              onTap: onAbrir,
+              child: RecursoTileCaja(
+                ok: ok.isNotEmpty,
+                motivo: motivo,
+                borde: borde,
+                child: _RecursoInfo(
+                  recurso: recurso,
+                  ahora: ahora,
+                  asignados: asignados,
+                  motivo: motivo,
+                  soltando: ok.isNotEmpty,
+                ),
+              ),
+            ),
           ),
-          child: _RecursoInfo(recurso: recurso, asignados: asignados, motivo: motivo, soltando: ok.isNotEmpty),
         );
       },
     );
@@ -187,9 +224,16 @@ class _RecursoTile extends StatelessWidget {
 }
 
 class _RecursoInfo extends StatelessWidget {
-  const _RecursoInfo({required this.recurso, required this.asignados, required this.motivo, required this.soltando});
+  const _RecursoInfo({
+    required this.recurso,
+    required this.ahora,
+    required this.asignados,
+    required this.motivo,
+    required this.soltando,
+  });
 
   final RecursoTurno recurso;
+  final DateTime ahora;
   final List<TrasladoEntity> asignados;
   final String? motivo;
   final bool soltando;
@@ -218,7 +262,7 @@ class _RecursoInfo extends StatelessWidget {
                 style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.gray900),
               ),
             ),
-            _Contador(valor: asignados.length),
+            RecursoContador(valor: asignados.length),
           ],
         ),
         const SizedBox(height: 4),
@@ -245,6 +289,14 @@ class _RecursoInfo extends StatelessWidget {
             ),
           ],
         ),
+        if (recurso.fichajesCargados) ...<Widget>[
+          const SizedBox(height: 6),
+          PresenciaBadge(presencia: recurso.presencia(ahora)),
+        ],
+        if (recurso.vehiculoCambiado) ...<Widget>[
+          const SizedBox(height: 4),
+          VehiculoCambiadoAviso(matriculaReal: recurso.fichaje?.matriculaReal),
+        ],
         if (horas.isNotEmpty) ...<Widget>[
           const SizedBox(height: 4),
           Text(
@@ -266,34 +318,6 @@ class _RecursoInfo extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _Contador extends StatelessWidget {
-  const _Contador({required this.valor});
-
-  final int valor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: '$valor traslado${valor == 1 ? '' : 's'} asignado${valor == 1 ? '' : 's'} hoy',
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-        decoration: BoxDecoration(
-          color: valor == 0 ? AppColors.gray100 : AppColors.primarySurface,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Text(
-          '$valor',
-          style: TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w700,
-            color: valor == 0 ? AppColors.gray500 : AppColors.primary,
-          ),
-        ),
-      ),
     );
   }
 }
