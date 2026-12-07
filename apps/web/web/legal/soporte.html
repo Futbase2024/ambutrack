@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<!--
+  Soporte de EmerTrack — /legal/soporte.html
+
+  URL de soporte exigida por App Store Connect. Contacto + preguntas
+  frecuentes de la app móvil (acceso, permisos, notificaciones, modo sin
+  cobertura y eliminación de cuenta). Mismo estilo que privacidad.html.
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Soporte — EmerTrack</title>
+  <meta name="description" content="Ayuda y contacto de soporte de la app EmerTrack para personal de transporte sanitario.">
+  <link rel="icon" href="/favicon.png">
+  <style>
+    :root {
+      --primary: #1E40AF; --primary-dark: #1E3A8A;
+      --primary-suave: rgba(30, 64, 175, .08); --primary-borde: rgba(30, 64, 175, .25);
+      --gris-900: #111827; --gris-700: #374151; --gris-500: #6B7280;
+      --gris-200: #E5E7EB; --gris-50: #F9FAFB; --blanco: #FFFFFF;
+      --ancho: 860px; --radio: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.7; color: var(--gris-700); background: var(--blanco);
+      -webkit-font-smoothing: antialiased;
+      padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
+    }
+    .wrap { width: 100%; max-width: var(--ancho); margin: 0 auto; padding: 0 24px; }
+    a { color: var(--primary); }
+    a:hover { color: var(--primary-dark); }
+    .cabecera { border-bottom: 1px solid var(--gris-200); background: var(--blanco); padding-top: env(safe-area-inset-top); }
+    .cabecera .wrap { display: flex; align-items: center; gap: 10px; min-height: 64px; }
+    .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; color: var(--gris-900); text-decoration: none; }
+    .logo img { border-radius: 8px; }
+    .docs { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 8px; }
+    .docs a { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--gris-200); color: var(--gris-700); text-decoration: none; font-size: .875rem; font-weight: 500; }
+    .docs a[aria-current="page"] { background: var(--primary-suave); border-color: var(--primary-borde); color: var(--primary); font-weight: 700; }
+    main { padding-bottom: 64px; }
+    h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 800; color: var(--gris-900); line-height: 1.15; margin: 20px 0 8px; }
+    .intro { color: var(--gris-500); margin: 0 0 32px; }
+    h2 { font-size: 1.25rem; font-weight: 700; color: var(--gris-900); margin: 40px 0 12px; padding-top: 24px; border-top: 1px solid var(--gris-200); }
+    p { margin: 0 0 1em; }
+    ul { margin: 0 0 1em; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+    strong { color: var(--gris-900); font-weight: 600; }
+    .contacto { background: var(--primary-suave); border: 1px solid var(--primary-borde); border-radius: var(--radio); padding: 24px; margin: 0 0 8px; }
+    .contacto p:last-child { margin-bottom: 0; }
+    .boton { display: inline-block; margin-top: 4px; padding: 12px 22px; border-radius: 12px; background: var(--primary); color: var(--blanco); font-weight: 600; text-decoration: none; }
+    .boton:hover { background: var(--primary-dark); color: var(--blanco); }
+    details { border: 1px solid var(--gris-200); border-radius: 12px; padding: 14px 18px; margin: 0 0 12px; background: var(--blanco); }
+    details[open] { background: var(--gris-50); }
+    summary { cursor: pointer; font-weight: 600; color: var(--gris-900); }
+    details p, details ul { margin-top: 10px; }
+    .pie { border-top: 1px solid var(--gris-200); background: var(--gris-50); padding: 28px 0; color: var(--gris-500); font-size: .875rem; }
+    .pie .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-bottom: env(safe-area-inset-bottom); }
+    .pie a { color: var(--gris-500); text-decoration: none; margin-left: 16px; }
+  </style>
+</head>
+<body>
+
+  <header class="cabecera">
+    <div class="wrap">
+      <span class="logo">
+        <img src="/icons/Icon-192.png" width="32" height="32" alt="">
+        EmerTrack
+      </span>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <nav class="docs" aria-label="Documentos">
+      <a href="privacidad.html">Privacidad</a>
+      <a href="soporte.html" aria-current="page">Soporte</a>
+    </nav>
+
+    <h1>Soporte</h1>
+    <p class="intro">
+      Ayuda para el personal que usa la app EmerTrack en su trabajo diario de
+      transporte sanitario.
+    </p>
+
+    <div class="contacto">
+      <p>
+        <strong>¿Necesitas ayuda?</strong> Para dudas sobre tus traslados,
+        turnos o vehículo, contacta primero con el <strong>centro de
+        coordinación de tu empresa</strong>. Para problemas técnicos con la
+        app, escríbenos indicando tu empresa, el modelo de tu móvil y qué
+        ocurre. Respondemos en un plazo de 48 horas laborables.
+      </p>
+      <p><a class="boton" href="mailto:appfutbase@gmail.com?subject=Soporte%20EmerTrack">Escribir a soporte</a></p>
+      <p>Correo: <a href="mailto:appfutbase@gmail.com">appfutbase@gmail.com</a></p>
+    </div>
+
+    <h2>Preguntas frecuentes</h2>
+
+    <details>
+      <summary>¿Cómo consigo una cuenta?</summary>
+      <p>
+        Las cuentas las crea el administrador de tu empresa desde la
+        plataforma web de EmerTrack. No es posible registrarse desde la app.
+        Para entrar se usa tu DNI/NIE y la clave que te facilite tu empresa.
+      </p>
+    </details>
+
+    <details>
+      <summary>He olvidado mi clave</summary>
+      <p>
+        Por seguridad, la clave la restablece coordinación. Contacta con tu
+        coordinador para que te asigne una nueva clave.
+      </p>
+    </details>
+
+    <details>
+      <summary>¿Para qué pide la app mi ubicación?</summary>
+      <p>
+        Para registrar la posición del fichaje de entrada y salida y, durante
+        tu jornada, la posición de la ambulancia asignada para el centro de
+        coordinación. Solo se usa <strong>mientras la app está abierta</strong>.
+        Puedes cambiar el permiso en <em>Ajustes › EmerTrack › Ubicación</em>.
+      </p>
+    </details>
+
+    <details>
+      <summary>No puedo escanear el QR de la ambulancia</summary>
+      <ul>
+        <li>Comprueba que la app tiene permiso de cámara en <em>Ajustes › EmerTrack › Cámara</em>.</li>
+        <li>Limpia la lente y acerca el móvil al código con buena luz.</li>
+        <li>Si el código está dañado, avisa a coordinación.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>No me llegan las notificaciones</summary>
+      <ul>
+        <li>Revisa que estén activadas en <em>Ajustes › Notificaciones › EmerTrack</em>.</li>
+        <li>Desactiva el modo «No molestar» o los modos de concentración durante tu turno.</li>
+        <li>Cierra sesión y vuelve a entrar para registrar de nuevo el dispositivo.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>¿Qué pasa si no tengo cobertura?</summary>
+      <p>
+        Los fichajes y los checklists que hagas sin conexión se guardan en el
+        móvil y se envían automáticamente en cuanto recuperes la cobertura.
+        No cierres sesión mientras haya registros pendientes de enviar.
+      </p>
+    </details>
+
+    <details>
+      <summary>¿Cómo elimino mi cuenta y mis datos?</summary>
+      <p>
+        Solicítalo al administrador de tu empresa o escríbenos a
+        <a href="mailto:appfutbase@gmail.com">appfutbase@gmail.com</a>. Lo
+        atenderemos en un máximo de 30 días, salvo los datos que deban
+        conservarse por obligación legal (por ejemplo, el registro de jornada).
+        Más información en la <a href="privacidad.html">política de privacidad</a>.
+      </p>
+    </details>
+
+  </main>
+
+  <footer class="pie">
+    <div class="wrap">
+      <span>© 2026 EmerTrack</span>
+      <nav>
+        <a href="privacidad.html">Privacidad</a>
+        <a href="soporte.html">Soporte</a>
+      </nav>
+    </div>
+  </footer>
+
+</body>
+</html>

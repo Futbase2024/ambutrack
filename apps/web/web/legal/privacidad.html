@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<!--
+  Política de privacidad de EmerTrack — /legal/privacidad.html
+
+  URL pública exigida por App Store Connect (y Google Play) para la app
+  móvil. Sigue la misma estructura que la de FutBase: responsable,
+  reparto de papeles con la empresa cliente, finalidades con base
+  jurídica (art. 6 RGPD), encargados, conservación y derechos.
+
+  Página estática y autocontenida: Cloudflare Pages la sirve tal cual,
+  sin pasar por la app Flutter. Colores = AppColors (primary #1E40AF).
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Política de privacidad — EmerTrack</title>
+  <meta name="description" content="Qué datos trata EmerTrack, con qué finalidad y base jurídica, quién accede a ellos y cómo ejercer tus derechos.">
+  <link rel="icon" href="/favicon.png">
+  <style>
+    :root {
+      --primary: #1E40AF; --primary-dark: #1E3A8A;
+      --primary-suave: rgba(30, 64, 175, .08); --primary-borde: rgba(30, 64, 175, .25);
+      --gris-900: #111827; --gris-700: #374151; --gris-500: #6B7280;
+      --gris-200: #E5E7EB; --gris-50: #F9FAFB; --blanco: #FFFFFF;
+      --ancho: 860px; --radio: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.7; color: var(--gris-700); background: var(--blanco);
+      -webkit-font-smoothing: antialiased;
+      padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
+    }
+    .wrap { width: 100%; max-width: var(--ancho); margin: 0 auto; padding: 0 24px; }
+    a { color: var(--primary); }
+    a:hover { color: var(--primary-dark); }
+    .cabecera { border-bottom: 1px solid var(--gris-200); background: var(--blanco); padding-top: env(safe-area-inset-top); }
+    .cabecera .wrap { display: flex; align-items: center; gap: 10px; min-height: 64px; }
+    .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; color: var(--gris-900); text-decoration: none; }
+    .logo img { border-radius: 8px; }
+    .docs { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 8px; }
+    .docs a { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--gris-200); color: var(--gris-700); text-decoration: none; font-size: .875rem; font-weight: 500; }
+    .docs a[aria-current="page"] { background: var(--primary-suave); border-color: var(--primary-borde); color: var(--primary); font-weight: 700; }
+    main { padding-bottom: 64px; }
+    h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 800; color: var(--gris-900); line-height: 1.15; margin: 20px 0 8px; }
+    .actualizado { color: var(--gris-500); font-size: .875rem; margin: 0 0 32px; }
+    h2 { font-size: 1.25rem; font-weight: 700; color: var(--gris-900); margin: 40px 0 12px; padding-top: 24px; border-top: 1px solid var(--gris-200); }
+    h3 { font-size: 1.0625rem; font-weight: 600; color: var(--gris-900); margin: 24px 0 8px; }
+    p { margin: 0 0 1em; }
+    ul { margin: 0 0 1em; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+    strong { color: var(--gris-900); font-weight: 600; }
+    .ficha { background: var(--gris-50); border: 1px solid var(--gris-200); border-radius: var(--radio); padding: 20px 24px; margin: 0 0 24px; }
+    .ficha dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+    .ficha dt { color: var(--gris-500); font-size: .875rem; }
+    .ficha dd { margin: 0; color: var(--gris-900); font-size: .9375rem; font-weight: 500; }
+    .nota { border-left: 3px solid var(--primary); background: var(--primary-suave); border-radius: 0 12px 12px 0; padding: 14px 18px; margin: 0 0 24px; }
+    .nota p:last-child { margin-bottom: 0; }
+    .tabla-scroll { overflow-x: auto; margin: 0 0 24px; }
+    table { width: 100%; border-collapse: collapse; font-size: .9375rem; min-width: 560px; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--gris-200); vertical-align: top; }
+    th { background: var(--gris-50); color: var(--gris-900); font-weight: 600; font-size: .875rem; }
+    .pie { border-top: 1px solid var(--gris-200); background: var(--gris-50); padding: 28px 0; color: var(--gris-500); font-size: .875rem; }
+    .pie .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-bottom: env(safe-area-inset-bottom); }
+    .pie a { color: var(--gris-500); text-decoration: none; margin-left: 16px; }
+  </style>
+</head>
+<body>
+
+  <header class="cabecera">
+    <div class="wrap">
+      <span class="logo">
+        <img src="/icons/Icon-192.png" width="32" height="32" alt="">
+        EmerTrack
+      </span>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <nav class="docs" aria-label="Documentos">
+      <a href="privacidad.html" aria-current="page">Privacidad</a>
+      <a href="soporte.html">Soporte</a>
+    </nav>
+
+    <h1>Política de privacidad</h1>
+    <p class="actualizado">Última actualización: 7 de diciembre de 2026</p>
+
+    <p>
+      Esta política describe cómo se recopila, usa, comparte y protege la
+      información de los usuarios de la plataforma web <strong>EmerTrack</strong>
+      y de la aplicación móvil <strong>EmerTrack</strong> (conjuntamente,
+      «EmerTrack»), una herramienta profesional de gestión para empresas de
+      transporte sanitario y su personal.
+    </p>
+
+    <h2>Responsable del tratamiento</h2>
+    <div class="ficha">
+      <dl>
+        <dt>Responsable</dt>
+        <dd>Alejandro Gutiérrez Pérez</dd>
+        <dt>DNI</dt>
+        <dd>31687068Z</dd>
+        <dt>Domicilio</dt>
+        <dd>C/ Geranio, 15 — 11591 Jerez de la Frontera (Cádiz), España</dd>
+        <dt>Correo</dt>
+        <dd><a href="mailto:appfutbase@gmail.com">appfutbase@gmail.com</a></dd>
+      </dl>
+    </div>
+    <p>
+      No se ha designado Delegado de Protección de Datos al no concurrir
+      ninguno de los supuestos de designación obligatoria del artículo 37 del
+      RGPD.
+    </p>
+
+    <h2>Quién es responsable de cada dato</h2>
+    <p>EmerTrack lo contrata una empresa de transporte sanitario para su personal. Por eso conviene distinguir:</p>
+    <ul>
+      <li>
+        <strong>Datos de su cuenta de usuario</strong> (credenciales, acceso y
+        uso técnico de la plataforma): responsable EmerTrack.
+      </li>
+      <li>
+        <strong>Datos de la actividad laboral y del servicio</strong>
+        (fichajes, ubicación durante la jornada, traslados, checklists,
+        incidencias, fotografías del vehículo) y los <strong>datos de los
+        pacientes</strong> que aparecen en los traslados: el responsable es
+        <strong>la empresa para la que trabaja</strong>, que decide qué datos
+        trata y con qué fin. EmerTrack actúa como <strong>encargado del
+        tratamiento</strong> (art. 28 RGPD), siguiendo sus instrucciones. Para
+        ejercer sus derechos sobre esos datos diríjase a su empresa; le
+        daremos soporte si nos lo traslada.
+      </li>
+    </ul>
+
+    <h2>Datos que trata la aplicación móvil</h2>
+
+    <h3>Identificación y cuenta</h3>
+    <ul>
+      <li>Nombre y apellidos, DNI/NIE (usado como usuario de acceso), correo electrónico y teléfono, facilitados por su empresa.</li>
+      <li>Categoría profesional, empresa, turnos y vehículo asignado.</li>
+    </ul>
+
+    <h3>Ubicación</h3>
+    <p>
+      Con su permiso, la app usa la <strong>ubicación precisa del dispositivo
+      solo mientras está abierta</strong> («mientras se usa la app») para
+      registrar la posición del fichaje de entrada y salida y, durante su
+      jornada, la posición de la ambulancia asignada para el centro de
+      coordinación. <strong>No se recoge la ubicación con la app cerrada ni
+      fuera de la jornada.</strong> Puede revocar el permiso en cualquier
+      momento desde los ajustes del dispositivo.
+    </p>
+
+    <h3>Cámara y fotografías</h3>
+    <p>
+      Con su permiso, la cámara se usa para escanear el código QR de la
+      ambulancia y fotografiar el cuentakilómetros al iniciar el turno. Las
+      fotografías se suben al almacenamiento privado de su empresa. La app no
+      accede al resto de su galería salvo a la imagen que usted elija.
+    </p>
+
+    <h3>Face ID / huella</h3>
+    <p>
+      Si activa el desbloqueo biométrico, la verificación la realiza el
+      sistema operativo del dispositivo. <strong>EmerTrack no recibe, almacena
+      ni transmite ningún dato biométrico.</strong>
+    </p>
+
+    <h3>Actividad del servicio</h3>
+    <ul>
+      <li>Registros de jornada (fichajes con fecha, hora y ubicación).</li>
+      <li>Estados de los traslados, checklists de revisión y limpieza del vehículo, kilometraje, incidencias y partes diarios.</li>
+      <li>Datos de los pacientes necesarios para realizar el traslado (nombre, direcciones de recogida y destino, necesidades de movilidad), visibles solo para el personal asignado.</li>
+    </ul>
+
+    <h3>Datos técnicos</h3>
+    <ul>
+      <li>Identificador para notificaciones push, modelo de dispositivo, sistema operativo y versión de la app.</li>
+      <li>Fechas y horas de acceso y registros técnicos de errores.</li>
+    </ul>
+    <p>
+      La app guarda temporalmente en el dispositivo los fichajes y checklists
+      realizados sin cobertura, y los envía al recuperar la conexión.
+    </p>
+
+    <h2>Finalidades y base jurídica</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead>
+          <tr><th>Finalidad</th><th>Base jurídica (art. 6 RGPD)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Prestar el servicio y mantener su cuenta de acceso</td><td>Ejecución del contrato (6.1.b)</td></tr>
+          <tr><td>Registro de jornada del personal</td><td>Obligación legal de la empresa (6.1.c; art. 34.9 Estatuto de los Trabajadores)</td></tr>
+          <tr><td>Asignación y seguimiento de traslados, localización de la ambulancia durante la jornada</td><td>Ejecución del contrato laboral y de servicio (6.1.b) e interés legítimo de la empresa en coordinar el servicio sanitario (6.1.f)</td></tr>
+          <tr><td>Datos de salud de los pacientes estrictamente necesarios para el traslado</td><td>Prestación de asistencia sanitaria (art. 9.2.h RGPD), bajo responsabilidad de la empresa</td></tr>
+          <tr><td>Notificaciones de nuevos traslados y avisos operativos</td><td>Ejecución del contrato (6.1.b)</td></tr>
+          <tr><td>Seguridad, prevención del fraude y diagnóstico de errores</td><td>Interés legítimo (6.1.f)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Con quién se comparte la información</h2>
+    <p><strong>No vendemos, alquilamos ni cedemos datos personales con fines comerciales, ni los usamos para publicidad o rastreo.</strong> Solo acceden a ellos:</p>
+    <ul>
+      <li><strong>Su empresa</strong>, dentro de la plataforma y limitado a las personas con rol autorizado (coordinación, administración).</li>
+      <li>
+        <strong>Proveedores tecnológicos</strong> (encargados del tratamiento)
+        con contrato conforme al artículo 28 del RGPD: base de datos,
+        autenticación y almacenamiento (Supabase), envío de notificaciones
+        push (Google Firebase Cloud Messaging y Apple Push Notification
+        service) y alojamiento web (Cloudflare).
+      </li>
+      <li><strong>Autoridades</strong>, cuando exista una obligación legal o un requerimiento judicial.</li>
+    </ul>
+    <p>
+      Alguno de estos proveedores puede tratar datos fuera del Espacio
+      Económico Europeo. En ese caso la transferencia se ampara en las
+      cláusulas contractuales tipo de la Comisión Europea o en una decisión
+      de adecuación.
+    </p>
+
+    <h2>Seguridad</h2>
+    <p>
+      Aplicamos medidas técnicas y organizativas adecuadas: cifrado del
+      tráfico (HTTPS/TLS), autenticación con testigos firmados, aislamiento de
+      los datos de cada empresa, control de acceso por rol, almacenamiento
+      privado de documentos y fotografías, y copias de seguridad.
+    </p>
+
+    <h2>Conservación</h2>
+    <p>
+      Los datos se conservan mientras su cuenta esté activa y la empresa
+      mantenga el servicio. Los registros de jornada se conservan durante
+      <strong>cuatro años</strong>, como exige la normativa laboral. Terminada
+      la relación, los datos se bloquean y se suprimen una vez vencidos los
+      plazos legales.
+    </p>
+
+    <h2>Sus derechos</h2>
+    <div class="nota">
+      <p>
+        Puede ejercer los derechos de <strong>acceso, rectificación,
+        supresión, oposición, limitación del tratamiento y portabilidad</strong>
+        escribiendo a <a href="mailto:appfutbase@gmail.com">appfutbase@gmail.com</a>
+        o por correo postal a C/ Geranio, 15 — 11591 Jerez de la Frontera
+        (Cádiz), indicando el derecho que ejerce y acompañando copia de un
+        documento identificativo. También puede solicitarlo a su empresa.
+      </p>
+      <p>
+        <strong>Eliminación de la cuenta:</strong> las cuentas las crea y
+        gestiona la empresa. Para eliminar la suya, solicítelo al
+        administrador de su empresa o escríbanos al correo anterior; la
+        atenderemos en un plazo máximo de 30 días, salvo los datos que deban
+        conservarse por obligación legal.
+      </p>
+      <p>
+        Si considera que no se ha atendido correctamente su solicitud, puede
+        reclamar ante la Agencia Española de Protección de Datos
+        (<a href="https://www.aepd.es" target="_blank" rel="noopener">www.aepd.es</a>).
+      </p>
+    </div>
+
+    <h2>Menores de edad</h2>
+    <p>
+      Las cuentas de EmerTrack están destinadas exclusivamente a personal
+      profesional mayor de edad.
+    </p>
+
+    <h2>Cambios en esta política</h2>
+    <p>
+      Podemos actualizar esta política para reflejar cambios en el servicio o
+      en la normativa. La versión vigente será siempre la publicada en esta
+      página, con su fecha de actualización.
+    </p>
+
+    <h2>Contacto</h2>
+    <p>
+      Para cualquier duda: <a href="mailto:appfutbase@gmail.com">appfutbase@gmail.com</a>.
+      Para ayuda con la app, consulte la página de <a href="soporte.html">soporte</a>.
+    </p>
+
+  </main>
+
+  <footer class="pie">
+    <div class="wrap">
+      <span>© 2026 EmerTrack</span>
+      <nav>
+        <a href="privacidad.html">Privacidad</a>
+        <a href="soporte.html">Soporte</a>
+      </nav>
+    </div>
+  </footer>
+
+</body>
+</html>
