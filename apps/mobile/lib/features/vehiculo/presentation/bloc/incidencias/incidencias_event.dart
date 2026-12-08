@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:equatable/equatable.dart';
 
@@ -34,14 +36,26 @@ final class IncidenciasLoadByEstadoRequested extends IncidenciasEvent {
   List<Object?> get props => [estado];
 }
 
-/// Crear una nueva incidencia.
-final class IncidenciasCreateRequested extends IncidenciasEvent {
-  const IncidenciasCreateRequested(this.incidencia);
+/// Foto adjunta a una avería, lista para subir.
+final class FotoAveria extends Equatable {
+  const FotoAveria({required this.bytes, required this.nombre});
 
-  final IncidenciaVehiculoEntity incidencia;
+  final Uint8List bytes;
+  final String nombre;
 
   @override
-  List<Object?> get props => [incidencia];
+  List<Object?> get props => [nombre, bytes.length];
+}
+
+/// Crear una nueva incidencia (con hasta 3 fotos).
+final class IncidenciasCreateRequested extends IncidenciasEvent {
+  const IncidenciasCreateRequested(this.incidencia, {this.fotos = const <FotoAveria>[]});
+
+  final IncidenciaVehiculoEntity incidencia;
+  final List<FotoAveria> fotos;
+
+  @override
+  List<Object?> get props => [incidencia, fotos];
 }
 
 /// Actualizar una incidencia.

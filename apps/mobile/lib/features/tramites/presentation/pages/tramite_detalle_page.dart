@@ -7,7 +7,6 @@ import '../widgets/estado_tramite_badge.dart';
 import '../widgets/form/tramite_form_seccion.dart';
 import '../widgets/historial_timeline_widget.dart';
 import '../widgets/lista/tramite_item.dart';
-import '../widgets/lista/tramites_lista.dart';
 
 /// Detalle de un trámite (vacación o ausencia)
 class TramiteDetallePage extends StatefulWidget {
@@ -217,7 +216,7 @@ class _Cabecera extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Text(
-            TramiteFila.periodo(datos.inicio, datos.fin),
+            TramiteItem.periodo(datos.inicio, datos.fin),
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.gray900),
           ),
           const SizedBox(height: 2),

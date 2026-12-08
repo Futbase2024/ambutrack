@@ -1,28 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../../core/theme/app_colors.dart';
-import '../../../../../core/widgets/loading/app_skeleton.dart';
-import '../../../../../core/widgets/menu/app_menu.dart';
-import '../estado_tramite_badge.dart';
+import '../../../../../core/theme/app_text_styles.dart';
+import '../../../../../core/widgets/badges/app_badge_estado.dart';
+import '../../../../../core/widgets/states/states.dart';
+import '../../../../../core/widgets/tarjetas/app_tarjeta.dart';
+import '../../../domain/services/calendario_laboral.dart';
 import 'tramite_item.dart';
 
-/// Lista de trámites agrupada por estado, con estados de carga, error y vacío
+/// Lista de trámites con estados de carga, error y vacío
 class TramitesLista extends StatelessWidget {
   const TramitesLista({
     super.key,
-    required this.pendientes,
-    required this.aprobados,
-    required this.rechazados,
+    required this.items,
+    required this.calendario,
     required this.onRefresh,
     required this.textoVacio,
     this.cargando = false,
     this.error,
   });
 
-  final List<TramiteItem> pendientes;
-  final List<TramiteItem> aprobados;
-  final List<TramiteItem> rechazados;
+  final List<TramiteItem> items;
+  final CalendarioLaboral calendario;
   final Future<void> Function() onRefresh;
   final String textoVacio;
   final bool cargando;
@@ -30,63 +29,66 @@ class TramitesLista extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Widget> contenido = <Widget>[
-      if (cargando)
-        const _ListaSkeleton()
-      else if (error != null)
-        _Mensaje(icono: Icons.cloud_off_outlined, titulo: 'No se pudieron cargar tus trámites', texto: error!)
-      else if (pendientes.isEmpty && aprobados.isEmpty && rechazados.isEmpty)
-        _Mensaje(icono: Icons.inbox_outlined, titulo: 'Sin solicitudes', texto: textoVacio)
-      else ...<Widget>[
-        _Grupo(titulo: 'Pendientes', items: pendientes),
-        _Grupo(titulo: 'Aprobadas', items: aprobados),
-        _Grupo(titulo: 'Rechazadas', items: rechazados),
-      ],
-    ];
-
+    final String? e = error;
+    if (cargando) return const AppListSkeleton();
     return RefreshIndicator(
       color: AppColors.primary,
       onRefresh: onRefresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
-        children: contenido,
-      ),
+      child: e != null
+          ? AppErrorState(title: 'No se pudieron cargar tus trámites', message: e, onRetry: onRefresh)
+          : items.isEmpty
+              ? AppEmptyState(icon: Icons.inbox_outlined, title: 'Sin solicitudes', message: textoVacio)
+              : ListView.separated(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                  itemCount: items.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (BuildContext context, int i) =>
+                      TramiteTarjeta(item: items[i], calendario: calendario),
+                ),
     );
   }
 }
 
-/// Grupo de trámites con el mismo estado
-class _Grupo extends StatelessWidget {
-  const _Grupo({required this.titulo, required this.items});
+/// Tarjeta de un trámite: tipo, periodo y estado arriba; duración abajo
+class TramiteTarjeta extends StatelessWidget {
+  const TramiteTarjeta({super.key, required this.item, required this.calendario});
 
-  final String titulo;
-  final List<TramiteItem> items;
+  final TramiteItem item;
+  final CalendarioLaboral calendario;
 
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
+    return AppTarjeta(
+      onTap: () => item.abrir(context),
+      padding: EdgeInsets.zero,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          AppMenuSeccion('$titulo · ${items.length}'),
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.gray200),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                for (int i = 0; i < items.length; i++) ...<Widget>[
-                  if (i > 0) const Divider(height: 1, indent: 70, color: AppColors.gray100),
-                  TramiteFila(item: items[i]),
-                ],
+                _IconoTipo(icono: item.icono, color: item.color),
+                const SizedBox(width: 12),
+                Expanded(child: _Titulo(item: item)),
+                const SizedBox(width: 8),
+                AppBadgeEstado(estilo: item.badge),
+              ],
+            ),
+          ),
+          const Divider(height: 1, color: AppColors.outline),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    item.duracion(calendario),
+                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurfaceMuted),
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded, color: AppColors.onSurfaceMuted, size: 20),
               ],
             ),
           ),
@@ -96,118 +98,47 @@ class _Grupo extends StatelessWidget {
   }
 }
 
-/// Fila compacta de un trámite: tipo, periodo, duración y estado
-class TramiteFila extends StatelessWidget {
-  const TramiteFila({super.key, required this.item});
+class _IconoTipo extends StatelessWidget {
+  const _IconoTipo({required this.icono, required this.color});
+
+  final IconData icono;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
+      child: Icon(icono, size: 20, color: color),
+    );
+  }
+}
+
+class _Titulo extends StatelessWidget {
+  const _Titulo({required this.item});
 
   final TramiteItem item;
 
-  static String periodo(DateTime inicio, DateTime fin) {
-    final DateFormat dia = DateFormat('d MMM', 'es');
-    if (DateUtils.isSameDay(inicio, fin)) {
-      return DateFormat('d MMM yyyy', 'es').format(inicio);
-    }
-    return '${dia.format(inicio)} – ${DateFormat('d MMM yyyy', 'es').format(fin)}';
-  }
-
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => item.abrir(context),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
-        child: Row(
-          children: <Widget>[
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: item.color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(item.icono, size: 21, color: item.color),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    item.titulo,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.gray900),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '${periodo(item.inicio, item.fin)} · ${item.dias} ${item.dias == 1 ? 'día' : 'días'}',
-                    style: const TextStyle(fontSize: 13, color: AppColors.gray500),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            IntrinsicWidth(child: EstadoTramiteBadge(estado: item.estado, isAusencia: item.esAusencia)),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.gray400),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Mensaje centrado para vacío o error
-class _Mensaje extends StatelessWidget {
-  const _Mensaje({required this.icono, required this.titulo, required this.texto});
-
-  final IconData icono;
-  final String titulo;
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 80),
-      child: Column(
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: const BoxDecoration(color: AppColors.gray100, shape: BoxShape.circle),
-            child: Icon(icono, size: 36, color: AppColors.gray400),
-          ),
-          const SizedBox(height: 16),
-          Text(titulo, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.gray800)),
-          const SizedBox(height: 6),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Text(
-              texto,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, color: AppColors.gray500, height: 1.4),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Esqueleto de la lista mientras carga
-class _ListaSkeleton extends StatelessWidget {
-  const _ListaSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        AppSkeleton(width: 110, height: 12),
-        SizedBox(height: 10),
-        AppSkeleton(height: 68, radius: 16),
-        SizedBox(height: 8),
-        AppSkeleton(height: 68, radius: 16),
-        SizedBox(height: 8),
-        AppSkeleton(height: 68, radius: 16),
+        Text(
+          item.titulo,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.subtitle.copyWith(color: AppColors.onSurface),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          TramiteItem.periodo(item.inicio, item.fin),
+          style: AppTextStyles.caption.copyWith(
+            color: AppColors.onSurfaceMuted,
+            fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+          ),
+        ),
       ],
     );
   }

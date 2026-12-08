@@ -11,6 +11,7 @@ import '../../features/registro_horario/domain/repositories/registro_horario_rep
 import '../../features/registro_horario/data/repositories/turno_actual_repository_impl.dart';
 import '../../features/registro_horario/domain/repositories/turno_actual_repository.dart';
 import '../../features/registro_horario/presentation/bloc/registro_horario_bloc.dart';
+import '../../features/registro_horario/services/avisos_jornada_service.dart';
 import '../../features/servicios/data/repositories/incidencias_servicio_repository_impl.dart';
 import '../../features/servicios/data/repositories/traslado_catalogos_repository_impl.dart';
 import '../../features/servicios/data/repositories/traslados_repository_impl.dart';
@@ -18,22 +19,30 @@ import '../../features/servicios/domain/repositories/incidencias_servicio_reposi
 import '../../features/servicios/domain/repositories/traslado_catalogos_repository.dart';
 import '../../features/servicios/domain/repositories/traslados_repository.dart';
 import '../../features/servicios/presentation/bloc/traslados_bloc.dart';
+import '../../features/servicios/presentation/cubit/historico_incidencias_cubit.dart';
 import '../../features/servicios/presentation/cubit/incidencia_servicio_cubit.dart';
+import '../../features/servicios/presentation/cubit/traslado_cronologia_cubit.dart';
 import '../../features/servicios/presentation/cubit/traslado_detalle_extras_cubit.dart';
 import '../../features/servicios/services/sincronizacion_traslados_service.dart';
 import '../../features/tramites/data/repositories/ausencias_repository_impl.dart';
+import '../../features/tramites/data/repositories/saldos_ausencia_repository_impl.dart';
 import '../../features/tramites/data/repositories/tipos_ausencia_repository_impl.dart';
 import '../../features/tramites/data/repositories/vacaciones_repository_impl.dart';
 import '../../features/tramites/domain/repositories/ausencias_repository.dart';
+import '../../features/tramites/domain/repositories/saldos_ausencia_repository.dart';
 import '../../features/tramites/domain/repositories/tipos_ausencia_repository.dart';
 import '../../features/tramites/domain/repositories/vacaciones_repository.dart';
 import '../../features/tramites/presentation/bloc/ausencias_bloc.dart';
 import '../../features/tramites/presentation/bloc/vacaciones_bloc.dart';
+import '../../features/tramites/presentation/cubit/saldos_tramites_cubit.dart';
 import '../../features/vehiculo/data/repositories/incidencias_repository_impl.dart';
 import '../../features/vehiculo/domain/repositories/incidencias_repository.dart';
 import '../../features/vehiculo/presentation/bloc/incidencias/incidencias_bloc.dart';
 import '../../features/vehiculo/data/repositories/checklist_vehiculo_repository_impl.dart';
 import '../../features/vehiculo/domain/repositories/checklist_vehiculo_repository.dart';
+import '../../features/vehiculo/data/repositories/itv_revisiones_repository_impl.dart';
+import '../../features/vehiculo/domain/repositories/itv_revisiones_repository.dart';
+import '../../features/vehiculo/presentation/bloc/historial/historial_vehiculo_cubit.dart';
 import '../../features/vehiculo/presentation/bloc/checklist/checklist_bloc.dart'
     as vehiculo_checklist;
 import '../../features/vehiculo/presentation/bloc/vehiculo_asignado/vehiculo_asignado_bloc.dart';
@@ -142,12 +151,18 @@ Future<void> configureDependencies() async {
     () => TurnoActualRepositoryImpl(),
   );
 
+  // Avisos locales de fin y exceso de jornada
+  getIt.registerLazySingleton<AvisosJornadaService>(
+    () => AvisosJornadaService(getIt<TurnoActualRepository>()),
+  );
+
   // BLoC (Singleton para mantener el estado del turno globalmente)
   getIt.registerLazySingleton<RegistroHorarioBloc>(
     () => RegistroHorarioBloc(
       registroHorarioRepository: getIt<RegistroHorarioRepository>(),
       turnoActualRepository: getIt<TurnoActualRepository>(),
       authBloc: getIt<AuthBloc>(),
+      avisosJornada: getIt<AvisosJornadaService>(),
     ),
   );
 
@@ -183,6 +198,9 @@ Future<void> configureDependencies() async {
   getIt.registerFactory<TrasladoDetalleExtrasCubit>(
     () => TrasladoDetalleExtrasCubit(getIt<TrasladoCatalogosRepository>()),
   );
+  getIt.registerFactory<TrasladoCronologiaCubit>(
+    () => TrasladoCronologiaCubit(getIt<TrasladosRepository>()),
+  );
 
   // Incidencias de servicio (no localizado, rechaza...) → coordinación
   getIt.registerLazySingleton<IncidenciasServicioRepository>(
@@ -190,6 +208,9 @@ Future<void> configureDependencies() async {
   );
   getIt.registerFactory<IncidenciaServicioCubit>(
     () => IncidenciaServicioCubit(getIt<IncidenciasServicioRepository>(), getIt<ColaOfflineService>()),
+  );
+  getIt.registerFactory<HistoricoIncidenciasCubit>(
+    () => HistoricoIncidenciasCubit(getIt<IncidenciasServicioRepository>()),
   );
 
   // ===== TRÁMITES =====
@@ -205,6 +226,14 @@ Future<void> configureDependencies() async {
 
   getIt.registerLazySingleton<TiposAusenciaRepository>(
     () => TiposAusenciaRepositoryImpl(),
+  );
+
+  getIt.registerLazySingleton<SaldosAusenciaRepository>(
+    () => SaldosAusenciaRepositoryImpl(),
+  );
+
+  getIt.registerFactory<SaldosTramitesCubit>(
+    () => SaldosTramitesCubit(getIt<SaldosAusenciaRepository>()),
   );
 
   // BLoCs (Factory para crear nueva instancia en cada página)
@@ -249,6 +278,18 @@ Future<void> configureDependencies() async {
     () => vehiculo_checklist.ChecklistBloc(
       getIt<ChecklistVehiculoRepository>(),
       getIt<AuthBloc>(),
+    ),
+  );
+
+  // ===== HISTORIAL DEL VEHÍCULO =====
+
+  getIt.registerLazySingleton<ItvRevisionesRepository>(() => ItvRevisionesRepositoryImpl());
+
+  getIt.registerFactory<HistorialVehiculoCubit>(
+    () => HistorialVehiculoCubit(
+      getIt<ChecklistVehiculoRepository>(),
+      getIt<IncidenciasRepository>(),
+      getIt<ItvRevisionesRepository>(),
     ),
   );
 

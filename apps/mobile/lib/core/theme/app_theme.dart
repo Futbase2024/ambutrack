@@ -5,26 +5,40 @@ import 'app_colors.dart';
 class AppTheme {
   const AppTheme._();
 
+  /// Familia tipográfica del diseño Stitch (incluida en assets/fonts)
+  static const String fontFamily = 'Inter';
+
+  static const BorderRadius _radioControl = BorderRadius.all(Radius.circular(10));
+
+  static OutlineInputBorder _bordeInput(Color color, [double width = 1]) {
+    return OutlineInputBorder(
+      borderRadius: _radioControl,
+      borderSide: BorderSide(color: color, width: width),
+    );
+  }
+
   /// Tema claro (light mode)
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
+      fontFamily: fontFamily,
 
       // Colores primarios
       primaryColor: AppColors.primary,
-      scaffoldBackgroundColor: AppColors.backgroundLight,
+      scaffoldBackgroundColor: AppColors.surface,
 
       // ColorScheme explícito para Material 3
       colorScheme: const ColorScheme.light(
         primary: AppColors.primary,
         secondary: AppColors.secondary,
-        surface: Colors.white,
+        surface: AppColors.surfaceCard,
         error: AppColors.error,
         onPrimary: Colors.white,
         onSecondary: Colors.white,
-        onSurface: AppColors.textPrimaryLight,
+        onSurface: AppColors.onSurface,
         onError: Colors.white,
+        outline: AppColors.outline,
       ),
 
       // AppBar
@@ -41,48 +55,60 @@ class AppTheme {
         foregroundColor: Colors.white,
       ),
 
-      // Cards
-      cardTheme: CardThemeData(
-        elevation: 2,
+      // Cards: borde fino + sin elevación (sombra la ponen las tarjetas propias)
+      cardTheme: const CardThemeData(
+        elevation: 0,
+        color: AppColors.surfaceCard,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+          side: BorderSide(color: AppColors.outline),
         ),
       ),
 
-      // Inputs
+      // Inputs: 48px mínimo, radio 10, borde outline y foco primario
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surfaceLight,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppColors.gray300),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppColors.gray300),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
-        ),
+        fillColor: AppColors.surfaceCard,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        hintStyle: const TextStyle(color: AppColors.onSurfaceMuted),
+        border: _bordeInput(AppColors.outline),
+        enabledBorder: _bordeInput(AppColors.outline),
+        disabledBorder: _bordeInput(AppColors.outline),
+        focusedBorder: _bordeInput(AppColors.primary, 2),
+        errorBorder: _bordeInput(AppColors.error),
+        focusedErrorBorder: _bordeInput(AppColors.error, 2),
       ),
 
-      // Buttons
+      // Buttons: 48px mínimo, radio 10, sin elevación
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          elevation: 2,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          elevation: 0,
+          minimumSize: const Size(64, 48),
+          shape: const RoundedRectangleBorder(borderRadius: _radioControl),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+      ),
+
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.primary,
+          minimumSize: const Size(64, 48),
+          side: const BorderSide(color: AppColors.outline),
+          shape: const RoundedRectangleBorder(borderRadius: _radioControl),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
 
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
+          minimumSize: const Size(48, 48),
+          shape: const RoundedRectangleBorder(borderRadius: _radioControl),
+          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
         ),
       ),
 
@@ -134,6 +160,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      fontFamily: fontFamily,
 
       // Colores primarios
       primaryColor: AppColors.primaryLight,

@@ -22,7 +22,7 @@ void navegarSegunTipoNotificacion(BuildContext context, NotificacionEntity notif
     case NotificacionTipo.incidenciaTrasladoActualizada:
       // Navegar a la lista general de Mis Servicios
       debugPrint('📍 [Notificaciones] Navegando a Mis Servicios');
-      context.push('/servicios');
+      context.go('/servicios');
 
     case NotificacionTipo.trasladoDesadjudicado:
       // No navegar porque el traslado ya no está asignado al usuario
@@ -78,7 +78,7 @@ void navegarSegunTipoNotificacion(BuildContext context, NotificacionEntity notif
 /// Abre el detalle de la vacación; si no se puede cargar, la lista de trámites
 Future<void> _abrirVacacion(BuildContext context, String? id) async {
   if (id == null) {
-    await context.push('/tramites');
+    context.go('/tramites');
     return;
   }
   try {
@@ -90,7 +90,7 @@ Future<void> _abrirVacacion(BuildContext context, String? id) async {
   } catch (e) {
     debugPrint('⚠️ [Notificaciones] No se pudo cargar la vacación $id: $e');
     if (context.mounted) {
-      await context.push('/tramites');
+      context.go('/tramites');
     }
   }
 }
@@ -98,7 +98,7 @@ Future<void> _abrirVacacion(BuildContext context, String? id) async {
 /// Abre el detalle de la ausencia; si no se puede cargar, la lista de trámites
 Future<void> _abrirAusencia(BuildContext context, String? id) async {
   if (id == null) {
-    await context.push('/tramites');
+    context.go('/tramites');
     return;
   }
   try {
@@ -114,7 +114,7 @@ Future<void> _abrirAusencia(BuildContext context, String? id) async {
   } catch (e) {
     debugPrint('⚠️ [Notificaciones] No se pudo cargar la ausencia $id: $e');
     if (context.mounted) {
-      await context.push('/tramites');
+      context.go('/tramites');
     }
   }
 }

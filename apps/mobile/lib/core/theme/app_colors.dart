@@ -26,12 +26,44 @@ class AppColors {
   static const Color secondaryDark = Color(0xFF047857);
   static const Color secondarySurface = Color(0xFFF0FDF4);
 
-  // ===== COLORES DE ESTADO =====
+  // ===== COLORES DE ESTADO (tokens Stitch, alto contraste) =====
 
-  static const Color success = Color(0xFF10B981); // Verde
-  static const Color warning = Color(0xFFF59E0B); // Amarillo/Naranja
-  static const Color error = Color(0xFFEF4444); // Rojo
-  static const Color info = Color(0xFF3B82F6); // Azul
+  static const Color success = Color(0xFF0B835C); // Verde
+  static const Color warning = Color(0xFFA06707); // Ámbar oscuro
+  static const Color error = Color(0xFFD23C3C); // Rojo
+  static const Color info = Color(0xFF3370D5); // Azul
+
+  // ===== TOKENS DEL DISEÑO STITCH (docs/design/stitch/00_design_system) =====
+
+  /// Fondo suave del primario (chips, botones terciarios, degradados)
+  static const Color primarySoft = Color(0xFFEFEFFF);
+
+  /// Texto sobre [primarySoft]
+  static const Color onPrimarySoft = Color(0xFF001453);
+
+  /// Fondo suave del secundario
+  static const Color secondarySoft = Color(0xFFECFDF5);
+
+  /// Texto sobre [secondarySoft]
+  static const Color onSecondary = Color(0xFF002114);
+
+  /// Fondo base de las pantallas
+  static const Color surface = Color(0xFFF8FAFC);
+
+  /// Fondo de tarjetas
+  static const Color surfaceCard = Color(0xFFFFFFFF);
+
+  /// Fondo sutil (hover, campos deshabilitados, separadores de bloque)
+  static const Color surfaceSubtle = Color(0xFFF1F5F9);
+
+  /// Texto principal
+  static const Color onSurface = Color(0xFF111827);
+
+  /// Texto secundario
+  static const Color onSurfaceMuted = Color(0xFF6B7280);
+
+  /// Bordes de tarjetas e inputs
+  static const Color outline = Color(0xFFE5E7EB);
 
   // ===== COLORES ESPECÍFICOS DE AMBULANCIAS =====
 

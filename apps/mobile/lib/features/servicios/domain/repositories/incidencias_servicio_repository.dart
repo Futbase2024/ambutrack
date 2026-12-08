@@ -37,6 +37,9 @@ abstract class IncidenciasServicioRepository {
   /// Incidencias sin resolver del conductor
   Future<List<IncidenciaTrasladoEntity>> getPendientes();
 
+  /// Incidencias reportadas en [desde, hasta) (RLS: solo las del conductor)
+  Future<List<IncidenciaTrasladoEntity>> getByRangoFechas({required DateTime desde, required DateTime hasta});
+
   /// Incidencias sin resolver del conductor en tiempo real
   Stream<List<IncidenciaTrasladoEntity>> watchPendientes();
 

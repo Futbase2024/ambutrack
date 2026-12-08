@@ -9,6 +9,8 @@ import '../../../../core/widgets/dialogs/dialogs.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import '../widgets/app_version_label.dart';
+import '../widgets/login_header.dart';
 import '../widgets/login_form_card.dart';
 import '../widgets/usuarios_recientes_selector.dart';
 
@@ -107,68 +109,78 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: BlocConsumer<AuthBloc, AuthState>(
-          listener: (BuildContext context, AuthState state) {
-            if (state is AuthError) {
-              _mostrarError(state.message);
-            }
-            if (state is AuthAuthenticated) {
-              _onAutenticado(state);
-            }
-          },
-          builder: (BuildContext context, AuthState state) {
-            final bool isLoading = state is AuthLoading;
-            final List<UsuarioReciente> recientes = _prefs.esCompartido ? _prefs.usuariosRecientes : <UsuarioReciente>[];
+      backgroundColor: AppColors.surfaceCard,
+      body: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[AppColors.primarySoft.withValues(alpha: 0.7), AppColors.surfaceCard],
+            stops: const <double>[0, 0.5],
+          ),
+        ),
+        child: SafeArea(
+          child: BlocConsumer<AuthBloc, AuthState>(
+            listener: (BuildContext context, AuthState state) {
+              if (state is AuthError) {
+                _mostrarError(state.message);
+              }
+              if (state is AuthAuthenticated) {
+                _onAutenticado(state);
+              }
+            },
+            builder: (BuildContext context, AuthState state) {
+              final bool isLoading = state is AuthLoading;
+              final List<UsuarioReciente> recientes =
+                  _prefs.esCompartido ? _prefs.usuariosRecientes : <UsuarioReciente>[];
 
-            return Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Image.asset('lib/assets/images/logo_emertrack.png', width: 140, height: 140, fit: BoxFit.contain),
-                    const SizedBox(height: 16),
-                    Text(
-                      _prefs.esCompartido ? 'Dispositivo de ambulancia' : 'Personal de Campo',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textSecondaryLight,
+              return Column(
+                children: <Widget>[
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            LoginHeader(esCompartido: _prefs.esCompartido),
+                            const SizedBox(height: 32),
+                            if (recientes.isNotEmpty) ...<Widget>[
+                              UsuariosRecientesSelector(
+                                usuarios: recientes,
+                                dniSeleccionado: _dniController.text,
+                                onSeleccionar: _seleccionarReciente,
+                                onQuitar: (UsuarioReciente u) async {
+                                  await _prefs.quitarUsuarioReciente(u.dni);
+                                  setState(() {});
+                                },
+                              ),
+                              const SizedBox(height: 24),
+                            ],
+                            LoginFormCard(
+                              formKey: _formKey,
+                              dniController: _dniController,
+                              passwordController: _passwordController,
+                              passwordFocus: _passwordFocus,
+                              isLoading: isLoading,
+                              onSubmit: _onLoginPressed,
+                              onOlvideClave: _olvideClave,
+                              recordarDni: _prefs.esCompartido ? null : _recordarDni,
+                              onRecordarDniChanged: (bool v) => setState(() => _recordarDni = v),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 32),
-                    if (recientes.isNotEmpty) ...<Widget>[
-                      UsuariosRecientesSelector(
-                        usuarios: recientes,
-                        dniSeleccionado: _dniController.text,
-                        onSeleccionar: _seleccionarReciente,
-                        onQuitar: (UsuarioReciente u) async {
-                          await _prefs.quitarUsuarioReciente(u.dni);
-                          setState(() {});
-                        },
-                      ),
-                      const SizedBox(height: 20),
-                    ],
-                    LoginFormCard(
-                      formKey: _formKey,
-                      dniController: _dniController,
-                      passwordController: _passwordController,
-                      passwordFocus: _passwordFocus,
-                      isLoading: isLoading,
-                      onSubmit: _onLoginPressed,
-                      onOlvideClave: _olvideClave,
-                      recordarDni: _prefs.esCompartido ? null : _recordarDni,
-                      onRecordarDniChanged: (bool v) => setState(() => _recordarDni = v),
-                    ),
-                    const SizedBox(height: 24),
-                    const Text('v1.0.0 - DEV', style: TextStyle(fontSize: 12, color: AppColors.textSecondaryLight)),
-                  ],
-                ),
-              ),
-            );
-          },
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 8, bottom: 16),
+                    child: AppVersionLabel(),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

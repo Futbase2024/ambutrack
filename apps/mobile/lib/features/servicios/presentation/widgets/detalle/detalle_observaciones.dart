@@ -4,10 +4,10 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_sizes.dart';
 import '../../../../../core/theme/app_text_styles.dart';
+import 'detalle_seccion.dart';
 
 /// Avisos destacados del traslado: observaciones médicas y observaciones
-/// (del traslado, del servicio y del paciente). Va arriba del todo porque es
-/// lo primero que tiene que leer el técnico.
+/// (del traslado, del servicio y del paciente), tras la ruta (diseño Stitch).
 class DetalleObservaciones extends StatelessWidget {
   const DetalleObservaciones({super.key, required this.traslado, this.paciente});
 
@@ -32,27 +32,35 @@ class DetalleObservaciones extends StatelessWidget {
     final List<String> delPaciente = _unicos(<String?>[paciente?.observaciones]);
     if (medicas.isEmpty && generales.isEmpty && delPaciente.isEmpty) return const SizedBox.shrink();
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSizes.paddingMedium, 12, AppSizes.paddingMedium, 0),
-      child: Column(
-        children: <Widget>[
-          if (medicas.isNotEmpty)
-            _Aviso(
-              titulo: 'OBSERVACIONES MÉDICAS',
-              textos: medicas,
-              icon: Icons.medical_information,
-              color: AppColors.error,
-            ),
-          if (generales.isNotEmpty)
-            _Aviso(titulo: 'OBSERVACIONES', textos: generales, icon: Icons.sticky_note_2_outlined, color: AppColors.warning),
-          if (delPaciente.isNotEmpty)
-            _Aviso(titulo: 'SOBRE EL PACIENTE', textos: delPaciente, icon: Icons.person_pin_outlined, color: AppColors.info),
-        ],
-      ),
+    return Column(
+      children: <Widget>[
+        if (medicas.isNotEmpty)
+          _Aviso(
+            titulo: 'Observaciones médicas',
+            textos: medicas,
+            icon: Icons.medical_information,
+            color: AppColors.warning,
+          ),
+        if (generales.isNotEmpty)
+          _Aviso(
+            titulo: 'Observaciones',
+            textos: generales,
+            icon: Icons.sticky_note_2_outlined,
+            color: AppColors.info,
+          ),
+        if (delPaciente.isNotEmpty)
+          _Aviso(
+            titulo: 'Sobre el paciente',
+            textos: delPaciente,
+            icon: Icons.person_pin_outlined,
+            color: AppColors.primary,
+          ),
+      ],
     );
   }
 }
 
+/// Aviso con fondo suave del color (10 %) y borde (30 %), como en el diseño
 class _Aviso extends StatelessWidget {
   const _Aviso({required this.titulo, required this.textos, required this.icon, required this.color});
 
@@ -63,32 +71,23 @@ class _Aviso extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: AppSizes.spacingSmall),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-        border: Border.all(color: color.withValues(alpha: 0.45), width: 1.5),
-      ),
-      child: Row(
+    return DetalleTarjeta(
+      color: Color.alphaBlend(color.withValues(alpha: 0.1), AppColors.surfaceCard),
+      borde: color.withValues(alpha: 0.3),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Icon(icon, size: 22, color: color),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(titulo, style: AppTextStyles.overline.copyWith(color: color)),
-                for (final String t in textos) ...<Widget>[
-                  const SizedBox(height: AppSizes.spacingXSmall),
-                  Text(t, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: AppColors.gray900)),
-                ],
-              ],
-            ),
+          Row(
+            children: <Widget>[
+              Icon(icon, size: 20, color: color),
+              const SizedBox(width: AppSizes.spacingSmall),
+              Expanded(child: Text(titulo, style: AppTextStyles.subtitle.copyWith(color: AppColors.onSurface))),
+            ],
           ),
+          for (final String t in textos) ...<Widget>[
+            const SizedBox(height: AppSizes.spacingXSmall),
+            Text(t, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w400, color: AppColors.onSurface)),
+          ],
         ],
       ),
     );

@@ -43,7 +43,7 @@ class TramiteFormSeccion extends StatelessWidget {
   }
 }
 
-/// Campo de texto multilínea con el estilo de los formularios de trámites
+/// Campo de texto multilínea con borde (estilo global de inputs Stitch)
 class TramiteCampoTexto extends StatelessWidget {
   const TramiteCampoTexto({
     super.key,
@@ -70,18 +70,8 @@ class TramiteCampoTexto extends StatelessWidget {
       validator: validator,
       textInputAction: TextInputAction.newline,
       textCapitalization: TextCapitalization.sentences,
-      style: const TextStyle(fontSize: 15, color: AppColors.gray900, height: 1.4),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(color: AppColors.gray400, fontSize: 15),
-        isDense: true,
-        border: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        focusedBorder: InputBorder.none,
-        errorBorder: InputBorder.none,
-        focusedErrorBorder: InputBorder.none,
-        contentPadding: EdgeInsets.zero,
-      ),
+      style: const TextStyle(fontSize: 15, color: AppColors.onSurface, height: 1.4),
+      decoration: InputDecoration(hintText: hint),
     );
   }
 }

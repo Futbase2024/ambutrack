@@ -1,4 +1,5 @@
-import '../../../../core/widgets/offline/con_banner_pendientes.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -6,20 +7,23 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/dialogs/dialogs.dart';
+import '../../../../core/widgets/offline/con_banner_pendientes.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../bloc/checklist_bloc.dart';
 import '../bloc/checklist_event.dart';
+import '../cubit/checklist_contexto_cubit.dart';
 import '../cubit/vehiculo_asignado_cubit.dart';
 import '../widgets/cargando_mensaje_view.dart';
 import '../widgets/checklist_historial_body.dart';
+import '../widgets/lista/checklists_cabecera.dart';
 import '../widgets/seleccion_vehiculo_flow.dart';
 import '../widgets/sin_vehiculo_asignado_view.dart';
 
-/// Página de Checklist de Ambulancia
+/// Lista de checklists del vehículo (rediseño Stitch)
 ///
-/// Muestra el historial de checklists realizados
-/// y permite crear nuevos checklists
+/// Tarjeta "Checklist de hoy" (Pre-Servicio diario) con Empezar / Ver y
+/// "Otro checklist", seguida del historial del vehículo.
 class ChecklistAmbulanciaPage extends StatelessWidget {
   const ChecklistAmbulanciaPage({super.key});
 
@@ -29,6 +33,7 @@ class ChecklistAmbulanciaPage extends StatelessWidget {
       providers: [
         BlocProvider<ChecklistBloc>(create: (_) => ChecklistBloc(repository: getIt())),
         BlocProvider<VehiculoAsignadoCubit>(create: (_) => VehiculoAsignadoCubit(repository: getIt())),
+        BlocProvider<ChecklistContextoCubit>(create: (_) => ChecklistContextoCubit(getIt())),
       ],
       child: const _ChecklistAmbulanciaPageContent(),
     );
@@ -62,9 +67,11 @@ class _ChecklistAmbulanciaPageContentState extends State<_ChecklistAmbulanciaPag
 
     await context.read<VehiculoAsignadoCubit>().buscar(personalId);
 
-    final String? vehiculoId = mounted ? _vehiculoId : null;
+    if (!mounted) return;
+    final String? vehiculoId = _vehiculoId;
     if (vehiculoId != null) {
       _cargarHistorial(vehiculoId);
+      unawaited(context.read<ChecklistContextoCubit>().cargar(vehiculoId));
     }
   }
 
@@ -74,42 +81,34 @@ class _ChecklistAmbulanciaPageContentState extends State<_ChecklistAmbulanciaPag
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<VehiculoAsignadoCubit, VehiculoAsignadoState>(
-      builder: (context, state) {
-        final String? vehiculoId = state is VehiculoAsignadoResuelto ? state.vehiculoId : null;
-        return Scaffold(
-          backgroundColor: AppColors.gray50,
-          appBar: AppBar(
-            title: const Text('Checklist de Ambulancia'),
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-          ),
-          body: SafeArea(
-            child: ConBannerPendientes(
-              child: switch (state) {
-                VehiculoAsignadoBuscando() => const CargandoMensajeView(),
-                VehiculoAsignadoResuelto(vehiculoId: null) => SinVehiculoAsignadoView(
-                  mostrarBotonSeleccion: true,
-                  onSeleccionarManual: _seleccionarVehiculo,
+    final String? matricula = context.select((ChecklistContextoCubit c) => c.state.matricula);
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      body: Column(
+        children: <Widget>[
+          ChecklistsCabecera(matricula: matricula),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: ConBannerPendientes(
+                child: BlocBuilder<VehiculoAsignadoCubit, VehiculoAsignadoState>(
+                  builder: (context, state) => switch (state) {
+                    VehiculoAsignadoBuscando() => const CargandoMensajeView(),
+                    VehiculoAsignadoResuelto(vehiculoId: null) => SinVehiculoAsignadoView(
+                        mostrarBotonSeleccion: true,
+                        onSeleccionarManual: _seleccionarVehiculo,
+                      ),
+                    VehiculoAsignadoResuelto() => ChecklistHistorialBody(
+                        onCrearChecklist: _navegarANuevoChecklist,
+                        onAbrirDetalle: _navegarADetalle,
+                      ),
+                  },
                 ),
-                VehiculoAsignadoResuelto() => ChecklistHistorialBody(
-                  onCrearChecklist: _navegarANuevoChecklist,
-                  onAbrirDetalle: _navegarADetalle,
-                ),
-              },
+              ),
             ),
           ),
-          floatingActionButton: vehiculoId != null
-              ? FloatingActionButton.extended(
-                  onPressed: _navegarANuevoChecklist,
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  icon: const Icon(Icons.add),
-                  label: const Text('Nuevo Checklist'),
-                )
-              : null,
-        );
-      },
+        ],
+      ),
     );
   }
 
@@ -120,6 +119,7 @@ class _ChecklistAmbulanciaPageContentState extends State<_ChecklistAmbulanciaPag
       onSeleccionado: (vehiculo) {
         context.read<VehiculoAsignadoCubit>().seleccionarManual(vehiculo.id);
         _cargarHistorial(vehiculo.id);
+        context.read<ChecklistContextoCubit>().cargar(vehiculo.id);
         debugPrint('✅ Vehículo seleccionado manualmente: ${vehiculo.matricula}');
       },
     );

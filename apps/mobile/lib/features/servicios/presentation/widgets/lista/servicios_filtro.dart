@@ -57,6 +57,31 @@ class ServiciosFiltro {
     return lista;
   }
 
+  /// Estados cerrados que no se listan en el día (los retira coordinación)
+  static const Set<String> _ocultosEnDia = <String>{'anulado', 'cancelado'};
+
+  /// Servicios de [dia] para "Mis servicios", ordenados por hora
+  ///
+  /// [activos] llegan del stream en tiempo real; [cerrados] de la consulta por
+  /// fecha (finalizados, no realizados…). Si un id está en ambos, gana el activo.
+  static List<TrasladoEntity> delDia({
+    required List<TrasladoEntity> activos,
+    required List<TrasladoEntity> cerrados,
+    required DateTime dia,
+  }) {
+    final Set<String> ids = <String>{};
+    final List<TrasladoEntity> lista = <TrasladoEntity>[
+      for (final TrasladoEntity t in activos)
+        if (_esHoy(t, dia) && _enCurso(t) && ids.add(t.id)) t,
+      for (final TrasladoEntity t in cerrados)
+        if (_esHoy(t, dia) && !_enCurso(t) && !_ocultosEnDia.contains(t.estado) && ids.add(t.id)) t,
+    ]..sort((TrasladoEntity a, TrasladoEntity b) => _momento(a).compareTo(_momento(b)));
+    return lista;
+  }
+
+  /// `true` si el traslado sigue en curso (admite acciones)
+  static bool estaEnCurso(TrasladoEntity t) => _enCurso(t);
+
   /// (activos, totales) de hoy, para la cabecera
   static (int, int) contadoresDeHoy(List<TrasladoEntity> traslados, {DateTime? ahora}) {
     final DateTime hoy = ahora ?? DateTime.now();

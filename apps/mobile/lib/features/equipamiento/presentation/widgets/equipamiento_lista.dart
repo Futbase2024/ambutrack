@@ -3,20 +3,17 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import 'equipamiento_linea_sheet.dart';
-import 'equipamiento_resumen_header.dart';
 import 'equipamiento_seccion_card.dart';
 import 'estado_dotacion.dart';
 
-/// Lista de la dotación: resumen, urgentes arriba y luego cada sección del protocolo
+/// Lista de la dotación: urgentes arriba y luego cada sección del protocolo
 class EquipamientoLista extends StatelessWidget {
   const EquipamientoLista({
-    required this.matricula,
     required this.lineas,
     required this.onRefresh,
     super.key,
   });
 
-  final String matricula;
   final List<StockVehiculoEntity> lineas;
   final Future<void> Function() onRefresh;
 
@@ -63,9 +60,8 @@ class EquipamientoLista extends StatelessWidget {
       color: AppColors.primary,
       onRefresh: onRefresh,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
         children: <Widget>[
-          EquipamientoResumenHeader(matricula: matricula, lineas: lineas),
           if (urgentes.isNotEmpty)
             EquipamientoSeccionCard(
               titulo: 'Requieren atención',
@@ -74,13 +70,6 @@ class EquipamientoLista extends StatelessWidget {
               destacado: true,
               inicialmenteAbierta: urgentes.length <= 15,
             ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 16, 20, 4),
-            child: Text(
-              'DOTACIÓN POR SECCIONES',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.gray500, letterSpacing: 0.5),
-            ),
-          ),
           for (final MapEntry<String, List<StockVehiculoEntity>> s in _documentacionPrimero(secciones))
             EquipamientoSeccionCard(
               titulo: s.key,
@@ -88,8 +77,15 @@ class EquipamientoLista extends StatelessWidget {
               onTapLinea: abrir,
               inicialmenteAbierta: _esDocumentacion(s.value),
             ),
-        ],
+        ].separadosPor(const SizedBox(height: 12)),
       ),
     );
   }
+}
+
+extension on List<Widget> {
+  /// Intercala [separador] entre elementos
+  List<Widget> separadosPor(Widget separador) => <Widget>[
+        for (int i = 0; i < length; i++) ...<Widget>[if (i > 0) separador, this[i]],
+      ];
 }

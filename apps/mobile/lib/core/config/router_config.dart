@@ -32,37 +32,34 @@ class _RouterMemory {
   }
 }
 
+/// Navegador raíz: pantallas a pantalla completa (sin barra inferior)
+final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+
 /// Configuración del router de AmbuTrack Mobile
 ///
 /// Define las rutas principales con protección de autenticación:
 /// 1. /login - Login (pública)
-/// 2. / - Home Android (protegida)
+/// 2. Shell con barra inferior: / (Inicio), /servicios, /vehiculo, /tramites, /perfil
+///    (sus subrutas — detalle de traslado, caducidades… — se abren a pantalla completa)
 /// 3. /registro-horario - Fichar entrada/salida (protegida)
 /// 4. /checklist-ambulancia - Revisión pre-servicio (protegida)
 /// 5. /partes-diarios - Parte diario: resumen de la jornada (protegida)
 /// 6. /incidencias - Redirige a /vehiculo/reportar-incidencia
-/// 7. /servicios - Mis servicios/traslados del día (protegida)
-/// 8. /servicios/historico - Histórico de servicios (protegida)
-/// 9. /servicios/:id - Detalle de traslado (protegida)
-/// 10. /perfil - Mi perfil (protegida)
+/// 7. /notificaciones y /vestuario (protegidas)
 ///
 /// Las rutas de cada feature viven en `routes/`.
 GoRouter createAppRouter(AuthBloc authBloc) {
   return GoRouter(
+    navigatorKey: _rootNavigatorKey,
     initialLocation: _RouterMemory.initialLocation,
-    // El orden se mantiene idéntico al original
     routes: <RouteBase>[
       loginRoute(),
-      homeRoute(),
+      appShellRoute(_rootNavigatorKey),
       registroHorarioRoute(),
       checklistAmbulanciaRoute(),
       partesDiariosRoute(),
       incidenciasRedirectRoute(),
-      perfilRoute(),
       notificacionesRoute(),
-      serviciosRoute(),
-      tramitesRoute(),
-      vehiculoRoute(),
       vestuarioRoute(),
     ],
 

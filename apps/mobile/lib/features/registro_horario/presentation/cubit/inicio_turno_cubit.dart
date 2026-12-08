@@ -79,7 +79,11 @@ class InicioTurnoCubit extends Cubit<InicioTurnoState> {
 
   // ===== Turno y vehículo =====
 
-  void seleccionarPlantilla(PlantillaTurnoEntity plantilla) => emit(state.copyWith(plantillaSeleccionada: plantilla));
+  void seleccionarPlantilla(PlantillaTurnoEntity plantilla) =>
+      emit(state.copyWith(plantillaSeleccionada: plantilla, limpiarHoraFin: true));
+
+  /// Cambia la hora de salida del turno que se crea desde la app ('HH:mm')
+  void cambiarHoraFin(String horaFin) => emit(state.copyWith(horaFinPersonalizada: horaFin));
 
   void activarCambioVehiculo() => emit(state.copyWith(cambiandoVehiculo: true));
 

@@ -98,7 +98,29 @@ void main() {
       ..add(guardar);
 
     final ChecklistState error = await bloc.stream.firstWhere((ChecklistState s) => mensajeError(s) != null);
-    expect(mensajeError(error), contains('observaciones'));
+    expect(mensajeError(error), contains('Describe qué falta'));
+  });
+
+  test('un ítem dañado necesita observación y cuenta como incidencia', () async {
+    when(
+      () => repo.crearChecklist(any()),
+    ).thenAnswer((Invocation i) async => i.positionalArguments.first as ChecklistVehiculoEntity);
+    await iniciar();
+    bloc
+      ..add(const ChecklistEvent.actualizarItem(index: 0, resultado: ResultadoItem.presente))
+      ..add(const ChecklistEvent.actualizarItem(index: 1, resultado: ResultadoItem.danado, observaciones: 'Rota'))
+      ..add(guardar);
+
+    final ChecklistState s = await bloc.stream.firstWhere(
+      (ChecklistState s) => s.maybeWhen(checklistGuardado: (ChecklistVehiculoEntity c) => true, orElse: () => false),
+    );
+    final ChecklistVehiculoEntity c = s.maybeWhen(
+      checklistGuardado: (ChecklistVehiculoEntity c) => c,
+      orElse: () => throw StateError(''),
+    );
+    expect(c.itemsAusentes, 1);
+    expect(c.checklistCompleto, isFalse);
+    expect(c.items[1].resultado, ResultadoItem.danado);
   });
 
   test('guarda con estadísticas correctas y el kilometraje', () async {

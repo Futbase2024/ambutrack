@@ -1,24 +1,26 @@
-import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/loading/app_skeleton.dart';
-import '../../../../core/widgets/menu/app_menu.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../registro_horario/presentation/bloc/registro_horario_bloc.dart';
 import '../../../registro_horario/presentation/bloc/registro_horario_event.dart';
 import '../../../registro_horario/presentation/bloc/registro_horario_state.dart';
+import '../../../registro_horario/presentation/utils/turno_activo.dart';
+import '../models/home_datos_turno.dart';
 import '../widgets/alertas_caducidad_section.dart';
-import '../widgets/home_menu.dart';
+import '../widgets/home_accesos_rapidos.dart';
+import '../widgets/home_header.dart';
+import '../widgets/home_inicia_turno_card.dart';
 import '../widgets/home_proximo_servicio.dart';
-import '../widgets/home_turno_resumen.dart';
-import '../widgets/home_user_header.dart';
+import '../widgets/home_resumen_jornada.dart';
 
-/// Página Home de AmbuTrack Mobile
+/// Pestaña Inicio de AmbuTrack Mobile (diseño Stitch 02_inicio)
 ///
-/// Dashboard principal para personal de campo.
+/// Cabecera fija con saludo, turno y notificaciones; debajo, avisos de
+/// caducidad, siguiente servicio, resumen del día y accesos rápidos.
 class HomeAndroidPage extends StatefulWidget {
   const HomeAndroidPage({super.key});
 
@@ -27,7 +29,7 @@ class HomeAndroidPage extends StatefulWidget {
 }
 
 class _HomeAndroidPageState extends State<HomeAndroidPage> with WidgetsBindingObserver {
-  /// Se incrementa en cada refresco para recargar los servicios
+  /// Se incrementa en cada refresco para recargar servicios y resumen
   int _refreshCount = 0;
 
   @override
@@ -65,31 +67,42 @@ class _HomeAndroidPageState extends State<HomeAndroidPage> with WidgetsBindingOb
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
+    return ColoredBox(
+      color: AppColors.surface,
       child: BlocBuilder<AuthBloc, AuthState>(
-        builder: (context, authState) {
-          if (authState is AuthInitial || authState is AuthLoading) {
-            return const _HomeSkeleton();
-          }
-
+        builder: (BuildContext context, AuthState authState) {
           if (authState is! AuthAuthenticated) {
-            return const Center(child: Text('No autenticado'));
+            return const SafeArea(child: _HomeSkeleton());
           }
 
           return BlocBuilder<RegistroHorarioBloc, RegistroHorarioState>(
-            builder: (context, registroState) {
-              return RefreshIndicator(
-                onRefresh: () async {
-                  debugPrint('🏠 [HomeAndroidPage] Pull-to-refresh activado');
-                  _refrescar();
-                  await Future<void>.delayed(const Duration(milliseconds: 500));
-                },
-                color: AppColors.primary,
-                child: _HomeContenido(
-                  authState: authState,
-                  turno: _DatosTurno.desde(registroState),
-                  refreshCount: _refreshCount,
-                ),
+            // Solo estados con el turno conocido (o error): evita parpadeos al fichar o recargar
+            buildWhen: (RegistroHorarioState _, RegistroHorarioState actual) =>
+                turnoActivoDe(actual) != null || actual is RegistroHorarioError,
+            builder: (BuildContext context, RegistroHorarioState registroState) {
+              // Primera carga: aún no se sabe si hay turno
+              if (registroState is RegistroHorarioInitial) {
+                return const SafeArea(child: _HomeSkeleton());
+              }
+              final HomeDatosTurno turno = HomeDatosTurno.desde(registroState);
+              return Column(
+                children: <Widget>[
+                  HomeHeader(
+                    nombre: authState.personal?.nombreCompleto ?? authState.user.nombreCompleto ?? 'Usuario',
+                    turno: turno,
+                  ),
+                  Expanded(
+                    child: RefreshIndicator(
+                      onRefresh: () async {
+                        debugPrint('🏠 [HomeAndroidPage] Pull-to-refresh activado');
+                        _refrescar();
+                        await Future<void>.delayed(const Duration(milliseconds: 500));
+                      },
+                      color: AppColors.primary,
+                      child: _HomeContenido(authState: authState, turno: turno, refreshCount: _refreshCount),
+                    ),
+                  ),
+                ],
               );
             },
           );
@@ -99,63 +112,41 @@ class _HomeAndroidPageState extends State<HomeAndroidPage> with WidgetsBindingOb
   }
 }
 
-/// Datos del turno extraídos del estado del RegistroHorarioBloc
-class _DatosTurno {
-  const _DatosTurno({required this.activo, this.entrada, this.matricula});
-
-  factory _DatosTurno.desde(RegistroHorarioState state) {
-    final (EstadoFichaje? estado, RegistroHorarioEntity? ultimo, String? matricula) = switch (state) {
-      RegistroHorarioLoadedWithContext() => (state.estadoActual, state.ultimoRegistro, state.vehiculo?.matricula),
-      RegistroHorarioLoaded() => (state.estadoActual, state.ultimoRegistro, null),
-      _ => (null, null, null),
-    };
-    final bool activo = estado == EstadoFichaje.dentro;
-    return _DatosTurno(
-      activo: activo,
-      entrada: activo && ultimo?.tipo == 'entrada' ? ultimo?.fechaHora : null,
-      matricula: matricula,
-    );
-  }
-
-  final bool activo;
-  final DateTime? entrada;
-  final String? matricula;
-}
-
-/// Contenido desplazable de la home
+/// Contenido desplazable de Inicio
 class _HomeContenido extends StatelessWidget {
   const _HomeContenido({required this.authState, required this.turno, required this.refreshCount});
 
   final AuthAuthenticated authState;
-  final _DatosTurno turno;
+  final HomeDatosTurno turno;
   final int refreshCount;
 
   @override
   Widget build(BuildContext context) {
     final String idConductor = authState.personal?.id ?? authState.user.id;
+    final String? personalId = authState.personal?.id;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: <Widget>[
-        HomeUserHeader(user: authState.user, personal: authState.personal, turnoActivo: turno.activo),
-        const SizedBox(height: 16),
-        // Alertas de caducidad: no ocupa espacio, abre un diálogo si hay avisos
+        // Avisos de caducidad: no ocupa espacio si todo está en orden
         const AlertasCaducidadHomeSection(),
         if (turno.activo) ...<Widget>[
-          HomeTurnoResumen(entrada: turno.entrada, matricula: turno.matricula),
-          const SizedBox(height: 28),
-          const AppMenuSeccion('Próximo servicio'),
-          HomeProximoServicio(key: ValueKey<int>(refreshCount), idConductor: idConductor),
-        ],
-        const SizedBox(height: 28),
-        HomeMenu(turnoActivo: turno.activo),
+          HomeProximoServicio(key: ValueKey<String>('servicio-$refreshCount'), idConductor: idConductor),
+          if (personalId != null) ...<Widget>[
+            const SizedBox(height: 16),
+            HomeResumenJornada(key: ValueKey<String>('resumen-$refreshCount'), personalId: personalId),
+          ],
+        ] else
+          const HomeIniciaTurnoCard(),
+        const SizedBox(height: 24),
+        HomeAccesosRapidos(turnoActivo: turno.activo),
       ],
     );
   }
 }
 
-/// Esqueleto de la home mientras se verifica la sesión
+/// Esqueleto de Inicio mientras se verifica la sesión
 class _HomeSkeleton extends StatelessWidget {
   const _HomeSkeleton();
 
@@ -165,15 +156,15 @@ class _HomeSkeleton extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: const <Widget>[
-        AppSkeleton(height: 140, radius: 20),
-        SizedBox(height: 28),
-        AppSkeleton(width: 110, height: 12),
+        AppSkeleton(width: 240, height: 24),
         SizedBox(height: 10),
-        AppSkeleton(height: 150, radius: 16),
+        AppSkeleton(width: 200, height: 22, radius: 11),
         SizedBox(height: 28),
-        AppSkeleton(width: 90, height: 12),
-        SizedBox(height: 10),
-        AppSkeleton(height: 220, radius: 16),
+        AppSkeleton(height: 230, radius: 16),
+        SizedBox(height: 16),
+        AppSkeleton(height: 74, radius: 12),
+        SizedBox(height: 24),
+        AppSkeleton(height: 220, radius: 12),
       ],
     );
   }

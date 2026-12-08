@@ -102,12 +102,7 @@ void main() {
   });
 
   group('HistoricoFiltro', () {
-    test('no duplica "Recibido por Conductor" en los chips', () {
-      final Iterable<String> valores = HistoricoFiltro.estados.map((EstadoTraslado e) => e.value);
-      expect(valores.where((String v) => v == 'recibido_conductor'), hasLength(1));
-    });
-
-    test('rango inclusivo, filtro por estado y más reciente primero', () {
+    test('rango inclusivo, solo con incidencia y día más reciente primero', () {
       final List<TrasladoEntity> r = HistoricoFiltro.aplicar(
         <TrasladoEntity>[
           TrasladoEntity(id: 'viejo', estado: 'finalizado', fecha: DateTime(2026, 11, 1)),
@@ -117,9 +112,46 @@ void main() {
         ],
         desde: DateTime(2026, 11, 1),
         hasta: DateTime(2026, 11, 20),
-        estado: EstadoTraslado.finalizado,
+        conIncidencia: <String>{'viejo', 'nuevo', 'fuera'},
       );
       expect(r.map((TrasladoEntity x) => x.id), <String>['nuevo', 'viejo']);
+    });
+
+    test('busca por paciente sin distinguir tildes ni mayúsculas', () {
+      final List<TrasladoEntity> r = HistoricoFiltro.aplicar(
+        <TrasladoEntity>[
+          TrasladoEntity(id: 'a', paciente: _paciente('LUCÍA', 'FERNÁNDEZ'), fecha: DateTime(2026, 12, 7)),
+          TrasladoEntity(id: 'b', paciente: _paciente('MANUEL', 'NAVARRO'), fecha: DateTime(2026, 12, 7)),
+        ],
+        desde: DateTime(2026, 12, 1),
+        hasta: DateTime(2026, 12, 8),
+        busqueda: 'lucia',
+      );
+      expect(r.map((TrasladoEntity x) => x.id), <String>['a']);
+    });
+
+    test('agrupa por día con la hora ascendente dentro del día', () {
+      final List<TrasladoEntity> ordenados = HistoricoFiltro.aplicar(
+        <TrasladoEntity>[
+          TrasladoEntity(id: 'tarde', fecha: DateTime(2026, 12, 7), horaProgramada: DateTime(2026, 12, 7, 12, 30)),
+          TrasladoEntity(id: 'pronto', fecha: DateTime(2026, 12, 7), horaProgramada: DateTime(2026, 12, 7, 8, 15)),
+          TrasladoEntity(id: 'domingo', fecha: DateTime(2026, 12, 6), horaProgramada: DateTime(2026, 12, 6, 9)),
+        ],
+        desde: DateTime(2026, 12, 1),
+        hasta: DateTime(2026, 12, 8),
+      );
+      final List<HistoricoGrupoDia> grupos = HistoricoFiltro.agruparPorDia(ordenados);
+      expect(grupos, hasLength(2));
+      expect(grupos.first.traslados.map((TrasladoEntity x) => x.id), <String>['pronto', 'tarde']);
+      expect(HistoricoFiltro.tituloDia(grupos.first.dia, 2), 'Lunes 7 dic · 2 servicios');
+    });
+
+    test('etiquetas de rango y mes anterior', () {
+      expect(HistoricoFiltro.etiquetaRango(DateTime(2026, 12, 1), DateTime(2026, 12, 8)), '1–8 dic 2026');
+      expect(HistoricoFiltro.etiquetaRango(DateTime(2026, 11, 28), DateTime(2026, 12, 8)), '28 nov – 8 dic 2026');
+      final ({DateTime desde, DateTime hasta}) anterior = HistoricoFiltro.mesAnterior(DateTime(2026, 1, 15));
+      expect(anterior.desde, DateTime(2025, 12));
+      expect(anterior.hasta, DateTime(2025, 12, 31));
     });
   });
 
@@ -140,3 +172,13 @@ void main() {
     });
   });
 }
+
+PacienteEntity _paciente(String nombre, String apellido) => PacienteEntity(
+      id: nombre,
+      nombre: nombre,
+      primerApellido: apellido,
+      tipoDocumento: 'DNI',
+      documento: '00000000T',
+      sexo: 'MUJER',
+      fechaNacimiento: DateTime(1950),
+    );

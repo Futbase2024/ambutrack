@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Solicitar vacaciones — AmbuTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#001453',
+        'secondary': '#059669',
+        'on-secondary': '#002114',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'warning': '#A06707',
+        'error': '#D23C3C',
+        'info': '#3370D5',
+        'emergency': '#DC2626',
+        'surface': '#F8FAFC',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Cabecera contextual -->
+    <header class="sticky top-0 z-20 bg-surface-card border-b border-outline px-gutter-lg pt-12 pb-gutter-md flex items-center gap-gutter-sm">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Volver a Trámites" class="inline-flex items-center justify-center w-12 h-12 -ml-2 rounded-full text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
+      </button>
+
+      <h1 data-component-id="typography-headline-md" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Solicitar vacaciones</h1>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 px-gutter-lg pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
+
+      <!-- Calendario mensual -->
+      <section aria-label="Seleccionar rango de fechas" class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <button type="button" aria-label="Mes anterior" class="w-10 h-10 rounded-full hover:bg-surface-subtle flex items-center justify-center text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+          </button>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Diciembre 2026</span>
+          <button type="button" aria-label="Mes siguiente" class="w-10 h-10 rounded-full hover:bg-surface-subtle flex items-center justify-center text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+
+        <!-- Cabecera días de la semana -->
+        <div class="grid grid-cols-7 text-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted py-1">L</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted py-1">M</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted py-1">X</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted py-1">J</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted py-1">V</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted py-1">S</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted py-1">D</span>
+        </div>
+
+        <!-- Días del mes (1 dic 2026 es martes) -->
+        <div class="grid grid-cols-7 gap-y-1 text-center tabular-nums">
+          <span></span>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface-muted">1</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface-muted">2</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface-muted">3</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface-muted">4</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface-muted">5</button>
+          <button type="button" class="relative h-10 rounded text-body-md text-emergency" aria-label="6 diciembre, festivo">6<span class="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-emergency"></span></button>
+
+          <button type="button" class="h-10 rounded text-body-md text-on-surface-muted">7</button>
+          <button type="button" class="relative h-10 rounded text-body-md text-emergency" aria-label="8 diciembre, festivo">8<span class="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-emergency"></span></button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface hover:bg-surface-subtle">9</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface hover:bg-surface-subtle">10</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface hover:bg-surface-subtle">11</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface-muted">12</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface-muted">13</button>
+
+          <!-- Rango seleccionado: 14 al 18 (5 días laborables) -->
+          <button type="button" class="h-10 rounded-l-md bg-primary text-on-primary font-label text-label-md">14</button>
+          <button type="button" class="h-10 bg-primary-soft text-primary font-label text-label-md">15</button>
+          <button type="button" class="h-10 bg-primary-soft text-primary font-label text-label-md">16</button>
+          <button type="button" class="h-10 bg-primary-soft text-primary font-label text-label-md">17</button>
+          <button type="button" class="h-10 rounded-r-md bg-primary text-on-primary font-label text-label-md">18</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface-muted">19</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface-muted">20</button>
+
+          <button type="button" class="h-10 rounded text-body-md text-on-surface hover:bg-surface-subtle">21</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface hover:bg-surface-subtle">22</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface hover:bg-surface-subtle">23</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface hover:bg-surface-subtle">24</button>
+          <button type="button" class="relative h-10 rounded text-body-md text-emergency" aria-label="25 diciembre, festivo">25<span class="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-emergency"></span></button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface-muted">26</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface-muted">27</button>
+
+          <button type="button" class="h-10 rounded text-body-md text-on-surface hover:bg-surface-subtle">28</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface hover:bg-surface-subtle">29</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface hover:bg-surface-subtle">30</button>
+          <button type="button" class="h-10 rounded text-body-md text-on-surface hover:bg-surface-subtle">31</button>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md pt-2 border-t border-outline">
+          <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-muted">
+            <span class="w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true"></span>Seleccionado
+          </span>
+          <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-muted">
+            <span class="w-2.5 h-2.5 rounded-full bg-emergency" aria-hidden="true"></span>Festivo
+          </span>
+        </div>
+      </section>
+
+      <!-- Resumen de días laborables y saldo restante -->
+      <section aria-label="Resumen de saldo" class="p-gutter-lg rounded-lg bg-primary-soft border border-primary/20 flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-0.5">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-primary tabular-nums">5 días laborables</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-primary-soft tabular-nums">14–18 dic 2026</span>
+        </div>
+        <div class="flex flex-col items-end gap-0.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-soft">Saldo tras solicitud</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-primary tabular-nums">9 de 22</span>
+        </div>
+      </section>
+
+      <!-- Observaciones opcionales -->
+      <label class="flex flex-col gap-1.5 w-full">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Observaciones (opcional)</span>
+        <textarea rows="2" placeholder="Comentarios para coordinación o RR. HH..." class="w-full px-4 py-3 rounded-md bg-surface-card border border-outline font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none resize-none"></textarea>
+      </label>
+
+    </main>
+
+    <!-- Dock inferior fijo -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface-card border-t border-outline px-gutter-lg pt-gutter-md pb-6">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-95">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">send</span>
+        <span data-design-text-token="label-lg">Enviar solicitud</span>
+      </button>
+    </footer>
+
+  </div>
+
+
+
+</body></html>

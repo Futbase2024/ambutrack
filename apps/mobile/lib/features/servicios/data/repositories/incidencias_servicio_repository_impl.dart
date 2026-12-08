@@ -106,6 +106,10 @@ class IncidenciasServicioRepositoryImpl implements IncidenciasServicioRepository
   Future<List<IncidenciaTrasladoEntity>> getPendientes() => _dataSource.getPendientes();
 
   @override
+  Future<List<IncidenciaTrasladoEntity>> getByRangoFechas({required DateTime desde, required DateTime hasta}) =>
+      _dataSource.getByRangoFechas(desde: desde, hasta: hasta);
+
+  @override
   Stream<List<IncidenciaTrasladoEntity>> watchPendientes() => _dataSource.watchPendientes();
 
   @override

@@ -77,9 +77,17 @@ class RegistroHorarioRepositoryImpl implements RegistroHorarioRepository {
     DateTime fin,
   ) async {
     debugPrint('📦 [RegistroHorarioRepository] Obteniendo registros por rango');
-    final List<RegistroHorarioEntity> remotos =
-        await _dataSource.getByPersonalIdAndDateRange(personalId, inicio, fin);
-    return _conPendientes(personalId, remotos)
+    List<RegistroHorarioEntity> base;
+    try {
+      base = await _dataSource.getByPersonalIdAndDateRange(personalId, inicio, fin);
+    } catch (e) {
+      if (!ErrorMapper.esErrorDeRed(e)) {
+        rethrow;
+      }
+      debugPrint('📴 [RegistroHorarioRepository] Sin red: rango desde la copia local');
+      base = await _fichajes.leerCopia(personalId);
+    }
+    return _conPendientes(personalId, base)
         .where((RegistroHorarioEntity r) => !r.fechaHora.isBefore(inicio) && !r.fechaHora.isAfter(fin))
         .toList();
   }

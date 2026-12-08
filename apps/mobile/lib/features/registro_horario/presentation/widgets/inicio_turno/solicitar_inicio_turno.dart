@@ -18,9 +18,9 @@ import 'iniciar_turno_sheet.dart';
 Future<RegistroHorarioEvent?> solicitarInicioTurno(
   BuildContext context, {
   required String idPersonal,
-  required double latitud,
-  required double longitud,
-  required double precisionGps,
+  required double? latitud,
+  required double? longitud,
+  required double? precisionGps,
   String? observaciones,
 }) async {
   final AuthState auth = context.read<AuthBloc>().state;
@@ -31,7 +31,9 @@ Future<RegistroHorarioEvent?> solicitarInicioTurno(
     final bool? confirmado = await showProfessionalConfirmDialog(
       context,
       title: 'Iniciar jornada',
-      message: 'Se registrará tu entrada con la ubicación actual.',
+      message: latitud != null
+          ? 'Se registrará tu entrada con la ubicación actual.'
+          : 'Se registrará tu entrada sin ubicación GPS.',
       confirmLabel: 'Fichar entrada',
       cancelLabel: 'Cancelar',
       icon: Icons.login_rounded,

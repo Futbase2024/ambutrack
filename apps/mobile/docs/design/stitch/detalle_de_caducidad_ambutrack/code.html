@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Detalle de caducidad — AmbuTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#001453',
+        'secondary': '#059669',
+        'on-secondary': '#002114',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'warning': '#A06707',
+        'error': '#D23C3C',
+        'info': '#3370D5',
+        'emergency': '#DC2626',
+        'surface': '#F8FAFC',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Cabecera contextual -->
+    <header class="sticky top-0 z-20 bg-surface-card border-b border-outline px-gutter-lg pt-12 pb-gutter-md flex items-center gap-gutter-sm">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Volver a Caducidades" class="inline-flex items-center justify-center w-12 h-12 -ml-2 rounded-full text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
+      </button>
+
+      <h1 data-component-id="typography-headline-md" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Detalle de producto</h1>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 px-gutter-lg pt-gutter-lg pb-40 flex flex-col gap-gutter-lg">
+
+      <!-- Tarjeta principal con icono y cuenta atrás grande -->
+      <section aria-label="Producto y estado de caducidad">
+        <div class="p-gutter-xl rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col items-center text-center gap-gutter-md">
+          <div class="w-20 h-20 rounded-lg bg-error/10 border border-emergency/20 text-emergency flex items-center justify-center" aria-hidden="true">
+            <span class="material-symbols-outlined text-[40px]">medication</span>
+          </div>
+
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">Adrenalina 1 mg/ml (ampollas)</h2>
+
+          <!-- Cuenta atrás grande de color -->
+          <div class="w-full p-gutter-md rounded-md bg-error/10 border border-emergency/30 flex flex-col items-center gap-0.5">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-emergency tabular-nums">Caducado hace 7 días</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">Fecha límite: 01/12/2026</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Detalles de inventario -->
+      <section aria-label="Datos del lote y ubicación">
+        <div class="rounded-lg bg-surface-card border border-outline shadow-sm divide-y divide-outline overflow-hidden">
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Cantidad</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">10 ampollas</span>
+          </div>
+
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Ubicación</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Armario 2 · Cajón B</span>
+          </div>
+
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Lote</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">A24-891</span>
+          </div>
+
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Vehículo</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">1234-ABC</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Dock inferior fijo con acciones -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface-card border-t border-outline px-gutter-lg pt-gutter-md pb-6 flex flex-col gap-gutter-sm">
+      <button data-component-id="button-success" data-component-type="button" data-component-variant="success" type="button" class="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded bg-success text-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+        <span data-design-text-token="label-lg">Marcar como repuesto</span>
+      </button>
+
+      <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded bg-surface border border-outline text-on-surface font-label text-label-lg transition-colors duration-state-change hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">warehouse</span>
+        <span data-design-text-token="label-lg">Avisar a almacén</span>
+      </button>
+    </footer>
+
+  </div>
+
+
+
+</body></html>

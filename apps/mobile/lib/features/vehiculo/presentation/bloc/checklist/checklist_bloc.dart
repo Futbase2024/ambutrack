@@ -129,7 +129,7 @@ class ChecklistBloc extends Bloc<ChecklistEvent, ChecklistState> {
           .where((item) => item.resultado == ResultadoItem.presente)
           .length;
       final itemsAusentes = event.items
-          .where((item) => item.resultado == ResultadoItem.ausente)
+          .where((item) => item.resultado.esIncidencia)
           .length;
       final checklistCompleto = itemsAusentes == 0;
 

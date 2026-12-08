@@ -1,21 +1,23 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/dialogs/dialogs.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/layouts/app_cabecera.dart';
+import '../../../../core/widgets/states/states.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../data/repositories/vestuario_repository_impl.dart';
 import '../cubit/vestuario_cubit.dart';
 import '../cubit/vestuario_state.dart';
-import '../widgets/mis_prendas_tab.dart';
-import '../widgets/mis_tallas_tab.dart';
-import '../widgets/solicitud_form_sheet.dart';
-import '../widgets/solicitudes_tab.dart';
+import '../widgets/prendas_cuadricula.dart';
+import '../widgets/vestuario_acciones.dart';
+import 'vestuario_secciones_pages.dart';
 
-/// "Mi vestuario": prendas entregadas, solicitudes y tallas del trabajador
+/// Vestuario: prendas entregadas en cuadrícula + solicitar reposición
+///
+/// "Mis solicitudes" y "Mis tallas" se abren desde los iconos de la cabecera.
 class VestuarioPage extends StatelessWidget {
   const VestuarioPage({super.key});
 
@@ -23,71 +25,85 @@ class VestuarioPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final AuthState auth = context.read<AuthBloc>().state;
     final String? idPersonal = auth is AuthAuthenticated ? auth.personal?.id : null;
+    final String? nombre = auth is AuthAuthenticated ? auth.personal?.nombreCompleto.toUpperCase() : null;
     if (idPersonal == null) {
       return const Scaffold(
-        body: SafeArea(child: Center(child: Text('No hay sesión activa'))),
+        backgroundColor: AppColors.surface,
+        body: Column(
+          children: <Widget>[
+            AppCabecera(titulo: 'Vestuario'),
+            Expanded(
+              child: SafeArea(
+                top: false,
+                child: AppEmptyState(icon: Icons.person_off_outlined, title: 'No hay sesión activa'),
+              ),
+            ),
+          ],
+        ),
       );
     }
     return BlocProvider<VestuarioCubit>(
       create: (_) => VestuarioCubit(VestuarioRepositoryImpl(), idPersonal: idPersonal)..cargar(),
-      child: const _VestuarioView(),
+      child: _VestuarioView(nombre: nombre),
     );
   }
 }
 
 class _VestuarioView extends StatelessWidget {
-  const _VestuarioView();
+  const _VestuarioView({required this.nombre});
+
+  final String? nombre;
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        backgroundColor: AppColors.gray50,
-        appBar: AppBar(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      body: Column(
+        children: <Widget>[
+          AppCabecera(
+            titulo: 'Vestuario',
+            subtitulo: nombre,
+            acciones: const <Widget>[_BotonSolicitudes(), _BotonTallas()],
           ),
-          title: const Text('Mi vestuario', style: TextStyle(fontWeight: FontWeight.w600)),
-          bottom: const TabBar(
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            indicatorColor: Colors.white,
-            tabs: <Widget>[
-              Tab(text: 'Mis prendas'),
-              _TabSolicitudes(),
-              Tab(text: 'Mis tallas'),
-            ],
-          ),
-        ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => _solicitar(context),
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          icon: const Icon(Icons.add_rounded),
-          label: const Text('Solicitar'),
-        ),
-        body: const SafeArea(child: _Contenido()),
+          const Expanded(child: SafeArea(top: false, bottom: false, child: _Contenido())),
+          const _BotonSolicitar(),
+        ],
       ),
     );
   }
 }
 
-/// Pestaña con contador de solicitudes abiertas
-class _TabSolicitudes extends StatelessWidget {
-  const _TabSolicitudes();
+/// Icono "Mis solicitudes" con contador de abiertas
+class _BotonSolicitudes extends StatelessWidget {
+  const _BotonSolicitudes();
 
   @override
   Widget build(BuildContext context) {
     final int abiertas = context.select<VestuarioCubit, int>((VestuarioCubit c) => c.state.solicitudesAbiertas);
-    return Tab(
-      child: abiertas == 0
-          ? const Text('Solicitudes')
-          : Badge(label: Text('$abiertas'), offset: const Offset(14, -6), child: const Text('Solicitudes')),
+    return IconButton(
+      onPressed: () => abrirSolicitudesVestuario(context),
+      tooltip: 'Mis solicitudes',
+      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+      icon: Badge(
+        isLabelVisible: abiertas > 0,
+        label: Text('$abiertas'),
+        backgroundColor: AppColors.primary,
+        child: const Icon(Icons.receipt_long_outlined, color: AppColors.onSurface),
+      ),
+    );
+  }
+}
+
+class _BotonTallas extends StatelessWidget {
+  const _BotonTallas();
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: () => abrirTallasVestuario(context),
+      tooltip: 'Mis tallas',
+      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+      icon: const Icon(Icons.straighten, color: AppColors.onSurface),
     );
   }
 }
@@ -99,132 +115,59 @@ class _Contenido extends StatelessWidget {
   Widget build(BuildContext context) {
     final VestuarioCubit cubit = context.read<VestuarioCubit>();
     return BlocBuilder<VestuarioCubit, VestuarioState>(
-      builder: (BuildContext context, VestuarioState state) {
-        switch (state.status) {
-          case VestuarioStatus.cargando:
-            return const Center(child: CircularProgressIndicator());
-          case VestuarioStatus.error:
-            return _ErrorVestuario(mensaje: state.error, onReintentar: cubit.cargar);
-          case VestuarioStatus.listo:
-            return TabBarView(
-              children: <Widget>[
-                MisPrendasTab(
-                  state: state,
-                  onRefrescar: cubit.cargar,
-                  onAccion: (VestuarioEntity p, TipoSolicitudVestuario t) => _solicitar(context, tipo: t, prenda: p),
-                ),
-                SolicitudesTab(
-                  state: state,
-                  onRefrescar: cubit.cargar,
-                  onCancelar: (SolicitudVestuarioEntity s) => _cancelar(context, s),
-                ),
-                MisTallasTab(
-                  idPersonal: cubit.idPersonal,
-                  tallas: state.tallas,
-                  guardando: state.guardando,
-                  onGuardar: (TallasPersonalEntity t) => _guardarTallas(context, t),
-                ),
-              ],
-            );
-        }
+      builder: (BuildContext context, VestuarioState state) => switch (state.status) {
+        VestuarioStatus.cargando => const AppListSkeleton(itemHeight: 110),
+        VestuarioStatus.error => AppErrorState(
+            title: 'No se pudo cargar tu vestuario',
+            message: state.error ?? 'Inténtalo de nuevo.',
+            onRetry: cubit.cargar,
+          ),
+        VestuarioStatus.listo => PrendasCuadricula(
+            state: state,
+            onRefrescar: cubit.cargar,
+            onPrenda: (VestuarioEntity prenda) => abrirAccionesPrenda(context, prenda),
+          ),
       },
     );
   }
 }
 
-class _ErrorVestuario extends StatelessWidget {
-  const _ErrorVestuario({required this.mensaje, required this.onReintentar});
-
-  final String? mensaje;
-  final VoidCallback onReintentar;
+/// Dock inferior fijo con "Solicitar reposición"
+class _BotonSolicitar extends StatelessWidget {
+  const _BotonSolicitar();
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            const Icon(Icons.error_outline, size: 48, color: AppColors.error),
-            const SizedBox(height: 12),
-            Text('No se pudo cargar tu vestuario.\n${mensaje ?? ''}', textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: onReintentar,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Reintentar'),
+    final bool listo = context.select<VestuarioCubit, bool>(
+      (VestuarioCubit c) => c.state.status == VestuarioStatus.listo && !c.state.guardando,
+    );
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceCard,
+        border: Border(top: BorderSide(color: AppColors.outline)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: SizedBox(
+            height: 48,
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: listo ? () => solicitarVestuario(context) : null,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: AppColors.gray300,
+                textStyle: AppTextStyles.subtitle,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              icon: const Icon(Icons.add_shopping_cart, size: 20),
+              label: const Text('Solicitar reposición'),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
-}
-
-// ===== Acciones =====
-
-Future<void> _solicitar(BuildContext context, {TipoSolicitudVestuario? tipo, VestuarioEntity? prenda}) async {
-  final VestuarioCubit cubit = context.read<VestuarioCubit>();
-  if (cubit.state.status != VestuarioStatus.listo) {
-    return;
-  }
-  final NuevaSolicitudVestuario? datos = await showSolicitudFormSheet(
-    context,
-    state: cubit.state,
-    tipo: tipo ?? TipoSolicitudVestuario.nueva,
-    prendaActual: prenda,
-  );
-  if (datos == null || !context.mounted) {
-    return;
-  }
-  final String? error = await cubit.solicitar(datos);
-  if (!context.mounted) {
-    return;
-  }
-  await _resultado(
-    context,
-    error: error,
-    exito: 'Solicitud enviada. Almacén la revisará y te avisaremos con una notificación.',
-  );
-  if (error == null && context.mounted) {
-    DefaultTabController.of(context).animateTo(1);
-  }
-}
-
-Future<void> _cancelar(BuildContext context, SolicitudVestuarioEntity solicitud) async {
-  final VestuarioCubit cubit = context.read<VestuarioCubit>();
-  final bool? ok = await showProfessionalConfirmDialog(
-    context,
-    title: '¿Cancelar solicitud?',
-    message: 'Se cancelará tu solicitud de ${solicitud.prenda}.',
-    confirmLabel: 'Cancelar solicitud',
-    cancelLabel: 'Volver',
-    icon: Icons.warning_amber_rounded,
-    iconColor: AppColors.warning,
-  );
-  if (!(ok ?? false) || !context.mounted) {
-    return;
-  }
-  final String? error = await cubit.cancelar(solicitud.id);
-  if (context.mounted) {
-    await _resultado(context, error: error, exito: 'Solicitud cancelada.');
-  }
-}
-
-Future<void> _guardarTallas(BuildContext context, TallasPersonalEntity tallas) async {
-  final String? error = await context.read<VestuarioCubit>().guardarTallas(tallas);
-  if (context.mounted) {
-    await _resultado(context, error: error, exito: 'Tus tallas se han guardado.');
-  }
-}
-
-Future<void> _resultado(BuildContext context, {required String? error, required String exito}) {
-  return showProfessionalResultDialog(
-    context,
-    title: error == null ? 'Hecho' : 'No se pudo completar',
-    message: error ?? exito,
-    icon: error == null ? Icons.check_circle_outline : Icons.error_outline,
-    iconColor: error == null ? AppColors.success : AppColors.error,
-  );
 }

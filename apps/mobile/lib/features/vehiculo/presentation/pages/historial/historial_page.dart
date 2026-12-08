@@ -1,153 +1,151 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/theme/app_colors.dart';
-import '../../../../../core/theme/app_sizes.dart';
 import '../../../../../core/widgets/states/states.dart';
-import '../../bloc/checklist/checklist_bloc.dart';
-import '../../bloc/checklist/checklist_event.dart';
-import '../../bloc/checklist/checklist_state.dart';
+import '../../../domain/historial/evento_historial.dart';
+import '../../bloc/historial/historial_vehiculo_cubit.dart';
 import '../../bloc/vehiculo_asignado/vehiculo_asignado_bloc.dart';
 import '../../bloc/vehiculo_asignado/vehiculo_asignado_event.dart';
 import '../../bloc/vehiculo_asignado/vehiculo_asignado_state.dart';
-import '../../widgets/common/vehiculo_info_header.dart';
-import '../../widgets/historial/historial_checklist_card.dart';
-import '../../widgets/historial/historial_filtro_tipo.dart';
+import '../../widgets/historial/historial_cabecera.dart';
+import '../../widgets/historial/historial_evento_tile.dart';
 
-/// Página de historial de revisiones del vehículo
+/// Historial del vehículo asignado: línea de tiempo con checklists,
+/// revisiones, ITV, averías y reparaciones, filtrable por tipo
 class HistorialPage extends StatelessWidget {
   const HistorialPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (context) => getIt<VehiculoAsignadoBloc>()..add(const LoadVehiculoAsignado()),
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<VehiculoAsignadoBloc>(
+          create: (_) => getIt<VehiculoAsignadoBloc>()..add(const LoadVehiculoAsignado()),
         ),
-        BlocProvider(create: (context) => getIt<ChecklistBloc>()),
+        BlocProvider<HistorialVehiculoCubit>(create: (_) => getIt<HistorialVehiculoCubit>()),
       ],
       child: const _HistorialView(),
     );
   }
 }
 
-class _HistorialView extends StatelessWidget {
+class _HistorialView extends StatefulWidget {
   const _HistorialView();
 
   @override
+  State<_HistorialView> createState() => _HistorialViewState();
+}
+
+class _HistorialViewState extends State<_HistorialView> {
+  TipoEventoHistorial? _filtro;
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.gray50,
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: 'Volver',
-          onPressed: () => context.pop(),
-        ),
-        title: const Text('Historial de Revisiones', style: TextStyle(fontWeight: FontWeight.w600)),
-      ),
-      body: SafeArea(
-        child: BlocBuilder<VehiculoAsignadoBloc, VehiculoAsignadoState>(
-          builder: (context, vehiculoState) {
-            if (vehiculoState is VehiculoAsignadoLoading) return const AppListSkeleton();
-            if (vehiculoState is! VehiculoAsignadoLoaded) {
-              return AppErrorState(
-                message: vehiculoState is VehiculoAsignadoError
-                    ? vehiculoState.message
-                    : 'No se pudo cargar información del vehículo',
-                onRetry: () => context.read<VehiculoAsignadoBloc>().add(const RefreshVehiculoAsignado()),
-              );
-            }
-            return _HistorialContenido(vehiculo: vehiculoState.vehiculo);
-          },
-        ),
-      ),
+    return BlocConsumer<VehiculoAsignadoBloc, VehiculoAsignadoState>(
+      listener: (BuildContext context, VehiculoAsignadoState state) {
+        if (state is VehiculoAsignadoLoaded) context.read<HistorialVehiculoCubit>().cargar(state.vehiculo.id);
+      },
+      builder: (BuildContext context, VehiculoAsignadoState vehiculoState) {
+        final VehiculoEntity? vehiculo = vehiculoState is VehiculoAsignadoLoaded ? vehiculoState.vehiculo : null;
+        return Scaffold(
+          backgroundColor: AppColors.surface,
+          body: Column(
+            children: <Widget>[
+              HistorialCabecera(
+                subtitulo: vehiculo == null ? null : _subtitulo(vehiculo),
+                filtro: _filtro,
+                onFiltro: (TipoEventoHistorial? tipo) => setState(() => _filtro = tipo),
+              ),
+              Expanded(
+                child: SafeArea(
+                  top: false,
+                  child: _Cuerpo(vehiculoState: vehiculoState, vehiculo: vehiculo, filtro: _filtro),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
-}
 
-/// Contenido del historial: carga los checklists del vehículo y los filtra.
-class _HistorialContenido extends StatefulWidget {
-  const _HistorialContenido({required this.vehiculo});
-
-  final VehiculoEntity vehiculo;
-
-  @override
-  State<_HistorialContenido> createState() => _HistorialContenidoState();
-}
-
-class _HistorialContenidoState extends State<_HistorialContenido> {
-  TipoChecklist? _filtroTipo;
-
-  void _cargarHistorial() {
-    context.read<ChecklistBloc>().add(LoadChecklistHistory(widget.vehiculo.id));
+  static String _subtitulo(VehiculoEntity v) {
+    final String modelo = '${v.marca} ${v.modelo}'.trim();
+    return modelo.isEmpty ? v.matricula : '${v.matricula} · $modelo';
   }
+}
+
+/// Cuerpo según el estado del vehículo y del historial
+class _Cuerpo extends StatelessWidget {
+  const _Cuerpo({required this.vehiculoState, required this.vehiculo, required this.filtro});
+
+  final VehiculoAsignadoState vehiculoState;
+  final VehiculoEntity? vehiculo;
+  final TipoEventoHistorial? filtro;
 
   @override
   Widget build(BuildContext context) {
-    // Cargar historial si aún no está cargado
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && context.read<ChecklistBloc>().state is! ChecklistHistoryLoaded) {
-        _cargarHistorial();
-      }
-    });
+    final VehiculoAsignadoState estado = vehiculoState;
+    final VehiculoEntity? v = vehiculo;
+    if (estado is VehiculoAsignadoError || estado is VehiculoAsignadoEmpty) {
+      return AppErrorState(
+        message: estado is VehiculoAsignadoError ? estado.message : 'No tienes un vehículo asignado hoy',
+        onRetry: () => context.read<VehiculoAsignadoBloc>().add(const RefreshVehiculoAsignado()),
+      );
+    }
+    if (v == null) return const AppListSkeleton();
 
-    return BlocBuilder<ChecklistBloc, ChecklistState>(
-      builder: (context, checklistState) {
-        if (checklistState is ChecklistError) {
-          return AppErrorState(message: checklistState.message, onRetry: _cargarHistorial);
-        }
-        if (checklistState is! ChecklistHistoryLoaded) return const AppListSkeleton();
-
-        final List<ChecklistVehiculoEntity> checklists = _filtroTipo == null
-            ? checklistState.checklists
-            : checklistState.checklists.where((c) => c.tipo == _filtroTipo).toList();
-
-        return Column(
-          children: [
-            VehiculoInfoHeader(vehiculo: widget.vehiculo),
-            HistorialFiltroTipo(
-              filtroSeleccionado: _filtroTipo,
-              onChanged: (tipo) => setState(() => _filtroTipo = tipo),
-            ),
-            Expanded(
-              child: checklists.isEmpty
-                  ? _HistorialVacio(tipoFiltrado: _filtroTipo)
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(AppSizes.paddingMedium),
-                      itemCount: checklists.length,
-                      itemBuilder: (context, index) => HistorialChecklistCard(checklist: checklists[index]),
-                    ),
-            ),
-          ],
-        );
+    return BlocBuilder<HistorialVehiculoCubit, HistorialVehiculoState>(
+      builder: (BuildContext context, HistorialVehiculoState state) => switch (state) {
+        HistorialVehiculoCargando() => const AppListSkeleton(),
+        HistorialVehiculoError(:final String mensaje) => AppErrorState(
+            message: mensaje,
+            onRetry: () => context.read<HistorialVehiculoCubit>().cargar(v.id),
+          ),
+        HistorialVehiculoCargado(:final List<EventoHistorial> eventos) => _Linea(
+            eventos: filtro == null ? eventos : eventos.where((EventoHistorial e) => e.tipo == filtro).toList(),
+            filtro: filtro,
+            onRefrescar: () => context.read<HistorialVehiculoCubit>().cargar(v.id),
+          ),
       },
     );
   }
 }
 
-/// Estado vacío del historial (general o del tipo filtrado).
-class _HistorialVacio extends StatelessWidget {
-  const _HistorialVacio({this.tipoFiltrado});
+/// Línea de tiempo con pull-to-refresh, o estado vacío
+class _Linea extends StatelessWidget {
+  const _Linea({required this.eventos, required this.filtro, required this.onRefrescar});
 
-  final TipoChecklist? tipoFiltrado;
+  final List<EventoHistorial> eventos;
+  final TipoEventoHistorial? filtro;
+  final Future<void> Function() onRefrescar;
 
   @override
   Widget build(BuildContext context) {
-    final TipoChecklist? tipo = tipoFiltrado;
-    return AppEmptyState(
-      icon: Icons.history,
-      title: tipo == null ? 'Sin historial' : 'Sin historial de ${tipo.nombre.toLowerCase()}',
-      message: tipo == null
-          ? 'Aún no se han realizado checklists en este vehículo'
-          : 'No hay checklists del tipo seleccionado',
+    final TipoEventoHistorial? tipo = filtro;
+    return RefreshIndicator(
+      onRefresh: onRefrescar,
+      child: eventos.isEmpty
+          ? AppEmptyState(
+              icon: Icons.history,
+              title: tipo == null ? 'Sin historial' : 'Sin eventos de ${tipo.etiqueta.toLowerCase()}',
+              message: tipo == null
+                  ? 'Este vehículo aún no tiene checklists, revisiones ni averías registradas'
+                  : 'No hay eventos de este tipo en el historial',
+            )
+          : ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+              itemCount: eventos.length,
+              itemBuilder: (BuildContext context, int i) => HistorialEventoTile(
+                evento: eventos[i],
+                esPrimero: i == 0,
+                esUltimo: i == eventos.length - 1,
+              ),
+            ),
     );
   }
 }

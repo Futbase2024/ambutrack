@@ -7,36 +7,32 @@ import '../../../../../core/theme/app_sizes.dart';
 import '../../../../../core/theme/app_text_styles.dart';
 import '../../bloc/checklist_bloc.dart';
 import '../../bloc/checklist_event.dart';
-import '../categoria_section.dart';
-import '../item_checklist_tile.dart';
-import 'checklist_progreso_header.dart';
-import 'datos_adicionales_section.dart';
+import 'checklist_elemento.dart';
+import 'checklist_pie.dart';
+import 'checklist_seccion.dart';
 
-/// Formulario de un nuevo checklist: progreso, items por categoría y datos adicionales
+/// Cuerpo del nuevo checklist: secciones plegables por categoría y
+/// observaciones generales. La primera sección empieza abierta.
 class ChecklistFormulario extends StatelessWidget {
   const ChecklistFormulario({
     super.key,
+    required this.tipo,
     required this.items,
     required this.resultados,
     required this.observaciones,
-    required this.tipoSeleccionado,
-    required this.onTipoChanged,
-    required this.kilometrajeController,
     required this.observacionesController,
   });
 
+  final TipoChecklist tipo;
   final List<ItemChecklistEntity> items;
   final Map<int, ResultadoItem> resultados;
   final Map<int, String> observaciones;
-  final TipoChecklist tipoSeleccionado;
-  final ValueChanged<TipoChecklist> onTipoChanged;
-  final TextEditingController kilometrajeController;
   final TextEditingController observacionesController;
 
   /// Índices de items agrupados por categoría (orden de aparición)
   Map<CategoriaChecklist, List<int>> get _indicesPorCategoria {
     final Map<CategoriaChecklist, List<int>> agrupados = <CategoriaChecklist, List<int>>{};
-    for (var i = 0; i < items.length; i++) {
+    for (int i = 0; i < items.length; i++) {
       agrupados.putIfAbsent(items[i].categoria, () => <int>[]).add(i);
     }
     return agrupados;
@@ -44,55 +40,34 @@ class ChecklistFormulario extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // Barra de progreso fija
-        ChecklistProgresoHeader(
-          tipoSeleccionado: tipoSeleccionado,
-          onTipoChanged: onTipoChanged,
-          itemsCompletados: resultados.length,
-          totalItems: items.length,
-        ),
-        // Lista de items scrollable
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(AppSizes.paddingMedium),
-            children: [
-              for (final MapEntry<CategoriaChecklist, List<int>> entry in _indicesPorCategoria.entries) ...[
-                CategoriaSection(
-                  categoria: entry.key,
-                  initiallyExpanded: true,
-                  children: [
-                    for (final int index in entry.value)
-                      ItemChecklistTile(
-                        item: items[index],
-                        index: index,
-                        resultado: resultados[index],
-                        observaciones: observaciones[index],
-                        onResultadoChanged: (resultado) => context
-                            .read<ChecklistBloc>()
-                            .add(ChecklistEvent.actualizarItem(index: index, resultado: resultado)),
-                        onObservacionesChanged: (obs) => context.read<ChecklistBloc>().add(
-                              ChecklistEvent.actualizarItem(
-                                index: index,
-                                resultado: resultados[index]!,
-                                observaciones: obs,
-                              ),
-                            ),
-                      ),
-                  ],
+    final ChecklistBloc bloc = context.read<ChecklistBloc>();
+    final List<MapEntry<CategoriaChecklist, List<int>>> secciones = _indicesPorCategoria.entries.toList();
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      children: <Widget>[
+        for (int s = 0; s < secciones.length; s++) ...<Widget>[
+          ChecklistSeccion(
+            // Al cambiar de tipo se recrean las secciones con su estado inicial
+            key: ValueKey<String>('${tipo.name}-${secciones[s].key.name}'),
+            titulo: secciones[s].key.nombre,
+            revisados: secciones[s].value.where(resultados.containsKey).length,
+            inicialmenteAbierta: s == 0,
+            children: <Widget>[
+              for (final int i in secciones[s].value)
+                ChecklistElemento(
+                  key: ValueKey<String>('${tipo.name}-$i'),
+                  item: items[i],
+                  resultado: resultados[i],
+                  observacion: observaciones[i],
+                  onCambio: (ResultadoItem r, String? obs) =>
+                      bloc.add(ChecklistEvent.actualizarItem(index: i, resultado: r, observaciones: obs)),
                 ),
-                const SizedBox(height: AppSizes.spacingMedium),
-              ],
-              const SizedBox(height: AppSizes.spacingSmall),
-              DatosAdicionalesSection(
-                kilometrajeController: kilometrajeController,
-                observacionesController: observacionesController,
-              ),
-              const SizedBox(height: 80), // Espacio para el botón flotante
             ],
           ),
-        ),
+          const SizedBox(height: 12),
+        ],
+        ChecklistObservacionesGenerales(controller: observacionesController),
       ],
     );
   }

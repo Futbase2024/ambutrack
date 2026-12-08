@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 
 /// Contrato del repositorio de incidencias del vehículo.
@@ -25,6 +27,14 @@ abstract class IncidenciasRepository {
 
   /// Eliminar una incidencia.
   Future<void> delete(String id);
+
+  /// Sube una foto de la avería y devuelve su ruta en Storage.
+  Future<String> subirFoto({
+    required String empresaId,
+    required String incidenciaId,
+    required Uint8List bytes,
+    required String fileName,
+  });
 
   /// Observar incidencias de un vehículo en tiempo real.
   Stream<List<IncidenciaVehiculoEntity>> watchByVehiculoId(String vehiculoId);

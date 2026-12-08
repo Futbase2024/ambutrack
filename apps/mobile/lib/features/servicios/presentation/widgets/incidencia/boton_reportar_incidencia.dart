@@ -6,7 +6,7 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../cubit/incidencia_servicio_cubit.dart';
 import 'reportar_incidencia_flow.dart';
 
-/// Botón secundario "Reportar incidencia" bajo el deslizador del detalle
+/// Enlace rojo "Reportar incidencia" bajo el deslizador del detalle
 ///
 /// Solo antes de recoger al paciente y si no hay ya una incidencia pendiente.
 class BotonReportarIncidencia extends StatelessWidget {
@@ -34,19 +34,17 @@ class BotonReportarIncidencia extends StatelessWidget {
     if (hayIncidencia || !disponiblePara(traslado)) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: SizedBox(
-        width: double.infinity,
-        child: OutlinedButton.icon(
-          onPressed: () => ReportarIncidenciaFlow.ejecutar(context, traslado: traslado, paciente: paciente),
-          icon: const Icon(Icons.warning_amber_rounded),
-          label: const Text('Reportar incidencia'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.warning,
-            side: const BorderSide(color: AppColors.warning),
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          ),
+      padding: const EdgeInsets.only(top: 4),
+      child: TextButton.icon(
+        onPressed: () => ReportarIncidenciaFlow.ejecutar(context, traslado: traslado, paciente: paciente),
+        icon: const Icon(Icons.report_problem_outlined, size: 18),
+        label: const Text('Reportar incidencia'),
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.emergency,
+          minimumSize: const Size(0, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
       ),
     );

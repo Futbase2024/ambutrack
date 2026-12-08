@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
-import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_sizes.dart';
+import '../traslado_formato.dart';
 import 'detalle_seccion.dart';
 
-/// Sección SERVICIO: motivo, ida/vuelta, recurrencia, ambulancia y prioridad
+/// Sección SERVICIO: motivo, ida/vuelta, recurrencia, ambulancia, prioridad,
+/// código y última actualización de estado
 class DetalleServicio extends StatelessWidget {
   const DetalleServicio({super.key, required this.traslado, this.tipoAmbulancia});
 
@@ -58,12 +59,18 @@ class DetalleServicio extends StatelessWidget {
       if (_tiene(t.matriculaVehiculo))
         DetalleDato(icon: Icons.directions_car, label: 'Vehículo', value: t.matriculaVehiculo!),
       DetalleDato(icon: Icons.flag_outlined, label: 'Prioridad', value: _prioridad(t.prioridad)),
+      if (_tiene(t.codigo)) DetalleDato(icon: Icons.tag, label: 'Código', value: t.codigo!),
+      if (t.ultimaActualizacionEstado != null)
+        DetalleDato(
+          icon: Icons.update,
+          label: 'Última actualización',
+          value: TrasladoFormato.fechaHora(t.ultimaActualizacionEstado!),
+        ),
     ];
 
     return DetalleSeccion(
-      icon: Icons.local_shipping,
-      titulo: 'SERVICIO',
-      color: AppColors.info,
+      icon: Icons.local_shipping_outlined,
+      titulo: 'Servicio',
       child: Column(
         children: <Widget>[
           for (int i = 0; i < datos.length; i++) ...<Widget>[

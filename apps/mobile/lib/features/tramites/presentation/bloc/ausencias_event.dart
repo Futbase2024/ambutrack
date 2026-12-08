@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:equatable/equatable.dart';
 
@@ -50,12 +52,26 @@ final class AusenciasLoadByRangoFechasRequested extends AusenciasEvent {
 
 /// Crear una nueva solicitud de ausencia.
 final class AusenciaCreateRequested extends AusenciasEvent {
-  const AusenciaCreateRequested(this.ausencia);
+  const AusenciaCreateRequested(this.ausencia, {this.justificante});
 
   final AusenciaEntity ausencia;
 
+  /// Justificante (PDF o foto) a subir antes de crear la ausencia
+  final JustificanteAdjunto? justificante;
+
   @override
-  List<Object?> get props => [ausencia];
+  List<Object?> get props => [ausencia, justificante];
+}
+
+/// Archivo de justificante elegido en el formulario
+final class JustificanteAdjunto extends Equatable {
+  const JustificanteAdjunto({required this.bytes, required this.nombre});
+
+  final Uint8List bytes;
+  final String nombre;
+
+  @override
+  List<Object?> get props => [nombre, bytes.length];
 }
 
 /// Actualizar una solicitud de ausencia.

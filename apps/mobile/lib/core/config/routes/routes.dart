@@ -3,7 +3,9 @@ library;
 
 export 'checklist_routes.dart';
 export 'general_routes.dart';
+export 'navegacion.dart';
 export 'route_transitions.dart';
 export 'servicios_routes.dart';
+export 'shell_routes.dart';
 export 'tramites_routes.dart';
 export 'vehiculo_routes.dart';

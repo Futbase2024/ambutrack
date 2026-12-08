@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 
 /// Repositorio para gestionar las ausencias del personal.
@@ -35,4 +37,16 @@ abstract class AusenciasRepository {
 
   /// Observa cambios en las ausencias de un personal (stream).
   Stream<List<AusenciaEntity>> watchByPersonal(String idPersonal);
+
+  /// Sube un justificante y devuelve su ruta en Storage
+  Future<String> subirJustificante({
+    required String empresaId,
+    required String personalId,
+    required String ausenciaId,
+    required Uint8List bytes,
+    required String nombreArchivo,
+  });
+
+  /// URL firmada temporal de un justificante
+  Future<String> getUrlJustificante(String path);
 }

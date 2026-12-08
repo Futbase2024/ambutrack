@@ -10,9 +10,9 @@ class RegistroHorarioBuilder {
   static RegistroHorarioEntity nuevo({
     required String personalId,
     required String tipo,
-    required double latitud,
-    required double longitud,
-    required double precisionGps,
+    required double? latitud,
+    required double? longitud,
+    required double? precisionGps,
     VehiculoEntity? vehiculo,
     String? vehiculoId,
     String? vehiculoMatricula,

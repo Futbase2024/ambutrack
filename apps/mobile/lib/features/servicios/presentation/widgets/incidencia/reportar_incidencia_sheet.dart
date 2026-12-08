@@ -46,7 +46,7 @@ class ReportarIncidenciaSheet extends StatefulWidget {
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surfaceCard,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppSizes.radiusLarge)),
       ),
@@ -107,11 +107,15 @@ class _ReportarIncidenciaSheetState extends State<ReportarIncidenciaSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               IncidenciaSheetCabecera(pacienteNombre: widget.pacienteNombre, telefonos: widget.telefonos),
-              const Divider(height: 1, color: AppColors.gray200),
               Flexible(
                 child: ListView(
                   shrinkWrap: true,
-                  padding: const EdgeInsets.all(AppSizes.paddingMedium),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSizes.paddingMedium,
+                    AppSizes.paddingSmall,
+                    AppSizes.paddingMedium,
+                    AppSizes.paddingSmall,
+                  ),
                   children: <Widget>[
                     for (final MotivoIncidenciaTrasladoEntity m in widget.motivos)
                       MotivoIncidenciaTile(
@@ -121,10 +125,15 @@ class _ReportarIncidenciaSheetState extends State<ReportarIncidenciaSheet> {
                       ),
                     const SizedBox(height: AppSizes.spacingSmall),
                     _CampoNota(controller: _nota, obligatoria: _motivo?.requiereNota ?? false),
+                    const SizedBox(height: AppSizes.spacingMedium),
+                    const IncidenciaAvisoCoordinacion(),
                   ],
                 ),
               ),
-              IncidenciaSheetBotones(onEnviar: _puedeEnviar ? _enviar : null),
+              IncidenciaSheetBotones(
+                onEnviar: _puedeEnviar ? _enviar : null,
+                editando: widget.motivoInicialId != null,
+              ),
             ],
           ),
         ),
@@ -141,19 +150,41 @@ class _CampoNota extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      minLines: 2,
-      maxLines: 4,
-      maxLength: 500,
-      textCapitalization: TextCapitalization.sentences,
-      textInputAction: TextInputAction.newline,
-      decoration: InputDecoration(
-        labelText: obligatoria ? 'Nota (obligatoria)' : 'Nota (opcional)',
-        hintText: 'Ej.: Timbre roto, he llamado 3 veces',
-        labelStyle: AppTextStyles.bodySmall.copyWith(color: obligatoria ? AppColors.warning : AppColors.gray600),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSizes.radiusMedium)),
-      ),
+    final OutlineInputBorder borde = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: AppColors.outline),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          obligatoria ? 'Comentario (obligatorio)' : 'Comentario (opcional)',
+          style: AppTextStyles.caption.copyWith(
+            fontSize: 13,
+            color: obligatoria ? AppColors.warning : AppColors.onSurface,
+          ),
+        ),
+        const SizedBox(height: 6),
+        TextField(
+          controller: controller,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: 500,
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.newline,
+          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w400),
+          decoration: InputDecoration(
+            hintText: 'Añade detalles para coordinación...',
+            hintStyle: AppTextStyles.body.copyWith(fontWeight: FontWeight.w400, color: AppColors.onSurfaceMuted),
+            filled: true,
+            fillColor: AppColors.surface,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            border: borde,
+            enabledBorder: borde,
+            focusedBorder: borde.copyWith(borderSide: const BorderSide(color: AppColors.primary, width: 2)),
+          ),
+        ),
+      ],
     );
   }
 }

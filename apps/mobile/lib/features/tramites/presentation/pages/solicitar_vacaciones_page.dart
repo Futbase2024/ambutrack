@@ -4,16 +4,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/forms/app_labeled_field.dart';
+import '../../../../core/widgets/layouts/app_cabecera.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../domain/services/calendario_laboral.dart';
 import '../bloc/vacaciones_bloc.dart';
 import '../bloc/vacaciones_event.dart';
 import '../bloc/vacaciones_state.dart';
-import '../widgets/form/fechas_rango_selector.dart';
+import '../cubit/saldos_tramites_cubit.dart';
+import '../widgets/form/calendario_rango.dart';
+import '../widgets/form/saldo_solicitud_resumen.dart';
 import '../widgets/form/tramite_boton_enviar.dart';
 import '../widgets/form/tramite_form_seccion.dart';
 
-/// Formulario para solicitar vacaciones
+/// Solicitud de vacaciones: calendario de rango, saldo y observaciones
 class SolicitarVacacionesPage extends StatefulWidget {
   const SolicitarVacacionesPage({super.key});
 
@@ -33,29 +38,33 @@ class _SolicitarVacacionesPageState extends State<SolicitarVacacionesPage> {
     super.dispose();
   }
 
-  void _enviar() {
+  void _enviar(CalendarioLaboral calendario) {
     final DateTime? inicio = _fechaInicio;
-    final DateTime? fin = _fechaFin;
-    if (inicio == null || fin == null) {
-      TramiteDialogos.faltaDato(context, 'Selecciona las fechas de inicio y fin de tus vacaciones.');
+    final DateTime fin = _fechaFin ?? _fechaInicio ?? DateTime.now();
+    if (inicio == null) {
+      TramiteDialogos.faltaDato(context, 'Toca en el calendario el primer y el último día de tus vacaciones.');
       return;
     }
-
+    final int dias = calendario.diasLaborables(inicio, fin);
+    if (dias == 0) {
+      TramiteDialogos.faltaDato(context, 'El periodo elegido no incluye ningún día laborable.');
+      return;
+    }
     final AuthState authState = context.read<AuthBloc>().state;
-    if (authState is! AuthAuthenticated || authState.personal == null) {
+    final String? personalId = authState is AuthAuthenticated ? authState.personal?.id : null;
+    if (personalId == null) {
       TramiteDialogos.error(context, 'No se pudo obtener la información de tu usuario. Vuelve a iniciar sesión.');
       return;
     }
-
     final String observaciones = _observacionesController.text.trim();
     context.read<VacacionesBloc>().add(
           VacacionesCreateRequested(
             VacacionesEntity(
               id: const Uuid().v4(),
-              idPersonal: authState.personal!.id,
+              idPersonal: personalId,
               fechaInicio: inicio,
               fechaFin: fin,
-              diasSolicitados: FechasRangoSelector.diasEntre(inicio, fin),
+              diasSolicitados: dias,
               estado: 'pendiente',
               observaciones: observaciones.isEmpty ? null : observaciones,
               fechaSolicitud: DateTime.now(),
@@ -67,10 +76,7 @@ class _SolicitarVacacionesPageState extends State<SolicitarVacacionesPage> {
 
   void _onEstado(BuildContext context, VacacionesState state) {
     if (state is VacacionCreated) {
-      TramiteDialogos.enviada(
-        context,
-        'Tu solicitud de vacaciones se ha enviado y está pendiente de aprobación.',
-      );
+      TramiteDialogos.enviada(context, 'Tu solicitud de vacaciones se ha enviado y está pendiente de aprobación.');
     } else if (state is VacacionesError) {
       TramiteDialogos.error(context, state.message);
     }
@@ -78,54 +84,61 @@ class _SolicitarVacacionesPageState extends State<SolicitarVacacionesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final SaldosTramitesState saldos = context.watch<SaldosTramitesCubit>().state;
+    final CalendarioLaboral calendario = saldos.calendario;
     return BlocConsumer<VacacionesBloc, VacacionesState>(
       listener: _onEstado,
-      builder: (context, state) {
+      builder: (BuildContext context, VacacionesState state) {
         final bool enviando = state is VacacionesLoading;
-
+        final DateTime? inicio = _fechaInicio;
+        final DateTime? fin = _fechaFin ?? _fechaInicio;
         return Scaffold(
-          backgroundColor: AppColors.gray50,
-          appBar: AppBar(
-            title: const Text('Solicitar vacaciones'),
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-            elevation: 0,
-            centerTitle: true,
-          ),
-          bottomNavigationBar: TramiteBotonEnviar(onPressed: _enviar, enviando: enviando),
-          body: SafeArea(
-            bottom: false,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
-              children: <Widget>[
-                TramiteFormSeccion(
-                  titulo: 'Periodo',
-                  obligatorio: true,
-                  padding: EdgeInsets.zero,
-                  child: FechasRangoSelector(
-                    inicio: _fechaInicio,
-                    fin: _fechaFin,
-                    primeraFecha: DateUtils.dateOnly(DateTime.now()),
-                    enabled: !enviando,
-                    onChanged: (inicio, fin) => setState(() {
-                      _fechaInicio = inicio;
-                      _fechaFin = fin;
-                    }),
+          backgroundColor: AppColors.surface,
+          bottomNavigationBar: TramiteBotonEnviar(onPressed: () => _enviar(calendario), enviando: enviando),
+          body: Column(
+            children: <Widget>[
+              const AppCabecera(titulo: 'Solicitar vacaciones'),
+              Expanded(
+                child: SafeArea(
+                  top: false,
+                  bottom: false,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                    children: <Widget>[
+                      CalendarioRango(
+                        inicio: _fechaInicio,
+                        fin: _fechaFin,
+                        calendario: calendario,
+                        primeraFecha: DateUtils.dateOnly(DateTime.now()),
+                        enabled: !enviando,
+                        onChanged: (DateTime i, DateTime? f) => setState(() {
+                          _fechaInicio = i;
+                          _fechaFin = f;
+                        }),
+                      ),
+                      if (inicio != null && fin != null) ...<Widget>[
+                        const SizedBox(height: 16),
+                        SaldoSolicitudResumen(
+                          dias: calendario.diasLaborables(inicio, fin),
+                          inicio: inicio,
+                          fin: fin,
+                          saldo: saldos.vacaciones,
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      AppLabeledField(
+                        label: 'Observaciones (opcional)',
+                        child: TramiteCampoTexto(
+                          controller: _observacionesController,
+                          hint: 'Comentarios para coordinación o RR. HH.',
+                          enabled: !enviando,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                TramiteFormSeccion(
-                  titulo: 'Observaciones',
-                  child: TramiteCampoTexto(
-                    controller: _observacionesController,
-                    hint: 'Añade cualquier información para tu responsable (opcional)',
-                    enabled: !enviando,
-                  ),
-                ),
-                const TramiteAviso(
-                  texto: 'Tu responsable revisará la solicitud. Podrás consultar su estado en Mis trámites.',
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },

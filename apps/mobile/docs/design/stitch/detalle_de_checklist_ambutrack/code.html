@@ -1,0 +1,232 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Detalle de checklist — AmbuTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#001453',
+        'secondary': '#059669',
+        'on-secondary': '#002114',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'warning': '#A06707',
+        'error': '#D23C3C',
+        'info': '#3370D5',
+        'emergency': '#DC2626',
+        'surface': '#F8FAFC',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Cabecera contextual -->
+    <header class="sticky top-0 z-20 bg-surface-card border-b border-outline px-gutter-lg pt-12 pb-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Volver a Checklists" class="inline-flex items-center justify-center w-12 h-12 -ml-2 rounded-full text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
+        </button>
+
+        <h1 data-component-id="typography-headline-md" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Detalle de checklist</h1>
+      </div>
+
+      <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning/15 text-on-surface font-label text-label-md w-fit shrink-0">
+        <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+        <span data-design-text-token="label-md">Con faltas</span>
+      </span>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 px-gutter-lg pt-gutter-lg pb-10 flex flex-col gap-gutter-xl">
+
+      <!-- Resumen con fecha, autor, km y gráfico circular -->
+      <section aria-label="Resumen del checklist">
+        <div class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-sm min-w-0">
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">7 dic 2026 · 07:08</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">LAURA GÓMEZ</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted tabular-nums">1234-ABC · 142.380 km</span>
+            </div>
+
+            <!-- Leyenda -->
+            <div class="flex flex-wrap items-center gap-gutter-sm pt-1">
+              <span data-design-text-token="label-sm" class="inline-flex items-center gap-1 font-label text-label-sm text-on-surface tabular-nums">
+                <span class="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true"></span>39 OK
+              </span>
+              <span data-design-text-token="label-sm" class="inline-flex items-center gap-1 font-label text-label-sm text-on-surface tabular-nums">
+                <span class="w-2.5 h-2.5 rounded-full bg-warning" aria-hidden="true"></span>2 Falta
+              </span>
+              <span data-design-text-token="label-sm" class="inline-flex items-center gap-1 font-label text-label-sm text-on-surface tabular-nums">
+                <span class="w-2.5 h-2.5 rounded-full bg-emergency" aria-hidden="true"></span>1 Dañado
+              </span>
+            </div>
+          </div>
+
+          <!-- Gráfico circular SVG (42 total: 39 OK, 2 Falta, 1 Dañado) -->
+          <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100" role="img" aria-label="93% OK, 2 faltas, 1 dañado">
+              <circle cx="50" cy="50" r="40" stroke="#E5E7EB" stroke-width="12" fill="none"></circle>
+              <!-- OK: 93% de 251.3 = 233.7 -->
+              <circle cx="50" cy="50" r="40" stroke="#0B835C" stroke-width="12" fill="none" stroke-dasharray="233.7 251.3" stroke-dashoffset="0"></circle>
+              <!-- Falta: 4.8% = 12 -->
+              <circle cx="50" cy="50" r="40" stroke="#A06707" stroke-width="12" fill="none" stroke-dasharray="12 251.3" stroke-dashoffset="-233.7"></circle>
+              <!-- Dañado: 2.4% = 5.6 -->
+              <circle cx="50" cy="50" r="40" stroke="#DC2626" stroke-width="12" fill="none" stroke-dasharray="5.6 251.3" stroke-dashoffset="-245.7"></circle>
+            </svg>
+            <span data-design-text-token="label-lg" class="absolute font-label text-label-lg text-on-surface tabular-nums">93%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Elementos con incidencias primero y resaltados -->
+      <section aria-label="Elementos con incidencias" class="flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Con incidencias (3)</h2>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- Dañado -->
+          <article class="p-gutter-md rounded-lg bg-error/10 border border-emergency/30 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Neumático trasero derecho</span>
+              <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-error/15 text-on-surface font-label text-label-md w-fit shrink-0">
+                <span class="w-2 h-2 rounded-full bg-error" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">Dañado</span>
+              </span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Exterior</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">Desgaste en banda exterior, avisar a taller para sustitución.</p>
+          </article>
+
+          <!-- Falta 1 -->
+          <article class="p-gutter-md rounded-lg bg-warning/10 border border-warning/30 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Mascarillas FFP2 (caja)</span>
+              <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning/15 text-on-surface font-label text-label-md w-fit shrink-0">
+                <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">Falta</span>
+              </span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Material sanitario</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">Quedan menos de 5 unidades en el cajón superior.</p>
+          </article>
+
+          <!-- Falta 2 -->
+          <article class="p-gutter-md rounded-lg bg-warning/10 border border-warning/30 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Botella de oxígeno portátil</span>
+              <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning/15 text-on-surface font-label text-label-md w-fit shrink-0">
+                <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">Falta</span>
+              </span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Oxígeno</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-balance">Botella de reserva pendiente de recarga en base.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Secciones restantes OK -->
+      <section aria-label="Elementos correctos" class="flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Exterior y habitáculo (OK)</h2>
+
+        <div class="rounded-lg bg-surface-card border border-outline shadow-sm divide-y divide-outline overflow-hidden">
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Luces prioritarias y sirena</span>
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-soft text-on-secondary font-label text-label-md w-fit shrink-0">
+              <span class="w-2 h-2 rounded-full bg-secondary" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">OK</span>
+            </span>
+          </div>
+
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Anclajes de camilla y silla</span>
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-soft text-on-secondary font-label text-label-md w-fit shrink-0">
+              <span class="w-2 h-2 rounded-full bg-secondary" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">OK</span>
+            </span>
+          </div>
+
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Documentación y seguro</span>
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-soft text-on-secondary font-label text-label-md w-fit shrink-0">
+              <span class="w-2 h-2 rounded-full bg-secondary" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">OK</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+
+
+</body></html>

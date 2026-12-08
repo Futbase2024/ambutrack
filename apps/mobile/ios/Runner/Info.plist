@@ -24,16 +24,20 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>EmerTrack usa la cámara para escanear el código QR de la ambulancia y fotografiar el cuentakilómetros al iniciar turno</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>EmerTrack usa Face ID para desbloquear la app de forma rápida y segura</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>EmerTrack accede a tus fotos para adjuntar la foto del cuentakilómetros</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>EmerTrack solo usa tu ubicación mientras la app está abierta, para registrar tu fichaje y la posición de la ambulancia asignada durante tu jornada.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>EmerTrack usa tu ubicación para registrar tu fichaje y, durante tu jornada, la posición de la ambulancia asignada para el centro de coordinación</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>EmerTrack accede a tus fotos para adjuntar la foto del cuentakilómetros</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -96,12 +96,19 @@ class IncidenciasBloc extends Bloc<IncidenciasEvent, IncidenciasState> {
     emit(const IncidenciasLoading());
 
     try {
-      final created = await _repository.create(event.incidencia);
+      final List<String> rutas = await _subirFotos(event);
+      final IncidenciaVehiculoEntity incidencia =
+          rutas.isEmpty ? event.incidencia : event.incidencia.copyWith(fotosUrls: rutas);
+      final created = await _repository.create(incidencia);
       // El aviso a admins y jefes de mantenimiento lo genera la base de datos
       // (trigger trg_notificar_nueva_averia), venga la avería de la web o del móvil
       debugPrint('⚠️ IncidenciasBloc: ✅ Incidencia creada: ${created.id}');
 
-      emit(IncidenciaCreated(created, sinConexion: _repository.pendientesDeEnvio > 0));
+      emit(IncidenciaCreated(
+        created,
+        sinConexion: _repository.pendientesDeEnvio > 0,
+        fotosNoEnviadas: event.fotos.length - rutas.length,
+      ));
 
       // Recargar lista después de crear
       add(IncidenciasLoadByVehiculoRequested(created.vehiculoId));
@@ -113,6 +120,26 @@ class IncidenciasBloc extends Bloc<IncidenciasEvent, IncidenciasState> {
           : ErrorMapper.mensaje(e, accion: 'reportar la incidencia');
       emit(IncidenciasError(mensaje));
     }
+  }
+
+  /// Sube las fotos antes de crear la avería. Si falla una (sin cobertura),
+  /// se deja de intentar y la avería se envía con las que sí subieron.
+  Future<List<String>> _subirFotos(IncidenciasCreateRequested event) async {
+    final List<String> rutas = <String>[];
+    for (final FotoAveria foto in event.fotos) {
+      try {
+        rutas.add(await _repository.subirFoto(
+          empresaId: event.incidencia.empresaId,
+          incidenciaId: event.incidencia.id,
+          bytes: foto.bytes,
+          fileName: foto.nombre,
+        ));
+      } catch (e) {
+        debugPrint('⚠️ IncidenciasBloc: 📷 Foto no subida, se envía la avería sin el resto: $e');
+        break;
+      }
+    }
+    return rutas;
   }
 
   Future<void> _onUpdateRequested(

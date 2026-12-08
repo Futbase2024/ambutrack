@@ -1,4 +1,5 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../features/servicios/presentation/pages/servicios_historico_page.dart';
@@ -7,19 +8,21 @@ import '../../../features/servicios/presentation/pages/traslado_detalle_page.dar
 import 'route_transitions.dart';
 
 /// Servicios/Traslados con histórico y detalle
-GoRoute serviciosRoute() => animatedRoute(
+GoRoute serviciosRoute(GlobalKey<NavigatorState> rootKey) => tabRoute(
       path: '/servicios',
       name: 'servicios',
       builder: (_) => const ServiciosPage(),
       routes: <RouteBase>[
         // Histórico de servicios
         animatedRoute(
+          parentNavigatorKey: rootKey,
           path: 'historico',
           name: 'servicios-historico',
           builder: (_) => const ServiciosHistoricoPage(),
         ),
         // Detalle de traslado
         animatedRoute(
+          parentNavigatorKey: rootKey,
           path: ':id',
           name: 'traslado-detalle',
           builder: (GoRouterState state) {

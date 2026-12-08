@@ -61,10 +61,24 @@ abstract class TurnoActualRepository {
   /// Último inicio de turno del trabajador aún sin cerrar (o null)
   Future<InicioTurnoEntity?> obtenerInicioAbierto(String idPersonal);
 
-  /// Cierra el turno: km final (obligatorio) y P-10 entregados (opcional)
+  /// Inicios de turno (partes) del trabajador en un rango, más antiguos primero
+  Future<List<InicioTurnoEntity>> obtenerIniciosTurno(
+    String idPersonal, {
+    required DateTime desde,
+    required DateTime hasta,
+  });
+
+  /// Cierra el turno: km final (obligatorio), P-10 (opcional) y motivo si
+  /// se sale después de la hora prevista
   Future<void> registrarFinTurno({
     required String idInicioTurno,
     required int kmFinal,
     String? numerosP10,
+    MotivoExcesoJornada? motivoExceso,
+    String? motivoExcesoDetalle,
+    DateTime? horaSalidaDeclarada,
   });
+
+  /// Configuración de avisos de exceso de jornada de la empresa
+  Future<ConfigJornadaEntity> obtenerConfigJornada();
 }

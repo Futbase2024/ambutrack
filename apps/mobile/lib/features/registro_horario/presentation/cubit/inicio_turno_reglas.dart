@@ -121,12 +121,14 @@ extension InicioTurnoReglas on InicioTurnoState {
       ...avisosPersonal.map((AvisoInicioTurno a) => a.mensaje),
       ...avisosMaterial.map((AvisoInicioTurno a) => a.mensaje),
       ?avisoKm?.mensaje,
+      if (salidaCuadranteCambiada) 'Salida cambiada por el trabajador: ${turno!.horaFin} → $horaFinPersonalizada',
     ];
     final TPersonalEntity? c = companero;
     return InicioTurnoSeleccion(
       turno: turno,
       vehiculo: vehiculoSeleccionado!,
       plantilla: plantillaSeleccionada,
+      horaFin: horaFinPersonalizada,
       datos: DatosInicioTurno(
         rol: rol!,
         companeroId: c?.id,

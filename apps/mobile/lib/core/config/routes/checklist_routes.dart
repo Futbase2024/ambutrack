@@ -30,13 +30,7 @@ GoRoute checklistAmbulanciaRoute() => animatedRoute(
         animatedRoute(
           path: ':id',
           name: 'detalle-checklist',
-          builder: (GoRouterState state) {
-            final checklistId = state.pathParameters['id']!;
-            return BlocProvider(
-              create: (context) => ChecklistBloc(repository: getIt()),
-              child: DetalleChecklistPage(checklistId: checklistId),
-            );
-          },
+          builder: (GoRouterState state) => DetalleChecklistPage(checklistId: state.pathParameters['id']!),
         ),
       ],
     );

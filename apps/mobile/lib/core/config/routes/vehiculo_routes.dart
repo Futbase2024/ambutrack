@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../features/caducidades/presentation/pages/caducidades_page.dart';
@@ -8,31 +9,35 @@ import '../../../features/vehiculo/presentation/pages/vehiculo_page.dart';
 import 'route_transitions.dart';
 
 /// Vehículo con incidencias, equipamiento, caducidades e historial
-GoRoute vehiculoRoute() => animatedRoute(
+GoRoute vehiculoRoute(GlobalKey<NavigatorState> rootKey) => tabRoute(
       path: '/vehiculo',
       name: 'vehiculo',
       builder: (_) => const VehiculoPage(),
       routes: <RouteBase>[
         // Reportar incidencia
         animatedRoute(
+          parentNavigatorKey: rootKey,
           path: 'reportar-incidencia',
           name: 'reportar-incidencia',
           builder: (_) => const ReportarIncidenciaPage(),
         ),
         // Equipamiento (dotación por plantilla)
         animatedRoute(
+          parentNavigatorKey: rootKey,
           path: 'equipamiento',
           name: 'equipamiento',
           builder: (_) => const EquipamientoPage(),
         ),
         // Caducidades
         animatedRoute(
+          parentNavigatorKey: rootKey,
           path: 'caducidades',
           name: 'caducidades',
           builder: (_) => const CaducidadesPage(),
         ),
         // Historial
         animatedRoute(
+          parentNavigatorKey: rootKey,
           path: 'historial',
           name: 'historial',
           builder: (_) => const HistorialPage(),

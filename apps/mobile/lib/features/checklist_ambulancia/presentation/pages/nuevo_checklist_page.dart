@@ -2,6 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/dialogs/dialogs.dart';
 import '../../../../core/widgets/states/states.dart';
@@ -10,34 +11,45 @@ import '../../../auth/presentation/bloc/auth_state.dart';
 import '../bloc/checklist_bloc.dart';
 import '../bloc/checklist_event.dart';
 import '../bloc/checklist_state.dart';
+import '../cubit/checklist_contexto_cubit.dart';
 import '../widgets/cargando_mensaje_view.dart';
 import '../widgets/nuevo/checklist_formulario.dart';
+import '../widgets/nuevo/checklist_pie.dart';
+import '../widgets/nuevo/nuevo_checklist_cabecera.dart';
 
-/// Página para crear un nuevo checklist
+/// Nuevo checklist del vehículo (rediseño Stitch)
 ///
-/// Permite al usuario:
-/// 1. Seleccionar tipo de checklist
-/// 2. Verificar todos los items
-/// 3. Ingresar kilometraje
-/// 4. Guardar el checklist
-class NuevoChecklistPage extends StatefulWidget {
-  const NuevoChecklistPage({
-    super.key,
-    required this.vehiculoId,
-  });
+/// Cabecera fija con matrícula, tipo, kilometraje y progreso; secciones
+/// plegables por categoría (OK / Falta / Dañado / N/A) y dock "Enviar checklist"
+/// activo solo con todos los elementos revisados.
+class NuevoChecklistPage extends StatelessWidget {
+  const NuevoChecklistPage({super.key, required this.vehiculoId});
 
   /// ID del vehículo para el que se crea el checklist
   final String vehiculoId;
 
   @override
-  State<NuevoChecklistPage> createState() => _NuevoChecklistPageState();
+  Widget build(BuildContext context) {
+    return BlocProvider<ChecklistContextoCubit>(
+      create: (_) => ChecklistContextoCubit(getIt())..cargar(vehiculoId),
+      child: _NuevoChecklistView(vehiculoId: vehiculoId),
+    );
+  }
 }
 
-class _NuevoChecklistPageState extends State<NuevoChecklistPage> {
-  TipoChecklist _tipoSeleccionado = TipoChecklist.preServicio;
-  final _kilometrajeController = TextEditingController();
-  final _observacionesController = TextEditingController();
-  bool _cargandoPlantilla = false;
+class _NuevoChecklistView extends StatefulWidget {
+  const _NuevoChecklistView({required this.vehiculoId});
+
+  final String vehiculoId;
+
+  @override
+  State<_NuevoChecklistView> createState() => _NuevoChecklistViewState();
+}
+
+class _NuevoChecklistViewState extends State<_NuevoChecklistView> {
+  TipoChecklist _tipo = TipoChecklist.preServicio;
+  final TextEditingController _kilometraje = TextEditingController();
+  final TextEditingController _observaciones = TextEditingController();
 
   @override
   void initState() {
@@ -47,91 +59,97 @@ class _NuevoChecklistPageState extends State<NuevoChecklistPage> {
 
   @override
   void dispose() {
-    _kilometrajeController.dispose();
-    _observacionesController.dispose();
+    _kilometraje.dispose();
+    _observaciones.dispose();
     super.dispose();
   }
 
-  /// Carga la plantilla de items para el tipo seleccionado
   void _cargarPlantilla() {
-    setState(() => _cargandoPlantilla = true);
-    context.read<ChecklistBloc>().add(
-          ChecklistEvent.iniciarNuevoChecklist(vehiculoId: widget.vehiculoId, tipo: _tipoSeleccionado),
-        );
+    context.read<ChecklistBloc>().add(ChecklistEvent.iniciarNuevoChecklist(vehiculoId: widget.vehiculoId, tipo: _tipo));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.gray50,
-      appBar: AppBar(
-        title: const Text('Nuevo Checklist'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        actions: [
-          TextButton(
-            onPressed: _mostrarDialogoCancelar,
-            style: TextButton.styleFrom(foregroundColor: Colors.white),
-            child: const Text('Cancelar'),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: BlocConsumer<ChecklistBloc, ChecklistState>(
-          listener: _onEstado,
-          // El error solo se muestra en diálogo; el BLoC vuelve al borrador
-          buildWhen: (_, ChecklistState c) => c.maybeWhen(error: (_, _) => false, orElse: () => true),
-          builder: (context, state) {
-            return state.maybeWhen(
-              loading: () => const AppListSkeleton(),
-              creandoChecklist: (vehiculoId, tipo, items, resultados, observaciones) => ChecklistFormulario(
-                items: items,
-                resultados: resultados,
-                observaciones: observaciones,
-                tipoSeleccionado: _tipoSeleccionado,
-                onTipoChanged: (tipo) {
-                  setState(() => _tipoSeleccionado = tipo);
-                  _cargarPlantilla();
-                },
-                kilometrajeController: _kilometrajeController,
-                observacionesController: _observacionesController,
+    final ChecklistState state = context.watch<ChecklistBloc>().state;
+    final ChecklistContexto contexto = context.watch<ChecklistContextoCubit>().state;
+    final ({int revisados, int total})? progreso = state.maybeWhen(
+      creandoChecklist: (_, _, List<ItemChecklistEntity> items, Map<int, ResultadoItem> res, _) =>
+          (revisados: res.length, total: items.length),
+      orElse: () => null,
+    );
+
+    return PopScope(
+      canPop: (progreso?.revisados ?? 0) == 0,
+      onPopInvokedWithResult: (bool didPop, Object? _) {
+        if (!didPop) _confirmarSalir();
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.surface,
+        body: Column(
+          children: <Widget>[
+            NuevoChecklistCabecera(
+              onVolver: () => Navigator.of(context).maybePop(),
+              matricula: contexto.matricula,
+              tipo: _tipo,
+              onTipo: progreso == null ? null : _cambiarTipo,
+              kmController: _kilometraje,
+              kmAnterior: contexto.kmActual,
+              revisados: progreso?.revisados ?? 0,
+              total: progreso?.total ?? 0,
+            ),
+            Expanded(
+              child: BlocListener<ChecklistBloc, ChecklistState>(
+                listener: _onEstado,
+                child: _Cuerpo(state: state, observacionesController: _observaciones),
               ),
-              guardando: () => const CargandoMensajeView(mensaje: 'Guardando checklist...'),
-              checklistGuardado: (checklist) => const ChecklistGuardadoView(),
-              orElse: () => const Center(child: CircularProgressIndicator()),
-            );
-          },
+            ),
+            if (progreso != null)
+              ChecklistDockEnviar(
+                completo: progreso.total > 0 && progreso.revisados == progreso.total,
+                onEnviar: _guardarChecklist,
+              ),
+          ],
         ),
       ),
-      floatingActionButton: _GuardarChecklistFab(onGuardar: _guardarChecklist),
     );
+  }
+
+  /// Cambiar de tipo recarga la plantilla: si ya hay elementos revisados, se confirma
+  Future<void> _cambiarTipo(TipoChecklist tipo) async {
+    final bool hayProgreso = context.read<ChecklistBloc>().state.maybeWhen(
+          creandoChecklist: (_, _, _, Map<int, ResultadoItem> res, _) => res.isNotEmpty,
+          orElse: () => false,
+        );
+    if (hayProgreso) {
+      final bool? seguir = await showProfessionalConfirmDialog(
+        context,
+        title: '¿Cambiar de tipo?',
+        message: 'Se perderán los elementos que ya has revisado en este checklist.',
+        confirmLabel: 'Cambiar',
+        cancelLabel: 'Seguir aquí',
+        icon: Icons.swap_horiz,
+        iconColor: AppColors.warning,
+      );
+      if (seguir != true || !mounted) return;
+    }
+    setState(() => _tipo = tipo);
+    _cargarPlantilla();
   }
 
   void _onEstado(BuildContext context, ChecklistState state) {
     state.maybeWhen(
-      creandoChecklist: (vehiculoId, tipo, items, resultados, obs) {
-        if (_cargandoPlantilla) {
-          setState(() => _cargandoPlantilla = false);
-        }
-      },
-      error: (mensaje, vehiculoId) => _mostrarAviso(titulo: 'Error', mensaje: mensaje),
-      checklistGuardado: (checklist) {
-        debugPrint('✅ [NuevoChecklist] Checklist guardado, recargando historial y cerrando...');
-        // Usar addPostFrameCallback para asegurar que todo se ejecute correctamente
+      error: (String mensaje, _) => _aviso(titulo: 'No se pudo enviar', mensaje: mensaje),
+      checklistGuardado: (_) {
+        debugPrint('✅ [NuevoChecklist] Checklist guardado, cerrando...');
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (context.mounted) {
-            debugPrint('🔙 [NuevoChecklist] Ejecutando Navigator.pop()');
-            // Cerrar la página y retornar true para indicar éxito
-            Navigator.of(context).pop(true);
-          }
+          if (context.mounted) Navigator.of(context).pop(true);
         });
       },
       orElse: () {},
     );
   }
 
-  /// Diálogo profesional de error / aviso
-  Future<void> _mostrarAviso({required String titulo, required String mensaje, bool esAviso = false}) {
+  Future<void> _aviso({required String titulo, required String mensaje, bool esAviso = false}) {
     return showProfessionalResultDialog(
       context,
       title: titulo,
@@ -141,80 +159,58 @@ class _NuevoChecklistPageState extends State<NuevoChecklistPage> {
     );
   }
 
-  /// Muestra diálogo de confirmación para cancelar
-  Future<void> _mostrarDialogoCancelar() async {
-    final bool? cancelar = await showProfessionalConfirmDialog(
+  Future<void> _confirmarSalir() async {
+    final bool? salir = await showProfessionalConfirmDialog(
       context,
-      title: '¿Cancelar checklist?',
-      message: 'Se perderán todos los datos no guardados.',
-      confirmLabel: 'Cancelar',
-      cancelLabel: 'Continuar editando',
+      title: '¿Salir sin enviar?',
+      message: 'Se perderán los elementos que ya has revisado.',
+      confirmLabel: 'Salir',
+      cancelLabel: 'Seguir revisando',
       icon: Icons.warning_amber_rounded,
       iconColor: AppColors.error,
     );
-
-    if (cancelar == true && mounted) {
+    if (salir == true && mounted) {
       context.read<ChecklistBloc>().add(const ChecklistEvent.cancelarChecklist());
       Navigator.of(context).pop();
     }
   }
 
-  /// Valida el kilometraje introducido; muestra aviso y devuelve null si no es válido
+  /// Kilometraje obligatorio y mayor que 0; muestra aviso y devuelve null si no es válido
   double? _validarKilometraje() {
-    final String kilometrajeText = _kilometrajeController.text.trim();
-    if (kilometrajeText.isEmpty) {
-      _mostrarAviso(titulo: 'Kilometraje obligatorio', mensaje: 'Debes ingresar el kilometraje', esAviso: true);
+    final double? km = double.tryParse(_kilometraje.text.trim());
+    if (km == null || km <= 0) {
+      _aviso(titulo: 'Falta el kilometraje', mensaje: 'Introduce el kilometraje actual del vehículo.', esAviso: true);
       return null;
     }
-
-    final double? kilometraje = double.tryParse(kilometrajeText);
-    if (kilometraje == null || kilometraje <= 0) {
-      _mostrarAviso(titulo: 'Kilometraje inválido', mensaje: 'Introduce un kilometraje mayor que 0', esAviso: true);
-      return null;
-    }
-    return kilometraje;
+    return km;
   }
 
   /// Valida la sesión y los datos del personal; muestra aviso y devuelve null si faltan
   ({String empresaId, String realizadoPor, String nombre})? _datosUsuario() {
     final AuthState authState = context.read<AuthBloc>().state;
-    if (authState is! AuthAuthenticated || authState.personal == null) {
-      debugPrint('❌ Error: Usuario no autenticado o sin datos de personal');
-      _mostrarAviso(titulo: 'Sesión no válida', mensaje: 'Usuario no autenticado. Vuelve a iniciar sesión.');
-      return null;
-    }
-
-    final personal = authState.personal!;
-    final String? empresaId = personal.empresaId;
-    final String? realizadoPor = personal.usuarioId;
-    debugPrint('📋 [NuevoChecklist] Personal: ${personal.id} - usuario: $realizadoPor - empresa: $empresaId');
-
-    if (empresaId == null || empresaId.isEmpty) {
-      debugPrint('❌ Error: empresaId es null o vacío');
-      _mostrarAviso(
-        titulo: 'Sin empresa asignada',
-        mensaje: 'Tu usuario no tiene empresa asignada. Contacta con el administrador para que te asigne una '
-            'empresa.\n\nUsuario: ${personal.nombreCompleto} (${personal.dni ?? "sin DNI"})',
+    final TPersonalEntity? personal = authState is AuthAuthenticated ? authState.personal : null;
+    final String? empresaId = personal?.empresaId;
+    final String? realizadoPor = personal?.usuarioId;
+    if (personal == null || empresaId == null || empresaId.isEmpty || realizadoPor == null || realizadoPor.isEmpty) {
+      debugPrint('❌ [NuevoChecklist] Sesión o personal incompletos (empresa: $empresaId, usuario: $realizadoPor)');
+      _aviso(
+        titulo: 'Sesión no válida',
+        mensaje: 'Tu usuario no tiene empresa o identificador asignado. Vuelve a iniciar sesión o contacta '
+            'con el administrador.',
       );
-      return null;
-    }
-    if (realizadoPor == null || realizadoPor.isEmpty) {
-      debugPrint('❌ Error: usuarioId es null o vacío');
-      _mostrarAviso(titulo: 'Usuario sin ID', mensaje: 'Usuario sin ID asignado. Contacta con el administrador.');
       return null;
     }
     return (empresaId: empresaId, realizadoPor: realizadoPor, nombre: personal.nombreCompleto.toUpperCase());
   }
 
-  /// Guarda el checklist
   void _guardarChecklist() {
+    FocusManager.instance.primaryFocus?.unfocus();
     final double? kilometraje = _validarKilometraje();
     if (kilometraje == null) return;
-
     final datos = _datosUsuario();
     if (datos == null) return;
 
-    final String observaciones = _observacionesController.text.trim();
+    final String observaciones = _observaciones.text.trim();
     context.read<ChecklistBloc>().add(
           ChecklistEvent.guardarChecklist(
             kilometraje: kilometraje,
@@ -227,30 +223,28 @@ class _NuevoChecklistPageState extends State<NuevoChecklistPage> {
   }
 }
 
-/// Botón flotante "Guardar Checklist" (activo solo con todos los items verificados)
-class _GuardarChecklistFab extends StatelessWidget {
-  const _GuardarChecklistFab({required this.onGuardar});
+/// Contenido según el estado del BLoC (el error solo se muestra en diálogo)
+class _Cuerpo extends StatelessWidget {
+  const _Cuerpo({required this.state, required this.observacionesController});
 
-  final VoidCallback onGuardar;
+  final ChecklistState state;
+  final TextEditingController observacionesController;
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ChecklistBloc, ChecklistState>(
-      builder: (context, state) {
-        return state.maybeWhen(
-          creandoChecklist: (vehiculoId, tipo, items, resultados, obs) {
-            final bool todosVerificados = resultados.length == items.length;
-            return FloatingActionButton.extended(
-              onPressed: todosVerificados ? onGuardar : null,
-              backgroundColor: todosVerificados ? AppColors.success : AppColors.gray400,
-              foregroundColor: Colors.white,
-              icon: const Icon(Icons.save),
-              label: const Text('Guardar Checklist'),
-            );
-          },
-          orElse: () => const SizedBox.shrink(),
-        );
-      },
+    return state.maybeWhen(
+      creandoChecklist: (_, TipoChecklist tipo, List<ItemChecklistEntity> items, Map<int, ResultadoItem> res,
+              Map<int, String> obs) =>
+          ChecklistFormulario(
+        tipo: tipo,
+        items: items,
+        resultados: res,
+        observaciones: obs,
+        observacionesController: observacionesController,
+      ),
+      guardando: () => const SafeArea(top: false, child: CargandoMensajeView(mensaje: 'Enviando checklist...')),
+      checklistGuardado: (_) => const SafeArea(top: false, child: ChecklistGuardadoView()),
+      orElse: () => const SafeArea(top: false, child: AppListSkeleton()),
     );
   }
 }

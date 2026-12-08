@@ -17,7 +17,8 @@ class PasoResumen extends StatelessWidget {
 
   String get _turno => state.turno != null
       ? '${state.turno!.tipoTurno.nombre} ${state.turno!.horaInicio}-${state.turno!.horaFin}'
-      : '${state.plantillaSeleccionada?.nombre ?? '-'} (nuevo)';
+      : '${state.plantillaSeleccionada?.nombre ?? '-'} '
+          '${state.plantillaSeleccionada?.horaInicio ?? ''}-${state.horaSalidaPrevista ?? ''} (nuevo)';
 
   String get _dotacion {
     final String rol = state.rol?.label ?? '-';

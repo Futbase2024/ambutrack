@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/forms/app_labeled_field.dart';
 
-/// Tarjeta con el formulario DNI + clave de 6 dígitos
+/// Formulario DNI + clave de 6 dígitos (diseño Stitch: etiquetas encima, sin tarjeta)
 class LoginFormCard extends StatefulWidget {
   const LoginFormCard({
     required this.formKey,
@@ -65,86 +66,82 @@ class _LoginFormCardState extends State<LoginFormCard> {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Form(
-          key: widget.formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              TextFormField(
-                controller: widget.dniController,
-                enabled: !widget.isLoading,
-                textCapitalization: TextCapitalization.characters,
-                textInputAction: TextInputAction.next,
-                onFieldSubmitted: (_) => widget.passwordFocus.requestFocus(),
-                maxLength: 9,
-                decoration: const InputDecoration(
-                  labelText: 'DNI',
-                  prefixIcon: Icon(Icons.badge_outlined),
-                  hintText: '12345678Z',
-                  counterText: '',
-                ),
-                validator: _validarDni,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: widget.passwordController,
-                focusNode: widget.passwordFocus,
-                enabled: !widget.isLoading,
-                obscureText: _obscure,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.done,
-                maxLength: 6,
-                onFieldSubmitted: (_) => widget.onSubmit(),
-                style: const TextStyle(letterSpacing: 4),
-                decoration: InputDecoration(
-                  labelText: 'Clave (6 dígitos)',
-                  prefixIcon: const Icon(Icons.lock),
-                  hintText: '••••••',
-                  counterText: '',
-                  suffixIcon: IconButton(
-                    icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
-                    onPressed: () => setState(() => _obscure = !_obscure),
-                  ),
-                ),
-                validator: _validarClave,
-              ),
-              if (widget.recordarDni != null)
-                CheckboxListTile(
-                  value: widget.recordarDni,
-                  onChanged: widget.isLoading ? null : (bool? v) => widget.onRecordarDniChanged?.call(v ?? false),
-                  title: const Text('Recordar mi DNI', style: TextStyle(fontSize: 14)),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  activeColor: AppColors.primary,
-                )
-              else
-                const SizedBox(height: 16),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: widget.isLoading ? null : widget.onSubmit,
-                  child: widget.isLoading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                        )
-                      : const Text('Iniciar Sesión'),
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: widget.isLoading ? null : widget.onOlvideClave,
-                child: const Text('¿Olvidaste tu clave?'),
-              ),
-            ],
+    return Form(
+      key: widget.formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          AppLabeledField(
+            label: 'DNI',
+            child: TextFormField(
+              controller: widget.dniController,
+              enabled: !widget.isLoading,
+              textCapitalization: TextCapitalization.characters,
+              textInputAction: TextInputAction.next,
+              autofillHints: const <String>[AutofillHints.username],
+              onFieldSubmitted: (_) => widget.passwordFocus.requestFocus(),
+              maxLength: 9,
+              style: const TextStyle(fontSize: 16),
+              decoration: const InputDecoration(hintText: '12345678Z', counterText: ''),
+              validator: _validarDni,
+            ),
           ),
-        ),
+          const SizedBox(height: 16),
+          AppLabeledField(
+            label: 'Clave (6 dígitos)',
+            child: TextFormField(
+              controller: widget.passwordController,
+              focusNode: widget.passwordFocus,
+              enabled: !widget.isLoading,
+              obscureText: _obscure,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.done,
+              autofillHints: const <String>[AutofillHints.password],
+              maxLength: 6,
+              onFieldSubmitted: (_) => widget.onSubmit(),
+              style: const TextStyle(fontSize: 16, letterSpacing: 4),
+              decoration: InputDecoration(
+                hintText: '••••••',
+                counterText: '',
+                suffixIcon: IconButton(
+                  tooltip: _obscure ? 'Mostrar clave' : 'Ocultar clave',
+                  color: AppColors.onSurfaceMuted,
+                  icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                ),
+              ),
+              validator: _validarClave,
+            ),
+          ),
+          if (widget.recordarDni != null)
+            CheckboxListTile(
+              value: widget.recordarDni,
+              onChanged: widget.isLoading ? null : (bool? v) => widget.onRecordarDniChanged?.call(v ?? false),
+              title: const Text('Recordar mi DNI', style: TextStyle(fontSize: 15, color: AppColors.onSurface)),
+              controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: EdgeInsets.zero,
+              activeColor: AppColors.primary,
+            )
+          else
+            const SizedBox(height: 8),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: widget.isLoading ? null : widget.onSubmit,
+            child: widget.isLoading
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  )
+                : const Text('Entrar'),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: widget.isLoading ? null : widget.onOlvideClave,
+            child: const Text('¿Problemas para acceder?'),
+          ),
+        ],
       ),
     );
   }

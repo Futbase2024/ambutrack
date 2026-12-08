@@ -6,15 +6,17 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/loading/app_skeleton.dart';
 import '../../../servicios/presentation/bloc/traslados_bloc.dart';
 import '../../../servicios/presentation/bloc/traslados_event.dart';
 import '../../../servicios/presentation/bloc/traslados_state.dart';
-import '../../../servicios/presentation/widgets/estado_traslado_badge.dart';
-import '../../../servicios/presentation/widgets/lista/servicios_filtro.dart';
 import '../../../servicios/presentation/widgets/aviso_traslado_otro_dia.dart';
+import '../../../servicios/presentation/widgets/lista/servicios_filtro.dart';
+import '../../../servicios/presentation/widgets/traslado_movilidad.dart';
+import '../../../../core/widgets/tarjetas/app_tarjeta.dart';
 
-/// Tarjeta con el próximo servicio asignado al técnico
+/// Tarjeta destacada con el siguiente servicio asignado al técnico
 class HomeProximoServicio extends StatelessWidget {
   const HomeProximoServicio({super.key, required this.idConductor});
 
@@ -28,13 +30,13 @@ class HomeProximoServicio extends StatelessWidget {
       child: BlocBuilder<TrasladosBloc, TrasladosState>(
         // Los estados transitorios (asignado, desasignado, avisos) no deben pintar el esqueleto
         buildWhen: (_, TrasladosState c) => c is TrasladosLoaded || c is TrasladosLoading || c is TrasladosError,
-        builder: (context, state) {
+        builder: (BuildContext context, TrasladosState state) {
           if (state is TrasladosLoaded) {
             final List<TrasladoEntity> pendientes = ServiciosFiltro.proximosParaInicio(state.traslados);
             if (pendientes.isEmpty) {
               return const _SinServicios();
             }
-            return _ServicioCard(traslado: pendientes.first, restantes: pendientes.length - 1);
+            return _ServicioCard(traslado: pendientes.first);
           }
           if (state is TrasladosError) {
             return const _SinServicios(mensaje: 'No se pudieron cargar los servicios');
@@ -46,109 +48,142 @@ class HomeProximoServicio extends StatelessWidget {
   }
 }
 
-/// Contenedor común de la tarjeta
-class _Tarjeta extends StatelessWidget {
-  const _Tarjeta({required this.child, this.onTap});
+/// Estados en los que el servicio ya está en marcha
+const Set<EstadoTraslado> _enMarcha = <EstadoTraslado>{
+  EstadoTraslado.enOrigen,
+  EstadoTraslado.saliendoOrigen,
+  EstadoTraslado.enTransito,
+  EstadoTraslado.enDestino,
+};
 
-  final Widget child;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.gray200),
-          ),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
-/// Próximo servicio con hora, estado y trayecto
+/// Siguiente servicio: hora, movilidad, paciente, trayecto y acción
 class _ServicioCard extends StatelessWidget {
-  const _ServicioCard({required this.traslado, required this.restantes});
+  const _ServicioCard({required this.traslado});
 
   final TrasladoEntity traslado;
-  final int restantes;
+
+  void _abrir(BuildContext context) => context.push('/servicios/${traslado.id}', extra: traslado);
 
   @override
   Widget build(BuildContext context) {
-    final DateTime? hora = traslado.horaProgramada;
     final EstadoTraslado? estado = EstadoTraslado.fromValue(traslado.estado);
+    final bool enMarcha = _enMarcha.contains(estado);
+    final String paciente = traslado.pacienteNombre ?? traslado.codigo ?? 'Servicio';
 
-    return _Tarjeta(
-      onTap: () => context.push('/servicios/${traslado.id}'),
+    return AppTarjeta(
+      destacada: true,
+      onTap: () => _abrir(context),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Text(
-                hora != null ? DateFormat('HH:mm').format(hora.toLocal()) : '--:--',
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.primary),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  traslado.pacienteNombre ?? traslado.codigo ?? 'Servicio',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.gray900),
-                ),
-              ),
-              if (estado != null) EstadoTrasladoBadge(estado: estado),
-            ],
-          ),
+          _Cabecera(estado: estado, enMarcha: enMarcha),
+          const SizedBox(height: 12),
+          _HoraYMovilidad(traslado: traslado),
           if (!ServiciosFiltro.esDeHoy(traslado)) ...<Widget>[
             const SizedBox(height: 10),
             AvisoTrasladoOtroDia(traslado: traslado),
           ],
-          const SizedBox(height: 14),
-          _Parada(icon: Icons.trip_origin_rounded, color: AppColors.secondary, texto: traslado.origenCompleto),
-          const Padding(
-            padding: EdgeInsets.only(left: 8),
-            child: SizedBox(height: 12, child: VerticalDivider(width: 1, color: AppColors.gray300)),
-          ),
-          _Parada(icon: Icons.location_on_rounded, color: AppColors.error, texto: traslado.destinoCompleto),
           const SizedBox(height: 12),
-          _Pie(restantes: restantes),
+          Text(
+            paciente.toUpperCase(),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.title.copyWith(color: AppColors.onSurface, height: 26 / 20),
+          ),
+          const SizedBox(height: 4),
+          _Trayecto(origen: traslado.origenCompleto, destino: traslado.destinoCompleto),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: () => _abrir(context),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(48),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              textStyle: AppTextStyles.subtitle,
+            ),
+            icon: Icon(enMarcha ? Icons.arrow_forward_rounded : Icons.play_arrow_rounded, size: 20),
+            label: Text(enMarcha ? 'Continuar servicio' : 'Iniciar servicio'),
+          ),
         ],
       ),
     );
   }
 }
 
-/// Origen o destino del trayecto
-class _Parada extends StatelessWidget {
-  const _Parada({required this.icon, required this.color, required this.texto});
+/// "SIGUIENTE SERVICIO" + estado actual
+class _Cabecera extends StatelessWidget {
+  const _Cabecera({required this.estado, required this.enMarcha});
 
-  final IconData icon;
-  final Color color;
-  final String? texto;
+  final EstadoTraslado? estado;
+  final bool enMarcha;
+
+  @override
+  Widget build(BuildContext context) {
+    final EstadoTraslado? estado = this.estado;
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            enMarcha ? 'SERVICIO EN CURSO' : 'SIGUIENTE SERVICIO',
+            style: AppTextStyles.subtitle.copyWith(color: AppColors.primary, letterSpacing: 0.4),
+          ),
+        ),
+        if (estado != null) _Pill(texto: estado.label, fondo: AppColors.primarySoft, color: AppColors.primary),
+      ],
+    );
+  }
+}
+
+/// Hora programada grande + modo de traslado
+class _HoraYMovilidad extends StatelessWidget {
+  const _HoraYMovilidad({required this.traslado});
+
+  final TrasladoEntity traslado;
+
+  @override
+  Widget build(BuildContext context) {
+    final DateTime? hora = traslado.horaProgramada;
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            hora != null ? DateFormat('HH:mm').format(hora.toLocal()) : '--:--',
+            style: AppTextStyles.headline.copyWith(
+              fontSize: 24,
+              color: AppColors.primary,
+              letterSpacing: -0.3,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+        _MovilidadPill(modo: ModoTraslado.de(traslado)),
+      ],
+    );
+  }
+}
+
+/// Origen → destino en una línea
+class _Trayecto extends StatelessWidget {
+  const _Trayecto({required this.origen, required this.destino});
+
+  final String? origen;
+  final String? destino;
+
+  static String _o(String? t) => (t != null && t.trim().isNotEmpty) ? t : 'Sin especificar';
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        Icon(icon, size: 18, color: color),
-        const SizedBox(width: 10),
+        const Icon(Icons.route_rounded, size: 18, color: AppColors.primary),
+        const SizedBox(width: 6),
         Expanded(
           child: Text(
-            (texto != null && texto!.isNotEmpty) ? texto! : 'Sin especificar',
-            maxLines: 1,
+            '${_o(origen)} → ${_o(destino)}',
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 14, color: AppColors.gray700),
+            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w400, color: AppColors.onSurfaceMuted),
           ),
         ),
       ],
@@ -156,29 +191,43 @@ class _Parada extends StatelessWidget {
   }
 }
 
-/// Pie con servicios restantes y acceso al listado
-class _Pie extends StatelessWidget {
-  const _Pie({required this.restantes});
+/// Badge tipo pill ajustado al texto
+class _Pill extends StatelessWidget {
+  const _Pill({required this.texto, required this.fondo, required this.color, this.icon});
 
-  final int restantes;
+  final String texto;
+  final Color fondo;
+  final Color color;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: Text(
-            restantes > 0 ? '+$restantes servicio${restantes == 1 ? '' : 's'} más' : 'Último servicio asignado',
-            style: const TextStyle(fontSize: 13, color: AppColors.gray500),
-          ),
-        ),
-        const Text(
-          'Ver detalle',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary),
-        ),
-        const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.primary),
-      ],
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: icon != null ? 10 : 12, vertical: 4),
+      decoration: BoxDecoration(color: fondo, borderRadius: BorderRadius.circular(999)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (icon != null) ...<Widget>[
+            Icon(icon, size: 18, color: AppColors.primary),
+            const SizedBox(width: 6),
+          ],
+          Text(texto, style: AppTextStyles.caption.copyWith(fontSize: 13, color: color)),
+        ],
+      ),
     );
+  }
+}
+
+/// Cómo viaja el paciente (silla, camilla, sentado…)
+class _MovilidadPill extends StatelessWidget {
+  const _MovilidadPill({required this.modo});
+
+  final ModoTraslado modo;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Pill(texto: modo.texto, icon: modo.icon, fondo: AppColors.surfaceSubtle, color: AppColors.onSurface);
   }
 }
 
@@ -190,16 +239,16 @@ class _SinServicios extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Tarjeta(
-      onTap: () => context.push('/servicios'),
+    return AppTarjeta(
+      onTap: () => context.go('/servicios'),
       child: Row(
         children: <Widget>[
-          const Icon(Icons.event_available_outlined, size: 24, color: AppColors.gray400),
+          const Icon(Icons.event_available_outlined, size: 24, color: AppColors.onSurfaceMuted),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(mensaje, style: const TextStyle(fontSize: 14, color: AppColors.gray600)),
+            child: Text(mensaje, style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurfaceMuted)),
           ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.gray400),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.onSurfaceMuted),
         ],
       ),
     );
@@ -212,15 +261,19 @@ class _ServicioSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const _Tarjeta(
+    return const AppTarjeta(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          AppSkeleton(width: 140, height: 22),
+          AppSkeleton(width: 160, height: 18),
           SizedBox(height: 16),
-          AppSkeleton(height: 14),
+          AppSkeleton(width: 90, height: 26),
+          SizedBox(height: 14),
+          AppSkeleton(width: 200, height: 20),
           SizedBox(height: 10),
-          AppSkeleton(width: 220, height: 14),
+          AppSkeleton(height: 14),
+          SizedBox(height: 16),
+          AppSkeleton(height: 48, radius: 10),
         ],
       ),
     );

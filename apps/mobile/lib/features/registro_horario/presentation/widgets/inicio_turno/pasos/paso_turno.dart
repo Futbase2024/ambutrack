@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../cubit/inicio_turno_cubit.dart';
 import '../../../cubit/inicio_turno_state.dart';
+import '../horario_turno_card.dart';
 import '../inicio_turno_comunes.dart';
 import '../inicio_turno_resumen.dart';
 import '../selector_plantilla_turno.dart';
@@ -22,6 +23,15 @@ class PasoTurno extends StatelessWidget {
         children: <Widget>[
           const TituloSeccionInicio('Tu turno de hoy'),
           TurnoAsignadoCard(turno: state.turno!, vehiculo: state.vehiculoSeleccionado),
+          HorarioTurnoCard(
+            horaInicio: state.turno!.horaInicio,
+            horaFin: state.horaSalidaPrevista ?? state.turno!.horaFin,
+            onCambiarFin: cubit.cambiarHoraFin,
+            nota: state.salidaCuadranteCambiada
+                ? 'Planificado hasta las ${state.turno!.horaFin}. El cambio solo afecta a tus avisos '
+                    'y coordinación lo verá en tu inicio de turno.'
+                : null,
+          ),
         ],
       );
     }
@@ -36,6 +46,12 @@ class PasoTurno extends StatelessWidget {
           seleccionada: state.plantillaSeleccionada,
           onSeleccionar: cubit.seleccionarPlantilla,
         ),
+        if (state.plantillaSeleccionada != null)
+          HorarioTurnoCard(
+            horaInicio: state.plantillaSeleccionada!.horaInicio,
+            horaFin: state.horaSalidaPrevista ?? state.plantillaSeleccionada!.horaFin,
+            onCambiarFin: cubit.cambiarHoraFin,
+          ),
       ],
     );
   }

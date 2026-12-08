@@ -7,9 +7,11 @@ import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../domain/repositories/registro_horario_repository.dart';
 import '../../domain/models/datos_inicio_turno.dart';
 import '../../domain/repositories/turno_actual_repository.dart';
+import '../../domain/services/jornadas_semana.dart';
 import '../../domain/services/registrador_inicio_turno.dart';
 import '../../domain/services/registro_horario_builder.dart';
 import '../../domain/services/turno_app_factory.dart';
+import '../../services/avisos_jornada_service.dart';
 import 'registro_horario_event.dart';
 import 'registro_horario_state.dart';
 
@@ -23,9 +25,11 @@ class RegistroHorarioBloc
     required RegistroHorarioRepository registroHorarioRepository,
     required TurnoActualRepository turnoActualRepository,
     required AuthBloc authBloc,
+    required AvisosJornadaService avisosJornada,
   })  : _registroRepository = registroHorarioRepository,
         _turnoRepository = turnoActualRepository,
         _authBloc = authBloc,
+        _avisosJornada = avisosJornada,
         super(const RegistroHorarioInitial()) {
     on<CargarRegistrosHorario>(_onCargarRegistrosHorario);
     on<FicharEntrada>(_onFicharEntrada);
@@ -39,6 +43,7 @@ class RegistroHorarioBloc
   final RegistroHorarioRepository _registroRepository;
   final TurnoActualRepository _turnoRepository;
   final AuthBloc _authBloc;
+  final AvisosJornadaService _avisosJornada;
 
   static const String _sinFichaPersonal =
       'Tu usuario no tiene ficha de personal asociada. Contacta con administración para poder fichar.';
@@ -88,9 +93,10 @@ class RegistroHorarioBloc
       final DatosInicioTurno? datos = seleccion.datos;
       final String avisoInicio = datos == null
           ? ''
-          : await RegistradorInicioTurno(_turnoRepository).registrar(
+          : await RegistradorInicioTurno(_turnoRepository, _avisosJornada).registrar(
               personal: personal,
-              turno: turno,
+              // La salida elegida en un turno del cuadrante solo afecta a la salida prevista
+              turno: seleccion.horaFin == null ? turno : turno.copyWith(horaFin: seleccion.horaFin),
               vehiculo: seleccion.vehiculo,
               registroEntradaId: entrada.id,
               datos: datos,
@@ -160,7 +166,7 @@ class RegistroHorarioBloc
       throw StateError('Selecciona el tipo de turno');
     }
     return _turnoRepository.crearTurno(
-      TurnoAppFactory.desdePlantilla(personal, plantilla, seleccion.vehiculo.id),
+      TurnoAppFactory.desdePlantilla(personal, plantilla, seleccion.vehiculo.id, horaFin: seleccion.horaFin),
     );
   }
 
@@ -198,6 +204,7 @@ class RegistroHorarioBloc
         vehiculoMatricula: hayEntrada ? entrada?.vehiculoMatricula : null,
         notas: event.observaciones,
       ));
+      await _avisosJornada.cancelar();
       final DateTime? inicio = inicioJornada ?? (hayEntrada ? entrada?.fechaHora : null);
       final String mensaje = inicio != null
           ? 'Jornada finalizada. Tiempo trabajado: ${RegistroHorarioBuilder.duracion(DateTime.now().difference(inicio))}.'
@@ -234,7 +241,7 @@ class RegistroHorarioBloc
       final TurnoEntity? turno = await _turnoRepository.obtenerTurnoVigente(personal.id);
       final VehiculoEntity? actual = await _vehiculoPorId(turno?.idVehiculo);
       final VehiculoEntity? nuevo = await _vehiculoPorId(event.nuevoVehiculoId);
-      final String notas = event.observaciones ?? 'Cambio de vehículo';
+      final String notas = event.observaciones ?? notaCambioVehiculo;
 
       await _registroRepository.crear(RegistroHorarioBuilder.nuevo(
         personalId: personal.id,
@@ -296,6 +303,12 @@ class RegistroHorarioBloc
         vehiculo: vehiculo,
         companero: await _companero(vehiculo, personal.id),
         proximoTurno: await _proximoTurno(personal.id),
+        finPrevisto: await _finPrevisto(personal.id),
+        fichajesSemana: await _registroRepository.obtenerPorRangoFechas(
+          personal.id,
+          JornadasSemana.inicioSemana(DateTime.now()).subtract(const Duration(days: 1)),
+          DateTime.now().add(const Duration(minutes: 1)),
+        ),
       ));
     } catch (e) {
       debugPrint('❌ [RegistroHorarioBloc] Error al obtener contexto: $e');
@@ -349,6 +362,15 @@ class RegistroHorarioBloc
       return PersonalContexto(id: c.idPersonal, nombre: c.nombrePersonal, categoria: c.categoriaPersonal);
     } catch (e) {
       debugPrint('⚠️ [RegistroHorarioBloc] No se pudo obtener compañero: $e');
+      return null;
+    }
+  }
+
+  Future<DateTime?> _finPrevisto(String personalId) async {
+    try {
+      return (await _turnoRepository.obtenerInicioAbierto(personalId))?.finPrevisto;
+    } catch (e) {
+      debugPrint('⚠️ [RegistroHorarioBloc] Sin hora de salida prevista: $e');
       return null;
     }
   }

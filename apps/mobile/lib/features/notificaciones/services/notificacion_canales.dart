@@ -11,6 +11,7 @@ abstract final class NotificacionCanales {
   static const String traslados = 'traslados_v5';
   static const String caducidades = 'caducidades_v5';
   static const String info = 'info_v5';
+  static const String jornada = 'jornada_v1';
   static const String soloSonido = 'sound_only';
 
   /// Canales que se crean al iniciar la app (Android)
@@ -39,6 +40,12 @@ abstract final class NotificacionCanales {
       'Información',
       description: 'Notificaciones informativas generales',
       enableVibration: false,
+    ),
+    AndroidNotificationChannel(
+      jornada,
+      'Fin de jornada',
+      description: 'Avisos de fin de turno y de jornada fuera de horario',
+      importance: Importance.high,
     ),
     AndroidNotificationChannel(
       soloSonido,

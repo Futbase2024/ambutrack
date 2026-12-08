@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diálogos de confirmación y resultado — AmbuTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#001453',
+        'secondary': '#059669',
+        'on-secondary': '#002114',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'warning': '#A06707',
+        'error': '#D23C3C',
+        'info': '#3370D5',
+        'emergency': '#DC2626',
+        'surface': '#F8FAFC',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body bg-on-surface/85 text-on-surface antialiased p-gutter-xl">
+
+  <div class="w-full max-w-[1040px] mx-auto grid grid-cols-3 gap-gutter-xl items-stretch">
+
+    <!-- 1) Confirmación -->
+    <div role="dialog" aria-label="Confirmación de cancelación" class="h-full rounded-xl bg-surface-card border border-outline p-gutter-xl shadow-xl flex flex-col items-center justify-between text-center gap-gutter-lg">
+      <div class="flex flex-col items-center gap-gutter-md">
+        <div class="w-16 h-16 rounded-full bg-error/15 text-error flex items-center justify-center" aria-hidden="true">
+          <span class="material-symbols-outlined text-[32px]" style="font-variation-settings: &#39;FILL&#39; 1;">warning</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">¿Cancelar solicitud?</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-pretty">Esta acción anulará tu petición de vacaciones pendiente.</p>
+        </div>
+      </div>
+
+      <div class="w-full grid grid-cols-2 gap-gutter-md">
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center min-h-[48px] px-3 py-3 rounded bg-surface border border-outline text-on-surface font-label text-label-lg hover:bg-surface-subtle transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Volver</span>
+        </button>
+
+        <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="w-full inline-flex items-center justify-center min-h-[48px] px-3 py-3 rounded bg-emergency text-on-primary font-label text-label-lg shadow-sm hover:opacity-95 transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Sí, cancelar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 2) Éxito -->
+    <div role="dialog" aria-label="Checklist enviado con éxito" class="h-full rounded-xl bg-surface-card border border-outline p-gutter-xl shadow-xl flex flex-col items-center justify-between text-center gap-gutter-lg">
+      <div class="flex flex-col items-center gap-gutter-md">
+        <div class="w-16 h-16 rounded-full bg-secondary-soft text-success flex items-center justify-center" aria-hidden="true">
+          <span class="material-symbols-outlined text-[32px]" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">Checklist enviado</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-pretty">La revisión diaria del vehículo 1234-ABC se ha guardado correctamente.</p>
+        </div>
+      </div>
+
+      <button data-component-id="button-success" data-component-type="button" data-component-variant="success" type="button" class="w-full inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded bg-success text-on-primary font-label text-label-lg shadow-sm hover:opacity-95 transition-colors duration-state-change">
+        <span data-design-text-token="label-lg">Entendido</span>
+      </button>
+    </div>
+
+    <!-- 3) Error -->
+    <div role="dialog" aria-label="Error al fichar" class="h-full rounded-xl bg-surface-card border border-outline p-gutter-xl shadow-xl flex flex-col items-center justify-between text-center gap-gutter-lg">
+      <div class="flex flex-col items-center gap-gutter-md">
+        <div class="w-16 h-16 rounded-full bg-error/15 text-error flex items-center justify-center" aria-hidden="true">
+          <span class="material-symbols-outlined text-[32px]" style="font-variation-settings: &#39;FILL&#39; 1;">error</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">No se pudo fichar</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-pretty">Comprueba tu conexión e inténtalo de nuevo</p>
+        </div>
+      </div>
+
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded bg-primary text-on-primary font-label text-label-lg shadow-sm hover:opacity-95 transition-colors duration-state-change">
+        <span data-design-text-token="label-lg">Reintentar</span>
+      </button>
+    </div>
+
+  </div>
+
+
+
+</body></html>

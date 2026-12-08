@@ -40,6 +40,7 @@ class InicioTurnoState extends Equatable {
     this.plantillas = const <PlantillaTurnoEntity>[],
     this.vehiculoSeleccionado,
     this.plantillaSeleccionada,
+    this.horaFinPersonalizada,
     this.cambiandoVehiculo = false,
     this.filtro = '',
     this.ubicacionBase,
@@ -71,6 +72,10 @@ class InicioTurnoState extends Equatable {
   final List<PlantillaTurnoEntity> plantillas;
   final VehiculoEntity? vehiculoSeleccionado;
   final PlantillaTurnoEntity? plantillaSeleccionada;
+
+  /// Hora de salida ('HH:mm') cambiada por el trabajador.
+  /// Con turno del cuadrante solo cambia la salida prevista (avisos), no el cuadrante.
+  final String? horaFinPersonalizada;
   final bool cambiandoVehiculo;
   final String filtro;
   final UbicacionBaseEntity? ubicacionBase;
@@ -94,6 +99,13 @@ class InicioTurnoState extends Equatable {
   final bool declaracion;
   final String motivoFueraBase;
   final String? error;
+
+  /// Hora de salida prevista: la del cuadrante, la elegida o la de la plantilla
+  String? get horaSalidaPrevista => horaFinPersonalizada ?? turno?.horaFin ?? plantillaSeleccionada?.horaFin;
+
+  /// El trabajador ha cambiado la salida de un turno planificado en el cuadrante
+  bool get salidaCuadranteCambiada =>
+      turno != null && horaFinPersonalizada != null && horaFinPersonalizada != turno!.horaFin;
 
   /// Caso A: turno planificado con vehículo asignado
   bool get tieneTurnoConVehiculo => turno?.idVehiculo?.isNotEmpty ?? false;
@@ -119,6 +131,8 @@ class InicioTurnoState extends Equatable {
     PasoInicioTurno? paso,
     VehiculoEntity? vehiculoSeleccionado,
     PlantillaTurnoEntity? plantillaSeleccionada,
+    String? horaFinPersonalizada,
+    bool limpiarHoraFin = false,
     bool? cambiandoVehiculo,
     String? filtro,
     List<OcupanteVehiculoEntity>? ocupantes,
@@ -149,6 +163,7 @@ class InicioTurnoState extends Equatable {
       plantillas: plantillas,
       vehiculoSeleccionado: vehiculoSeleccionado ?? this.vehiculoSeleccionado,
       plantillaSeleccionada: plantillaSeleccionada ?? this.plantillaSeleccionada,
+      horaFinPersonalizada: limpiarHoraFin ? null : horaFinPersonalizada ?? this.horaFinPersonalizada,
       cambiandoVehiculo: cambiandoVehiculo ?? this.cambiandoVehiculo,
       filtro: filtro ?? this.filtro,
       ubicacionBase: ubicacionBase,
@@ -183,6 +198,7 @@ class InicioTurnoState extends Equatable {
         plantillas,
         vehiculoSeleccionado,
         plantillaSeleccionada,
+        horaFinPersonalizada,
         cambiandoVehiculo,
         filtro,
         ubicacionBase,

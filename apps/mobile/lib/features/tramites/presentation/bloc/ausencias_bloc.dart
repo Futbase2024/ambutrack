@@ -173,7 +173,7 @@ class AusenciasBloc extends Bloc<AusenciasEvent, AusenciasState> {
     emit(const AusenciasLoading());
 
     try {
-      final created = await _ausenciasRepository.create(event.ausencia);
+      final created = await _ausenciasRepository.create(await _conJustificante(event));
       debugPrint('🏥 AusenciasBloc: ✅ Ausencia creada: ${created.id}');
 
       // Notificar a jefes de personal si está pendiente
@@ -189,6 +189,22 @@ class AusenciasBloc extends Bloc<AusenciasEvent, AusenciasState> {
       debugPrint('🏥 AusenciasBloc: ❌ Error al crear: $e');
       emit(AusenciasError(e.toString()));
     }
+  }
+
+  /// Sube el justificante (si hay) y devuelve la ausencia con su ruta
+  Future<AusenciaEntity> _conJustificante(AusenciaCreateRequested event) async {
+    final JustificanteAdjunto? j = event.justificante;
+    final AuthState auth = _authBloc.state;
+    final String? empresaId = auth is AuthAuthenticated ? auth.personal?.empresaId : null;
+    if (j == null || empresaId == null) return event.ausencia;
+    final String path = await _ausenciasRepository.subirJustificante(
+      empresaId: empresaId,
+      personalId: event.ausencia.idPersonal,
+      ausenciaId: event.ausencia.id,
+      bytes: j.bytes,
+      nombreArchivo: j.nombre,
+    );
+    return event.ausencia.copyWith(documentoStoragePath: path, documentoAdjunto: j.nombre);
   }
 
   /// Notifica a los jefes de personal sobre una nueva solicitud de ausencia

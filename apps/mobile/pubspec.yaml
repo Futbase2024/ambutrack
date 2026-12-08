@@ -1,7 +1,7 @@
 name: ambutrack_mobile
 description: AmbuTrack Mobile - App Android/iOS para personal de campo
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+3
 
 environment:
   sdk: ^3.9.2
@@ -99,6 +99,19 @@ flutter:
   assets:
     - lib/assets/images/
     - lib/assets/icons/
+
+  # Tipografía del diseño Stitch (Inter, licencia OFL: assets/fonts/Inter-OFL.txt)
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
 
 # ===== FLUTTER LAUNCHER ICONS CONFIGURATION =====
 flutter_launcher_icons:

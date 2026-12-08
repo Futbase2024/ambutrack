@@ -1,0 +1,238 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Historial del vehículo — AmbuTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#001453',
+        'secondary': '#059669',
+        'on-secondary': '#002114',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'warning': '#A06707',
+        'error': '#D23C3C',
+        'info': '#3370D5',
+        'emergency': '#DC2626',
+        'surface': '#F8FAFC',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Cabecera contextual con chips de filtro -->
+    <header class="sticky top-0 z-20 bg-surface-card border-b border-outline pt-12">
+      <div class="px-gutter-lg pb-gutter-md flex items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Volver a Mi vehículo" class="inline-flex items-center justify-center w-12 h-12 -ml-2 rounded-full text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
+        </button>
+
+        <div class="flex flex-col">
+          <h1 data-component-id="typography-headline-md" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Historial del vehículo</h1>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">1234-ABC · Mercedes Sprinter</span>
+        </div>
+      </div>
+
+      <!-- Chips de filtro por tipo -->
+      <div class="px-gutter-lg pb-gutter-md flex items-center gap-gutter-sm overflow-x-auto" role="tablist" aria-label="Filtrar por tipo de evento">
+        <button type="button" data-filter="all" class="filter-chip shrink-0 min-h-[40px] px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Todos</span>
+        </button>
+
+        <button type="button" data-filter="checklist" class="filter-chip shrink-0 min-h-[40px] px-3.5 py-1.5 rounded-full bg-surface border border-outline text-on-surface font-label text-label-md hover:bg-surface-subtle transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Checklist</span>
+        </button>
+
+        <button type="button" data-filter="revision" class="filter-chip shrink-0 min-h-[40px] px-3.5 py-1.5 rounded-full bg-surface border border-outline text-on-surface font-label text-label-md hover:bg-surface-subtle transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Revisión</span>
+        </button>
+
+        <button type="button" data-filter="itv" class="filter-chip shrink-0 min-h-[40px] px-3.5 py-1.5 rounded-full bg-surface border border-outline text-on-surface font-label text-label-md hover:bg-surface-subtle transition-colors duration-state-change">
+          <span data-design-text-token="label-md">ITV</span>
+        </button>
+
+        <button type="button" data-filter="averia" class="filter-chip shrink-0 min-h-[40px] px-3.5 py-1.5 rounded-full bg-surface border border-outline text-on-surface font-label text-label-md hover:bg-surface-subtle transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Avería</span>
+        </button>
+
+        <button type="button" data-filter="reparacion" class="filter-chip shrink-0 min-h-[40px] px-3.5 py-1.5 rounded-full bg-surface border border-outline text-on-surface font-label text-label-md hover:bg-surface-subtle transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Reparación</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Timeline vertical -->
+    <main class="flex-1 px-gutter-lg pt-gutter-lg pb-10">
+      <div class="relative flex flex-col gap-gutter-lg before:content-[&#39;&#39;] before:absolute before:left-5 before:top-4 before:bottom-4 before:w-0.5 before:bg-outline">
+
+        <!-- Evento 1: Checklist -->
+        <article class="timeline-event relative flex items-start gap-gutter-md" data-type="checklist">
+          <span class="relative z-10 w-10 h-10 rounded-full bg-secondary-soft border-2 border-surface-card text-secondary flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-[20px]">fact_check</span>
+          </span>
+          <div class="flex-1 p-gutter-md rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Checklist de turno</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">8 dic · 07:05</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">JUAN PÉREZ</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Revisión diaria completada sin anomalías. Nivel de oxígeno al 95%.</p>
+          </div>
+        </article>
+
+        <!-- Evento 2: Reparación -->
+        <article class="timeline-event relative flex items-start gap-gutter-md" data-type="reparacion">
+          <span class="relative z-10 w-10 h-10 rounded-full bg-primary-soft border-2 border-surface-card text-primary flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-[20px]">build</span>
+          </span>
+          <div class="flex-1 p-gutter-md rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Reparación completada</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">4 dic · 16:40</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">TALLER NORTE S.L.</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Sustitución de baliza LED trasera derecha y comprobación de sirena.</p>
+          </div>
+        </article>
+
+        <!-- Evento 3: Avería -->
+        <article class="timeline-event relative flex items-start gap-gutter-md" data-type="averia">
+          <span class="relative z-10 w-10 h-10 rounded-full bg-error/15 border-2 border-surface-card text-emergency flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-[20px]">report_problem</span>
+          </span>
+          <div class="flex-1 p-gutter-md rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Avería reportada</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">3 dic · 14:20</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">LAURA GÓMEZ</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Fallo intermitente en la luz prioritaria trasera derecha.</p>
+          </div>
+        </article>
+
+        <!-- Evento 4: Revisión -->
+        <article class="timeline-event relative flex items-start gap-gutter-md" data-type="revision">
+          <span class="relative z-10 w-10 h-10 rounded-full bg-info/15 border-2 border-surface-card text-info flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-[20px]">oil_barrel</span>
+          </span>
+          <div class="flex-1 p-gutter-md rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Revisión periódica</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">20 nov · 11:00</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">MERCEDES COMERCIAL</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Cambio de aceite, filtros y pastillas de freno a los 140.000 km.</p>
+          </div>
+        </article>
+
+        <!-- Evento 5: ITV -->
+        <article class="timeline-event relative flex items-start gap-gutter-md" data-type="itv">
+          <span class="relative z-10 w-10 h-10 rounded-full bg-warning/15 border-2 border-surface-card text-warning flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-[20px]">verified</span>
+          </span>
+          <div class="flex-1 p-gutter-md rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Inspección ITV</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">15 jul · 09:45</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">ESTACIÓN ITV ALCOBENDAS</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Inspección favorable sin defectos. Próxima cita en enero de 2027.</p>
+          </div>
+        </article>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      var chips = document.querySelectorAll('.filter-chip');
+      var events = document.querySelectorAll('.timeline-event');
+
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var target = chip.getAttribute('data-filter');
+          chips.forEach(function (c) {
+            c.className = 'filter-chip shrink-0 min-h-[40px] px-3.5 py-1.5 rounded-full bg-surface border border-outline text-on-surface font-label text-label-md hover:bg-surface-subtle transition-colors duration-state-change';
+          });
+          chip.className = 'filter-chip shrink-0 min-h-[40px] px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change';
+
+          events.forEach(function (ev) {
+            ev.style.display = target === 'all' || ev.getAttribute('data-type') === target ? '' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+
+
+
+</body></html>

@@ -4,9 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import '../bloc/traslados_bloc.dart';
 import '../bloc/traslados_state.dart';
-import 'traslado_card.dart';
+import 'card/servicio_card.dart';
 
-/// Envuelve [TrasladoCard] y solo la reconstruye cuando cambia SU traslado,
+/// Envuelve [ServicioCard] y solo la reconstruye cuando cambia SU traslado,
 /// no cuando cambia cualquier otro elemento de la lista.
 class TrasladoCardContainer extends StatelessWidget {
   const TrasladoCardContainer({
@@ -32,7 +32,7 @@ class TrasladoCardContainer extends StatelessWidget {
       builder: (BuildContext context, TrasladosState state) {
         final TrasladoEntity? traslado = state is TrasladosLoaded ? state.getTrasladoById(trasladoId) : null;
         if (traslado == null) return const SizedBox.shrink();
-        return TrasladoCard(traslado: traslado, onTap: onTap, onCambiarEstado: onCambiarEstado);
+        return ServicioCard(traslado: traslado, onTap: onTap, onCambiarEstado: onCambiarEstado);
       },
     );
   }

@@ -248,6 +248,12 @@ class ChecklistRepositoryImpl implements ChecklistRepository, ProcesadorOffline 
   }
 
   @override
+  Future<VehiculoEntity?> getVehiculo(String vehiculoId) async {
+    debugPrint('🚗 ChecklistRepository: Obteniendo vehículo $vehiculoId');
+    return await _vehiculoDataSource.getById(vehiculoId);
+  }
+
+  @override
   Future<List<VehiculoEntity>> getTodosVehiculos(String empresaId) async {
     debugPrint(
       '🚗 ChecklistRepository: Obteniendo todos los vehículos - '

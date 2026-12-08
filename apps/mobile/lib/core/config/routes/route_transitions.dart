@@ -7,7 +7,33 @@ import 'package:go_router/go_router.dart';
 typedef RouteChildBuilder = Widget Function(GoRouterState state);
 
 /// Crea una [GoRoute] con la transición estándar de la app
+///
+/// [parentNavigatorKey] permite abrir la ruta en el navegador raíz (pantalla
+/// completa, sin la barra inferior) aunque cuelgue de una pestaña.
 GoRoute animatedRoute({
+  required String path,
+  required String name,
+  required RouteChildBuilder builder,
+  List<RouteBase> routes = const <RouteBase>[],
+  GlobalKey<NavigatorState>? parentNavigatorKey,
+}) {
+  return GoRoute(
+    path: path,
+    name: name,
+    parentNavigatorKey: parentNavigatorKey,
+    pageBuilder: (BuildContext context, GoRouterState state) {
+      return buildPageWithTransition(
+        context: context,
+        state: state,
+        child: builder(state),
+      );
+    },
+    routes: routes,
+  );
+}
+
+/// Ruta raíz de una pestaña de la barra inferior: cambia sin animación
+GoRoute tabRoute({
   required String path,
   required String name,
   required RouteChildBuilder builder,
@@ -17,11 +43,7 @@ GoRoute animatedRoute({
     path: path,
     name: name,
     pageBuilder: (BuildContext context, GoRouterState state) {
-      return buildPageWithTransition(
-        context: context,
-        state: state,
-        child: builder(state),
-      );
+      return NoTransitionPage<void>(key: state.pageKey, child: builder(state));
     },
     routes: routes,
   );

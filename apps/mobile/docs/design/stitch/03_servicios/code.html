@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mis servicios — AmbuTrack</title>
+  <!-- Tailwind + tokens: idénticos a 02_inicio/code.html (ver 00_design_system/DESIGN.md) -->
+</head>
+<body class="font-body bg-surface text-on-surface antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col">
+
+    <!-- Cabecera fija con título, botón Histórico y selector de fecha -->
+    <header class="sticky top-0 z-20 bg-surface-card border-b border-outline pt-12">
+      <div class="px-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md">
+        <h1 class="font-headline text-headline-lg text-on-surface">Mis servicios</h1>
+        <button type="button" class="inline-flex items-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded bg-surface border border-outline text-on-surface font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px] text-primary">history</span>
+          <span>Histórico</span>
+        </button>
+      </div>
+      <!-- Selector de fecha horizontal: ayer, HOY (bg-primary text-on-primary), y 4 días siguientes.
+           Cada botón min 56x56, rounded-md, bg-surface border-outline; abreviatura label-sm arriba, número label-lg abajo -->
+      <div class="px-gutter-lg pb-gutter-md flex items-center gap-gutter-sm overflow-x-auto" role="tablist">
+        <!-- Lun 7 · Hoy 8 (seleccionado) · Mié 9 · Jue 10 · Vie 11 · Sáb 12 -->
+      </div>
+    </header>
+
+    <main class="flex-1 px-gutter-lg pt-gutter-md pb-28 flex flex-col gap-gutter-lg">
+      <!-- Indicador discreto pull-to-refresh: icono refresh 16px + "Desliza hacia abajo para actualizar" (label-sm, muted) -->
+
+      <!-- Franjas (gap 24): título headline-md ("Mañana", "Tarde") + "N servicios" label-sm muted a la derecha -->
+      <!-- Tarjeta (p-16, rounded-lg, bg-card, border-outline; si está "Asignado": border-primary/40):
+           fila 1: hora headline-md (finalizado: muted; asignado: primary; resto: on-surface) + badge pill label-md
+             · Finalizado: bg-surface-subtle
+             · Asignado: bg-primary-soft text-primary
+             · En camino: bg-info/15 + punto info
+             · En origen: bg-warning/15 + punto warning
+             · Con paciente: bg-secondary-soft + punto secondary
+           fila 2: PACIENTE en MAYÚSCULAS (label-lg)
+           fila 3: radio_button_checked (primary) + origen (body-md) / flag (secondary) + destino (body-md muted)
+           fila 4: icono movilidad 18px primary + texto label-md muted (A pie, Silla de ruedas, Camilla, Con acompañante) -->
+
+      <!-- Estado vacío (día sin servicios): círculo 80px primary-soft con event_available 40px,
+           "No tienes servicios para este día" (headline-md),
+           "Cuando el centro coordinador asigne un traslado, aparecerá aquí automáticamente." (body-md muted),
+           botón primario "Volver a hoy" -->
+    </main>
+
+    <!-- Barra inferior de 5 pestañas (igual que 02_inicio) con "Servicios" activa -->
+  </div>
+</body></html>

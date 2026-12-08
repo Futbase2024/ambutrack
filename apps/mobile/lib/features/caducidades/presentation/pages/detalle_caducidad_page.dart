@@ -3,111 +3,63 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
 import '../bloc/caducidades_bloc.dart';
 import '../bloc/caducidades_event.dart';
 import '../bloc/caducidades_state.dart';
-import '../widgets/detalle/detalle_acciones.dart';
-import '../widgets/detalle/detalle_caducidad_card.dart';
-import '../widgets/detalle/detalle_info_cards.dart';
-import '../widgets/detalle/detalle_producto_header.dart';
+import '../widgets/detalle/detalle_cabecera.dart';
+import '../widgets/detalle/detalle_datos_card.dart';
+import '../widgets/detalle/detalle_dock.dart';
+import '../widgets/detalle/detalle_producto_card.dart';
 
-/// Página de detalle de un item con caducidad
-///
-/// Muestra información completa del item:
-/// - Producto (nombre + nombre comercial + categoría)
-/// - Fecha de caducidad + días restantes
-/// - Lote, ubicación, cantidad
-/// - Estado de caducidad con badge
-/// - Botones de acción (Solicitar Reposición, Registrar Incidencia)
+/// Detalle de un material con caducidad: cuenta atrás, datos del lote
+/// y dock con "Marcar como repuesto" / "Avisar a almacén"
 class DetalleCaducidadPage extends StatelessWidget {
-  const DetalleCaducidadPage({
-    super.key,
-    required this.item,
-    required this.vehiculoId,
-  });
+  const DetalleCaducidadPage({super.key, required this.item, required this.vehiculoId});
 
   final StockVehiculoEntity item;
   final String vehiculoId;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.gray50,
-      appBar: AppBar(
-        title: Text(
-          'Detalle de Caducidad',
-          style: AppTextStyles.titleSmall.copyWith(color: Colors.white),
-        ),
-        centerTitle: true,
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
-      body: BlocConsumer<CaducidadesBloc, CaducidadesState>(
-        listener: (context, state) {
-          state.maybeWhen(
-            accionExitosa: (mensaje, vehiculoIdEstado) {
-              // Recargar datos después de una acción exitosa
-              context.read<CaducidadesBloc>().add(
-                    CaducidadesEvent.cargarCaducidades(vehiculoId: vehiculoId),
-                  );
-            },
-            orElse: () {},
-          );
-        },
-        builder: (context, state) {
-          // Buscar el item actualizado en la lista; mientras carga, usar el original
-          final StockVehiculoEntity itemActual = state.maybeWhen(
-            loaded: (items, vehiculoIdEstado, filtro, total, ok, proximos, criticos, caducados, refresh) =>
-                items.firstWhere((StockVehiculoEntity i) => i.id == item.id, orElse: () => item),
-            orElse: () => item,
-          );
-
-          return SafeArea(
-            child: _DetalleCaducidadContenido(item: itemActual, vehiculoId: vehiculoId),
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// Contenido desplazable del detalle
-class _DetalleCaducidadContenido extends StatelessWidget {
-  const _DetalleCaducidadContenido({required this.item, required this.vehiculoId});
-
-  final StockVehiculoEntity item;
-  final String vehiculoId;
-
-  /// Las acciones secundarias solo aplican a items críticos o caducados
-  bool get _mostrarAccionesSecundarias =>
-      item.estadoCaducidad == 'critico' || item.estadoCaducidad == 'caducado';
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSizes.paddingMedium),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          DetalleProductoHeader(item: item),
-          const SizedBox(height: 20),
-          DetalleInformacionPrincipalCard(item: item),
-          const SizedBox(height: AppSizes.spacingMedium),
-          DetalleCaducidadCard(item: item),
-          const SizedBox(height: AppSizes.spacingMedium),
-          DetalleUbicacionLoteCard(item: item),
-          const SizedBox(height: AppSizes.spacingLarge),
-          DetalleAccionesPrincipales(item: item, vehiculoId: vehiculoId),
-          const SizedBox(height: AppSizes.spacingMedium),
-          if (_mostrarAccionesSecundarias) ...[
-            DetalleAccionesSecundarias(item: item, vehiculoId: vehiculoId),
-            const SizedBox(height: AppSizes.spacingMedium),
-          ],
-        ],
-      ),
+    return BlocConsumer<CaducidadesBloc, CaducidadesState>(
+      listener: (BuildContext context, CaducidadesState state) {
+        state.maybeWhen(
+          accionExitosa: (mensaje, vehiculoIdEstado) =>
+              context.read<CaducidadesBloc>().add(CaducidadesEvent.cargarCaducidades(vehiculoId: vehiculoId)),
+          orElse: () {},
+        );
+      },
+      builder: (BuildContext context, CaducidadesState state) {
+        // Item actualizado de la lista; mientras carga, el último conocido
+        final StockVehiculoEntity actual = state.maybeWhen(
+          loaded: (items, vehiculoIdEstado, filtro, total, ok, proximos, criticos, caducados, refresh) =>
+              items.firstWhere((StockVehiculoEntity i) => i.id == item.id, orElse: () => item),
+          orElse: () => item,
+        );
+        return Scaffold(
+          backgroundColor: AppColors.surface,
+          bottomNavigationBar: DetalleDock(item: actual, vehiculoId: vehiculoId),
+          body: Column(
+            children: <Widget>[
+              DetalleCabecera(item: actual, vehiculoId: vehiculoId),
+              Expanded(
+                child: SafeArea(
+                  top: false,
+                  bottom: false,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                    children: <Widget>[
+                      DetalleProductoCard(item: actual),
+                      const SizedBox(height: 16),
+                      DetalleDatosCard(item: actual),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

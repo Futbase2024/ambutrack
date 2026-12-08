@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../caducidades/presentation/bloc/caducidades_bloc.dart';
@@ -138,7 +139,7 @@ class _ResumenAlertas {
   }
 }
 
-/// Franja visual con el resumen de avisos
+/// Franja visual con el resumen de avisos (diseño Stitch: banner ámbar)
 class _AlertasBanner extends StatelessWidget {
   const _AlertasBanner({required this.resumen, required this.vehiculoId});
 
@@ -147,30 +148,36 @@ class _AlertasBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool grave = resumen.caducados > 0 || resumen.criticos > 0;
-    final Color color = grave ? AppColors.error : AppColors.warning;
+    final BorderRadius radio = BorderRadius.circular(12);
 
     return Material(
-      color: color.withValues(alpha: 0.08),
-      borderRadius: BorderRadius.circular(14),
+      color: AppColors.warning.withValues(alpha: 0.1),
+      shape: RoundedRectangleBorder(
+        borderRadius: radio,
+        side: BorderSide(color: AppColors.warning.withValues(alpha: 0.3)),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
         onTap: () => showDialog<void>(
           context: context,
           builder: (_) => AlertasCaducidadDialog(items: resumen.items, vehiculoId: vehiculoId),
         ),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: color.withValues(alpha: 0.3)),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
           child: Row(
             children: <Widget>[
-              Icon(grave ? Icons.error_outline_rounded : Icons.warning_amber_rounded, color: color, size: 24),
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.warning.withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.warning_rounded, size: 20, color: AppColors.warning),
+              ),
               const SizedBox(width: 12),
               Expanded(child: _AlertasTexto(resumen: resumen)),
-              Icon(Icons.chevron_right_rounded, color: color),
+              const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.warning),
             ],
           ),
         ),
@@ -193,18 +200,18 @@ class _AlertasTexto extends StatelessWidget {
       if (resumen.criticos > 0) '${resumen.criticos} crítico${resumen.criticos == 1 ? '' : 's'}',
       if (resumen.proximos > 0) '${resumen.proximos} próximo${resumen.proximos == 1 ? '' : 's'}',
     ];
+    final String titulo = resumen.caducados > 0 ? 'Material caducado detectado' : 'Material próximo a caducar';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          '$total producto${total == 1 ? '' : 's'} con caducidad a revisar',
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.gray900),
-        ),
+        Text(titulo, style: AppTextStyles.subtitle.copyWith(color: AppColors.onSurface)),
         const SizedBox(height: 2),
         Text(
-          partes.join(' · '),
-          style: const TextStyle(fontSize: 13, color: AppColors.gray600),
+          '$total artículo${total == 1 ? '' : 's'} a revisar en la ambulancia · ${partes.join(' · ')}',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.caption.copyWith(color: AppColors.onSurface),
         ),
       ],
     );

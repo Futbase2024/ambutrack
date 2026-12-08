@@ -4,7 +4,6 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_sizes.dart';
 import '../../../../../core/theme/app_text_styles.dart';
-import 'detalle_acciones_externas.dart';
 
 /// Datos ya resueltos de un extremo de la ruta (origen o destino)
 class PuntoRuta {
@@ -84,9 +83,25 @@ class PuntoRuta {
 
   static String? _navegarCentro(CentroHospitalarioEntity? c, String? nombre) {
     if (c == null) return _tiene(nombre) ? nombre : null;
-    if (_tiene(c.coordenadasGps)) return c.coordenadasGps!.replaceAll(' ', '');
+    final String? gps = _gpsCentro(c.coordenadasGps);
+    if (gps != null) return gps;
     final String direccion = _direccionCentro(c).join();
     return direccion.isNotEmpty ? direccion : c.nombre;
+  }
+
+  /// `coordenadas_gps` es un `point` de Postgres y llega como "(lng,lat)"
+  /// (x = longitud, y = latitud). Sin paréntesis se asume texto "lat,lng".
+  /// Devuelve siempre "lat,lng", o null si no es un par de números.
+  static String? _gpsCentro(String? valor) {
+    if (!_tiene(valor)) return null;
+    final String limpio = valor!.replaceAll(' ', '');
+    final bool esPoint = limpio.startsWith('(') && limpio.endsWith(')');
+    final List<String> partes = (esPoint ? limpio.substring(1, limpio.length - 1) : limpio).split(',');
+    if (partes.length != 2) return null;
+    final double? a = double.tryParse(partes[0]);
+    final double? b = double.tryParse(partes[1]);
+    if (a == null || b == null) return null;
+    return esPoint ? '$b,$a' : '$a,$b';
   }
 
   static String? _navegarDomicilio(PacienteEntity? p, String? direccion) {
@@ -97,71 +112,65 @@ class PuntoRuta {
   }
 }
 
-/// Fila de un punto de la ruta con botón grande "Ir" al navegador
+/// Fila de un punto de la ruta (icono en círculo suave + etiqueta + dirección).
+/// Tocarla abre el navegador hacia ese punto.
 class DetalleRutaPunto extends StatelessWidget {
-  const DetalleRutaPunto({super.key, required this.punto});
+  const DetalleRutaPunto({super.key, required this.punto, required this.icon, this.onNavegar});
+
+  final PuntoRuta punto;
+  final IconData icon;
+  final VoidCallback? onNavegar;
+
+  @override
+  Widget build(BuildContext context) {
+    final PuntoRuta p = punto;
+    return InkWell(
+      onTap: onNavegar,
+      borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Container(
+              width: 28,
+              height: 28,
+              margin: const EdgeInsets.only(top: 2),
+              decoration: BoxDecoration(color: p.color.withValues(alpha: 0.1), shape: BoxShape.circle),
+              child: Icon(icon, size: 16, color: p.color),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: _Textos(punto: p)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Textos extends StatelessWidget {
+  const _Textos({required this.punto});
 
   final PuntoRuta punto;
 
   @override
   Widget build(BuildContext context) {
     final PuntoRuta p = punto;
-    return Row(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Container(
-          width: 12,
-          height: 12,
-          margin: const EdgeInsets.only(top: 4),
-          decoration: BoxDecoration(color: p.color, shape: BoxShape.circle),
+        Text(
+          p.tipo != null ? '${p.etiqueta} · ${p.tipo}' : p.etiqueta,
+          style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(p.tipo != null ? '${p.etiqueta} · ${p.tipo!.toUpperCase()}' : p.etiqueta, style: AppTextStyles.overline),
-              const SizedBox(height: AppSizes.spacingXSmall),
-              Text(p.nombre ?? 'No especificado', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600)),
-              for (final String d in p.detalles)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text(d, style: AppTextStyles.bodySmall.copyWith(color: AppColors.gray700)),
-                ),
-            ],
+        const SizedBox(height: 2),
+        Text(p.nombre ?? 'No especificado', style: AppTextStyles.body.copyWith(color: AppColors.onSurface)),
+        for (final String d in p.detalles)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(d, style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurfaceMuted)),
           ),
-        ),
-        if (p.navegarA != null) ...<Widget>[
-          const SizedBox(width: AppSizes.spacingSmall),
-          _BotonIr(destino: p.navegarA!, etiqueta: p.etiqueta),
-        ],
       ],
-    );
-  }
-}
-
-class _BotonIr extends StatelessWidget {
-  const _BotonIr({required this.destino, required this.etiqueta});
-
-  final String destino;
-  final String etiqueta;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: 'Navegar al ${etiqueta.toLowerCase()}',
-      child: FilledButton.icon(
-        onPressed: () => DetalleAccionesExternas.navegar(context, destino),
-        icon: const Icon(Icons.navigation, size: 20),
-        label: const Text('Ir'),
-        style: FilledButton.styleFrom(
-          backgroundColor: AppColors.success,
-          foregroundColor: Colors.white,
-          minimumSize: const Size(72, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      ),
     );
   }
 }

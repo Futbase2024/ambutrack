@@ -3,35 +3,35 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/layouts/app_cabecera.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../bloc/ausencias_bloc.dart';
 import '../bloc/ausencias_event.dart';
+import '../bloc/ausencias_state.dart';
 import '../bloc/vacaciones_bloc.dart';
 import '../bloc/vacaciones_event.dart';
-import '../../../../core/widgets/menu/app_menu.dart';
-import '../widgets/tramites_resumen.dart';
+import '../bloc/vacaciones_state.dart';
+import '../cubit/saldos_tramites_cubit.dart';
+import '../widgets/hub/tramites_accesos.dart';
+import '../widgets/hub/vacaciones_anillo_card.dart';
 import 'mis_tramites_page.dart';
 import 'solicitar_ausencia_page.dart';
 import 'solicitar_vacaciones_page.dart';
 
-/// Pantalla principal del módulo de trámites.
-/// Muestra resumen estadístico y opciones para solicitar trámites.
+/// Pestaña Trámites: saldo de vacaciones, nuevas solicitudes y acceso al historial
 class TramitesPage extends StatelessWidget {
   const TramitesPage({super.key});
 
-  static const routeName = '/tramites';
+  static const String routeName = '/tramites';
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [
-        BlocProvider<VacacionesBloc>(
-          create: (_) => getIt<VacacionesBloc>(),
-        ),
-        BlocProvider<AusenciasBloc>(
-          create: (_) => getIt<AusenciasBloc>(),
-        ),
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<VacacionesBloc>(create: (_) => getIt<VacacionesBloc>()),
+        BlocProvider<AusenciasBloc>(create: (_) => getIt<AusenciasBloc>()),
+        BlocProvider<SaldosTramitesCubit>(create: (_) => getIt<SaldosTramitesCubit>()),
       ],
       child: const _TramitesView(),
     );
@@ -49,140 +49,86 @@ class _TramitesViewState extends State<_TramitesView> {
   @override
   void initState() {
     super.initState();
-    _loadTramites();
+    _cargar();
   }
 
-  void _loadTramites() {
-    final authState = context.read<AuthBloc>().state;
-    if (authState is AuthAuthenticated && authState.personal != null) {
-      final personalId = authState.personal!.id;
-
-      // Cargar vacaciones del personal autenticado
-      context.read<VacacionesBloc>().add(
-            VacacionesLoadByPersonalRequested(personalId),
-          );
-
-      // Cargar ausencias del personal autenticado
-      context.read<AusenciasBloc>().add(
-            AusenciasLoadByPersonalRequested(personalId),
-          );
-
-      // Cargar tipos de ausencias
-      context.read<AusenciasBloc>().add(
-            const TiposAusenciaLoadRequested(),
-          );
-    }
+  Future<void> _cargar() async {
+    final AuthState authState = context.read<AuthBloc>().state;
+    final String? personalId = authState is AuthAuthenticated ? authState.personal?.id : null;
+    if (personalId == null) return;
+    context.read<VacacionesBloc>().add(VacacionesLoadByPersonalRequested(personalId));
+    context.read<AusenciasBloc>()
+      ..add(AusenciasLoadByPersonalRequested(personalId))
+      ..add(const TiposAusenciaLoadRequested());
+    await context.read<SaldosTramitesCubit>().cargar();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: AppColors.gray50,
-        appBar: AppBar(
-          title: const Text('Trámites'),
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          centerTitle: true,
-        ),
-        body: RefreshIndicator(
-          onRefresh: () async => _loadTramites(),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-            children: <Widget>[
-              const AppMenuSeccion('Resumen'),
-              const TramitesResumen(),
-              const SizedBox(height: 28),
-              const AppMenuSeccion('Solicitar trámite'),
-              AppMenuGrupo(
-                opciones: <AppMenuOpcion>[
-                  AppMenuOpcion(
-                    icon: Icons.beach_access_outlined,
-                    color: AppColors.info,
-                    titulo: 'Vacaciones',
-                    descripcion: 'Solicita días de vacaciones',
-                    onTap: () => _abrirVacaciones(context),
-                  ),
-                  AppMenuOpcion(
-                    icon: Icons.local_hospital_outlined,
-                    color: AppColors.error,
-                    titulo: 'Baja médica',
-                    descripcion: 'Comunica una incapacidad temporal',
-                    onTap: () => _abrirAusencia(context, tipo: 'baja_medica'),
-                  ),
-                  AppMenuOpcion(
-                    icon: Icons.person_outline_rounded,
-                    color: AppColors.secondary,
-                    titulo: 'Permiso personal',
-                    descripcion: 'Asuntos propios y permisos retribuidos',
-                    onTap: () => _abrirAusencia(context, tipo: 'permiso_personal'),
-                  ),
-                  AppMenuOpcion(
-                    icon: Icons.event_busy_outlined,
-                    color: AppColors.warning,
-                    titulo: 'Otras ausencias',
-                    descripcion: 'Cualquier otro tipo de ausencia',
-                    onTap: () => _abrirAusencia(context),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 28),
-              const AppMenuSeccion('Consultar'),
-              AppMenuGrupo(
-                opciones: <AppMenuOpcion>[
-                  AppMenuOpcion(
-                    icon: Icons.list_alt_rounded,
-                    color: AppColors.primary,
-                    titulo: 'Mis trámites',
-                    descripcion: 'Historial y estado de tus solicitudes',
-                    onTap: () => _abrirMisTramites(context),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _abrirVacaciones(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => BlocProvider<VacacionesBloc>.value(
-          value: context.read<VacacionesBloc>(),
-          child: const SolicitarVacacionesPage(),
-        ),
-      ),
-    );
-  }
-
-  void _abrirAusencia(BuildContext context, {String? tipo}) {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => BlocProvider<AusenciasBloc>.value(
-          value: context.read<AusenciasBloc>(),
-          child: SolicitarAusenciaPage(tipoPreseleccionado: tipo),
-        ),
-      ),
-    );
-  }
-
-  void _abrirMisTramites(BuildContext context) {
-    Navigator.push(
-      context,
+  /// Abre una subpantalla compartiendo los blocs y recarga al volver
+  Future<void> _abrir(Widget pagina) async {
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
             BlocProvider<VacacionesBloc>.value(value: context.read<VacacionesBloc>()),
             BlocProvider<AusenciasBloc>.value(value: context.read<AusenciasBloc>()),
+            BlocProvider<SaldosTramitesCubit>.value(value: context.read<SaldosTramitesCubit>()),
           ],
-          child: const MisTramitesPage(),
+          child: pagina,
         ),
+      ),
+    );
+    if (mounted) await _cargar();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final SaldosTramitesState saldos = context.watch<SaldosTramitesCubit>().state;
+    final VacacionesState vacaciones = context.watch<VacacionesBloc>().state;
+    final AusenciasState ausencias = context.watch<AusenciasBloc>().state;
+    final int pendientes = (vacaciones is VacacionesLoaded ? vacaciones.pendientes.length : 0) +
+        (ausencias is AusenciasLoaded ? ausencias.pendientes.length : 0);
+
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      body: Column(
+        children: <Widget>[
+          const AppCabecera(titulo: 'Trámites', mostrarAtras: false),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: RefreshIndicator(
+                color: AppColors.primary,
+                onRefresh: _cargar,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                  children: <Widget>[
+                    VacacionesAnilloCard(state: saldos),
+                    const SizedBox(height: 16),
+                    TramiteBotonGrande(
+                      texto: 'Solicitar vacaciones',
+                      icono: Icons.beach_access_outlined,
+                      color: AppColors.primary,
+                      onPressed: () => _abrir(const SolicitarVacacionesPage()),
+                    ),
+                    const SizedBox(height: 12),
+                    TramiteBotonGrande(
+                      texto: 'Solicitar ausencia',
+                      icono: Icons.event_busy_outlined,
+                      color: AppColors.secondary,
+                      onPressed: () => _abrir(const SolicitarAusenciaPage()),
+                    ),
+                    const SizedBox(height: 16),
+                    MisTramitesAcceso(
+                      pendientes: pendientes,
+                      onTap: () => _abrir(const MisTramitesPage()),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

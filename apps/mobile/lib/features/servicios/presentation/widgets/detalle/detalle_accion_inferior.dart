@@ -16,7 +16,8 @@ import '../lista/servicios_filtro.dart';
 
 /// Barra inferior fija con la ÚNICA acción válida: el siguiente estado
 ///
-/// "Deslizar para confirmar" sustituye al diálogo de confirmación.
+/// "Deslizar para confirmar" (verde, diseño Stitch) sustituye al diálogo de
+/// confirmación: evita cambios de estado por un toque accidental en ruta.
 class DetalleAccionInferior extends StatelessWidget {
   const DetalleAccionInferior({super.key, required this.traslado, this.paciente});
 
@@ -31,16 +32,14 @@ class DetalleAccionInferior extends StatelessWidget {
     final EstadoTraslado? siguiente = (estado?.estaEnCurso ?? false) ? estado!.siguiente : null;
 
     return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: <BoxShadow>[
-          BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 12, offset: const Offset(0, -4)),
-        ],
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceCard,
+        border: Border(top: BorderSide(color: AppColors.outline)),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(AppSizes.paddingMedium, 12, AppSizes.paddingMedium, 12),
+          padding: const EdgeInsets.fromLTRB(AppSizes.paddingMedium, 12, AppSizes.paddingMedium, 8),
           child: siguiente == null
               ? _SinAcciones(estado: estado)
               : BlocBuilder<TrasladosBloc, TrasladosState>(
@@ -58,7 +57,7 @@ class DetalleAccionInferior extends StatelessWidget {
                         SlideToConfirm(
                           label: siguiente.accion,
                           icon: siguiente.icono,
-                          color: siguiente.color,
+                          color: AppColors.success,
                           loading: cargando,
                           onConfirm: () => CambioEstadoFlow.ejecutar(
                             context,

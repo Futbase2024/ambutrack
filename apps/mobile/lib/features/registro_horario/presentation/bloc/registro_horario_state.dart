@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 
+import '../../domain/services/jornadas_semana.dart';
+
 /// Estados del RegistroHorarioBloc
 sealed class RegistroHorarioState extends Equatable {
   const RegistroHorarioState();
@@ -70,14 +72,22 @@ class RegistroHorarioLoadedWithContext extends RegistroHorarioState {
     this.vehiculo,
     this.companero,
     this.proximoTurno,
+    this.finPrevisto,
+    this.fichajesSemana = const <RegistroHorarioEntity>[],
   });
 
   final RegistroHorarioEntity? ultimoRegistro;
   final List<RegistroHorarioEntity> historial;
   final EstadoFichaje estadoActual;
+
+  /// Fichajes desde el domingo anterior (para emparejar jornadas nocturnas)
+  final List<RegistroHorarioEntity> fichajesSemana;
   final VehiculoEntity? vehiculo;
   final PersonalContexto? companero;
   final TurnoContexto? proximoTurno;
+
+  /// Hora de salida prevista de la jornada abierta (null si no hay)
+  final DateTime? finPrevisto;
 
   /// Entrada con la que empezó la jornada en curso (null si está fuera).
   ///
@@ -95,7 +105,7 @@ class RegistroHorarioLoadedWithContext extends RegistroHorarioState {
         inicio = r;
         continue;
       }
-      if (r.notas != 'Cambio de vehículo') {
+      if (r.notas != notaCambioVehiculo) {
         break;
       }
     }
@@ -110,6 +120,8 @@ class RegistroHorarioLoadedWithContext extends RegistroHorarioState {
         vehiculo,
         companero,
         proximoTurno,
+        finPrevisto,
+        fichajesSemana,
       ];
 }
 

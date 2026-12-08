@@ -1,0 +1,355 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Notificaciones — AmbuTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#001453',
+        'secondary': '#059669',
+        'on-secondary': '#002114',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'warning': '#A06707',
+        'error': '#D23C3C',
+        'info': '#3370D5',
+        'emergency': '#DC2626',
+        'surface': '#F8FAFC',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Cabecera contextual con botón atrás y acción "Marcar todas como leídas" -->
+    <header class="sticky top-0 z-20 bg-surface-card border-b border-outline px-gutter-lg pt-12 pb-gutter-md flex flex-col gap-gutter-xs">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Volver" class="w-11 h-11 -ml-2 rounded-full inline-flex items-center justify-center text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
+          </button>
+          <h1 data-component-id="typography-headline-md" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Notificaciones</h1>
+        </div>
+
+        <button id="mark-all-read-btn" type="button" class="inline-flex items-center justify-center min-h-[44px] px-2.5 py-1.5 rounded text-primary font-label text-label-md hover:bg-primary-soft transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0">
+          <span data-design-text-token="label-md">Marcar todas como leídas</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 px-gutter-lg pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
+
+      <!-- Grupo: Hoy -->
+      <section aria-label="Notificaciones de hoy" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted uppercase tracking-wide">Hoy</h2>
+          <span id="unread-counter" data-design-text-token="label-sm" class="font-label text-label-sm text-primary tabular-nums">3 sin leer</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- Notificación 1: Nuevo traslado (no leída) -->
+          <div class="notif-wrapper relative overflow-hidden rounded-lg border border-primary/20 shadow-sm">
+            <div class="delete-action hidden absolute inset-y-0 right-0 w-24 bg-error text-on-primary flex items-center justify-center">
+              <button type="button" class="delete-btn w-full h-full flex flex-col items-center justify-center gap-0.5 font-label text-label-sm" aria-label="Eliminar notificación">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+                <span data-design-text-token="label-sm">Eliminar</span>
+              </button>
+            </div>
+            <article class="notif-card relative z-10 p-gutter-md bg-primary-soft flex items-start gap-gutter-md transition-transform duration-state-change cursor-grab active:cursor-grabbing" data-unread="true">
+              <span class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">local_hospital</span>
+              </span>
+              <div class="flex-1 min-w-0 flex flex-col gap-1">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Nuevo traslado asignado</h3>
+                  <span class="unread-dot w-2.5 h-2.5 rounded-full bg-primary shrink-0 mt-1.5" aria-label="No leída"></span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-primary-soft line-clamp-2">Recogida a las 11:15 en Hospital Universitario 12 de Octubre para CARMEN GÓMEZ.</p>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-soft tabular-nums">Hace 5 min</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Notificación 2: Alerta roja (no leída) -->
+          <div class="notif-wrapper relative overflow-hidden rounded-lg border border-primary/20 shadow-sm">
+            <div class="delete-action hidden absolute inset-y-0 right-0 w-24 bg-error text-on-primary flex items-center justify-center">
+              <button type="button" class="delete-btn w-full h-full flex flex-col items-center justify-center gap-0.5 font-label text-label-sm" aria-label="Eliminar notificación">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+                <span data-design-text-token="label-sm">Eliminar</span>
+              </button>
+            </div>
+            <article class="notif-card relative z-10 p-gutter-md bg-primary-soft flex items-start gap-gutter-md transition-transform duration-state-change cursor-grab active:cursor-grabbing" data-unread="true">
+              <span class="w-10 h-10 rounded-full bg-error text-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">error</span>
+              </span>
+              <div class="flex-1 min-w-0 flex flex-col gap-1">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Material próximo a caducar</h3>
+                  <span class="unread-dot w-2.5 h-2.5 rounded-full bg-primary shrink-0 mt-1.5" aria-label="No leída"></span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-primary-soft line-clamp-2">2 ampollas de adrenalina 1 mg/ml caducan en 3 días en Armario 2 · Cajón B.</p>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-soft tabular-nums">Hace 28 min</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Notificación 3: Trámite resuelto verde (no leída) -->
+          <div class="notif-wrapper relative overflow-hidden rounded-lg border border-primary/20 shadow-sm">
+            <div class="delete-action hidden absolute inset-y-0 right-0 w-24 bg-error text-on-primary flex items-center justify-center">
+              <button type="button" class="delete-btn w-full h-full flex flex-col items-center justify-center gap-0.5 font-label text-label-sm" aria-label="Eliminar notificación">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+                <span data-design-text-token="label-sm">Eliminar</span>
+              </button>
+            </div>
+            <article class="notif-card relative z-10 p-gutter-md bg-primary-soft flex items-start gap-gutter-md transition-transform duration-state-change cursor-grab active:cursor-grabbing" data-unread="true">
+              <span class="w-10 h-10 rounded-full bg-success text-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+              </span>
+              <div class="flex-1 min-w-0 flex flex-col gap-1">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Vacaciones aprobadas</h3>
+                  <span class="unread-dot w-2.5 h-2.5 rounded-full bg-primary shrink-0 mt-1.5" aria-label="No leída"></span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-primary-soft line-clamp-2">Tu solicitud de 5 días laborables del 22 al 26 de diciembre ha sido aprobada.</p>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-soft tabular-nums">Hace 2 h</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Grupo: Ayer -->
+      <section aria-label="Notificaciones de ayer" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted uppercase tracking-wide">Ayer</h2>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- Notificación 4: Aviso naranja (leída) -->
+          <div class="notif-wrapper relative overflow-hidden rounded-lg border border-outline shadow-sm">
+            <div class="delete-action hidden absolute inset-y-0 right-0 w-24 bg-error text-on-primary flex items-center justify-center">
+              <button type="button" class="delete-btn w-full h-full flex flex-col items-center justify-center gap-0.5 font-label text-label-sm" aria-label="Eliminar notificación">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+                <span data-design-text-token="label-sm">Eliminar</span>
+              </button>
+            </div>
+            <article class="notif-card relative z-10 p-gutter-md bg-surface-card flex items-start gap-gutter-md transition-transform duration-state-change cursor-grab active:cursor-grabbing" data-unread="false">
+              <span class="w-10 h-10 rounded-full bg-warning/15 text-warning flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">warning</span>
+              </span>
+              <div class="flex-1 min-w-0 flex flex-col gap-1">
+                <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Revisión ITV próxima</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted line-clamp-2">La ambulancia 1234-ABC tiene cita de inspección técnica el 18 de diciembre.</p>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Ayer, 17:40</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Notificación 5: Nuevo traslado azul (leída) -->
+          <div class="notif-wrapper relative overflow-hidden rounded-lg border border-outline shadow-sm">
+            <div class="delete-action hidden absolute inset-y-0 right-0 w-24 bg-error text-on-primary flex items-center justify-center">
+              <button type="button" class="delete-btn w-full h-full flex flex-col items-center justify-center gap-0.5 font-label text-label-sm" aria-label="Eliminar notificación">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+                <span data-design-text-token="label-sm">Eliminar</span>
+              </button>
+            </div>
+            <article class="notif-card relative z-10 p-gutter-md bg-surface-card flex items-start gap-gutter-md transition-transform duration-state-change cursor-grab active:cursor-grabbing" data-unread="false">
+              <span class="w-10 h-10 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">local_hospital</span>
+              </span>
+              <div class="flex-1 min-w-0 flex flex-col gap-1">
+                <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Cambio de destino en servicio</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted line-clamp-2">El traslado de PEDRO SÁNCHEZ pasa a Clínica CEMTRO por indicación de coordinación.</p>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Ayer, 11:20</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Grupo: Anteriores -->
+      <section aria-label="Notificaciones anteriores" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted uppercase tracking-wide">Anteriores</h2>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- Notificación 6: Trámite / parte validado verde (leída) -->
+          <div class="notif-wrapper relative overflow-hidden rounded-lg border border-outline shadow-sm">
+            <div class="delete-action hidden absolute inset-y-0 right-0 w-24 bg-error text-on-primary flex items-center justify-center">
+              <button type="button" class="delete-btn w-full h-full flex flex-col items-center justify-center gap-0.5 font-label text-label-sm" aria-label="Eliminar notificación">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+                <span data-design-text-token="label-sm">Eliminar</span>
+              </button>
+            </div>
+            <article class="notif-card relative z-10 p-gutter-md bg-surface-card flex items-start gap-gutter-md transition-transform duration-state-change cursor-grab active:cursor-grabbing" data-unread="false">
+              <span class="w-10 h-10 rounded-full bg-secondary-soft text-success flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+              </span>
+              <div class="flex-1 min-w-0 flex flex-col gap-1">
+                <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Parte diario validado</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted line-clamp-2">Tu parte del turno de mañana del 5 de diciembre ha quedado registrado sin incidencias.</p>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">6 dic</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Indicación sutil de deslizar para eliminar -->
+      <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted text-center">Desliza una notificación hacia la izquierda para eliminarla</p>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const markAllBtn = document.getElementById('mark-all-read-btn');
+      const unreadCounter = document.getElementById('unread-counter');
+
+      function updateUnreadCount() {
+        const unreadCards = document.querySelectorAll('.notif-card[data-unread="true"]');
+        if (unreadCounter) {
+          unreadCounter.textContent = unreadCards.length === 0 ? 'Todo leído' : unreadCards.length + ' sin leer';
+        }
+      }
+
+      if (markAllBtn) {
+        markAllBtn.addEventListener('click', function () {
+          document.querySelectorAll('.notif-card[data-unread="true"]').forEach(function (card) {
+            card.dataset.unread = 'false';
+            card.classList.remove('bg-primary-soft');
+            card.classList.add('bg-surface-card');
+            const wrapper = card.closest('.notif-wrapper');
+            if (wrapper) {
+              wrapper.classList.remove('border-primary/20');
+              wrapper.classList.add('border-outline');
+            }
+            const dot = card.querySelector('.unread-dot');
+            if (dot) dot.remove();
+            card.querySelectorAll('.text-on-primary-soft').forEach(function (el) {
+              el.classList.remove('text-on-primary-soft');
+              el.classList.add('text-on-surface-muted');
+            });
+          });
+          updateUnreadCount();
+        });
+      }
+
+      document.querySelectorAll('.notif-wrapper').forEach(function (wrapper) {
+        const card = wrapper.querySelector('.notif-card');
+        const deleteAction = wrapper.querySelector('.delete-action');
+        const deleteBtn = wrapper.querySelector('.delete-btn');
+        let startX = 0;
+        let currentX = 0;
+        let dragging = false;
+
+        function onStart(clientX) {
+          startX = clientX;
+          dragging = true;
+          if (deleteAction) deleteAction.classList.remove('hidden');
+        }
+
+        function onMove(clientX) {
+          if (!dragging) return;
+          const delta = Math.min(0, Math.max(-96, clientX - startX));
+          currentX = delta;
+          card.style.transform = 'translateX(' + delta + 'px)';
+        }
+
+        function onEnd() {
+          if (!dragging) return;
+          dragging = false;
+          if (currentX < -48) {
+            card.style.transform = 'translateX(-96px)';
+          } else {
+            card.style.transform = 'translateX(0)';
+            if (deleteAction) deleteAction.classList.add('hidden');
+          }
+        }
+
+        card.addEventListener('touchstart', function (e) { onStart(e.touches[0].clientX); }, { passive: true });
+        card.addEventListener('touchmove', function (e) { onMove(e.touches[0].clientX); }, { passive: true });
+        card.addEventListener('touchend', onEnd);
+
+        card.addEventListener('mousedown', function (e) { onStart(e.clientX); });
+        window.addEventListener('mousemove', function (e) { onMove(e.clientX); });
+        window.addEventListener('mouseup', onEnd);
+
+        if (deleteBtn) {
+          deleteBtn.addEventListener('click', function () {
+            wrapper.remove();
+            updateUnreadCount();
+          });
+        }
+      });
+    })();
+  </script>
+
+
+
+</body></html>

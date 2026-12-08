@@ -9,11 +9,13 @@ class TurnoAppFactory {
   ///
   /// Si el turno de hoy aún no ha empezado pero el de ayer sigue en curso
   /// (ej: noche 23:00-07:00 fichando a las 00:30) se usa el de ayer.
+  /// [horaFin] ('HH:mm') sustituye la hora de salida de la plantilla.
   static TurnoEntity desdePlantilla(
     TPersonalEntity personal,
     PlantillaTurnoEntity plantilla,
-    String idVehiculo,
-  ) {
+    String idVehiculo, {
+    String? horaFin,
+  }) {
     final DateTime ahora = DateTime.now();
     final DateTime hoy = DateTime(ahora.year, ahora.month, ahora.day);
     final String nombre = '${personal.nombre} ${personal.apellidos}'.trim().toUpperCase();
@@ -26,7 +28,7 @@ class TurnoAppFactory {
           fechaInicio: dia,
           fechaFin: dia,
           horaInicio: plantilla.horaInicio,
-          horaFin: plantilla.horaFin,
+          horaFin: horaFin ?? plantilla.horaFin,
           idContrato: personal.contratoId,
           idBase: personal.baseId,
           categoriaPersonal: personal.categoria,

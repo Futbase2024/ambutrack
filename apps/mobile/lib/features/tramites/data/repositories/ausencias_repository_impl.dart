@@ -1,3 +1,4 @@
+
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
@@ -135,4 +136,25 @@ class AusenciasRepositoryImpl implements AusenciasRepository {
         '📦 AusenciasRepository: Observando ausencias del personal: $idPersonal');
     return _dataSource.watchByPersonal(idPersonal);
   }
+
+  @override
+  Future<String> subirJustificante({
+    required String empresaId,
+    required String personalId,
+    required String ausenciaId,
+    required Uint8List bytes,
+    required String nombreArchivo,
+  }) {
+    debugPrint('📦 AusenciasRepository: Subiendo justificante...');
+    return _dataSource.subirJustificante(
+      empresaId: empresaId,
+      personalId: personalId,
+      ausenciaId: ausenciaId,
+      bytes: bytes,
+      nombreArchivo: nombreArchivo,
+    );
+  }
+
+  @override
+  Future<String> getUrlJustificante(String path) => _dataSource.getUrlJustificante(path);
 }

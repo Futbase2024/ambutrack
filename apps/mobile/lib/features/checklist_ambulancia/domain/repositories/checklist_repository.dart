@@ -70,6 +70,9 @@ abstract class ChecklistRepository {
   /// en la fecha actual. Retorna null si no tiene vehículo asignado.
   Future<String?> getVehiculoAsignadoHoy(String personalId);
 
+  /// Obtiene un vehículo por ID (matrícula para la cabecera); null si no existe
+  Future<VehiculoEntity?> getVehiculo(String vehiculoId);
+
   /// Obtiene todos los vehículos activos de la empresa
   ///
   /// Usado por admin/coordinador para selección manual de vehículo

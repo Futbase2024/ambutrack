@@ -6,13 +6,17 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../bloc/registro_horario_state.dart';
+import 'progreso_jornada.dart';
 
 /// Cabecera del registro horario: reloj en vivo, estado y jornada en curso
 class TurnoEstadoCard extends StatefulWidget {
-  const TurnoEstadoCard({super.key, required this.estadoActual, this.ultimoRegistro});
+  const TurnoEstadoCard({super.key, required this.estadoActual, this.ultimoRegistro, this.finPrevisto});
 
   final EstadoFichaje estadoActual;
   final RegistroHorarioEntity? ultimoRegistro;
+
+  /// Hora de salida prevista de la jornada abierta (barra de progreso y aviso de exceso)
+  final DateTime? finPrevisto;
 
   @override
   State<TurnoEstadoCard> createState() => _TurnoEstadoCardState();
@@ -41,6 +45,8 @@ class _TurnoEstadoCardState extends State<TurnoEstadoCard> {
   @override
   Widget build(BuildContext context) {
     final bool enTurno = widget.estadoActual == EstadoFichaje.dentro;
+    final DateTime? fin = enTurno ? _finVigente(widget.finPrevisto) : null;
+    final bool fueraHorario = fin != null && ProgresoJornada.excedida(fin, _ahora);
     final String fecha = DateFormat("EEEE, d 'de' MMMM", 'es').format(_ahora);
 
     return Container(
@@ -72,7 +78,7 @@ class _TurnoEstadoCardState extends State<TurnoEstadoCard> {
                   style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.85)),
                 ),
               ),
-              _EstadoChip(enTurno: enTurno),
+              _EstadoChip(enTurno: enTurno, fueraHorario: fueraHorario),
             ],
           ),
           const SizedBox(height: 6),
@@ -91,11 +97,23 @@ class _TurnoEstadoCardState extends State<TurnoEstadoCard> {
             Container(height: 1, color: Colors.white.withValues(alpha: 0.15)),
             const SizedBox(height: 14),
             _Jornada(registro: widget.ultimoRegistro!, enTurno: enTurno, ahora: _ahora),
+            if (fin != null && widget.ultimoRegistro!.tipo == 'entrada') ...<Widget>[
+              const SizedBox(height: 14),
+              ProgresoJornada(entrada: widget.ultimoRegistro!.fechaHora.toLocal(), finPrevisto: fin, ahora: _ahora),
+            ],
           ],
         ],
       ),
     );
   }
+}
+
+/// Ignora salidas previstas de hace más de un día (jornada olvidada)
+DateTime? _finVigente(DateTime? fin) {
+  if (fin == null) {
+    return null;
+  }
+  return DateTime.now().difference(fin) > const Duration(hours: 24) ? null : fin.toLocal();
 }
 
 /// Datos de la jornada: entrada y tiempo trabajado, o última salida
@@ -163,13 +181,23 @@ class _Dato extends StatelessWidget {
 
 /// Chip En turno / Fuera de turno
 class _EstadoChip extends StatelessWidget {
-  const _EstadoChip({required this.enTurno});
+  const _EstadoChip({required this.enTurno, this.fueraHorario = false});
 
   final bool enTurno;
+  final bool fueraHorario;
 
   @override
   Widget build(BuildContext context) {
-    final Color color = enTurno ? AppColors.success : AppColors.gray400;
+    final Color color = fueraHorario
+        ? AppColors.warning
+        : enTurno
+            ? AppColors.success
+            : AppColors.gray400;
+    final String texto = fueraHorario
+        ? 'Fuera de horario'
+        : enTurno
+            ? 'En turno'
+            : 'Fuera de turno';
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -180,7 +208,7 @@ class _EstadoChip extends StatelessWidget {
           Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
           const SizedBox(width: 6),
           Text(
-            enTurno ? 'En turno' : 'Fuera de turno',
+            texto,
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.gray800),
           ),
         ],

@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Detalle de traslado — AmbuTrack</title>
+  <!-- Tokens: ver ../00_design_system/DESIGN.md (mismo tailwind.config que 01_login y 02_inicio) -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF', 'on-primary': '#FFFFFF', 'primary-soft': '#EFEFFF', 'on-primary-soft': '#001453',
+        'secondary': '#059669', 'on-secondary': '#002114', 'secondary-soft': '#ECFDF5',
+        'success': '#0B835C', 'warning': '#A06707', 'error': '#D23C3C', 'info': '#3370D5', 'emergency': '#DC2626',
+        'surface': '#F8FAFC', 'surface-card': '#FFFFFF', 'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827', 'on-surface-muted': '#6B7280', 'outline': '#E5E7EB',
+      },
+      borderRadius: { 'sm': '8px', 'DEFAULT': '10px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+      spacing: { 'gutter-xs': '4px', 'gutter-sm': '8px', 'gutter-md': '12px', 'gutter-lg': '16px', 'gutter-xl': '24px', 'section': '32px', 'page-margin': '24px' },
+      fontFamily: { 'headline': ['"Inter"', 'sans-serif'], 'body': ['"Inter"', 'sans-serif'], 'label': ['"Inter"', 'sans-serif'], 'mono': ['"JetBrains Mono"', 'monospace'] },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+    },
+  },
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="font-body bg-surface text-on-surface antialiased">
+  <div class="min-h-screen w-full max-w-[390px] mx-auto bg-surface flex flex-col">
+
+    <!-- Mapa superior (~320px) con cabecera superpuesta -->
+    <section aria-label="Mapa de ruta" class="relative w-full h-[320px] bg-surface-subtle border-b border-outline overflow-hidden">
+      <svg class="w-full h-full" viewBox="0 0 390 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="390" height="320" fill="#EBF1F8"></rect>
+        <rect x="24" y="36" width="84" height="58" rx="10" fill="#DDF3E8"></rect>
+        <rect x="260" y="196" width="96" height="78" rx="12" fill="#DDF3E8"></rect>
+        <path d="M0 95H390M0 175H390M0 245H390" stroke="#FFFFFF" stroke-width="10"></path>
+        <path d="M85 0V320M195 0V320M300 0V320" stroke="#FFFFFF" stroke-width="10"></path>
+        <path d="M0 140L390 110" stroke="#FFFFFF" stroke-width="14"></path>
+        <path d="M98 118 C145 118, 165 175, 210 175 C255 175, 275 220, 298 232" stroke="#1E40AF" stroke-width="5" stroke-linecap="round"></path>
+        <circle cx="98" cy="118" r="10" fill="#1E40AF"></circle><circle cx="98" cy="118" r="4.5" fill="#FFFFFF"></circle>
+        <circle cx="298" cy="232" r="10" fill="#059669"></circle><circle cx="298" cy="232" r="4.5" fill="#FFFFFF"></circle>
+      </svg>
+      <header class="absolute top-0 inset-x-0 px-gutter-lg pt-12 flex items-center justify-between gap-gutter-sm">
+        <button type="button" aria-label="Volver a Mis servicios" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-card border border-outline shadow-sm text-on-surface">
+          <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+        </button>
+        <span role="status" class="inline-flex items-center px-3 py-1 rounded-full bg-primary-soft shadow-sm text-primary font-label text-label-md w-fit">Asignado</span>
+      </header>
+      <div class="absolute bottom-3 left-4 px-3 py-1.5 rounded-full bg-surface-card border border-outline shadow-sm flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px] text-primary">directions_car</span>
+        <span class="font-label text-label-sm text-on-surface tabular-nums">8,4 km · 18 min</span>
+      </div>
+    </section>
+
+    <main class="flex-1 px-gutter-lg pt-gutter-lg pb-40 flex flex-col gap-gutter-lg">
+      <!-- Timeline horizontal de estados -->
+      <section class="p-gutter-md rounded-lg bg-surface-card border border-outline shadow-sm">
+        <div class="grid grid-cols-5 gap-1 items-start text-center">
+          <div class="flex flex-col items-center gap-1">
+            <span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[14px]">check</span></span>
+            <span class="font-label text-label-sm text-primary">Asignado</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <span class="w-6 h-6 rounded-full bg-surface-subtle border border-outline flex items-center justify-center"><span class="text-[11px]">2</span></span>
+            <span class="font-label text-label-sm text-on-surface-muted">En ruta</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <span class="w-6 h-6 rounded-full bg-surface-subtle border border-outline flex items-center justify-center"><span class="text-[11px]">3</span></span>
+            <span class="font-label text-label-sm text-on-surface-muted">En origen</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <span class="w-6 h-6 rounded-full bg-surface-subtle border border-outline flex items-center justify-center"><span class="text-[11px]">4</span></span>
+            <span class="font-label text-label-sm text-on-surface-muted">A bordo</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <span class="w-6 h-6 rounded-full bg-surface-subtle border border-outline flex items-center justify-center"><span class="text-[11px]">5</span></span>
+            <span class="font-label text-label-sm text-on-surface-muted">Fin</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tarjeta Paciente -->
+      <section class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="font-label text-label-md text-on-surface-muted">Paciente</span>
+          <span class="font-label text-label-md text-primary tabular-nums">09:30</span>
+        </div>
+        <h1 class="font-headline text-headline-md text-on-surface">MARÍA LÓPEZ</h1>
+        <div class="grid grid-cols-3 gap-gutter-sm pt-1 border-t border-outline">
+          <div class="flex flex-col gap-0.5"><span class="font-label text-label-sm text-on-surface-muted">Edad</span><span class="font-label text-label-md text-on-surface">74 años</span></div>
+          <div class="flex flex-col gap-0.5"><span class="font-label text-label-sm text-on-surface-muted">Movilidad</span><span class="font-label text-label-md text-on-surface">Silla ruedas</span></div>
+          <div class="flex flex-col gap-0.5"><span class="font-label text-label-sm text-on-surface-muted">Acompañante</span><span class="font-label text-label-md text-on-surface">Sí (1)</span></div>
+        </div>
+      </section>
+
+      <!-- Tarjeta Origen y Destino -->
+      <section class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-start gap-gutter-md">
+          <span class="mt-0.5 w-7 h-7 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[16px]">radio_button_checked</span></span>
+          <div class="flex flex-col gap-0.5 min-w-0"><span class="font-label text-label-sm text-on-surface-muted">Origen</span><p class="font-body text-body-md text-on-surface">Hospital Universitario La Paz, P.º de la Castellana 261</p></div>
+        </div>
+        <div class="flex items-start gap-gutter-md">
+          <span class="mt-0.5 w-7 h-7 rounded-full bg-secondary-soft text-secondary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[16px]">flag</span></span>
+          <div class="flex flex-col gap-0.5 min-w-0"><span class="font-label text-label-sm text-on-surface-muted">Destino</span><p class="font-body text-body-md text-on-surface">C/ de Alcalá, 120, 28009 Madrid</p></div>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md pt-1">
+          <button type="button" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded bg-surface border border-outline text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px] text-primary">call</span>Llamar
+          </button>
+          <button type="button" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded bg-primary-soft border border-primary/20 text-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]">navigation</span>Navegar
+          </button>
+        </div>
+      </section>
+
+      <!-- Observaciones médicas (fondo amarillo suave) -->
+      <section class="p-gutter-lg rounded-lg bg-warning/10 border border-warning/30 flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-warning" style="font-variation-settings: 'FILL' 1;">medical_information</span>
+          <h2 class="font-label text-label-lg text-on-surface">Observaciones médicas</h2>
+        </div>
+        <p class="font-body text-body-md text-on-surface">Paciente con oxígeno portátil a 2 L/min. Acceso al domicilio por rampa lateral; avisar al acompañante LUIS LÓPEZ al llegar.</p>
+      </section>
+    </main>
+
+    <!-- Dock inferior fijo: siguiente estado (verde) + reportar incidencia (rojo) -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface-card border-t border-outline px-gutter-lg pt-gutter-md pb-6 flex flex-col items-center gap-gutter-xs">
+      <button type="button" class="w-full inline-flex items-center justify-center gap-2 min-h-[52px] px-6 py-3 rounded bg-success text-on-primary font-label text-label-lg shadow-sm">
+        <span class="material-symbols-outlined text-[22px]">arrow_forward</span>Iniciar traslado
+      </button>
+      <button type="button" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-1 rounded text-emergency font-label text-label-md">
+        <span class="material-symbols-outlined text-[18px]">report_problem</span>Reportar incidencia
+      </button>
+    </footer>
+  </div>
+</body></html>

@@ -180,6 +180,22 @@ class IncidenciasRepositoryImpl implements IncidenciasRepository, ProcesadorOffl
   }
 
   @override
+  Future<String> subirFoto({
+    required String empresaId,
+    required String incidenciaId,
+    required Uint8List bytes,
+    required String fileName,
+  }) async {
+    debugPrint('📦 IncidenciasRepository: Subiendo foto de la incidencia $incidenciaId');
+    return await _dataSource.subirFoto(
+      empresaId: empresaId,
+      incidenciaId: incidenciaId,
+      bytes: bytes,
+      fileName: fileName,
+    );
+  }
+
+  @override
   Stream<List<IncidenciaVehiculoEntity>> watchByVehiculoId(
       String vehiculoId) {
     debugPrint(

@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Reportar incidencia — AmbuTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#001453',
+        'secondary': '#059669',
+        'on-secondary': '#002114',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'warning': '#A06707',
+        'error': '#D23C3C',
+        'info': '#3370D5',
+        'emergency': '#DC2626',
+        'surface': '#F8FAFC',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body bg-surface text-on-surface antialiased">
+
+  <div class="relative min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-end overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Fondo atenuado simulando la pantalla de detalle detrás -->
+    <div class="absolute inset-0 bg-on-surface/50" aria-hidden="true"></div>
+
+    <!-- Bottom sheet con asa -->
+    <section role="dialog" aria-modal="true" aria-labelledby="incident-sheet-title" class="relative z-10 w-full rounded-t-xl bg-surface-card border-t border-outline shadow-lg px-gutter-lg pt-3 pb-8 flex flex-col gap-gutter-lg">
+      <!-- Asa superior -->
+      <div class="w-10 h-1 rounded-full bg-outline mx-auto" aria-hidden="true"></div>
+
+      <!-- Cabecera del sheet -->
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <h1 id="incident-sheet-title" data-component-id="typography-headline-md" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">¿Qué ha pasado?</h1>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Cerrar" class="inline-flex items-center justify-center w-11 h-11 -mr-2 rounded-full text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- Lista de mensajes predefinidos en chips seleccionables grandes -->
+      <div class="flex flex-col gap-gutter-sm" role="radiogroup" aria-label="Motivo de la incidencia">
+        <button type="button" role="radio" aria-checked="true" class="incident-chip w-full min-h-[48px] px-4 py-3 rounded-md bg-error/10 border-2 border-emergency text-on-surface font-label text-label-md flex items-center justify-between gap-gutter-sm text-left transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Paciente no está</span>
+          <span class="chip-icon material-symbols-outlined text-[20px] text-emergency" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+        </button>
+
+        <button type="button" role="radio" aria-checked="false" class="incident-chip w-full min-h-[48px] px-4 py-3 rounded-md bg-surface border border-outline text-on-surface font-label text-label-md flex items-center justify-between gap-gutter-sm text-left hover:bg-surface-subtle transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Dirección incorrecta</span>
+          <span class="chip-icon material-symbols-outlined text-[20px] text-on-surface-muted" aria-hidden="true">radio_button_unchecked</span>
+        </button>
+
+        <button type="button" role="radio" aria-checked="false" class="incident-chip w-full min-h-[48px] px-4 py-3 rounded-md bg-surface border border-outline text-on-surface font-label text-label-md flex items-center justify-between gap-gutter-sm text-left hover:bg-surface-subtle transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Retraso por tráfico</span>
+          <span class="chip-icon material-symbols-outlined text-[20px] text-on-surface-muted" aria-hidden="true">radio_button_unchecked</span>
+        </button>
+
+        <button type="button" role="radio" aria-checked="false" class="incident-chip w-full min-h-[48px] px-4 py-3 rounded-md bg-surface border border-outline text-on-surface font-label text-label-md flex items-center justify-between gap-gutter-sm text-left hover:bg-surface-subtle transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Paciente no apto para el traslado</span>
+          <span class="chip-icon material-symbols-outlined text-[20px] text-on-surface-muted" aria-hidden="true">radio_button_unchecked</span>
+        </button>
+
+        <button type="button" role="radio" aria-checked="false" class="incident-chip w-full min-h-[48px] px-4 py-3 rounded-md bg-surface border border-outline text-on-surface font-label text-label-md flex items-center justify-between gap-gutter-sm text-left hover:bg-surface-subtle transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Avería del vehículo</span>
+          <span class="chip-icon material-symbols-outlined text-[20px] text-on-surface-muted" aria-hidden="true">radio_button_unchecked</span>
+        </button>
+
+        <button type="button" role="radio" aria-checked="false" class="incident-chip w-full min-h-[48px] px-4 py-3 rounded-md bg-surface border border-outline text-on-surface font-label text-label-md flex items-center justify-between gap-gutter-sm text-left hover:bg-surface-subtle transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Otro</span>
+          <span class="chip-icon material-symbols-outlined text-[20px] text-on-surface-muted" aria-hidden="true">radio_button_unchecked</span>
+        </button>
+      </div>
+
+      <!-- Campo de comentario opcional -->
+      <label class="flex flex-col gap-1.5 w-full">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Comentario (opcional)</span>
+        <textarea rows="2" placeholder="Añade detalles para coordinación..." class="w-full px-4 py-3 rounded bg-surface border border-outline font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change resize-none"></textarea>
+      </label>
+
+      <!-- Aviso informativo -->
+      <div class="p-gutter-md rounded bg-info/10 border border-info/25 flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] text-info shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">info</span>
+        <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Coordinación decidirá cómo continuar</p>
+      </div>
+
+      <!-- Botón rojo Enviar incidencia -->
+      <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded bg-emergency text-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-95 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emergency focus-visible:ring-offset-2">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">send</span>
+        <span data-design-text-token="label-lg">Enviar incidencia</span>
+      </button>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      var chips = document.querySelectorAll('.incident-chip');
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          chips.forEach(function (c) {
+            var icon = c.querySelector('.chip-icon');
+            c.setAttribute('aria-checked', 'false');
+            c.className = 'incident-chip w-full min-h-[48px] px-4 py-3 rounded-md bg-surface border border-outline text-on-surface font-label text-label-md flex items-center justify-between gap-gutter-sm text-left hover:bg-surface-subtle transition-colors duration-state-change';
+            if (icon) {
+              icon.textContent = 'radio_button_unchecked';
+              icon.className = 'chip-icon material-symbols-outlined text-[20px] text-on-surface-muted';
+              icon.removeAttribute('style');
+            }
+          });
+          var activeIcon = chip.querySelector('.chip-icon');
+          chip.setAttribute('aria-checked', 'true');
+          chip.className = 'incident-chip w-full min-h-[48px] px-4 py-3 rounded-md bg-error/10 border-2 border-emergency text-on-surface font-label text-label-md flex items-center justify-between gap-gutter-sm text-left transition-colors duration-state-change';
+          if (activeIcon) {
+            activeIcon.textContent = 'check_circle';
+            activeIcon.className = 'chip-icon material-symbols-outlined text-[20px] text-emergency';
+            activeIcon.setAttribute('style', "font-variation-settings: 'FILL' 1;");
+          }
+        });
+      });
+    })();
+  </script>
+
+
+
+</body></html>

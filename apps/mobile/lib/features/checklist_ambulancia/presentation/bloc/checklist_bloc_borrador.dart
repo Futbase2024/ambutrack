@@ -45,12 +45,12 @@ class _Borrador {
       return 'Debes verificar todos los items antes de guardar (${resultados.length}/${items.length})';
     }
 
-    // Validar observaciones en items ausentes
+    // Validar observaciones en items que faltan o están dañados
     for (var i = 0; i < items.length; i++) {
       final String? observacion = observaciones[i];
-      if (resultados[i] == ResultadoItem.ausente && (observacion == null || observacion.isEmpty)) {
-        debugPrint('❌ ChecklistBloc: Falta observación en item ausente $i');
-        return 'Debes añadir observaciones en los items marcados como ausentes';
+      if ((resultados[i]?.esIncidencia ?? false) && (observacion == null || observacion.trim().isEmpty)) {
+        debugPrint('❌ ChecklistBloc: Falta observación en item con incidencia $i');
+        return 'Describe qué falta o qué ocurre en «${items[i].itemNombre}».';
       }
     }
     return null;
@@ -75,7 +75,7 @@ class _Borrador {
 
     // Calcular estadísticas
     final int itemsPresentes = itemsConResultado.where((item) => item.resultado == ResultadoItem.presente).length;
-    final int itemsAusentes = itemsConResultado.where((item) => item.resultado == ResultadoItem.ausente).length;
+    final int itemsAusentes = itemsConResultado.where((item) => item.resultado.esIncidencia).length;
 
     return ChecklistVehiculoEntity(
       id: uuid.v4(),

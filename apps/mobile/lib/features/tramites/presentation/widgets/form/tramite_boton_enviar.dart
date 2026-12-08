@@ -10,18 +10,22 @@ class TramiteBotonEnviar extends StatelessWidget {
     required this.onPressed,
     this.enviando = false,
     this.texto = 'Enviar solicitud',
+    this.color = AppColors.primary,
   });
 
   final VoidCallback onPressed;
   final bool enviando;
   final String texto;
 
+  /// Azul en vacaciones, verde en ausencias
+  final Color color;
+
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.gray200)),
+        color: AppColors.surfaceCard,
+        border: Border(top: BorderSide(color: AppColors.outline)),
       ),
       child: SafeArea(
         top: false,
@@ -44,9 +48,9 @@ class TramiteBotonEnviar extends StatelessWidget {
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: color,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.6),
+                disabledBackgroundColor: color.withValues(alpha: 0.6),
                 disabledForegroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

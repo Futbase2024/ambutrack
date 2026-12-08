@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 import '../cubit/vestuario_cubit.dart';
 import '../cubit/vestuario_state.dart';
 import 'solicitud_form_campos.dart';
@@ -21,7 +22,7 @@ Future<NuevaSolicitudVestuario?> showSolicitudFormSheet(
     isScrollControlled: true,
     isDismissible: false,
     enableDrag: false,
-    backgroundColor: Colors.white,
+    backgroundColor: AppColors.surfaceCard,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     builder: (_) => _SolicitudFormSheet(state: state, tipoInicial: tipo, prendaInicial: prendaActual),
   );
@@ -184,9 +185,9 @@ class _Cabecera extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(20, 20, 20, 8),
       child: Row(
         children: <Widget>[
-          Icon(Icons.checkroom_rounded, color: AppColors.primary, size: 28),
+          Icon(Icons.checkroom, color: AppColors.primary, size: 28),
           SizedBox(width: 12),
-          Text('Solicitud de vestuario', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+          Text('Solicitud de vestuario', style: AppTextStyles.title),
         ],
       ),
     );
@@ -205,7 +206,7 @@ class _Botones extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.gray200)),
+        border: Border(top: BorderSide(color: AppColors.outline)),
       ),
       child: Row(
         children: <Widget>[
@@ -221,9 +222,14 @@ class _Botones extends StatelessWidget {
             flex: 2,
             child: FilledButton.icon(
               onPressed: valido ? onEnviar : null,
-              icon: const Icon(Icons.send_rounded),
+              icon: const Icon(Icons.send),
               label: const Text('Enviar solicitud'),
-              style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14), shape: forma),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: forma,
+              ),
             ),
           ),
         ],

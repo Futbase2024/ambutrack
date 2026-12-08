@@ -2,6 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/badges/app_badge_estado.dart';
 
 /// Estado de dotación de una línea (columna `estado_dotacion` de la vista)
 enum EstadoDotacion {
@@ -51,26 +52,19 @@ enum EstadoDotacion {
 /// Sección visible (las líneas manuales van a "Extras")
 String seccionDe(StockVehiculoEntity l) => l.seccion ?? 'Extras';
 
-/// Badge compacto de estado ajustado al texto
+/// Badge pill del estado (paleta Stitch): verde OK, ámbar aviso, rojo crítico
 class EstadoDotacionBadge extends StatelessWidget {
   const EstadoDotacionBadge({required this.estado, super.key});
 
   final EstadoDotacion estado;
 
+  AppBadgeEstilo get _estilo => switch (estado.color) {
+        AppColors.success => AppBadgeEstilo.ok(estado.label),
+        AppColors.error => AppBadgeEstilo.error(estado.label),
+        AppColors.warning => AppBadgeEstilo.aviso(estado.label),
+        _ => AppBadgeEstilo.neutro(estado.label),
+      };
+
   @override
-  Widget build(BuildContext context) {
-    return IntrinsicWidth(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: estado.color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(
-          estado.label,
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: estado.color),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppBadgeEstado(estilo: _estilo);
 }

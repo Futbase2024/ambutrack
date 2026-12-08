@@ -9,6 +9,7 @@ import '../../../../servicios/domain/repositories/traslados_repository.dart';
 import '../../../domain/repositories/turno_actual_repository.dart';
 import '../../cubit/finalizar_jornada_cubit.dart';
 import 'fin_turno_campos.dart';
+import 'motivo_exceso_campos.dart';
 
 /// Confirmación de fin de jornada con resumen y comprobación de traslados.
 ///
@@ -16,6 +17,7 @@ import 'fin_turno_campos.dart';
 /// - Traslados de hoy sin iniciar → avisa pero deja finalizar
 /// - Si hay inicio de turno abierto pide km final (obligatorio) y P-10 (opcional)
 ///   y los guarda antes de devolver true.
+/// - Si se sale pasada la hora prevista (más la tolerancia) pide el motivo del exceso.
 /// Devuelve true si el trabajador confirma.
 Future<bool> showFinalizarJornadaDialog(
   BuildContext context, {
@@ -48,13 +50,44 @@ class FinalizarJornadaDialog extends StatefulWidget {
 class _FinalizarJornadaDialogState extends State<FinalizarJornadaDialog> {
   final TextEditingController _km = TextEditingController();
   final TextEditingController _p10 = TextEditingController();
+  final TextEditingController _detalleExceso = TextEditingController();
+  MotivoExcesoJornada? _motivo;
+  DateTime? _horaSalida;
   String? _errorKm;
+  String? _errorMotivo;
 
   @override
   void dispose() {
     _km.dispose();
     _p10.dispose();
+    _detalleExceso.dispose();
     super.dispose();
+  }
+
+  ExcesoDeclarado get _exceso => ExcesoDeclarado(
+        motivo: _motivo,
+        detalle: _detalleExceso.text.trim(),
+        horaSalida: _horaSalida,
+      );
+
+  /// Hora real de salida ("olvidé fichar"): entre la entrada y ahora
+  Future<void> _elegirHoraSalida() async {
+    final DateTime ahora = DateTime.now();
+    final DateTime base =
+        _horaSalida ?? context.read<FinalizarJornadaCubit>().state.inicioAbierto?.finPrevisto?.toLocal() ?? ahora;
+    final TimeOfDay? hora = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(base),
+      helpText: 'Hora real de salida',
+    );
+    if (hora == null || !mounted) {
+      return;
+    }
+    DateTime elegida = DateTime(ahora.year, ahora.month, ahora.day, hora.hour, hora.minute);
+    if (elegida.isAfter(ahora)) {
+      elegida = elegida.subtract(const Duration(days: 1));
+    }
+    setState(() => _horaSalida = elegida);
   }
 
   Future<void> _finalizar() async {
@@ -72,7 +105,13 @@ class _FinalizarJornadaDialogState extends State<FinalizarJornadaDialog> {
         return;
       }
     }
-    final bool ok = await cubit.confirmar(kmFinal: km, numerosP10: _p10.text.trim());
+    if (cubit.state.pideMotivoExceso) {
+      setState(() => _errorMotivo = _exceso.error);
+      if (_errorMotivo != null) {
+        return;
+      }
+    }
+    final bool ok = await cubit.confirmar(kmFinal: km, numerosP10: _p10.text.trim(), exceso: _exceso);
     if (ok && mounted) {
       Navigator.of(context).pop(true);
     }
@@ -114,6 +153,20 @@ class _FinalizarJornadaDialogState extends State<FinalizarJornadaDialog> {
                         color: AppColors.warning,
                         texto: 'Tienes servicios de hoy asignados sin realizar. '
                             'Coordinación tendrá que reasignarlos.',
+                      ),
+                    if (state.pideMotivoExceso && !state.bloqueado)
+                      MotivoExcesoCampos(
+                        finPrevisto: state.inicioAbierto!.finPrevisto!,
+                        minutosExceso: state.minutosExceso,
+                        motivo: _motivo,
+                        onMotivo: (MotivoExcesoJornada m) => setState(() {
+                          _motivo = m;
+                          _errorMotivo = null;
+                        }),
+                        detalleController: _detalleExceso,
+                        horaSalida: _horaSalida,
+                        onElegirHora: _elegirHoraSalida,
+                        error: _errorMotivo,
                       ),
                     if (state.pideKmFinal && !state.bloqueado)
                       FinTurnoCampos(

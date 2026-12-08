@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/layouts/app_cabecera.dart';
+import '../../../../core/widgets/states/states.dart';
 import '../../../vehiculo/presentation/bloc/vehiculo_asignado/vehiculo_asignado_bloc.dart';
 import '../../../vehiculo/presentation/bloc/vehiculo_asignado/vehiculo_asignado_event.dart';
 import '../../../vehiculo/presentation/bloc/vehiculo_asignado/vehiculo_asignado_state.dart';
@@ -38,20 +39,33 @@ class _EquipamientoView extends StatelessWidget {
     return BlocListener<VehiculoAsignadoBloc, VehiculoAsignadoState>(
       listener: (BuildContext context, VehiculoAsignadoState state) {
         if (state is VehiculoAsignadoLoaded) {
+          debugPrint('🧰 Equipamiento: cargando dotación de ${state.vehiculo.matricula}');
           context.read<EquipamientoBloc>().add(EquipamientoLoadRequested(state.vehiculo.id));
         }
       },
-      child: Scaffold(
-        backgroundColor: AppColors.gray50,
-        appBar: AppBar(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.pop()),
-          title: const Text('Equipamiento', style: TextStyle(fontWeight: FontWeight.w600)),
+      child: const Scaffold(
+        backgroundColor: AppColors.surface,
+        body: Column(
+          children: <Widget>[
+            _Cabecera(),
+            Expanded(child: SafeArea(top: false, child: _Contenido())),
+          ],
         ),
-        body: const SafeArea(child: _Contenido()),
       ),
+    );
+  }
+}
+
+/// Cabecera con la matrícula del vehículo asignado cuando ya se conoce
+class _Cabecera extends StatelessWidget {
+  const _Cabecera();
+
+  @override
+  Widget build(BuildContext context) {
+    final VehiculoAsignadoState state = context.watch<VehiculoAsignadoBloc>().state;
+    return AppCabecera(
+      titulo: 'Equipamiento',
+      subtitulo: state is VehiculoAsignadoLoaded ? 'Ambulancia ${state.vehiculo.matricula}' : null,
     );
   }
 }
@@ -63,71 +77,32 @@ class _Contenido extends StatelessWidget {
   Widget build(BuildContext context) {
     final VehiculoAsignadoState vState = context.watch<VehiculoAsignadoBloc>().state;
     if (vState is VehiculoAsignadoEmpty) {
-      return const _Aviso(
+      return const AppEmptyState(
         icon: Icons.no_transfer_rounded,
-        titulo: 'Sin vehículo asignado',
-        texto: 'No tienes un vehículo asignado en tu turno de hoy.',
+        title: 'Sin vehículo asignado',
+        message: 'No tienes un vehículo asignado en tu turno de hoy.',
       );
     }
     if (vState is VehiculoAsignadoError) {
-      return _Aviso(icon: Icons.error_outline, titulo: 'Error', texto: vState.message);
+      return AppErrorState(title: 'Error', message: vState.message);
     }
-    if (vState is! VehiculoAsignadoLoaded) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
-    }
+    if (vState is! VehiculoAsignadoLoaded) return const AppListSkeleton();
     return BlocBuilder<EquipamientoBloc, EquipamientoState>(
       builder: (BuildContext context, EquipamientoState state) {
+        void recargar() => context.read<EquipamientoBloc>().add(EquipamientoLoadRequested(vState.vehiculo.id));
         if (state.status == EquipamientoStatus.failure && state.lineas.isEmpty) {
-          return _Aviso(icon: Icons.error_outline, titulo: 'Error al cargar', texto: state.error ?? '');
+          return AppErrorState(title: 'Error al cargar', message: state.error ?? '', onRetry: recargar);
         }
-        if (state.status != EquipamientoStatus.loaded && state.lineas.isEmpty) {
-          return const Center(child: CircularProgressIndicator(color: AppColors.primary));
-        }
+        if (state.status != EquipamientoStatus.loaded && state.lineas.isEmpty) return const AppListSkeleton();
         if (state.lineas.isEmpty) {
-          return const _Aviso(
+          return const AppEmptyState(
             icon: Icons.inventory_2_outlined,
-            titulo: 'Sin plantilla de equipamiento',
-            texto: 'Este vehículo todavía no tiene dotación asignada para su tipo.',
+            title: 'Sin plantilla de equipamiento',
+            message: 'Este vehículo todavía no tiene dotación asignada para su tipo.',
           );
         }
-        return EquipamientoLista(
-          matricula: vState.vehiculo.matricula,
-          lineas: state.lineas,
-          onRefresh: () async =>
-              context.read<EquipamientoBloc>().add(EquipamientoLoadRequested(vState.vehiculo.id)),
-        );
+        return EquipamientoLista(lineas: state.lineas, onRefresh: () async => recargar());
       },
-    );
-  }
-}
-
-class _Aviso extends StatelessWidget {
-  const _Aviso({required this.icon, required this.titulo, required this.texto});
-
-  final IconData icon;
-  final String titulo;
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(icon, size: 64, color: AppColors.gray400),
-            const SizedBox(height: 16),
-            Text(
-              titulo,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.gray900),
-            ),
-            const SizedBox(height: 8),
-            Text(texto, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: AppColors.gray600)),
-          ],
-        ),
-      ),
     );
   }
 }

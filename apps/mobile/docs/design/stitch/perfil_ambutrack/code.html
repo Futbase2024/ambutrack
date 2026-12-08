@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Perfil — AmbuTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#001453',
+        'secondary': '#059669',
+        'on-secondary': '#002114',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'warning': '#A06707',
+        'error': '#D23C3C',
+        'info': '#3370D5',
+        'emergency': '#DC2626',
+        'surface': '#F8FAFC',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Cabecera con degradado azul, avatar circular e identidad del trabajador -->
+    <header class="bg-gradient-to-br from-primary to-info text-on-primary px-gutter-lg pt-10 pb-gutter-lg">
+      <div class="flex flex-col items-center text-center gap-gutter-sm">
+        <div class="w-16 h-16 rounded-full bg-surface-card/20 border-2 border-on-primary/40 flex items-center justify-center">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary">JP</span>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          <h1 data-component-id="typography-headline-lg-inverse" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-primary">JUAN PÉREZ</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-primary">Técnico en Emergencias Sanitarias</p>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-primary/90">Ambulancias Madrid Sur S.L.</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 px-gutter-lg pt-gutter-md pb-24 flex flex-col gap-gutter-md">
+
+      <!-- Sección: Datos personales -->
+      <section aria-label="Datos personales" class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted uppercase tracking-wide">Datos personales</h2>
+
+        <div class="rounded-lg bg-surface-card border border-outline shadow-sm divide-y divide-outline">
+          <div class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md min-h-[48px]">
+            <div class="flex items-center gap-gutter-md text-on-surface-muted">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">badge</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">DNI</span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">47281934K</span>
+          </div>
+
+          <div class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md min-h-[48px]">
+            <div class="flex items-center gap-gutter-md text-on-surface-muted">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">call</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Teléfono</span>
+            </div>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">+34 612 345 678</span>
+          </div>
+
+          <div class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md min-h-[48px]">
+            <div class="flex items-center gap-gutter-md text-on-surface-muted shrink-0">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">mail</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Email</span>
+            </div>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-right break-all">juan.perez@ambutrack.es</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección: Cuenta y configuración -->
+      <section aria-label="Cuenta y preferencias" class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted uppercase tracking-wide">Cuenta y preferencias</h2>
+
+        <div class="rounded-lg bg-surface-card border border-outline shadow-sm divide-y divide-outline overflow-hidden">
+          <button type="button" class="w-full px-gutter-lg py-gutter-sm min-h-[48px] flex items-center justify-between gap-gutter-md text-left hover:bg-surface-subtle transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-9 h-9 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">checkroom</span>
+              </span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Mi vestuario</span>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-on-surface-muted" aria-hidden="true">chevron_right</span>
+          </button>
+
+          <button type="button" class="w-full px-gutter-lg py-gutter-sm min-h-[48px] flex items-center justify-between gap-gutter-md text-left hover:bg-surface-subtle transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-9 h-9 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">notifications</span>
+              </span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Notificaciones</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-emergency text-on-primary font-label text-label-sm tabular-nums">
+                <span data-design-text-token="label-sm">3</span>
+              </span>
+              <span class="material-symbols-outlined text-[20px] text-on-surface-muted" aria-hidden="true">chevron_right</span>
+            </div>
+          </button>
+
+          <button type="button" class="w-full px-gutter-lg py-gutter-sm min-h-[48px] flex items-center justify-between gap-gutter-md text-left hover:bg-surface-subtle transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-9 h-9 rounded-md bg-surface-subtle text-on-surface flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">shield</span>
+              </span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Privacidad</span>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-on-surface-muted" aria-hidden="true">chevron_right</span>
+          </button>
+
+          <button type="button" class="w-full px-gutter-lg py-gutter-sm min-h-[48px] flex items-center justify-between gap-gutter-md text-left hover:bg-surface-subtle transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-9 h-9 rounded-md bg-surface-subtle text-on-surface flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">help</span>
+              </span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Ayuda</span>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-on-surface-muted" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Botón Cerrar sesión en rojo y versión de la app -->
+      <section aria-label="Sesión" class="flex flex-col gap-gutter-sm pt-gutter-xs">
+        <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded bg-emergency text-on-primary font-label text-label-lg shadow-sm transition-colors duration-state-change hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emergency focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Cerrar sesión</span>
+        </button>
+
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted text-center tabular-nums">AmbuTrack v1.0.3</p>
+      </section>
+
+    </main>
+
+    <!-- Barra de navegación inferior (5 pestañas) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface-card border-t border-outline px-gutter-xs pt-2 pb-6">
+      <div class="grid grid-cols-5 items-center">
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Inicio</span>
+        </a>
+
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">local_hospital</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Servicios</span>
+        </a>
+
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">airport_shuttle</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Vehículo</span>
+        </a>
+
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">description</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Trámites</span>
+        </a>
+
+        <a href="#" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-primary font-label">
+          <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Perfil</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+
+
+</body></html>

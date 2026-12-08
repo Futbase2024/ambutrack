@@ -4,80 +4,116 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/widgets/states/states.dart';
+import '../../domain/services/checklist_detalle.dart';
 import '../bloc/checklist_bloc.dart';
 import '../bloc/checklist_event.dart';
 import '../bloc/checklist_state.dart';
-import '../widgets/checklist_stats_card.dart';
-import '../widgets/detalle/checklist_cabecera_card.dart';
+import '../cubit/checklist_contexto_cubit.dart';
+import '../widgets/detalle/checklist_incidencia_tile.dart';
 import '../widgets/detalle/checklist_items_por_categoria.dart';
+import '../widgets/detalle/checklist_resumen_card.dart';
+import '../widgets/detalle/detalle_checklist_cabecera.dart';
 
-/// Página de detalle de checklist (solo lectura)
+/// Detalle de un checklist guardado (solo lectura)
 ///
-/// Muestra todos los datos de un checklist ya guardado
+/// Resumen con gráfico, incidencias primero y el resto por categoría.
 class DetalleChecklistPage extends StatelessWidget {
-  const DetalleChecklistPage({
-    super.key,
-    required this.checklistId,
-  });
+  const DetalleChecklistPage({super.key, required this.checklistId});
 
   final String checklistId;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => ChecklistBloc(repository: getIt())
-        ..add(ChecklistEvent.verDetalle(checklistId: checklistId)),
-      child: Scaffold(
-        backgroundColor: AppColors.gray50,
-        appBar: AppBar(
-          title: const Text('Detalle de Checklist'),
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+    return MultiBlocProvider(
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<ChecklistBloc>(
+          create: (_) => ChecklistBloc(repository: getIt())..add(ChecklistEvent.verDetalle(checklistId: checklistId)),
         ),
-        body: SafeArea(
-          child: BlocBuilder<ChecklistBloc, ChecklistState>(
-            builder: (context, state) {
-              return state.maybeWhen(
-                loading: () => const AppListSkeleton(),
-                viendoDetalle: (checklist) => _DetalleContent(checklist: checklist),
-                error: (mensaje, vehiculoId) => AppErrorState(
-                  title: 'Error',
-                  message: mensaje,
-                  onRetry: () => context.read<ChecklistBloc>().add(ChecklistEvent.verDetalle(checklistId: checklistId)),
-                ),
-                // Resto de estados no aplican a la vista de detalle
-                orElse: () => const SizedBox.shrink(),
-              );
-            },
-          ),
+        BlocProvider<ChecklistContextoCubit>(create: (_) => ChecklistContextoCubit(getIt())),
+      ],
+      child: BlocListener<ChecklistBloc, ChecklistState>(
+        listenWhen: (ChecklistState a, ChecklistState b) => b.maybeWhen(viendoDetalle: (_) => true, orElse: () => false),
+        listener: (BuildContext context, ChecklistState state) => state.whenOrNull(
+          viendoDetalle: (ChecklistVehiculoEntity c) =>
+              context.read<ChecklistContextoCubit>().cargarMatricula(c.vehiculoId),
         ),
+        child: _DetalleView(checklistId: checklistId),
       ),
     );
   }
 }
 
-/// Contenido del detalle
-class _DetalleContent extends StatelessWidget {
-  const _DetalleContent({required this.checklist});
+class _DetalleView extends StatelessWidget {
+  const _DetalleView({required this.checklistId});
+
+  final String checklistId;
+
+  @override
+  Widget build(BuildContext context) {
+    final ChecklistState state = context.watch<ChecklistBloc>().state;
+    final ChecklistVehiculoEntity? checklist =
+        state.maybeWhen(viendoDetalle: (ChecklistVehiculoEntity c) => c, orElse: () => null);
+
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      body: Column(
+        children: <Widget>[
+          DetalleChecklistCabecera(checklist: checklist),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: state.maybeWhen(
+                viendoDetalle: (ChecklistVehiculoEntity c) => _DetalleContenido(checklist: c),
+                error: (String mensaje, _) => AppErrorState(
+                  title: 'Error',
+                  message: mensaje,
+                  onRetry: () =>
+                      context.read<ChecklistBloc>().add(ChecklistEvent.verDetalle(checklistId: checklistId)),
+                ),
+                orElse: () => const AppListSkeleton(),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DetalleContenido extends StatelessWidget {
+  const _DetalleContenido({required this.checklist});
 
   final ChecklistVehiculoEntity checklist;
 
   @override
   Widget build(BuildContext context) {
-    final String? observaciones = checklist.observacionesGenerales;
+    final String? matricula = context.select((ChecklistContextoCubit c) => c.state.matricula);
+    final List<ItemChecklistEntity> incidencias = ChecklistDetalle.incidencias(checklist.items);
+    final Map<CategoriaChecklist, List<ItemChecklistEntity>> resto = ChecklistDetalle.restoPorCategoria(checklist.items);
+    final String observaciones = checklist.observacionesGenerales?.trim() ?? '';
 
     return ListView(
-      padding: const EdgeInsets.all(AppSizes.paddingMedium),
-      children: [
-        ChecklistCabeceraCard(checklist: checklist),
-        const SizedBox(height: AppSizes.spacingMedium),
-        ChecklistStatsCard(checklist: checklist),
-        const SizedBox(height: AppSizes.spacingMedium),
-        ChecklistItemsPorCategoria(items: checklist.items),
-        const SizedBox(height: AppSizes.spacingMedium),
-        if (observaciones != null && observaciones.isNotEmpty) ChecklistObservacionesCard(observaciones: observaciones),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+      children: <Widget>[
+        ChecklistResumenCard(checklist: checklist, matricula: matricula),
+        if (incidencias.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 24),
+          ChecklistSeccionTitulo(texto: 'Con incidencias (${incidencias.length})'),
+          const SizedBox(height: 12),
+          for (int i = 0; i < incidencias.length; i++) ...<Widget>[
+            if (i > 0) const SizedBox(height: 8),
+            ChecklistIncidenciaTile(item: incidencias[i]),
+          ],
+        ],
+        for (final MapEntry<CategoriaChecklist, List<ItemChecklistEntity>> e in resto.entries) ...<Widget>[
+          const SizedBox(height: 24),
+          ChecklistCategoriaOkSection(categoria: e.key, items: e.value),
+        ],
+        if (observaciones.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 24),
+          ChecklistObservacionesCard(observaciones: observaciones),
+        ],
       ],
     );
   }

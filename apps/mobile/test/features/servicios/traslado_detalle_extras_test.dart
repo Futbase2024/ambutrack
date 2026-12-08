@@ -74,6 +74,17 @@ void main() {
       expect(p.navegarA, '36.52,-6.19');
     });
 
+    test('centro con point de Postgres "(lng,lat)": se invierte a lat,lng', () {
+      final PuntoRuta p = PuntoRuta.desde(
+        etiqueta: 'DESTINO',
+        color: Colors.red,
+        tipo: 'centro_hospitalario',
+        valor: 'H. PTO. REAL',
+        centro: _centro(gps: '(-6.15,36.52)'),
+      );
+      expect(p.navegarA, '36.52,-6.15');
+    });
+
     test('centro aún sin resolver: usa el nombre guardado', () {
       final PuntoRuta p = PuntoRuta.desde(
         etiqueta: 'DESTINO',

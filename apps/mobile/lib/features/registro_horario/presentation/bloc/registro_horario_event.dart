@@ -25,6 +25,7 @@ class InicioTurnoSeleccion extends Equatable {
     required this.vehiculo,
     this.turno,
     this.plantilla,
+    this.horaFin,
     this.datos,
   });
 
@@ -32,11 +33,15 @@ class InicioTurnoSeleccion extends Equatable {
   final VehiculoEntity vehiculo;
   final PlantillaTurnoEntity? plantilla;
 
+  /// Hora de salida ('HH:mm') elegida por el trabajador (null = la del turno o la plantilla).
+  /// Turno nuevo: se guarda en el turno. Turno del cuadrante: solo la salida prevista.
+  final String? horaFin;
+
   /// Rol, km, combustible, checklist, geocerca... (null = sin datos extra)
   final DatosInicioTurno? datos;
 
   @override
-  List<Object?> get props => [turno, vehiculo, plantilla, datos];
+  List<Object?> get props => [turno, vehiculo, plantilla, horaFin, datos];
 }
 
 /// Evento para fichar entrada (inicio de turno)
@@ -49,9 +54,9 @@ class FicharEntrada extends RegistroHorarioEvent {
     this.observaciones,
   });
 
-  final double latitud;
-  final double longitud;
-  final double precisionGps;
+  final double? latitud;
+  final double? longitud;
+  final double? precisionGps;
   final InicioTurnoSeleccion seleccion;
   final String? observaciones;
 
@@ -68,9 +73,9 @@ class FicharEntradaSinVehiculo extends RegistroHorarioEvent {
     this.observaciones,
   });
 
-  final double latitud;
-  final double longitud;
-  final double precisionGps;
+  final double? latitud;
+  final double? longitud;
+  final double? precisionGps;
   final String? observaciones;
 
   @override
@@ -86,9 +91,9 @@ class FicharSalida extends RegistroHorarioEvent {
     this.observaciones,
   });
 
-  final double latitud;
-  final double longitud;
-  final double precisionGps;
+  final double? latitud;
+  final double? longitud;
+  final double? precisionGps;
   final String? observaciones;
 
   @override
@@ -122,9 +127,9 @@ class CambiarVehiculo extends RegistroHorarioEvent {
   });
 
   final String nuevoVehiculoId;
-  final double latitud;
-  final double longitud;
-  final double precisionGps;
+  final double? latitud;
+  final double? longitud;
+  final double? precisionGps;
   final String? observaciones;
 
   @override

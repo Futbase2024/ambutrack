@@ -141,16 +141,37 @@ class TurnoActualRepositoryImpl implements TurnoActualRepository {
   }
 
   @override
+  Future<List<InicioTurnoEntity>> obtenerIniciosTurno(
+    String idPersonal, {
+    required DateTime desde,
+    required DateTime hasta,
+  }) async {
+    debugPrint('📦 [TurnoActualRepository] Inicios de turno de $idPersonal');
+    return _inicioDataSource.getByPersonal(personalId: idPersonal, desde: desde, hasta: hasta);
+  }
+
+  @override
   Future<void> registrarFinTurno({
     required String idInicioTurno,
     required int kmFinal,
     String? numerosP10,
+    MotivoExcesoJornada? motivoExceso,
+    String? motivoExcesoDetalle,
+    DateTime? horaSalidaDeclarada,
   }) async {
     debugPrint('📦 [TurnoActualRepository] Registrando fin de turno ($kmFinal km)');
     return _inicioDataSource.registrarFinTurno(
       inicioTurnoId: idInicioTurno,
       kmFinal: kmFinal,
       numerosP10: numerosP10,
+      motivoExceso: motivoExceso,
+      motivoExcesoDetalle: motivoExcesoDetalle,
+      horaSalidaDeclarada: horaSalidaDeclarada,
     );
+  }
+
+  @override
+  Future<ConfigJornadaEntity> obtenerConfigJornada() async {
+    return _inicioDataSource.getConfigJornada();
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../core/utils/error_mapper.dart';
 import '../../domain/repositories/vestuario_repository.dart';
 import 'vestuario_state.dart';
 
@@ -59,7 +60,7 @@ class VestuarioCubit extends Cubit<VestuarioState> {
     } catch (e) {
       debugPrint('❌ [VestuarioCubit] Error al cargar: $e');
       if (!isClosed) {
-        emit(VestuarioState(status: VestuarioStatus.error, error: '$e'));
+        emit(VestuarioState(status: VestuarioStatus.error, error: ErrorMapper.mensaje(e)));
       }
     }
   }

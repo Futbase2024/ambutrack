@@ -1,31 +1,31 @@
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
-import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
-import '../../../../core/widgets/offline/con_banner_pendientes.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/menu/app_menu.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/offline/con_banner_pendientes.dart';
+import '../../../../core/widgets/states/states.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
-import '../../../alertas_turno/presentation/widgets/alertas_turno_badge.dart';
 import '../bloc/registro_horario_bloc.dart';
 import '../bloc/registro_horario_event.dart';
 import '../bloc/registro_horario_state.dart';
 import '../widgets/boton_registro_circular_widget.dart';
 import '../widgets/cambiar_vehiculo_dialog.dart';
-import '../widgets/historial_fichajes_widget.dart';
+import '../widgets/fichaje/control_horario_card.dart';
+import '../widgets/fichaje/fichaje_cabecera.dart';
+import '../widgets/fichaje/resumen_semana.dart';
 import '../widgets/finalizar_jornada/finalizar_jornada_dialog.dart';
 import '../widgets/inicio_turno/solicitar_inicio_turno.dart';
 import '../widgets/info_turno_grupo.dart';
 import '../widgets/registro_horario_feedback.dart';
-import '../widgets/turno_estado_card.dart';
 import '../widgets/ubicacion_fichaje_dialog.dart';
 
-/// Página de Registro Horario con diseño profesional
+/// Pantalla "Fichaje" (rediseño Stitch 04_fichaje)
 ///
-/// Permite al personal fichar entrada/salida con geolocalización.
-/// Incluye reloj en tiempo real, información contextual y diseño moderno.
+/// Reloj en vivo, botón de entrada/salida con anillo de progreso y GPS,
+/// horas de hoy y de la semana, jornadas de la semana e información del turno.
 class RegistroHorarioPage extends StatefulWidget {
   const RegistroHorarioPage({super.key});
 
@@ -47,152 +47,48 @@ class _RegistroHorarioPageState extends State<RegistroHorarioPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.gray50,
-      appBar: AppBar(
-        title: const Text('Registro Horario'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        actions: const <Widget>[AlertasTurnoBadge(colorIcono: Colors.white)],
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/');
-            }
-          },
-        ),
-      ),
-      body: SafeArea(
-        child: ConBannerPendientes(
-          child: BlocConsumer<RegistroHorarioBloc, RegistroHorarioState>(
-            listener: (context, state) {
-              if (state is RegistroHorarioSuccess || state is RegistroHorarioError) {
-                mostrarResultadoRegistro(context, state, fichaje: _fichajeEnCurso);
-                _fichajeEnCurso = FichajeEnCurso.ninguno;
-              }
-            },
-            builder: (context, state) {
-              // Estado inicial (cargando)
-              if (state is RegistroHorarioInitial) {
-                return const _LoadingView();
-              }
-
-              // Estado de fichando
-              if (state is RegistroHorarioFichando) {
-                return const _FichandoView();
-              }
-
-              // Estado cargado con contexto
-              if (state is RegistroHorarioLoadedWithContext) {
-                return RefreshIndicator(
-                  color: AppColors.primary,
-                  onRefresh: () async {
-                    context
-                        .read<RegistroHorarioBloc>()
-                        .add(const ObtenerContextoTurno());
+      backgroundColor: AppColors.surface,
+      body: Column(
+        children: <Widget>[
+          const FichajeCabecera(),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: ConBannerPendientes(
+                child: BlocConsumer<RegistroHorarioBloc, RegistroHorarioState>(
+                  listener: (BuildContext context, RegistroHorarioState state) {
+                    if (state is RegistroHorarioSuccess || state is RegistroHorarioError) {
+                      mostrarResultadoRegistro(context, state, fichaje: _fichajeEnCurso);
+                      _fichajeEnCurso = FichajeEnCurso.ninguno;
+                    }
                   },
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(16),
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // 1. Reloj, estado y jornada en curso
-                        TurnoEstadoCard(
-                          estadoActual: state.estadoActual,
-                          ultimoRegistro: state.ultimoRegistro,
-                        ),
-                        const SizedBox(height: 28),
-
-                        // 2. Botón circular con huella dactilar
-                        Center(
-                          child: BotonRegistroCircularWidget(
-                            estadoActual: state.estadoActual,
-                            onFichar: (lat, lon, precision, observaciones) {
-                              _onFichar(context, state.estadoActual, lat, lon,
-                                  precision, observaciones);
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 28),
-
-                        // 3. Información del turno
-                        const AppMenuSeccion('Mi turno'),
-                        InfoTurnoGrupo(
-                          vehiculo: state.vehiculo,
-                          companero: state.companero,
-                          ultimoRegistro: state.ultimoRegistro,
-                          proximoTurno: state.proximoTurno,
-                          onCambiarVehiculo: _puedeCambiarVehiculo(state)
-                              ? () => _mostrarDialogoCambioVehiculo(
-                                    context,
-                                    state.vehiculo!,
-                                  )
-                              : null,
-                          onVerUbicacion: _tieneUbicacion(state.ultimoRegistro)
-                              ? () => _mostrarMapaUbicacion(
-                                    context,
-                                    state.ultimoRegistro!,
-                                  )
-                              : null,
-                        ),
-                        const SizedBox(height: 28),
-
-                        // 4. Historial
-                        HistorialFichajesWidget(historial: state.historial),
-                        const SizedBox(height: 16),
-                      ],
-                    ),
-                  ),
-                );
-              }
-
-              // Estado cargado simple (backward compatibility)
-              if (state is RegistroHorarioLoaded) {
-                // Mostrar versión simplificada sin contexto
-                return const Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      CircularProgressIndicator(),
-                      SizedBox(height: 16),
-                      Text(
-                        'Cargando información contextual...',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColors.gray600,
-                        ),
+                  builder: (BuildContext context, RegistroHorarioState state) => switch (state) {
+                    RegistroHorarioLoadedWithContext() => _ContenidoFichaje(
+                        state: state,
+                        onRecargar: _recargar,
+                        onFichar: (double? lat, double? lon, double? precision, String? observaciones) =>
+                            _onFichar(context, state.estadoActual, lat, lon, precision, observaciones),
+                        onCambiarVehiculo: _puedeCambiarVehiculo(state)
+                            ? () => _mostrarDialogoCambioVehiculo(context, state.vehiculo!)
+                            : null,
+                        onVerUbicacion: _tieneUbicacion(state.ultimoRegistro)
+                            ? () => _mostrarMapaUbicacion(context, state.ultimoRegistro!)
+                            : null,
                       ),
-                    ],
-                  ),
-                );
-              }
-
-              // Estado de error
-              if (state is RegistroHorarioError) {
-                return _ErrorView(
-                  mensaje: state.mensaje,
-                  onReintentar: () {
-                    context
-                        .read<RegistroHorarioBloc>()
-                        .add(const ObtenerContextoTurno());
+                    RegistroHorarioFichando() => const _Cargando(mensaje: 'Registrando fichaje...'),
+                    RegistroHorarioError() => AppErrorState(message: state.mensaje, onRetry: _recargar),
+                    _ => const _Cargando(),
                   },
-                );
-              }
-
-              // Estado desconocido
-              return const Center(
-                child: Text('Estado desconocido'),
-              );
-            },
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
+
+  void _recargar() => context.read<RegistroHorarioBloc>().add(const ObtenerContextoTurno());
 
   /// Maneja el evento de fichar (entrada o salida)
   ///
@@ -201,9 +97,9 @@ class _RegistroHorarioPageState extends State<RegistroHorarioPage> {
   Future<void> _onFichar(
     BuildContext context,
     EstadoFichaje estadoActual,
-    double lat,
-    double lon,
-    double precision,
+    double? lat,
+    double? lon,
+    double? precision,
     String? observaciones,
   ) async {
     final AuthState authState = context.read<AuthBloc>().state;
@@ -287,36 +183,49 @@ class _RegistroHorarioPageState extends State<RegistroHorarioPage> {
   }
 }
 
-/// Vista de carga inicial
-class _LoadingView extends StatelessWidget {
-  const _LoadingView();
+/// Contenido con datos: control horario, resumen de la semana y turno
+class _ContenidoFichaje extends StatelessWidget {
+  const _ContenidoFichaje({
+    required this.state,
+    required this.onRecargar,
+    required this.onFichar,
+    this.onCambiarVehiculo,
+    this.onVerUbicacion,
+  });
+
+  final RegistroHorarioLoadedWithContext state;
+  final VoidCallback onRecargar;
+  final OnFichar onFichar;
+  final VoidCallback? onCambiarVehiculo;
+  final VoidCallback? onVerUbicacion;
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: CircularProgressIndicator(),
-    );
-  }
-}
-
-/// Vista mientras se está fichando
-class _FichandoView extends StatelessWidget {
-  const _FichandoView();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          CircularProgressIndicator(),
-          SizedBox(height: 16),
-          Text(
-            'Registrando fichaje...',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-            ),
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: () async => onRecargar(),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: <Widget>[
+          ControlHorarioCard(
+            estadoActual: state.estadoActual,
+            entrada: state.entradaJornada?.fechaHora,
+            finPrevisto: state.finPrevisto,
+            onFichar: onFichar,
+          ),
+          const SizedBox(height: 24),
+          ResumenSemana(fichajes: state.fichajesSemana),
+          const SizedBox(height: 24),
+          const TituloSeccionFichaje('Mi turno'),
+          const SizedBox(height: 12),
+          InfoTurnoGrupo(
+            vehiculo: state.vehiculo,
+            companero: state.companero,
+            ultimoRegistro: state.ultimoRegistro,
+            proximoTurno: state.proximoTurno,
+            onCambiarVehiculo: onCambiarVehiculo,
+            onVerUbicacion: onVerUbicacion,
           ),
         ],
       ),
@@ -324,59 +233,25 @@ class _FichandoView extends StatelessWidget {
   }
 }
 
-/// Vista de error con opción de reintentar
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({
-    required this.mensaje,
-    required this.onReintentar,
-  });
+/// Indicador de carga con mensaje opcional
+class _Cargando extends StatelessWidget {
+  const _Cargando({this.mensaje});
 
-  final String mensaje;
-  final VoidCallback onReintentar;
+  final String? mensaje;
 
   @override
   Widget build(BuildContext context) {
+    final String? mensaje = this.mensaje;
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.error_outline,
-              size: 64,
-              color: AppColors.error,
-            ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          const CircularProgressIndicator(color: AppColors.primary),
+          if (mensaje != null) ...<Widget>[
             const SizedBox(height: 16),
-            const Text(
-              'Error',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: AppColors.gray800,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              mensaje,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppColors.gray600,
-              ),
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: onReintentar,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Reintentar'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-              ),
-            ),
+            Text(mensaje, style: AppTextStyles.body.copyWith(color: AppColors.onSurfaceMuted)),
           ],
-        ),
+        ],
       ),
     );
   }

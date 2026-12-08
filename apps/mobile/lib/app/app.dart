@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 
 import '../core/config/router_config.dart';
+import '../core/config/routes/navegacion.dart';
 import '../core/di/injection.dart';
 import '../core/services/app_lock_service.dart';
 import '../core/services/gps_tracking_service.dart';
@@ -25,6 +26,7 @@ import '../features/notificaciones/presentation/bloc/notificaciones_event.dart';
 import '../features/notificaciones/presentation/widgets/notificacion_in_app_dialog.dart';
 import '../features/notificaciones/services/local_notifications_service.dart';
 import '../features/registro_horario/presentation/bloc/registro_horario_bloc.dart';
+import '../features/registro_horario/services/avisos_jornada_service.dart';
 import 'flavors.dart';
 
 /// Widget principal de AmbuTrack Mobile
@@ -47,6 +49,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   final AppLockService _appLock = getIt<AppLockService>();
   final AlertasTurnoCubit _alertasTurno = getIt<AlertasTurnoCubit>();
   final PushNotificationsService _push = getIt<PushNotificationsService>();
+  final AvisosJornadaService _avisosJornada = getIt<AvisosJornadaService>();
   bool _isNotificacionesBlocInitialized = false;
 
   /// Usuario con el que se suscribió NotificacionesBloc (para detectar cambios de cuenta)
@@ -89,8 +92,14 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     // Push tocado (app en segundo plano o cerrada) → pantalla del aviso
     _push.onAbrirNotificacion = _abrirNotificacionPush;
     // Notificación local tocada (push con la app abierta en Android) → misma pantalla
-    _notificationsService.onNotificationTap =
-        (String id, NotificacionTipo tipo, String? _) => _abrirNotificacionPush(id, tipo);
+    _notificationsService.onNotificationTap = (String id, NotificacionTipo tipo, String? _) {
+      // Aviso local de fin/exceso de jornada → Registro horario (no es una notificación de BD)
+      if (id == AvisosJornadaService.payloadId) {
+        unawaited(_router.push<void>('/registro-horario'));
+        return;
+      }
+      _abrirNotificacionPush(id, tipo);
+    };
 
     // Escuchar cambios de autenticación para inicializar NotificacionesBloc
     _authBloc.stream.listen(_onAuthStateChanged);
@@ -135,9 +144,11 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       final String? idPersonal = state.personal?.id;
       if (idPersonal != null) {
         _alertasTurno.actualizar(idPersonal);
+        unawaited(_avisosJornada.sincronizar(idPersonal));
       }
     } else if (state is AuthUnauthenticated) {
       _alertasTurno.limpiar();
+      unawaited(_avisosJornada.cancelar());
     }
   }
 
@@ -155,7 +166,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     if (notificacionId != null) {
       _notificacionesBloc?.add(NotificacionesEvent.marcarComoLeida(notificacionId));
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _router.push(_rutaNotificacion(tipo)));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _router.abrirRuta(_rutaNotificacion(tipo)));
   }
 
   /// Bloqueo por inactividad: activo solo con sesión iniciada
@@ -289,9 +300,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
             if (yaEnRutaDestino) {
               debugPrint('📍 [App] Ya estamos en $rutaDestino, no se navega de nuevo');
             } else {
-              // Usar context.push() en lugar de _router.go() para agregar al stack de navegación
-              // Esto asegura que el botón de back aparezca correctamente
-              context.push(rutaDestino);
+              // Pestañas (/servicios, /tramites…) cambian de pestaña; el resto se apila con push
+              context.abrirRuta(rutaDestino);
               debugPrint('📍 [App] Notificación marcada como leída y navegando a $rutaDestino');
             }
           },
