@@ -9,6 +9,7 @@ class TipoAusenciaEntity extends Equatable {
     required this.requiereAprobacion,
     required this.requiereDocumento,
     required this.color,
+    this.diasAnuales,
     required this.activo,
     required this.createdAt,
     required this.updatedAt,
@@ -20,6 +21,9 @@ class TipoAusenciaEntity extends Equatable {
   final bool requiereAprobacion;
   final bool requiereDocumento;
   final String color;
+
+  /// Días laborables al año por defecto (convenio). `null` = sin límite
+  final int? diasAnuales;
   final bool activo;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -32,6 +36,7 @@ class TipoAusenciaEntity extends Equatable {
         requiereAprobacion,
         requiereDocumento,
         color,
+        diasAnuales,
         activo,
         createdAt,
         updatedAt,
@@ -44,6 +49,8 @@ class TipoAusenciaEntity extends Equatable {
     bool? requiereAprobacion,
     bool? requiereDocumento,
     String? color,
+    int? diasAnuales,
+    bool limpiarDiasAnuales = false,
     bool? activo,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -55,6 +62,7 @@ class TipoAusenciaEntity extends Equatable {
       requiereAprobacion: requiereAprobacion ?? this.requiereAprobacion,
       requiereDocumento: requiereDocumento ?? this.requiereDocumento,
       color: color ?? this.color,
+      diasAnuales: limpiarDiasAnuales ? null : (diasAnuales ?? this.diasAnuales),
       activo: activo ?? this.activo,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,

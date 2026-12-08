@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'jornada_exceso_entity.dart';
+
 /// Rol del trabajador dentro de la dotación (columna `rol` de inicios_turno)
 enum RolDotacion {
   conductor('conductor', 'Conductor'),
@@ -127,6 +129,11 @@ class InicioTurnoEntity extends Equatable {
     this.fotoKmFinalUrl,
     this.numerosP10,
     this.finTurnoAt,
+    this.finPrevisto,
+    this.minutosExceso,
+    this.motivoExceso,
+    this.motivoExcesoDetalle,
+    this.horaSalidaDeclarada,
   });
 
   final String id;
@@ -166,6 +173,17 @@ class InicioTurnoEntity extends Equatable {
   /// Números de justificantes P-10 entregados (opcional)
   final String? numerosP10;
   final DateTime? finTurnoAt;
+
+  /// Hora de salida prevista (fin del turno) fijada al iniciar la jornada
+  final DateTime? finPrevisto;
+
+  /// Minutos trabajados después de [finPrevisto] (se calcula al cerrar)
+  final int? minutosExceso;
+  final MotivoExcesoJornada? motivoExceso;
+  final String? motivoExcesoDetalle;
+
+  /// Hora real de salida declarada si el trabajador olvidó fichar
+  final DateTime? horaSalidaDeclarada;
 
   /// Km recorridos en el turno (null si falta algún km)
   int? get kmRecorridos {
@@ -212,6 +230,11 @@ class InicioTurnoEntity extends Equatable {
         fotoKmFinalUrl,
         numerosP10,
         finTurnoAt,
+        finPrevisto,
+        minutosExceso,
+        motivoExceso,
+        motivoExcesoDetalle,
+        horaSalidaDeclarada,
       ];
 }
 

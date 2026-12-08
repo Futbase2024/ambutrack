@@ -14,6 +14,7 @@ class TipoAusenciaSupabaseModel {
     required this.requiereAprobacion,
     required this.requiereDocumento,
     required this.color,
+    this.diasAnuales,
     required this.activo,
     required this.createdAt,
     required this.updatedAt,
@@ -27,6 +28,8 @@ class TipoAusenciaSupabaseModel {
   @JsonKey(name: 'requiere_documento')
   final bool requiereDocumento;
   final String color;
+  @JsonKey(name: 'dias_anuales')
+  final int? diasAnuales;
   final bool activo;
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
@@ -49,6 +52,7 @@ class TipoAusenciaSupabaseModel {
       requiereAprobacion: requiereAprobacion,
       requiereDocumento: requiereDocumento,
       color: color,
+      diasAnuales: diasAnuales,
       activo: activo,
       createdAt: createdAt,
       updatedAt: updatedAt,
@@ -64,6 +68,7 @@ class TipoAusenciaSupabaseModel {
       requiereAprobacion: entity.requiereAprobacion,
       requiereDocumento: entity.requiereDocumento,
       color: entity.color,
+      diasAnuales: entity.diasAnuales,
       activo: entity.activo,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,

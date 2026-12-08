@@ -76,7 +76,8 @@ extension CategoriaChecklistExtension on CategoriaChecklist {
 /// Resultado de la verificación del item
 enum ResultadoItem {
   presente,  // Item presente y OK (SI)
-  ausente,   // Item no presente o defectuoso (NO)
+  ausente,   // Item no presente (falta)
+  danado,    // Item presente pero dañado o defectuoso
   noAplica,  // No aplica para este vehículo
 }
 
@@ -85,6 +86,9 @@ extension ResultadoItemExtension on ResultadoItem {
   String toJson() {
     return name;
   }
+
+  /// Falta o dañado: cuenta como incidencia y exige observación
+  bool get esIncidencia => this == ResultadoItem.ausente || this == ResultadoItem.danado;
 
   static ResultadoItem fromJson(String value) {
     return ResultadoItem.values.firstWhere((e) => e.name == value);
@@ -95,7 +99,9 @@ extension ResultadoItemExtension on ResultadoItem {
       case ResultadoItem.presente:
         return 'Presente';
       case ResultadoItem.ausente:
-        return 'Ausente';
+        return 'Falta';
+      case ResultadoItem.danado:
+        return 'Dañado';
       case ResultadoItem.noAplica:
         return 'No Aplica';
     }

@@ -1,4 +1,5 @@
 import '../entities/inicio_turno_entity.dart';
+import '../entities/jornada_exceso_entity.dart';
 
 double? _double(dynamic value) => value == null ? null : (value as num).toDouble();
 
@@ -45,6 +46,11 @@ class InicioTurnoSupabaseModel {
       fotoKmFinalUrl: json['foto_km_final_url'] as String?,
       numerosP10: json['numeros_p10'] as String?,
       finTurnoAt: _date(json['fin_turno_at']),
+      finPrevisto: _date(json['fin_previsto']),
+      minutosExceso: _int(json['minutos_exceso']),
+      motivoExceso: MotivoExcesoJornada.fromString(json['motivo_exceso'] as String?),
+      motivoExcesoDetalle: json['motivo_exceso_detalle'] as String?,
+      horaSalidaDeclarada: _date(json['hora_salida_declarada']),
     );
   }
 
@@ -81,6 +87,32 @@ class InicioTurnoSupabaseModel {
       'motivo_fuera_base': e.motivoFueraBase,
       'avisos': e.avisos,
       'modo_dispositivo': e.modoDispositivo,
+      'fin_previsto': e.finPrevisto?.toUtc().toIso8601String(),
+    };
+  }
+
+  /// Configuración de avisos de jornada (RPC `fn_config_jornada`)
+  static ConfigJornadaEntity configFromJson(dynamic json) {
+    if (json is! Map<String, dynamic>) {
+      return const ConfigJornadaEntity();
+    }
+    const ConfigJornadaEntity d = ConfigJornadaEntity();
+    return ConfigJornadaEntity(
+      intervaloMin: _int(json['intervalo_min']) ?? d.intervaloMin,
+      maxAvisos: _int(json['max_avisos']) ?? d.maxAvisos,
+      avisoPrevioMin: _int(json['aviso_previo_min']) ?? d.avisoPrevioMin,
+      toleranciaMin: _int(json['tolerancia_min']) ?? d.toleranciaMin,
+      avisoCoordinacionMin: _int(json['aviso_coordinacion_min']) ?? d.avisoCoordinacionMin,
+    );
+  }
+
+  static Map<String, dynamic> configToJson(ConfigJornadaEntity c) {
+    return <String, dynamic>{
+      'intervalo_min': c.intervaloMin,
+      'max_avisos': c.maxAvisos,
+      'aviso_previo_min': c.avisoPrevioMin,
+      'tolerancia_min': c.toleranciaMin,
+      'aviso_coordinacion_min': c.avisoCoordinacionMin,
     };
   }
 

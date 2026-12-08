@@ -246,6 +246,12 @@ export 'src/datasources/tipos_ausencia/tipo_ausencia_factory.dart' show TipoAuse
 export 'src/datasources/tipos_ausencia/implementations/supabase/supabase_tipo_ausencia_datasource.dart';
 export 'src/datasources/tipos_ausencia/models/tipo_ausencia_supabase_model.dart';
 
+// Cupos anuales de días por motivo (vacaciones, asuntos propios...)
+export 'src/datasources/cupos_ausencia/entities/saldo_ausencia_entity.dart';
+export 'src/datasources/cupos_ausencia/entities/cupo_ausencia_personal_entity.dart';
+export 'src/datasources/cupos_ausencia/cupos_ausencia_contract.dart';
+export 'src/datasources/cupos_ausencia/cupos_ausencia_factory.dart' show CuposAusenciaDataSourceFactory;
+
 export 'src/datasources/ausencias/entities/ausencia_entity.dart';
 export 'src/datasources/ausencias/ausencia_contract.dart';
 export 'src/datasources/ausencias/ausencia_factory.dart' show AusenciaDataSourceFactory;
@@ -508,6 +514,7 @@ export 'src/datasources/evaluaciones_desempeno/evaluaciones_desempeno_factory.da
 
 // ✅ PERSONAL - Entrada en turno (tabla `inicios_turno`)
 export 'src/datasources/inicio_turno/entities/inicio_turno_entity.dart';
+export 'src/datasources/inicio_turno/entities/jornada_exceso_entity.dart';
 export 'src/datasources/inicio_turno/inicio_turno_contract.dart';
 export 'src/datasources/inicio_turno/inicio_turno_factory.dart' show InicioTurnoDataSourceFactory;
 

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'entities/inicio_turno_entity.dart';
+import 'entities/jornada_exceso_entity.dart';
 
 /// Contrato del datasource de entrada en turno
 abstract class InicioTurnoDataSource {
@@ -51,10 +52,23 @@ abstract class InicioTurnoDataSource {
   /// Cierra el turno: km final (obligatorio) y P-10 entregados (opcional)
   ///
   /// RPC `fn_registrar_fin_turno`: valida que el registro sea del usuario y km final ≥ inicial.
+  /// Si se sale después de la hora prevista se guarda el motivo del exceso;
+  /// [horaSalidaDeclarada] solo se admite con [MotivoExcesoJornada.olvidoFichar].
   Future<void> registrarFinTurno({
     required String inicioTurnoId,
     required int kmFinal,
     String? fotoKmFinalUrl,
     String? numerosP10,
+    MotivoExcesoJornada? motivoExceso,
+    String? motivoExcesoDetalle,
+    DateTime? horaSalidaDeclarada,
   });
+
+  /// Configuración de avisos de exceso de jornada (RPC `fn_config_jornada`).
+  /// Sin [empresaId] = empresa del usuario; otra empresa solo para superadmin.
+  Future<ConfigJornadaEntity> getConfigJornada({String? empresaId});
+
+  /// Guarda la configuración de avisos de jornada (RPC `fn_guardar_config_jornada`).
+  /// Solo admin / jefaturas / coordinación de la empresa o superadmin.
+  Future<ConfigJornadaEntity> guardarConfigJornada(ConfigJornadaEntity config, {String? empresaId});
 }

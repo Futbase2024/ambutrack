@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../entities/inicio_turno_entity.dart';
+import '../../entities/jornada_exceso_entity.dart';
 import '../../inicio_turno_contract.dart';
 import '../../models/inicio_turno_supabase_model.dart';
 
@@ -225,6 +226,9 @@ class SupabaseInicioTurnoDataSource implements InicioTurnoDataSource {
     required int kmFinal,
     String? fotoKmFinalUrl,
     String? numerosP10,
+    MotivoExcesoJornada? motivoExceso,
+    String? motivoExcesoDetalle,
+    DateTime? horaSalidaDeclarada,
   }) async {
     try {
       await _supabase.rpc<dynamic>(
@@ -234,10 +238,42 @@ class SupabaseInicioTurnoDataSource implements InicioTurnoDataSource {
           'p_km_final': kmFinal,
           'p_foto_km_final_url': fotoKmFinalUrl,
           'p_numeros_p10': numerosP10,
+          'p_motivo_exceso': motivoExceso?.value,
+          'p_motivo_exceso_detalle': motivoExcesoDetalle,
+          'p_hora_salida_declarada': horaSalidaDeclarada?.toUtc().toIso8601String(),
         },
       );
     } catch (e) {
       throw Exception('Error al registrar el fin de turno: $e');
+    }
+  }
+
+  @override
+  Future<ConfigJornadaEntity> getConfigJornada({String? empresaId}) async {
+    try {
+      final dynamic response = await _supabase.rpc<dynamic>(
+        'fn_config_jornada',
+        params: <String, dynamic>{'p_empresa_id': empresaId},
+      );
+      return InicioTurnoSupabaseModel.configFromJson(response);
+    } catch (e) {
+      throw Exception('Error al obtener la configuración de jornada: $e');
+    }
+  }
+
+  @override
+  Future<ConfigJornadaEntity> guardarConfigJornada(ConfigJornadaEntity config, {String? empresaId}) async {
+    try {
+      final dynamic response = await _supabase.rpc<dynamic>(
+        'fn_guardar_config_jornada',
+        params: <String, dynamic>{
+          'p_config': InicioTurnoSupabaseModel.configToJson(config),
+          'p_empresa_id': empresaId,
+        },
+      );
+      return InicioTurnoSupabaseModel.configFromJson(response);
+    } catch (e) {
+      throw Exception('Error al guardar la configuración de jornada: $e');
     }
   }
 }

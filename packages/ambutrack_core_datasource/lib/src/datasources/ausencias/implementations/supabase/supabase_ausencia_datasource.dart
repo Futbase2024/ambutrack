@@ -12,6 +12,7 @@ class SupabaseAusenciaDataSource implements AusenciaDataSource {
 
   final SupabaseClient _supabase;
   static const String _tableName = 'ausencias';
+  static const String _bucketJustificantes = 'justificantes-ausencias';
 
   @override
   Future<List<AusenciaEntity>> getAll() async {
@@ -342,5 +343,46 @@ class SupabaseAusenciaDataSource implements AusenciaDataSource {
           debugPrint('📦 SupabaseAusenciaDS: 🔄 ${filtered.length} ausencias del personal $idPersonal');
           return filtered;
         });
+  }
+
+  @override
+  Future<String> subirJustificante({
+    required String empresaId,
+    required String personalId,
+    required String ausenciaId,
+    required Uint8List bytes,
+    required String nombreArchivo,
+  }) async {
+    try {
+      final String nombreSeguro = nombreArchivo.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+      final String path =
+          '$empresaId/$personalId/$ausenciaId/${DateTime.now().millisecondsSinceEpoch}_$nombreSeguro';
+      debugPrint('📦 SupabaseAusenciaDS: 📎 Subiendo justificante $path...');
+      await _supabase.storage.from(_bucketJustificantes).uploadBinary(
+            path,
+            bytes,
+            fileOptions: FileOptions(contentType: _contentType(nombreSeguro)),
+          );
+      return path;
+    } catch (e) {
+      debugPrint('📦 SupabaseAusenciaDS: ❌ Error al subir justificante: $e');
+      rethrow;
+    }
+  }
+
+  @override
+  Future<String> getUrlJustificante(String path, {int expiresInSeconds = 3600}) {
+    return _supabase.storage.from(_bucketJustificantes).createSignedUrl(path, expiresInSeconds);
+  }
+
+  static String _contentType(String nombre) {
+    final String ext = nombre.split('.').last.toLowerCase();
+    return switch (ext) {
+      'pdf' => 'application/pdf',
+      'png' => 'image/png',
+      'heic' => 'image/heic',
+      'webp' => 'image/webp',
+      _ => 'image/jpeg',
+    };
   }
 }

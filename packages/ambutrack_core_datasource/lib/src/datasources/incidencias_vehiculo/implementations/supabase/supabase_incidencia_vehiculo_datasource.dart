@@ -14,6 +14,7 @@ class SupabaseIncidenciaVehiculoDataSource
 
   final SupabaseClient _supabase;
   static const String _tableName = 'incidencias_vehiculos';
+  static const String _bucketFotos = 'incidencias-vehiculos';
 
   @override
   Future<List<IncidenciaVehiculoEntity>> getAll() async {
@@ -219,6 +220,44 @@ class SupabaseIncidenciaVehiculoDataSource
       debugPrint('Stack: $stack');
       rethrow;
     }
+  }
+
+  @override
+  Future<String> subirFoto({
+    required String empresaId,
+    required String incidenciaId,
+    required Uint8List bytes,
+    required String fileName,
+  }) async {
+    try {
+      final String nombreSeguro = fileName.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+      final String path = '$empresaId/$incidenciaId/${DateTime.now().millisecondsSinceEpoch}_$nombreSeguro';
+      debugPrint('📦 SupabaseIncidenciaVehiculoDS: 📷 Subiendo foto $path...');
+      await _supabase.storage.from(_bucketFotos).uploadBinary(
+            path,
+            bytes,
+            fileOptions: FileOptions(contentType: _contentType(nombreSeguro)),
+          );
+      return path;
+    } catch (e) {
+      debugPrint('📦 SupabaseIncidenciaVehiculoDS: ❌ Error al subir foto: $e');
+      rethrow;
+    }
+  }
+
+  @override
+  Future<String> getUrlFoto(String path, {int expiresInSeconds = 3600}) {
+    return _supabase.storage.from(_bucketFotos).createSignedUrl(path, expiresInSeconds);
+  }
+
+  static String _contentType(String fileName) {
+    final String ext = fileName.split('.').last.toLowerCase();
+    return switch (ext) {
+      'png' => 'image/png',
+      'heic' => 'image/heic',
+      'webp' => 'image/webp',
+      _ => 'image/jpeg',
+    };
   }
 
   @override

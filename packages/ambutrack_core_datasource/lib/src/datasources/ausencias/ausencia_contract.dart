@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'entities/ausencia_entity.dart';
 
 /// Contrato abstracto para el DataSource de Ausencias
@@ -48,4 +50,17 @@ abstract class AusenciaDataSource {
 
   /// Stream de cambios en ausencias de un personal específico
   Stream<List<AusenciaEntity>> watchByPersonal(String idPersonal);
+
+  /// Sube un justificante (PDF o imagen) al bucket privado `justificantes-ausencias`
+  /// con la ruta `{empresa}/{personal}/{ausencia}/{archivo}` y devuelve la ruta
+  Future<String> subirJustificante({
+    required String empresaId,
+    required String personalId,
+    required String ausenciaId,
+    required Uint8List bytes,
+    required String nombreArchivo,
+  });
+
+  /// URL firmada temporal para ver un justificante
+  Future<String> getUrlJustificante(String path, {int expiresInSeconds = 3600});
 }
