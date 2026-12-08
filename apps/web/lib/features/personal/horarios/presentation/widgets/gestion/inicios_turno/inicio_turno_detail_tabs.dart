@@ -32,6 +32,19 @@ class InicioTurnoGeneralTab extends StatelessWidget {
         GestionDetailField(label: 'P-10 entregados', value: i.numerosP10),
         GestionDetailField(label: 'Combustible', value: i.combustible?.label),
         GestionDetailField(label: 'Foto km', value: (i.fotoKmUrl?.isNotEmpty ?? false) ? 'Disponible' : null),
+        const GestionDetailSection(title: 'Jornada'),
+        GestionDetailField(
+          label: 'Salida prevista',
+          value: i.finPrevisto == null ? null : fichajeFechaHora(i.finPrevisto!),
+        ),
+        GestionDetailField(label: 'Fin de turno', value: i.finTurnoAt == null ? null : fichajeFechaHora(i.finTurnoAt!)),
+        GestionDetailField(label: 'Estado', child: InicioJornadaBadge(inicio: i, inCell: false)),
+        GestionDetailField(label: 'Motivo exceso', value: i.motivoExceso?.label),
+        GestionDetailField(label: 'Detalle', value: i.motivoExcesoDetalle),
+        GestionDetailField(
+          label: 'Salida declarada',
+          value: i.horaSalidaDeclarada == null ? null : fichajeFechaHora(i.horaSalidaDeclarada!),
+        ),
         const GestionDetailSection(title: 'Ubicación'),
         GestionDetailField(
           label: 'Situación',

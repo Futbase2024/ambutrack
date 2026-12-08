@@ -15,6 +15,7 @@ class AusenciaGestionToolbar extends StatelessWidget {
     required this.onRefresh,
     required this.onPrint,
     required this.onToggleVista,
+    required this.onDiasConvenio,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class AusenciaGestionToolbar extends StatelessWidget {
   final VoidCallback onRefresh;
   final VoidCallback? onPrint;
   final VoidCallback onToggleVista;
+
+  /// Días al año por motivo (convenio)
+  final VoidCallback onDiasConvenio;
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +77,12 @@ class AusenciaGestionToolbar extends StatelessWidget {
             label: calendario ? 'Listado' : 'Calendario',
             tooltip: calendario ? 'Volver al listado' : 'Ver el calendario mensual de ausencias',
             onPressed: onToggleVista,
+          ),
+          GestionToolbarAction(
+            icon: Icons.event_note_outlined,
+            label: 'Días convenio',
+            tooltip: 'Días al año por motivo (vacaciones, asuntos propios...)',
+            onPressed: onDiasConvenio,
           ),
         ],
       ],

@@ -13,6 +13,7 @@ class IniciosTurnoGestionToolbar extends StatelessWidget {
     required this.onPrint,
     required this.onParteDiario,
     required this.onPartesDelDia,
+    required this.onConfigJornada,
     super.key,
   });
 
@@ -28,6 +29,9 @@ class IniciosTurnoGestionToolbar extends StatelessWidget {
   /// null = sin selección
   final VoidCallback? onParteDiario;
   final VoidCallback? onPartesDelDia;
+
+  /// Configuración de avisos de fin y exceso de jornada
+  final VoidCallback onConfigJornada;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +75,14 @@ class IniciosTurnoGestionToolbar extends StatelessWidget {
             label: 'Partes del día',
             tooltip: 'Imprimir los partes diarios de todas las personas que iniciaron turno ese día',
             onPressed: onPartesDelDia,
+          ),
+        ],
+        <GestionToolbarAction>[
+          GestionToolbarAction(
+            icon: Icons.notifications_active_outlined,
+            label: 'Avisos jornada',
+            tooltip: 'Configurar los avisos de fin de turno y de jornada fuera de horario',
+            onPressed: onConfigJornada,
           ),
         ],
         <GestionToolbarAction>[

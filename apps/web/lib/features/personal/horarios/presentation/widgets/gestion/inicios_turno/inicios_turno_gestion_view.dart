@@ -3,6 +3,7 @@ import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/cubit/inicio_turno_validacion_cubit.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/cubit/inicio_turno_validacion_state.dart';
+import 'package:ambutrack_web/features/personal/horarios/presentation/widgets/gestion/inicios_turno/config_jornada_dialog.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/widgets/gestion/inicios_turno/inicios_turno_acciones.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/widgets/gestion/inicios_turno/inicios_turno_detail_panel.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/widgets/gestion/inicios_turno/inicios_turno_gestion_bars.dart';
@@ -74,6 +75,11 @@ class _IniciosTurnoGestionViewState extends State<IniciosTurnoGestionView>
 
   void _refresh() => context.read<InicioTurnoValidacionCubit>().cargar();
 
+  void _configJornada() {
+    final InicioTurnoValidacionCubit cubit = context.read<InicioTurnoValidacionCubit>();
+    mostrarConfigJornadaDialog(context, cargar: cubit.configJornada, guardar: cubit.guardarConfigJornada);
+  }
+
   void _onStateChanged(BuildContext context, InicioTurnoValidacionState state) {
     final InicioTurnoValidacionResultado? resultado = state.resultado;
     if (_filtro == null && state.inicios != null) {
@@ -118,6 +124,7 @@ class _IniciosTurnoGestionViewState extends State<IniciosTurnoGestionView>
             onPrint: visibles.isEmpty ? null : () => imprimirIniciosTurno(visibles),
             onParteDiario: selected == null ? null : () => imprimirParteDiario(selected),
             onPartesDelDia: selected == null ? null : () => imprimirPartesDelDia(selected, todos),
+            onConfigJornada: _configJornada,
           ),
           filterBar: IniciosTurnoGestionFilters(
             searchController: _searchController,

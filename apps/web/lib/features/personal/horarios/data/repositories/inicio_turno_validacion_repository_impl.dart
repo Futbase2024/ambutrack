@@ -31,4 +31,15 @@ class InicioTurnoValidacionRepositoryImpl implements InicioTurnoValidacionReposi
   Future<String> getUrlFotoKm(String ruta) {
     return _dataSource.getUrlFotoKm(ruta);
   }
+
+  @override
+  Future<ConfigJornadaEntity> getConfigJornada() {
+    return _dataSource.getConfigJornada();
+  }
+
+  @override
+  Future<ConfigJornadaEntity> guardarConfigJornada(ConfigJornadaEntity config) {
+    debugPrint('📦 InicioTurnoValidacionRepository: guardando configuración de jornada');
+    return _dataSource.guardarConfigJornada(config);
+  }
 }

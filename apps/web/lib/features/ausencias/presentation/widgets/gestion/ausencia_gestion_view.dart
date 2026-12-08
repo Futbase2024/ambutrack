@@ -13,6 +13,7 @@ import 'package:ambutrack_web/features/ausencias/presentation/widgets/gestion/au
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/gestion/ausencia_gestion_columns.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/gestion/ausencia_gestion_content.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/gestionar_ausencia_dialog.dart';
+import 'package:ambutrack_web/features/ausencias/presentation/widgets/tipos_dias/tipos_ausencia_dias_dialog.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/personal_repository.dart';
 import 'package:flutter/material.dart';
@@ -223,6 +224,7 @@ class _AusenciaGestionViewState extends State<AusenciaGestionView> {
             onRefresh: _refresh,
             onPrint: visibles.isEmpty ? null : () => imprimirAusencias(visibles, lookup),
             onToggleVista: () => setState(() => _calendario = !_calendario),
+            onDiasConvenio: () => mostrarTiposAusenciaDias(context),
           ),
           filterBar: _calendario
               ? null

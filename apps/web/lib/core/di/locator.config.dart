@@ -84,6 +84,10 @@ import 'package:ambutrack_web/features/ausencias/data/repositories/ausencia_repo
     as _i847;
 import 'package:ambutrack_web/features/ausencias/data/repositories/tipo_ausencia_repository_impl.dart'
     as _i31;
+import 'package:ambutrack_web/features/ausencias/data/repositories/cupos_ausencia_repository_impl.dart'
+    as _i9003;
+import 'package:ambutrack_web/features/ausencias/domain/repositories/cupos_ausencia_repository.dart'
+    as _i9004;
 import 'package:ambutrack_web/features/ausencias/domain/repositories/ausencia_repository.dart'
     as _i829;
 import 'package:ambutrack_web/features/ausencias/domain/repositories/tipo_ausencia_repository.dart'
@@ -795,6 +799,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i682.TipoAusenciaRepository>(
       () => _i31.TipoAusenciaRepositoryImpl(),
+    );
+    gh.lazySingleton<_i9004.CuposAusenciaRepository>(
+      () => _i9003.CuposAusenciaRepositoryImpl(),
     );
     gh.factory<_i391.EquipamientoPersonalBloc>(
       () => _i391.EquipamientoPersonalBloc(

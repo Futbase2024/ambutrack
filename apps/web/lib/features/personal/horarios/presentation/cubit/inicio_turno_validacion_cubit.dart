@@ -69,4 +69,11 @@ class InicioTurnoValidacionCubit extends Cubit<InicioTurnoValidacionState> {
 
   /// URL firmada temporal de la foto del cuentakilómetros
   Future<String> urlFotoKm(String ruta) => _repository.getUrlFotoKm(ruta);
+
+  /// Configuración de avisos de jornada de la empresa
+  Future<ConfigJornadaEntity> configJornada() => _repository.getConfigJornada();
+
+  /// Guarda la configuración de avisos de jornada (lanza excepción si falla)
+  Future<ConfigJornadaEntity> guardarConfigJornada(ConfigJornadaEntity config) =>
+      _repository.guardarConfigJornada(config);
 }

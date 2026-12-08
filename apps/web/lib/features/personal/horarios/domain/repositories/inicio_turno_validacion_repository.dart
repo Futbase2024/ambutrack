@@ -15,4 +15,10 @@ abstract class InicioTurnoValidacionRepository {
 
   /// URL firmada temporal (1 h) de la foto del cuentakilómetros
   Future<String> getUrlFotoKm(String ruta);
+
+  /// Configuración de avisos de fin y exceso de jornada de la empresa
+  Future<ConfigJornadaEntity> getConfigJornada();
+
+  /// Guarda la configuración de avisos de jornada de la empresa
+  Future<ConfigJornadaEntity> guardarConfigJornada(ConfigJornadaEntity config);
 }

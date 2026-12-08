@@ -2,6 +2,7 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/historial/registro_historial_tab.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/common/personal_gestion_common.dart';
+import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_dias_anuales_tab.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_formacion_tab.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_general_tab.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_gestion_columns.dart';
@@ -50,6 +51,10 @@ class PersonalDetailPanel extends StatelessWidget {
         GestionDetailTab(
           label: 'Preferencias',
           child: PersonalPreferenciasTab(personalId: p.id, nombre: p.nombreCompleto),
+        ),
+        GestionDetailTab(
+          label: 'Días anuales',
+          child: PersonalDiasAnualesTab(personalId: p.id, nombre: p.nombreCompleto),
         ),
         GestionDetailTab(label: 'Cambios', child: RegistroHistorialTab(tabla: 'tpersonal', registroId: p.id)),
       ],

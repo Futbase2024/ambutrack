@@ -148,6 +148,13 @@ final List<GestionColumn<InicioTurnoEntity>> iniciosTurnoColumns = <GestionColum
     cell: (InicioTurnoEntity i) => InicioFueraBaseBadge(fueraDeBase: i.fueraDeBase),
   ),
   GestionColumn<InicioTurnoEntity>(
+    label: 'Jornada',
+    width: 135,
+    filterValue: (InicioTurnoEntity i) => inicioJornadaEstado(i)?.$1 ?? '',
+    sortValue: (InicioTurnoEntity i) => i.minutosExceso ?? -1,
+    cell: (InicioTurnoEntity i) => InicioJornadaBadge(inicio: i),
+  ),
+  GestionColumn<InicioTurnoEntity>(
     label: 'Validación',
     width: 120,
     filterValue: (InicioTurnoEntity i) => i.estadoValidacion.label,
@@ -193,7 +200,17 @@ List<String> resumenIniciosTurno(List<InicioTurnoEntity> todos, int filtrados) {
 Future<void> imprimirIniciosTurno(List<InicioTurnoEntity> inicios) {
   return GestionPrint.listado(
     title: 'Inicios de turno',
-    headers: const <String>['Fecha/Hora', 'Técnico', 'Vehículo', 'Rol', 'Km', 'Combustible', 'Ubicación', 'Validación'],
+    headers: const <String>[
+      'Fecha/Hora',
+      'Técnico',
+      'Vehículo',
+      'Rol',
+      'Km',
+      'Combustible',
+      'Ubicación',
+      'Jornada',
+      'Validación',
+    ],
     rows: inicios
         .map(
           (InicioTurnoEntity i) => <String>[
@@ -204,9 +221,54 @@ Future<void> imprimirIniciosTurno(List<InicioTurnoEntity> inicios) {
             inicioKm(i.kmInicial),
             GestionFormatters.texto(i.combustible?.label),
             if (i.fueraDeBase) 'Fuera de base' else 'En base',
+            inicioJornadaEstado(i)?.$1 ?? GestionFormatters.vacio,
             i.estadoValidacion.label,
           ],
         )
         .toList(),
   );
+}
+
+/// 45 → "45 min", 90 → "1 h 30 min"
+String minutosLegibles(int minutos) {
+  final int h = minutos ~/ 60;
+  final int m = minutos % 60;
+  if (h == 0) {
+    return '$m min';
+  }
+  return m == 0 ? '$h h' : '$h h ${m.toString().padLeft(2, '0')} min';
+}
+
+/// Estado de la jornada respecto a la salida prevista (texto, color); null si no hay previsión
+(String, Color)? inicioJornadaEstado(InicioTurnoEntity i) {
+  final DateTime? fin = i.finPrevisto;
+  if (fin == null) {
+    return null;
+  }
+  final int? exceso = i.minutosExceso;
+  if (i.finTurnoAt == null) {
+    final int pasado = DateTime.now().difference(fin).inMinutes;
+    return pasado > 0 ? ('Abierta +${minutosLegibles(pasado)}', AppColors.error) : ('En curso', AppColors.info);
+  }
+  if (exceso == null || exceso == 0) {
+    return ('En hora', AppColors.success);
+  }
+  return ('+${minutosLegibles(exceso)}', AppColors.warning);
+}
+
+/// Badge de la jornada: en curso, abierta pasada la salida, en hora o exceso
+class InicioJornadaBadge extends StatelessWidget {
+  const InicioJornadaBadge({required this.inicio, this.inCell = true, super.key});
+
+  final InicioTurnoEntity inicio;
+  final bool inCell;
+
+  @override
+  Widget build(BuildContext context) {
+    final (String, Color)? estado = inicioJornadaEstado(inicio);
+    if (estado == null) {
+      return const FichajeCellText(GestionFormatters.vacio);
+    }
+    return InicioTurnoBadge(label: estado.$1, color: estado.$2, inCell: inCell);
+  }
 }
