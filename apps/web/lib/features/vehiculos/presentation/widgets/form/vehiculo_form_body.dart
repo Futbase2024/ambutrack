@@ -166,7 +166,20 @@ class VehiculoFormBody extends StatelessWidget {
               label: 'Adquisición',
               child: GestionDateField(
                 value: data.fechaAdquisicion,
-                onChanged: (DateTime? v) => _set(() => data.fechaAdquisicion = v),
+                onChanged: (DateTime? v) => _set(() {
+                  data.fechaAdquisicion = v;
+                  // Vida útil por defecto: 10 años desde la adquisición
+                  if (v != null && data.fechaCaducidad == null) {
+                    data.fechaCaducidad = DateTime(v.year + 10, v.month, v.day);
+                  }
+                }),
+              ),
+            ),
+            GestionFormRow(
+              label: 'Caducidad',
+              child: GestionDateField(
+                value: data.fechaCaducidad,
+                onChanged: (DateTime? v) => _set(() => data.fechaCaducidad = v),
               ),
             ),
             GestionFormRow(

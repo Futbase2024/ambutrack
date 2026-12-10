@@ -225,6 +225,8 @@ class SupabaseAlertasCaducidadDataSource
         return 'equipamiento';
       case AlertaTipo.materialAlmacen:
         return 'material_almacen';
+      case AlertaTipo.caducidadVehiculo:
+        return 'caducidad_vehiculo';
     }
   }
 

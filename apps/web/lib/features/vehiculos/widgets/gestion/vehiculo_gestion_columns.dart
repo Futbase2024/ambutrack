@@ -110,6 +110,18 @@ String vehiculoItvSituacion(DateTime fecha) {
   return color == AppColors.error ? 'Vencida' : 'Vence en 30 días';
 }
 
+/// Situación de la caducidad (fin de vida útil) para el filtro de columna
+String vehiculoCaducidadSituacion(DateTime? fecha) {
+  if (fecha == null) {
+    return 'Sin fecha';
+  }
+  final Color? color = vehiculoVencimientoColor(fecha);
+  if (color == null) {
+    return 'Vigente';
+  }
+  return color == AppColors.error ? 'Caducado' : 'Caduca en 30 días';
+}
+
 /// Edición en la rejilla: recibe el vehículo con el cambio ya aplicado
 typedef VehiculoInlineEdit = void Function(VehiculoEntity actualizado);
 
@@ -293,6 +305,16 @@ List<GestionColumn<VehiculoEntity>> buildVehiculoGestionColumns({VehiculoInlineE
     cell: (VehiculoEntity v) => VehiculoFechaVencimiento(fecha: v.proximaItv),
     exportValue: (VehiculoEntity v) => vehiculoVencimientoCell(v.proximaItv),
     filterValue: (VehiculoEntity v) => vehiculoItvSituacion(v.proximaItv),
+    filterKind: GestionFilterKind.lista,
+  ),
+  GestionColumn<VehiculoEntity>(
+    label: 'Caducidad',
+    headerIcon: Icons.event_busy_outlined,
+    width: 140,
+    sortValue: (VehiculoEntity v) => v.fechaCaducidad?.millisecondsSinceEpoch ?? 0,
+    cell: (VehiculoEntity v) => VehiculoFechaVencimiento(fecha: v.fechaCaducidad),
+    exportValue: (VehiculoEntity v) => vehiculoVencimientoCell(v.fechaCaducidad),
+    filterValue: (VehiculoEntity v) => vehiculoCaducidadSituacion(v.fechaCaducidad),
     filterKind: GestionFilterKind.lista,
   ),
 ];

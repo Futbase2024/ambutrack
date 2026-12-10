@@ -27,6 +27,10 @@ enum AlertaTipo {
   /// Lotes del almacén con caducidad próxima o vencida.
   /// Una alerta por almacén; `entidadId` = ID del almacén.
   materialAlmacen,
+
+  /// Fin de vida útil del vehículo (`tvehiculos.fecha_caducidad`).
+  /// `entidadId` = ID del vehículo.
+  caducidadVehiculo,
 }
 
 /// Severidad de la alerta basada en días restantes

@@ -158,6 +158,7 @@ class _VehiculoFormDialogState extends State<VehiculoFormDialog> {
         tieneSoporteSillaElectrica: _data.tieneSoporteSilla,
         kmActual: _data.kmActualValue,
         fechaAdquisicion: _data.fechaAdquisicion,
+        fechaCaducidad: _data.fechaCaducidad,
         ubicacionActual: _data.ubicacionValue,
         observaciones: _data.observacionesValue,
 

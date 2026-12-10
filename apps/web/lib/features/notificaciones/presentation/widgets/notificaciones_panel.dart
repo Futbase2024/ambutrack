@@ -206,6 +206,8 @@ class _AlertaCaducidadCard extends StatelessWidget {
         return Icons.medical_services_outlined;
       case AlertaTipo.materialAlmacen:
         return Icons.warehouse_outlined;
+      case AlertaTipo.caducidadVehiculo:
+        return Icons.event_busy_outlined;
     }
   }
 
@@ -227,6 +229,8 @@ class _AlertaCaducidadCard extends StatelessWidget {
         return 'EQUIPAMIENTO';
       case AlertaTipo.materialAlmacen:
         return 'MATERIAL EN ALMACÉN';
+      case AlertaTipo.caducidadVehiculo:
+        return 'CADUCIDAD VEHÍCULO';
     }
   }
 

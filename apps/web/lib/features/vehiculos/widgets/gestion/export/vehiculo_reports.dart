@@ -125,6 +125,7 @@ class VehiculoReports {
           GestionReportField('Km actual', v.kmActual?.round()),
           GestionReportField('Ubicación', v.ubicacionActual),
           GestionReportField('Adquisición', v.fechaAdquisicion),
+          GestionReportField('Caducidad', v.fechaCaducidad, highlight: vencida(v.fechaCaducidad)),
           GestionReportField('Próxima ITV', v.proximaItv, highlight: vencida(v.proximaItv)),
           GestionReportField('Venc. seguro', v.fechaVencimientoSeguro, highlight: vencida(v.fechaVencimientoSeguro)),
           GestionReportField('Homologación', v.homologacionSanitaria),

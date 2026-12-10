@@ -7,7 +7,7 @@ import '../../../../../core/theme/app_text_styles.dart';
 import '../../../../../core/widgets/badges/app_badge_estado.dart';
 import '../../../../../core/widgets/tarjetas/app_tarjeta.dart';
 
-/// Tarjetas de estado administrativo: próxima ITV, próxima revisión y seguro
+/// Tarjetas de estado administrativo: próxima ITV, próxima revisión, seguro y caducidad
 class VehiculoVencimientos extends StatelessWidget {
   const VehiculoVencimientos({super.key, required this.vehiculo});
 
@@ -25,6 +25,8 @@ class VehiculoVencimientos extends StatelessWidget {
         _VencimientoCard(titulo: 'Próxima revisión', fecha: vehiculo.proximoMantenimiento),
         const SizedBox(height: 8),
         _VencimientoCard(titulo: 'Seguro', fecha: vehiculo.fechaVencimientoSeguro),
+        const SizedBox(height: 8),
+        _VencimientoCard(titulo: 'Caducidad del vehículo', fecha: vehiculo.fechaCaducidad),
       ],
     );
   }

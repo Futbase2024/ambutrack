@@ -29,7 +29,7 @@ class VehiculoReportTablas {
     GestionReportColumn('Tipo'), GestionReportColumn('Categoría'), GestionReportColumn('Clasificación'),
     GestionReportColumn('Nº bastidor'), GestionReportColumn('Estado'), GestionReportColumn('Requiere CAP'),
     GestionReportColumn('Silla eléctrica'), GestionReportColumn('Pasajeros'), GestionReportColumn('Camillas'),
-    GestionReportColumn('Km actual'), GestionReportColumn('Ubicación'), GestionReportColumn('Adquisición'),
+    GestionReportColumn('Km actual'), GestionReportColumn('Ubicación'), GestionReportColumn('Adquisición'), GestionReportColumn('Caducidad'),
     GestionReportColumn('Próxima ITV'), GestionReportColumn('Venc. seguro'), GestionReportColumn('Homologación'),
     GestionReportColumn('Venc. homologación'), GestionReportColumn('Últ. mantenimiento'),
     GestionReportColumn('Próx. mantenimiento'), GestionReportColumn('Km próx. mantenimiento'),
@@ -41,7 +41,7 @@ class VehiculoReportTablas {
         v.matricula, v.numeroInterno, v.alias, v.marca, v.modelo, v.anioFabricacion, v.tipoVehiculo,
         v.categoria, v.clasificacion, v.numeroBastidor, vehiculoEstadoLabel(v.estado), v.requiereCap,
         v.tieneSillaElectrica, v.capacidadPasajeros, v.capacidadCamilla, v.kmActual?.round(),
-        v.ubicacionActual, v.fechaAdquisicion, v.proximaItv, v.fechaVencimientoSeguro,
+        v.ubicacionActual, v.fechaAdquisicion, v.fechaCaducidad, v.proximaItv, v.fechaVencimientoSeguro,
         v.homologacionSanitaria, v.fechaVencimientoHomologacion, v.ultimoMantenimiento,
         v.proximoMantenimiento, v.kmProximoMantenimiento, v.observaciones, v.createdAt, v.updatedAt,
       ];

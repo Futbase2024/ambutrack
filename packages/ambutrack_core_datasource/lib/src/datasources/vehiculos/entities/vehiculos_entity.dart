@@ -49,6 +49,7 @@ class VehiculoEntity extends BaseEntity {
     this.tieneSoporteSillaElectrica = false,
     this.equipamiento,
     this.fechaAdquisicion,
+    this.fechaCaducidad,
     this.kmActual,
     this.ubicacionActual,
     this.observaciones,
@@ -137,6 +138,9 @@ class VehiculoEntity extends BaseEntity {
   /// Fecha de adquisición del vehículo
   final DateTime? fechaAdquisicion;
 
+  /// Fecha de caducidad (fin de vida útil) del vehículo
+  final DateTime? fechaCaducidad;
+
   /// Kilómetros actuales del vehículo
   final double? kmActual;
 
@@ -189,6 +193,7 @@ class VehiculoEntity extends BaseEntity {
     bool? tieneSoporteSillaElectrica,
     Map<String, dynamic>? equipamiento,
     DateTime? fechaAdquisicion,
+    DateTime? fechaCaducidad,
     double? kmActual,
     String? ubicacionActual,
     String? observaciones,
@@ -226,6 +231,7 @@ class VehiculoEntity extends BaseEntity {
       tieneSoporteSillaElectrica: tieneSoporteSillaElectrica ?? this.tieneSoporteSillaElectrica,
       equipamiento: equipamiento ?? this.equipamiento,
       fechaAdquisicion: fechaAdquisicion ?? this.fechaAdquisicion,
+      fechaCaducidad: fechaCaducidad ?? this.fechaCaducidad,
       kmActual: kmActual ?? this.kmActual,
       ubicacionActual: ubicacionActual ?? this.ubicacionActual,
       observaciones: observaciones ?? this.observaciones,
@@ -266,6 +272,7 @@ class VehiculoEntity extends BaseEntity {
         tieneSoporteSillaElectrica,
         equipamiento,
         fechaAdquisicion,
+        fechaCaducidad,
         kmActual,
         ubicacionActual,
         observaciones,
@@ -307,6 +314,7 @@ class VehiculoEntity extends BaseEntity {
       'tiene_soporte_silla_electrica': tieneSoporteSillaElectrica,
       'equipamiento': equipamiento,
       'fecha_adquisicion': fechaAdquisicion?.toIso8601String(),
+      'fecha_caducidad': fechaCaducidad?.toIso8601String(),
       'km_actual': kmActual,
       'ubicacion_actual': ubicacionActual,
       'observaciones': observaciones,

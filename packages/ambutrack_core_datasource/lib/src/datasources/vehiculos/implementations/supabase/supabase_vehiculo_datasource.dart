@@ -100,6 +100,7 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
         capacidad_camilla,
         equipamiento,
         fecha_adquisicion,
+        fecha_caducidad,
         observaciones,
         ultimo_mantenimiento,
         proximo_mantenimiento,

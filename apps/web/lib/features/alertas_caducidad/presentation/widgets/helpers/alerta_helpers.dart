@@ -77,6 +77,13 @@ AlertaTipoConfig getAlertaTipoConfig(AlertaTipo tipo) {
         label: 'Material en almacén',
         routeName: 'almacen_dashboard',
       );
+    case AlertaTipo.caducidadVehiculo:
+      return const AlertaTipoConfig(
+        icon: Icons.event_busy,
+        color: AppColors.error,
+        label: 'Caducidad vehículo',
+        routeName: 'vehiculos',
+      );
   }
 }
 

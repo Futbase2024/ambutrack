@@ -11,6 +11,7 @@ class VehiculoFormData {
         numeroCarros = original?.numeroCarros,
         tieneSoporteSilla = original?.tieneSoporteSillaElectrica ?? false,
         fechaAdquisicion = original?.fechaAdquisicion,
+        fechaCaducidad = original?.fechaCaducidad,
         fechaProximaItv = original?.proximaItv,
         fechaUltimoMantenimiento = original?.ultimoMantenimiento,
         proximoMantenimiento = original?.proximoMantenimiento,
@@ -38,6 +39,7 @@ class VehiculoFormData {
   int? numeroCarros;
   bool tieneSoporteSilla;
   DateTime? fechaAdquisicion;
+  DateTime? fechaCaducidad;
   DateTime? fechaProximaItv;
   DateTime? fechaUltimoMantenimiento;
   DateTime? proximoMantenimiento;

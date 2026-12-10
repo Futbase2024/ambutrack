@@ -88,6 +88,7 @@ class _VehiculoGeneralTab extends StatelessWidget {
         GestionDetailField(label: 'Ubicación', value: v.ubicacionActual),
         GestionDetailField(label: 'Adquisición', value: _fecha(v.fechaAdquisicion)),
         const GestionDetailSection(title: 'Vencimientos'),
+        GestionDetailField(label: 'Caducidad', child: VehiculoFechaVencimiento(fecha: v.fechaCaducidad)),
         GestionDetailField(label: 'Próxima ITV', child: VehiculoFechaVencimiento(fecha: v.proximaItv)),
         GestionDetailField(
           label: 'Seguro',

@@ -29,6 +29,7 @@ class VehiculoSupabaseModel {
   final bool tieneSoporteSillaElectrica;
   final Map<String, dynamic>? equipamiento;
   final DateTime? fechaAdquisicion;
+  final DateTime? fechaCaducidad;
   final double? kmActual;
   final String? ubicacionActual;
   final String? observaciones;
@@ -68,6 +69,7 @@ class VehiculoSupabaseModel {
     this.tieneSoporteSillaElectrica = false,
     this.equipamiento,
     this.fechaAdquisicion,
+    this.fechaCaducidad,
     this.kmActual,
     this.ubicacionActual,
     this.observaciones,
@@ -111,6 +113,7 @@ class VehiculoSupabaseModel {
       tieneSoporteSillaElectrica: json['tiene_soporte_silla_electrica'] as bool? ?? false,
       equipamiento: json['equipamiento'] as Map<String, dynamic>?,
       fechaAdquisicion: _parseDate(json['fecha_adquisicion']),
+      fechaCaducidad: _parseDate(json['fecha_caducidad']),
       kmActual: json['km_actual'] != null ? (json['km_actual'] as num).toDouble() : null,
       ubicacionActual: json['ubicacion_actual'] as String?,
       observaciones: json['observaciones'] as String?,
@@ -151,6 +154,7 @@ class VehiculoSupabaseModel {
       // tiene_silla_electrica NO se escribe: lo calcula un trigger desde stock_vehiculo
       'equipamiento': equipamiento,
       'fecha_adquisicion': fechaAdquisicion?.toIso8601String(),
+      'fecha_caducidad': fechaCaducidad?.toIso8601String(),
       'km_actual': kmActual ?? 0,
       'ubicacion_actual': ubicacionActual,
       'observaciones': observaciones,
@@ -199,6 +203,7 @@ class VehiculoSupabaseModel {
       tieneSoporteSillaElectrica: tieneSoporteSillaElectrica,
       equipamiento: equipamiento,
       fechaAdquisicion: fechaAdquisicion,
+      fechaCaducidad: fechaCaducidad,
       kmActual: kmActual,
       ubicacionActual: ubicacionActual,
       observaciones: observaciones,
@@ -240,6 +245,7 @@ class VehiculoSupabaseModel {
       tieneSoporteSillaElectrica: entity.tieneSoporteSillaElectrica,
       equipamiento: entity.equipamiento,
       fechaAdquisicion: entity.fechaAdquisicion,
+      fechaCaducidad: entity.fechaCaducidad,
       kmActual: entity.kmActual,
       ubicacionActual: entity.ubicacionActual,
       observaciones: entity.observaciones,

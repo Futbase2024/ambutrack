@@ -162,6 +162,8 @@ class AlertasProximasBanner extends StatelessWidget {
         return Icons.medical_services;
       case AlertaTipo.materialAlmacen:
         return Icons.warehouse;
+      case AlertaTipo.caducidadVehiculo:
+        return Icons.event_busy;
     }
   }
 
@@ -183,6 +185,8 @@ class AlertasProximasBanner extends StatelessWidget {
         return 'Equipamiento';
       case AlertaTipo.materialAlmacen:
         return 'Material en almacén';
+      case AlertaTipo.caducidadVehiculo:
+        return 'Caducidad vehículo';
     }
   }
 }
