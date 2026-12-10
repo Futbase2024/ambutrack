@@ -10,7 +10,6 @@ const List<CategoriaProducto> almacenCategorias = <CategoriaProducto>[
   CategoriaProducto.fungibles,
   CategoriaProducto.materialAmbulancia,
   CategoriaProducto.gasesMedicinales,
-  CategoriaProducto.repuestosTaller,
   CategoriaProducto.otros,
 ];
 

@@ -81,6 +81,7 @@ import 'package:ambutrack_web/features/taller/presentation/pages/control_repuest
 import 'package:ambutrack_web/features/taller/presentation/pages/historial_reparaciones_page.dart';
 import 'package:ambutrack_web/features/taller/presentation/pages/ordenes_reparacion_page.dart';
 import 'package:ambutrack_web/features/taller/presentation/pages/proveedores_taller_page.dart';
+import 'package:ambutrack_web/features/taller/presentation/pages/repuestos_taller_page.dart';
 import 'package:ambutrack_web/features/taller/presentation/pages/talleres_page.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/pages/incidencias_servicio_page.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/pages/planificar_servicios_page.dart';
@@ -910,6 +911,15 @@ final GoRouter appRouter = GoRouter(
           pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
         key: state.pageKey,
         child: const ControlRepuestosPage(),
+      ),
+        ),
+        // Catálogo y stock de repuestos del taller
+        GoRoute(
+          path: '/taller/repuestos',
+          name: 'taller_repuestos',
+          pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
+        key: state.pageKey,
+        child: const RepuestosTallerPage(),
       ),
         ),
         // Alertas de Mantenimiento Preventivo

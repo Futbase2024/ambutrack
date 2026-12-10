@@ -168,6 +168,7 @@ class RolePermissions {
       AppModule.ordenesReparacion,
       AppModule.historialReparaciones,
       AppModule.controlRepuestos,
+      AppModule.repuestosTaller,
       AppModule.alertasMantenimiento,
       AppModule.proveedores,
       // Tablas maestras
@@ -302,6 +303,7 @@ class RolePermissions {
       AppModule.ordenesReparacion,
       AppModule.historialReparaciones,
       AppModule.controlRepuestos,
+      AppModule.repuestosTaller,
       AppModule.alertasMantenimiento,
       AppModule.proveedores,
       // Tablas (referencia)
@@ -351,6 +353,7 @@ class RolePermissions {
       AppModule.ordenesReparacion,
       AppModule.historialReparaciones,
       AppModule.controlRepuestos,
+      AppModule.repuestosTaller,
       AppModule.alertasMantenimiento,
       AppModule.proveedores,
       // Almacén

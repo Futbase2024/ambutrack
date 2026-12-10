@@ -101,11 +101,6 @@ class ProductoFormOptions {
       color: AppColors.secondary,
     ),
     GestionOption<CategoriaProducto>(CategoriaProducto.gasesMedicinales, 'Gases Medicinales', color: AppColors.info),
-    GestionOption<CategoriaProducto>(
-      CategoriaProducto.repuestosTaller,
-      'Repuestos de Taller',
-      color: AppColors.highPriority,
-    ),
     GestionOption<CategoriaProducto>(CategoriaProducto.otros, 'Otros', color: AppColors.inactive),
   ];
 

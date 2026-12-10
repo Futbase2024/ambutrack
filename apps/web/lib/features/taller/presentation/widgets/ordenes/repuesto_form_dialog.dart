@@ -7,6 +7,7 @@ import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/taller/domain/repositories/proveedor_taller_repository.dart';
+import 'package:ambutrack_web/features/taller/domain/repositories/repuesto_taller_repository.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_orden_bloc.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_orden_event.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_orden_state.dart';
@@ -39,6 +40,8 @@ class _RepuestoFormDialogState extends State<RepuestoFormDialog> {
   final TextEditingController _observaciones = TextEditingController();
 
   List<ProveedorTallerEntity> _proveedores = <ProveedorTallerEntity>[];
+  List<RepuestoTallerEntity> _catalogo = <RepuestoTallerEntity>[];
+  String? _repuestoId;
   bool _loading = true;
   bool _isSaving = false;
   String? _proveedorId;
@@ -57,6 +60,7 @@ class _RepuestoFormDialogState extends State<RepuestoFormDialog> {
       _precio.text = numeroATexto(r.precioUnitario);
       _observaciones.text = r.observaciones ?? '';
       _proveedorId = r.proveedorId;
+      _repuestoId = r.repuestoId;
       _estado = r.estado;
     }
     unawaited(_loadProveedores());
@@ -67,12 +71,39 @@ class _RepuestoFormDialogState extends State<RepuestoFormDialog> {
       (Exception _) => <ProveedorTallerEntity>[],
       (List<ProveedorTallerEntity> p) => p,
     );
+    final List<RepuestoTallerEntity> catalogo = (await getIt<RepuestoTallerRepository>().getAll()).fold(
+      (Exception _) => <RepuestoTallerEntity>[],
+      (List<RepuestoTallerEntity> r) => r.where((RepuestoTallerEntity e) => e.activo || e.id == _repuestoId).toList(),
+    );
     if (mounted) {
       setState(() {
         _proveedores = proveedores;
+        _catalogo = catalogo;
         _loading = false;
       });
     }
+  }
+
+  /// Al elegir un repuesto del catálogo se rellenan descripción, referencia, precio y proveedor
+  void _onCatalogo(String? id) {
+    RepuestoTallerEntity? elegido;
+    for (final RepuestoTallerEntity r in _catalogo) {
+      if (r.id == id) {
+        elegido = r;
+      }
+    }
+    setState(() {
+      _repuestoId = id;
+      if (elegido == null) {
+        return;
+      }
+      _descripcion.text = elegido.nombre;
+      _referencia.text = elegido.codigo ?? '';
+      if (elegido.precioUnitario != null) {
+        _precio.text = numeroATexto(elegido.precioUnitario);
+      }
+      _proveedorId ??= elegido.proveedorId;
+    });
   }
 
   @override
@@ -107,6 +138,7 @@ class _RepuestoFormDialogState extends State<RepuestoFormDialog> {
       fechaRecibido: _fechaSi(_estado.index >= EstadoRepuesto.recibido.index, base?.fechaRecibido),
       observaciones: textOrNull(_observaciones),
       createdAt: base?.createdAt ?? DateTime.now(),
+      repuestoId: _repuestoId,
     );
   }
 
@@ -174,7 +206,7 @@ class _RepuestoFormDialogState extends State<RepuestoFormDialog> {
           if (_loading)
             const Padding(
               padding: EdgeInsets.all(32),
-              child: AppLoadingIndicator(message: 'Cargando proveedores...'),
+              child: AppLoadingIndicator(message: 'Cargando proveedores y catálogo...'),
             )
           else
             RepuestoFormFields(
@@ -183,6 +215,9 @@ class _RepuestoFormDialogState extends State<RepuestoFormDialog> {
               cantidad: _cantidad,
               precio: _precio,
               observaciones: _observaciones,
+              catalogo: _catalogo,
+              repuestoId: _repuestoId,
+              onCatalogo: _onCatalogo,
               proveedores: _proveedores,
               proveedorId: _proveedorId,
               estado: _estado,

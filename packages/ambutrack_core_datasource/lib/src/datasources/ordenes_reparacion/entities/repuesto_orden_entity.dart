@@ -22,6 +22,7 @@ class RepuestoOrdenEntity extends Equatable {
     this.observaciones,
     required this.createdAt,
     this.proveedorNombre,
+    this.repuestoId,
   });
 
   final String id;
@@ -41,6 +42,10 @@ class RepuestoOrdenEntity extends Equatable {
   // Solo lectura (join)
   final String? proveedorNombre;
 
+  /// Repuesto del catálogo del taller (trepuestos_taller), si se eligió de ahí.
+  /// Al pasar a "instalado" la BD descuenta su stock.
+  final String? repuestoId;
+
   /// Importe calculado en cliente (útil antes de persistir)
   double get importeCalculado => cantidad * precioUnitario;
 
@@ -54,6 +59,7 @@ class RepuestoOrdenEntity extends Equatable {
     DateTime? fechaPedido,
     DateTime? fechaRecibido,
     String? observaciones,
+    String? repuestoId,
   }) {
     return RepuestoOrdenEntity(
       id: id,
@@ -70,6 +76,7 @@ class RepuestoOrdenEntity extends Equatable {
       observaciones: observaciones ?? this.observaciones,
       createdAt: createdAt,
       proveedorNombre: proveedorNombre,
+      repuestoId: repuestoId ?? this.repuestoId,
     );
   }
 
@@ -88,5 +95,6 @@ class RepuestoOrdenEntity extends Equatable {
         fechaRecibido,
         observaciones,
         proveedorNombre,
+        repuestoId,
       ];
 }

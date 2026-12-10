@@ -21,6 +21,9 @@ class RepuestoFormFields extends StatelessWidget {
     required this.cantidad,
     required this.precio,
     required this.observaciones,
+    required this.catalogo,
+    required this.repuestoId,
+    required this.onCatalogo,
     required this.proveedores,
     required this.proveedorId,
     required this.estado,
@@ -33,6 +36,9 @@ class RepuestoFormFields extends StatelessWidget {
   final TextEditingController cantidad;
   final TextEditingController precio;
   final TextEditingController observaciones;
+  final List<RepuestoTallerEntity> catalogo;
+  final String? repuestoId;
+  final ValueChanged<String?> onCatalogo;
   final List<ProveedorTallerEntity> proveedores;
   final String? proveedorId;
   final EstadoRepuesto estado;
@@ -45,6 +51,22 @@ class RepuestoFormFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         const GestionFormSection(title: 'Repuesto', first: true),
+        GestionFormRow(
+          label: 'Del catálogo',
+          child: GestionSearchField<String>(
+            value: repuestoId,
+            hint: 'Buscar en el catálogo del taller (opcional)',
+            options: catalogo
+                .map(
+                  (RepuestoTallerEntity r) => GestionOption<String>(
+                    r.id,
+                    '${r.codigo == null ? '' : '${r.codigo} · '}${r.nombre} (stock ${r.stockActual})',
+                  ),
+                )
+                .toList(growable: false),
+            onChanged: onCatalogo,
+          ),
+        ),
         GestionFormRow(
           label: 'Descripción',
           required: true,

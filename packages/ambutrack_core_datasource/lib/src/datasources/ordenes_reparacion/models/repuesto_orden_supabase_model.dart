@@ -22,6 +22,7 @@ class RepuestoOrdenSupabaseModel {
     this.observaciones,
     required this.createdAt,
     this.proveedorNombre,
+    this.repuestoId,
   });
 
   /// Select con join para mostrar el nombre del proveedor
@@ -42,6 +43,9 @@ class RepuestoOrdenSupabaseModel {
   final DateTime createdAt;
   final String? proveedorNombre;
 
+  /// Repuesto del catálogo del taller (trepuestos_taller), si se eligió de ahí
+  final String? repuestoId;
+
   factory RepuestoOrdenSupabaseModel.fromJson(Map<String, dynamic> json) {
     final dynamic proveedor = json['proveedor'];
     return RepuestoOrdenSupabaseModel(
@@ -60,6 +64,7 @@ class RepuestoOrdenSupabaseModel {
       createdAt: DateTime.parse(json['created_at'] as String),
       proveedorNombre:
           proveedor is Map<String, dynamic> ? proveedor['nombre'] as String? : null,
+      repuestoId: json['repuesto_id'] as String?,
     );
   }
 
@@ -78,6 +83,7 @@ class RepuestoOrdenSupabaseModel {
       fechaRecibido: e.fechaRecibido,
       observaciones: e.observaciones,
       createdAt: e.createdAt,
+      repuestoId: e.repuestoId,
     );
   }
 
@@ -95,6 +101,7 @@ class RepuestoOrdenSupabaseModel {
       'fecha_pedido': _iso(fechaPedido),
       'fecha_recibido': _iso(fechaRecibido),
       'observaciones': observaciones,
+      'repuesto_id': repuestoId,
     };
   }
 
@@ -114,6 +121,7 @@ class RepuestoOrdenSupabaseModel {
       observaciones: observaciones,
       createdAt: createdAt,
       proveedorNombre: proveedorNombre,
+      repuestoId: repuestoId,
     );
   }
 }

@@ -452,6 +452,12 @@ class MenuRepositoryImpl implements MenuRepository {
           route: '/taller/historial-reparaciones',
         ),
         MenuItem(
+          key: 'taller_repuestos',
+          label: 'Repuestos (catálogo y stock)',
+          icon: Icons.settings_suggest_outlined,
+          route: '/taller/repuestos',
+        ),
+        MenuItem(
           key: 'taller_control_repuestos',
           label: 'Control de Repuestos',
           icon: Icons.inventory,

@@ -48,7 +48,7 @@ class ProductoSupabaseModel {
   final String? nombreComercial;
 
   final String? descripcion;
-  final String? categoria; // 'MEDICACION' | 'ELECTROMEDICINA' | 'FUNGIBLES' | 'MATERIAL_AMBULANCIA' | 'GASES_MEDICINALES' | 'REPUESTOS_TALLER' | 'OTROS'
+  final String? categoria; // 'MEDICACION' | 'ELECTROMEDICINA' | 'FUNGIBLES' | 'MATERIAL_AMBULANCIA' | 'GASES_MEDICINALES' | 'OTROS'
 
   @JsonKey(name: 'unidad_medida')
   final String unidadMedida;

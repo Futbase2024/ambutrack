@@ -146,6 +146,9 @@ enum AppModule {
   /// Control de repuestos
   controlRepuestos('control_repuestos', 'Control Repuestos', '/taller/control-repuestos'),
 
+  /// Catálogo y stock de repuestos del taller
+  repuestosTaller('repuestos_taller', 'Repuestos Taller', '/taller/repuestos'),
+
   /// Alertas de mantenimiento
   alertasMantenimiento('alertas_mantenimiento', 'Alertas Mantenimiento', '/taller/alertas-mantenimiento'),
 

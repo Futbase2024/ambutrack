@@ -471,6 +471,12 @@ export 'src/datasources/talleres/talleres_factory.dart'
 export 'src/datasources/talleres/implementations/supabase/supabase_talleres_datasource.dart';
 export 'src/datasources/talleres/models/taller_supabase_model.dart';
 
+// ✅ TALLER - Catálogo y stock de repuestos
+export 'src/datasources/repuestos_taller/entities/repuesto_taller_entity.dart';
+export 'src/datasources/repuestos_taller/repuestos_taller_contract.dart';
+export 'src/datasources/repuestos_taller/repuestos_taller_factory.dart'
+    show RepuestosTallerDataSourceFactory;
+
 // ✅ TALLER - Proveedores
 export 'src/datasources/proveedores_taller/entities/proveedor_taller_entity.dart';
 export 'src/datasources/proveedores_taller/proveedores_taller_contract.dart';

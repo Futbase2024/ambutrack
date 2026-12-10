@@ -17,9 +17,6 @@ enum CategoriaProducto {
   /// Gases medicinales (oxígeno, aire, etc.)
   gasesMedicinales('GASES_MEDICINALES', 'Gases Medicinales', '🫁'),
 
-  /// Repuestos y material de taller de vehículos
-  repuestosTaller('REPUESTOS_TALLER', 'Repuestos de Taller', '🔧'),
-
   /// Otros productos no categorizados
   otros('OTROS', 'Otros', '📦');
 
