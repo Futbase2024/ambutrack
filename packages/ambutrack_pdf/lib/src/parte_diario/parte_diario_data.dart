@@ -28,18 +28,26 @@ class ServicioParte {
     required this.domicilio,
     required this.origen,
     required this.destino,
-    required this.horaRecogida,
-    required this.horaFinal,
     required this.entidad,
+    this.horaRecibido = '',
+    this.horaEnOrigen = '',
+    this.horaABordo = '',
+    this.horaEnDestino = '',
+    this.horaFin = '',
   });
 
   final String paciente;
   final String domicilio;
   final String origen;
   final String destino;
-  final String horaRecogida;
-  final String horaFinal;
   final String entidad;
+
+  // Horas de cada estado del traslado (`HH:mm`, vacías si no se pasó por él)
+  final String horaRecibido;
+  final String horaEnOrigen;
+  final String horaABordo;
+  final String horaEnDestino;
+  final String horaFin;
 }
 
 /// Punto del checklist del vehículo (hoja 2)

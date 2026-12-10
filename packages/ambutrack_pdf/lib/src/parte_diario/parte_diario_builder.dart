@@ -175,9 +175,12 @@ class ParteDiarioBuilder {
       domicilio: ParteFormato.domicilio(t),
       origen: tipo.isEmpty ? origen : '$tipo · $origen',
       destino: ParteFormato.punto(tipo: t.tipoDestino, valor: t.destino, nombresCentros: centros),
-      horaRecogida: ParteFormato.hora(t.fechaEnOrigen ?? t.horaProgramada),
-      horaFinal: ParteFormato.hora(t.fechaFinalizado ?? t.fechaEnDestino),
       entidad: ParteFormato.entidad(t.paciente),
+      horaRecibido: ParteFormato.hora(t.fechaRecibidoConductor),
+      horaEnOrigen: ParteFormato.hora(t.fechaEnOrigen),
+      horaABordo: ParteFormato.hora(t.fechaSaliendoOrigen ?? t.fechaEnTransito),
+      horaEnDestino: ParteFormato.hora(t.fechaEnDestino),
+      horaFin: ParteFormato.hora(t.fechaFinalizado),
     );
   }
 

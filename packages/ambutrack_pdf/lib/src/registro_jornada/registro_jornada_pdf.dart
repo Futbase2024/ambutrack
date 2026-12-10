@@ -43,7 +43,7 @@ class RegistroJornadaPdf {
       build: (pw.Context context) => pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: <pw.Widget>[
-          PdfComponentes.cabecera(r.empresa, const <String>['REGISTRO DIARIO', 'DE JORNADA']),
+          PdfComponentes.cabecera(r.empresa, 'Registro diario de jornada'),
           pw.SizedBox(height: 6),
           PdfComponentes.filaCampos(<(String, String)>[('TRABAJADOR/A', r.trabajador), ('D.N.I.', r.dni)]),
           pw.SizedBox(height: 4),
@@ -78,15 +78,15 @@ class RegistroJornadaPdf {
   static pw.Widget _tabla(List<FilaRegistroJornada> filas) {
     return pw.Table(
       border: const pw.TableBorder(
-        horizontalInside: pw.BorderSide(color: PdfEstilos.azulClaro, width: 0.4),
-        bottom: pw.BorderSide(color: PdfEstilos.granate, width: PdfEstilos.borde),
+        horizontalInside: pw.BorderSide(color: PdfEstilos.lineaSuave, width: 0.4),
+        bottom: pw.BorderSide(color: PdfEstilos.linea, width: PdfEstilos.borde),
       ),
       columnWidths: <int, pw.TableColumnWidth>{
         for (int i = 0; i < _flex.length; i++) i: pw.FlexColumnWidth(_flex[i].toDouble()),
       },
       children: <pw.TableRow>[
         pw.TableRow(
-          decoration: const pw.BoxDecoration(color: PdfEstilos.granate),
+          decoration: const pw.BoxDecoration(color: PdfEstilos.primario),
           children: <pw.Widget>[for (final String c in _cabeceras) _celda(c, cabecera: true)],
         ),
         for (final FilaRegistroJornada f in filas)
@@ -119,7 +119,7 @@ class RegistroJornadaPdf {
         children: <pw.Widget>[
           pw.Text(quien, style: PdfEstilos.etiqueta),
           pw.SizedBox(height: 34),
-          pw.Container(height: 0.6, color: PdfEstilos.granate),
+          pw.Container(height: 0.6, color: PdfEstilos.linea),
           pw.SizedBox(height: 2),
           pw.Text('Firma y fecha', style: PdfEstilos.pie),
         ],
