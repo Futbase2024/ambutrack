@@ -9,7 +9,7 @@ import '../utils/jm_resumen_flota.dart';
 import 'jm_comunes.dart';
 import 'jm_tiles.dart';
 
-/// Indicadores de flota en rejilla 2×2
+/// Indicadores de flota en una fila: operativos, en taller, de baja e incidencias abiertas
 class JmIndicadores extends StatelessWidget {
   const JmIndicadores({super.key, required this.resumen});
 
@@ -17,35 +17,27 @@ class JmIndicadores extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Row(
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _Kpi(valor: resumen.operativos, etiqueta: 'Operativos', color: AppColors.success),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _Kpi(valor: resumen.enTaller, etiqueta: 'En taller', color: AppColors.warning),
-            ),
-          ],
+        Expanded(
+          child: _Kpi(valor: resumen.operativos, etiqueta: 'Operativos', color: AppColors.success),
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _Kpi(valor: resumen.deBaja, etiqueta: 'De baja', color: AppColors.error),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _Kpi(
-                valor: resumen.incidenciasAbiertas,
-                etiqueta: 'Incidencias abiertas',
-                color: AppColors.primary,
-                onTap: () => context.go('/jefe-mantenimiento/incidencias'),
-              ),
-            ),
-          ],
+        const SizedBox(width: 8),
+        Expanded(
+          child: _Kpi(valor: resumen.enTaller, etiqueta: 'En taller', color: AppColors.warning),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _Kpi(valor: resumen.deBaja, etiqueta: 'De baja', color: AppColors.error),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _Kpi(
+            valor: resumen.incidenciasAbiertas,
+            etiqueta: 'Incidencias',
+            color: AppColors.primary,
+            onTap: () => context.go('/jefe-mantenimiento/incidencias'),
+          ),
         ),
       ],
     );
@@ -64,12 +56,17 @@ class _Kpi extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppTarjeta(
       onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text('$valor', style: AppTextStyles.display.copyWith(color: color)),
+          Text('$valor', style: AppTextStyles.headline.copyWith(color: color)),
           const SizedBox(height: 2),
-          Text(etiqueta, style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted)),
+          Text(
+            etiqueta,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted),
+          ),
         ],
       ),
     );

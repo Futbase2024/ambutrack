@@ -13,6 +13,7 @@ class JmAlmacenState extends Equatable {
     this.carga = JmCarga.cargando,
     this.lineas = const <JmLineaStock>[],
     this.vehiculos = const <VehiculoEntity>[],
+    this.movimientos = const <MovimientoAlmacenEntity>[],
     this.soloAtencion = false,
     this.transfiriendo = false,
     this.error,
@@ -23,6 +24,9 @@ class JmAlmacenState extends Equatable {
 
   /// Destinos posibles de una transferencia (vehículos no dados de baja)
   final List<VehiculoEntity> vehiculos;
+
+  /// Últimos movimientos del almacén
+  final List<MovimientoAlmacenEntity> movimientos;
 
   /// Filtro: solo stock bajo o caducidad ≤30 días
   final bool soloAtencion;
@@ -36,6 +40,7 @@ class JmAlmacenState extends Equatable {
     JmCarga? carga,
     List<JmLineaStock>? lineas,
     List<VehiculoEntity>? vehiculos,
+    List<MovimientoAlmacenEntity>? movimientos,
     bool? soloAtencion,
     bool? transfiriendo,
     String? error,
@@ -44,6 +49,7 @@ class JmAlmacenState extends Equatable {
       carga: carga ?? this.carga,
       lineas: lineas ?? this.lineas,
       vehiculos: vehiculos ?? this.vehiculos,
+      movimientos: movimientos ?? this.movimientos,
       soloAtencion: soloAtencion ?? this.soloAtencion,
       transfiriendo: transfiriendo ?? this.transfiriendo,
       error: error,
@@ -51,7 +57,7 @@ class JmAlmacenState extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[carga, lineas, vehiculos, soloAtencion, transfiriendo, error];
+  List<Object?> get props => <Object?>[carga, lineas, vehiculos, movimientos, soloAtencion, transfiriendo, error];
 }
 
 /// Stock del almacén por lote y transferencias a vehículo
@@ -78,9 +84,19 @@ class JmAlmacenCubit extends Cubit<JmAlmacenState> {
           vehiculos: vehiculos,
         ),
       );
+      await _cargarMovimientos();
     } catch (e) {
       debugPrint('❌ [JmAlmacenCubit] Error al cargar: $e');
       emit(state.copyWith(carga: JmCarga.error, error: 'No se ha podido cargar el almacén.'));
+    }
+  }
+
+  /// El registro es informativo: si falla, el stock sigue siendo usable
+  Future<void> _cargarMovimientos() async {
+    try {
+      emit(state.copyWith(movimientos: await _almacen.getMovimientos()));
+    } catch (e) {
+      debugPrint('⚠️ [JmAlmacenCubit] Movimientos no disponibles: $e');
     }
   }
 

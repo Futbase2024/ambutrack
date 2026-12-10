@@ -85,7 +85,8 @@ class _TramitesViewState extends State<_TramitesView> {
     final SaldosTramitesState saldos = context.watch<SaldosTramitesCubit>().state;
     final VacacionesState vacaciones = context.watch<VacacionesBloc>().state;
     final AusenciasState ausencias = context.watch<AusenciasBloc>().state;
-    final int pendientes = (vacaciones is VacacionesLoaded ? vacaciones.pendientes.length : 0) +
+    final int pendientes =
+        (vacaciones is VacacionesLoaded ? vacaciones.pendientes.length : 0) +
         (ausencias is AusenciasLoaded ? ausencias.pendientes.length : 0);
 
     return Scaffold(
@@ -119,10 +120,7 @@ class _TramitesViewState extends State<_TramitesView> {
                       onPressed: () => _abrir(const SolicitarAusenciaPage()),
                     ),
                     const SizedBox(height: 16),
-                    MisTramitesAcceso(
-                      pendientes: pendientes,
-                      onTap: () => _abrir(const MisTramitesPage()),
-                    ),
+                    MisTramitesAcceso(pendientes: pendientes, onTap: () => _abrir(const MisTramitesPage())),
                   ],
                 ),
               ),

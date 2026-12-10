@@ -5,11 +5,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/badges/app_badge_estado.dart';
 import '../../../../core/widgets/layouts/app_cabecera.dart';
 import '../cubit/jm_vehiculo_detalle_cubit.dart';
 import '../utils/jm_formato.dart';
 import '../utils/jm_resumen_flota.dart';
 import '../widgets/jm_comunes.dart';
+import '../widgets/jm_ficha_secciones.dart';
 import '../widgets/jm_tiles.dart';
 import '../widgets/jm_vehiculo_ficha.dart';
 
@@ -30,7 +32,16 @@ class JmVehiculoDetallePage extends StatelessWidget {
             backgroundColor: AppColors.surface,
             body: Column(
               children: <Widget>[
-                AppCabecera(titulo: v == null ? 'Vehículo' : etiquetaVehiculo(v)),
+                AppCabecera(
+                  titulo: v == null ? 'Vehículo' : etiquetaVehiculo(v),
+                  acciones: <Widget>[
+                    if (v != null)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: AppBadgeEstado(estilo: estiloEstadoVehiculo(v.estado)),
+                      ),
+                  ],
+                ),
                 Expanded(
                   child: SafeArea(
                     top: false,
@@ -70,9 +81,17 @@ class _Contenido extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
-        JmVehiculoDatos(vehiculo: vehiculo),
+        JmVehiculoDatos(vehiculo: vehiculo, checklist: state.checklist),
+        if (state.checklist != null) ...<Widget>[
+          const SizedBox(height: 16),
+          JmChecklistFallos(checklist: state.checklist!),
+        ],
         const SizedBox(height: 16),
-        JmVehiculoFechas(vehiculo: vehiculo),
+        JmDocumentacionSeccion(vehiculo: vehiculo, dotacion: state.dotacion),
+        const SizedBox(height: 16),
+        JmEquipamientoSeccion(dotacion: state.dotacion),
+        const SizedBox(height: 16),
+        JmHistorialMantenimientoSeccion(mantenimientos: state.mantenimientos),
         const SizedBox(height: 16),
         JmSeccion(
           titulo: 'Vencimientos y avisos',

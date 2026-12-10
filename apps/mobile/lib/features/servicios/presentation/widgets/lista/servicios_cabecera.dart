@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../core/realtime/connection_status_indicator.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_text_styles.dart';
-import '../../bloc/traslados_bloc.dart';
 import '../../cubit/servicios_dia_cubit.dart';
 
 /// Cabecera fija de "Mis servicios": título, Histórico y tira de días
@@ -33,8 +31,6 @@ class ServiciosCabecera extends StatelessWidget {
                       style: AppTextStyles.headline.copyWith(fontSize: 24, letterSpacing: -0.3, height: 30 / 24),
                     ),
                   ),
-                  ConnectionStatusIndicator(connectionManager: context.read<TrasladosBloc>().connectionManager),
-                  const SizedBox(width: 8),
                   const _BotonHistorico(),
                 ],
               ),
@@ -71,9 +67,16 @@ class _BotonHistorico extends StatelessWidget {
   }
 }
 
-/// Tira horizontal de días: ayer, hoy y los 4 siguientes
+/// Tira de días a todo el ancho: semana natural (lunes a domingo)
+///
+/// Los días se reparten el ancho disponible. Solo si no caben con un ancho
+/// mínimo usable (pantallas muy estrechas) pasa a desplazarse en horizontal.
 class _TiraDias extends StatelessWidget {
   const _TiraDias();
+
+  static const double _separacion = 6;
+  static const double _anchoMinimoDia = 44;
+  static const double _margen = 16;
 
   @override
   Widget build(BuildContext context) {
@@ -81,20 +84,30 @@ class _TiraDias extends StatelessWidget {
     return BlocBuilder<ServiciosDiaCubit, ServiciosDiaState>(
       buildWhen: (ServiciosDiaState p, ServiciosDiaState c) => p.dia != c.dia,
       builder: (BuildContext context, ServiciosDiaState state) {
+        final List<DateTime> dias = cubit.diasVisibles;
+        final List<Widget> botones = <Widget>[
+          for (final DateTime dia in dias)
+            _DiaBoton(
+              dia: dia,
+              esHoy: dia == state.hoy,
+              seleccionado: dia == state.dia,
+              onTap: () => cubit.seleccionar(dia),
+            ),
+        ];
         return SizedBox(
           height: 56,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: cubit.diasVisibles.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (BuildContext context, int i) {
-              final DateTime dia = cubit.diasVisibles[i];
-              return _DiaBoton(
-                dia: dia,
-                esHoy: dia == state.hoy,
-                seleccionado: dia == state.dia,
-                onTap: () => cubit.seleccionar(dia),
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final double disponible = constraints.maxWidth - _margen * 2 - _separacion * (dias.length - 1);
+              if (disponible / dias.length >= _anchoMinimoDia) {
+                return _TiraAncha(botones: botones);
+              }
+              return ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: _margen),
+                itemCount: botones.length,
+                separatorBuilder: (_, _) => const SizedBox(width: _separacion),
+                itemBuilder: (_, int i) => SizedBox(width: 56, child: botones[i]),
               );
             },
           ),
@@ -104,7 +117,29 @@ class _TiraDias extends StatelessWidget {
   }
 }
 
-/// Botón de un día (56×56): abreviatura arriba y número abajo
+/// Días repartidos a partes iguales en todo el ancho
+class _TiraAncha extends StatelessWidget {
+  const _TiraAncha({required this.botones});
+
+  final List<Widget> botones;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: _TiraDias._margen),
+      child: Row(
+        children: <Widget>[
+          for (int i = 0; i < botones.length; i++) ...<Widget>[
+            if (i > 0) const SizedBox(width: _TiraDias._separacion),
+            Expanded(child: botones[i]),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Botón de un día (alto 56, ancho según la tira): abreviatura arriba y número abajo
 class _DiaBoton extends StatelessWidget {
   const _DiaBoton({required this.dia, required this.esHoy, required this.seleccionado, required this.onTap});
 
@@ -133,25 +168,24 @@ class _DiaBoton extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: radio,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 56),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Text(esHoy ? 'Hoy' : _dias[dia.weekday - 1], style: AppTextStyles.caption.copyWith(color: textoSuave)),
-                  Text(
-                    '${dia.day}',
-                    style: AppTextStyles.subtitle.copyWith(
-                      color: texto,
-                      height: 20 / 16,
-                      fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Text(
+                esHoy ? 'Hoy' : _dias[dia.weekday - 1],
+                maxLines: 1,
+                style: AppTextStyles.caption.copyWith(color: textoSuave),
               ),
-            ),
+              Text(
+                '${dia.day}',
+                maxLines: 1,
+                style: AppTextStyles.subtitle.copyWith(
+                  color: texto,
+                  height: 20 / 16,
+                  fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
           ),
         ),
       ),

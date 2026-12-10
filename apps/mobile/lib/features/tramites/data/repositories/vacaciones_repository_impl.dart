@@ -8,8 +8,7 @@ import '../../domain/repositories/vacaciones_repository.dart';
 /// Patrón pass-through: delega directamente al datasource sin conversiones.
 @LazySingleton(as: VacacionesRepository)
 class VacacionesRepositoryImpl implements VacacionesRepository {
-  VacacionesRepositoryImpl()
-      : _dataSource = VacacionesDataSourceFactory.createSupabase();
+  VacacionesRepositoryImpl() : _dataSource = VacacionesDataSourceFactory.createSupabase();
 
   final VacacionesDataSource _dataSource;
 
@@ -18,8 +17,7 @@ class VacacionesRepositoryImpl implements VacacionesRepository {
     debugPrint('📦 VacacionesRepository: Solicitando todas las vacaciones...');
     try {
       final items = await _dataSource.getAll();
-      debugPrint(
-          '📦 VacacionesRepository: ✅ ${items.length} vacaciones obtenidas');
+      debugPrint('📦 VacacionesRepository: ✅ ${items.length} vacaciones obtenidas');
       return items;
     } catch (e) {
       debugPrint('📦 VacacionesRepository: ❌ Error: $e');
@@ -35,12 +33,10 @@ class VacacionesRepositoryImpl implements VacacionesRepository {
 
   @override
   Future<List<VacacionesEntity>> getByPersonalId(String idPersonal) async {
-    debugPrint(
-        '📦 VacacionesRepository: Obteniendo vacaciones del personal: $idPersonal');
+    debugPrint('📦 VacacionesRepository: Obteniendo vacaciones del personal: $idPersonal');
     try {
       final items = await _dataSource.getByPersonalId(idPersonal);
-      debugPrint(
-          '📦 VacacionesRepository: ✅ ${items.length} vacaciones obtenidas para el personal');
+      debugPrint('📦 VacacionesRepository: ✅ ${items.length} vacaciones obtenidas para el personal');
       return items;
     } catch (e) {
       debugPrint('📦 VacacionesRepository: ❌ Error: $e');
@@ -63,8 +59,7 @@ class VacacionesRepositoryImpl implements VacacionesRepository {
 
   @override
   Future<VacacionesEntity> update(VacacionesEntity entity) async {
-    debugPrint(
-        '📦 VacacionesRepository: Actualizando vacación ID: ${entity.id}');
+    debugPrint('📦 VacacionesRepository: Actualizando vacación ID: ${entity.id}');
     try {
       final updated = await _dataSource.update(entity);
       debugPrint('📦 VacacionesRepository: ✅ Vacación actualizada');
@@ -95,8 +90,7 @@ class VacacionesRepositoryImpl implements VacacionesRepository {
 
   @override
   Stream<List<VacacionesEntity>> watchByPersonalId(String idPersonal) {
-    debugPrint(
-        '📦 VacacionesRepository: Observando vacaciones del personal: $idPersonal');
+    debugPrint('📦 VacacionesRepository: Observando vacaciones del personal: $idPersonal');
     return _dataSource.watchByPersonalId(idPersonal);
   }
 }

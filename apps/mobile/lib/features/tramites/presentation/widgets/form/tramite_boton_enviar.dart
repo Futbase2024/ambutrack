@@ -11,6 +11,8 @@ class TramiteBotonEnviar extends StatelessWidget {
     this.enviando = false,
     this.texto = 'Enviar solicitud',
     this.color = AppColors.primary,
+    this.icono = Icons.send_rounded,
+    this.textoEnviando = 'Enviando…',
   });
 
   final VoidCallback onPressed;
@@ -19,6 +21,8 @@ class TramiteBotonEnviar extends StatelessWidget {
 
   /// Azul en vacaciones, verde en ausencias
   final Color color;
+  final IconData icono;
+  final String textoEnviando;
 
   @override
   Widget build(BuildContext context) {
@@ -42,9 +46,9 @@ class TramiteBotonEnviar extends StatelessWidget {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                     )
-                  : const Icon(Icons.send_rounded, size: 20),
+                  : Icon(icono, size: 20),
               label: Text(
-                enviando ? 'Enviando…' : texto,
+                enviando ? textoEnviando : texto,
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               style: ElevatedButton.styleFrom(

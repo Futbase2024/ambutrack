@@ -48,16 +48,14 @@ mixin _TrasladosRealtime on Bloc<TrasladosEvent, TrasladosState> {
       final TrasladosState actual = state;
       emit(actual is TrasladosLoaded ? actual.copyWith(traslados: traslados) : TrasladosLoaded(traslados: traslados));
 
-      _eventosStreamSubscription = _repository.streamEventosConductor(event.idConductor).listen(
-        (TrasladoEventoEntity evento) => add(EventoTrasladoRecibido(evento, event.idConductor)),
-        // ⚠️ No se puede llamar a emit() aquí (el handler ya terminó): solo se
-        // informa al ConnectionManager, que muestra el indicador de conexión
-        onError: (Object error) {
-          AppLogger.error('Error en stream de eventos', error, null, tag: _tagRt);
-          _connectionManager.onSubscribeStatus(RealtimeSubscribeStatus.channelError, error);
-        },
-        onDone: () => AppLogger.warning('Stream de eventos cerrado', tag: _tagRt),
-      );
+      _registrarReconexion();
+      _eventosStreamSubscription = _repository
+          .streamEventosConductor(event.idConductor, onEstadoCanal: _onEstadoCanal)
+          .listen(
+            (TrasladoEventoEntity evento) => add(EventoTrasladoRecibido(evento, event.idConductor)),
+            onError: (Object error) => AppLogger.error('Error en stream de eventos', error, null, tag: _tagRt),
+            onDone: () => AppLogger.warning('Stream de eventos cerrado', tag: _tagRt),
+          );
     } catch (e, stackTrace) {
       AppLogger.failOperation('Iniciar stream de eventos', e, stackTrace, tag: _tagRt);
       final TrasladosState actual = state;
@@ -68,6 +66,28 @@ mixin _TrasladosRealtime on Bloc<TrasladosEvent, TrasladosState> {
         emit(TrasladosError(ErrorMapper.mensaje(e, accion: 'cargar los servicios')));
       }
     }
+  }
+
+  /// Estado real del canal → ConnectionManager (aviso "Sin conexión")
+  ///
+  /// Antes solo se informaban los errores: el gestor pasaba a "reconectando" y
+  /// nunca volvía a "conectado", así que el aviso se quedaba fijo aunque hubiera red.
+  void _onEstadoCanal(bool conectado, Object? error) {
+    if (conectado) {
+      _connectionManager.onSubscribeStatus(RealtimeSubscribeStatus.subscribed);
+    } else if (error != null) {
+      _connectionManager.onSubscribeStatus(RealtimeSubscribeStatus.channelError, error);
+    } else {
+      _connectionManager.onSubscribeStatus(RealtimeSubscribeStatus.closed);
+    }
+  }
+
+  /// Reintento del ConnectionManager: recrea el canal y relee la lista
+  void _registrarReconexion() {
+    _connectionManager.onReconnect(() async {
+      final String? id = _idConductor;
+      if (id != null && !isClosed) add(IniciarStreamEventos(id));
+    });
   }
 
   /// Procesa eventos recibidos desde Realtime y actualiza la lista local

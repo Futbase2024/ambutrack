@@ -1,0 +1,273 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Solicitudes Jefe de Personal — EmerTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#001453',
+        'secondary': '#059669',
+        'on-secondary': '#002114',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'warning': '#A06707',
+        'error': '#D23C3C',
+        'info': '#3370D5',
+        'emergency': '#DC2626',
+        'surface': '#F8FAFC',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Cabecera fija con segmentos Pendientes / Aprobadas / Rechazadas -->
+    <header class="sticky top-0 z-20 bg-surface-card border-b border-outline px-gutter-lg pt-12 pb-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h1 data-component-id="typography-headline-lg" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Solicitudes</h1>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">7 pendientes</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-gutter-xs p-1 rounded-md bg-surface-subtle" role="tablist" aria-label="Estado de solicitudes">
+        <button type="button" role="tab" aria-selected="true" class="seg-tab min-h-[40px] rounded bg-surface-card text-primary shadow-sm font-label text-label-md" data-tab="pendientes">
+          <span data-design-text-token="label-md">Pendientes</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="seg-tab min-h-[40px] rounded text-on-surface font-label text-label-md hover:text-primary" data-tab="aprobadas">
+          <span data-design-text-token="label-md">Aprobadas</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="seg-tab min-h-[40px] rounded text-on-surface font-label text-label-md hover:text-primary" data-tab="rechazadas">
+          <span data-design-text-token="label-md">Rechazadas</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 px-gutter-lg pt-gutter-lg pb-28 flex flex-col gap-gutter-md">
+
+      <!-- Tarjeta 1: Vacaciones con aviso de cobertura -->
+      <article class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">LAURA MARTÍN</h2>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">TES · Turno noche</span>
+          </div>
+          <span data-component-id="badge-info" data-component-type="badge" data-component-variant="info" class="inline-flex items-center px-3 py-1 rounded-full bg-info/15 text-on-primary-soft font-label text-label-md w-fit shrink-0">
+            <span data-design-text-token="label-md">Vacaciones</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-sm p-gutter-sm rounded-md bg-surface-subtle">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Fechas</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">22–26 dic</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Cómputo</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">5 días</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Saldo año</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">9 días</span>
+          </div>
+        </div>
+
+        <!-- Aviso de impacto en cobertura -->
+        <div class="px-gutter-md py-gutter-sm rounded-md bg-warning/15 border border-warning/30 flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-warning shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">warning</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Deja 1 hueco el 23/12 turno noche</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="reject-btn w-full inline-flex items-center justify-center min-h-[48px] px-4 py-2.5 rounded bg-surface border border-outline text-on-surface font-label text-label-lg hover:bg-surface-subtle transition-colors duration-state-change" data-worker="LAURA MARTÍN">
+            <span data-design-text-token="label-lg">Rechazar</span>
+          </button>
+
+          <button data-component-id="button-success" data-component-type="button" data-component-variant="success" type="button" class="w-full inline-flex items-center justify-center min-h-[48px] px-4 py-2.5 rounded bg-success text-on-primary font-label text-label-lg shadow-sm hover:opacity-95 transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Aprobar</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Tarjeta 2: Ausencia justificada con justificante adjunto -->
+      <article class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">DAVID GÓMEZ</h2>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Conductor · Base Norte</span>
+          </div>
+          <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center px-3 py-1 rounded-full bg-warning/15 text-on-surface font-label text-label-md w-fit shrink-0">
+            <span data-design-text-token="label-md">Ausencia justificada</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-sm p-gutter-sm rounded-md bg-surface-subtle">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Fecha</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">12 dic</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Cómputo</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">1 día</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Saldo año</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">4 días</span>
+          </div>
+        </div>
+
+        <!-- Ver justificante adjunto -->
+        <button type="button" class="w-fit inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded bg-primary-soft text-primary font-label text-label-md hover:opacity-90">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">attach_file</span>
+          <span data-design-text-token="label-md">Ver justificante adjunto</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="reject-btn w-full inline-flex items-center justify-center min-h-[48px] px-4 py-2.5 rounded bg-surface border border-outline text-on-surface font-label text-label-lg hover:bg-surface-subtle transition-colors duration-state-change" data-worker="DAVID GÓMEZ">
+            <span data-design-text-token="label-lg">Rechazar</span>
+          </button>
+
+          <button data-component-id="button-success" data-component-type="button" data-component-variant="success" type="button" class="w-full inline-flex items-center justify-center min-h-[48px] px-4 py-2.5 rounded bg-success text-on-primary font-label text-label-lg shadow-sm hover:opacity-95 transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Aprobar</span>
+          </button>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Bottom sheet de rechazo con motivo obligatorio -->
+    <div id="reject-sheet" class="hidden fixed inset-0 z-40 bg-on-surface/60 flex items-end justify-center">
+      <div class="w-full max-w-[390px] rounded-t-xl bg-surface-card p-gutter-xl pb-8 flex flex-col gap-gutter-md shadow-xl">
+        <div class="w-10 h-1 rounded-full bg-outline mx-auto" aria-hidden="true"></div>
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Rechazar solicitud</h2>
+          <button id="close-reject-sheet" type="button" aria-label="Cerrar" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-muted hover:bg-surface-subtle">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <p id="reject-worker-label" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Indica el motivo del rechazo para LAURA MARTÍN:</p>
+        <textarea rows="3" required placeholder="Ej.: Cobertura mínima descubierta en turno noche..." class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-primary"></textarea>
+        <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" id="confirm-reject-btn" class="w-full inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded bg-emergency text-on-primary font-label text-label-lg shadow-sm">
+          <span data-design-text-token="label-lg">Confirmar rechazo</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de navegación inferior Jefe de Personal (5 pestañas) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface-card border-t border-outline px-gutter-xs pt-2 pb-6">
+      <div class="grid grid-cols-5 items-center">
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted font-label">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Inicio</span>
+        </a>
+        <a href="#" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-primary font-label">
+          <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">inbox</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Solicitudes</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted font-label">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">groups</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Plantilla</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted font-label">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">calendar_month</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Cuadrante</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted font-label">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Perfil</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      var sheet = document.getElementById('reject-sheet');
+      var workerLabel = document.getElementById('reject-worker-label');
+      var closeBtn = document.getElementById('close-reject-sheet');
+      var confirmBtn = document.getElementById('confirm-reject-btn');
+
+      document.querySelectorAll('.reject-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (workerLabel) workerLabel.textContent = 'Indica el motivo del rechazo para ' + btn.dataset.worker + ':';
+          if (sheet) sheet.classList.remove('hidden');
+        });
+      });
+
+      [closeBtn, confirmBtn].forEach(function (el) {
+        if (el) el.addEventListener('click', function () {
+          if (sheet) sheet.classList.add('hidden');
+        });
+      });
+    })();
+  </script>
+
+
+
+</body></html>

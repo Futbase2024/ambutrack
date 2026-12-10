@@ -43,11 +43,11 @@ void navegarSegunTipoNotificacion(BuildContext context, NotificacionEntity notif
       _abrirAusencia(context, notificacion.entidadId);
 
     case NotificacionTipo.agendaPendiente:
-      _mostrarMensaje(context, 'La agenda de pendientes se gestiona desde la aplicación web');
+      _mostrarMensaje(context, 'La agenda de pendientes la gestiona coordinación');
 
     case NotificacionTipo.cambioTurno:
       // Feature de turnos no implementado en mobile
-      _mostrarMensaje(context, 'Los turnos se gestionan desde la aplicación web');
+      _mostrarMensaje(context, 'Los turnos los gestiona coordinación');
 
     case NotificacionTipo.incidenciaVehiculoReportada:
     case NotificacionTipo.incidenciaVehiculoActualizada:

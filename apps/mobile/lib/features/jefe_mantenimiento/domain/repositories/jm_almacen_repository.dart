@@ -15,4 +15,7 @@ abstract class JmAlmacenRepository {
     required int cantidad,
     required String motivo,
   });
+
+  /// Últimos movimientos que entran o salen del almacén
+  Future<List<MovimientoAlmacenEntity>> getMovimientos();
 }

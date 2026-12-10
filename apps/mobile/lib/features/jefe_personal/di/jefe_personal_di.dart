@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 
 import '../data/repositories/jefatura_personal_repository_impl.dart';
 import '../domain/repositories/jefatura_personal_repository.dart';
+import '../presentation/cubit/jp_candidatos_cubit.dart';
 import '../presentation/cubit/jp_cuadrante_cubit.dart';
 import '../presentation/cubit/jp_ficha_cubit.dart';
 import '../presentation/cubit/jp_fichajes_cubit.dart';
@@ -18,4 +19,5 @@ void registrarJefePersonal(GetIt getIt) {
   getIt.registerFactory<JpFichaCubit>(() => JpFichaCubit(getIt<JefaturaPersonalRepository>()));
   getIt.registerFactory<JpCuadranteCubit>(() => JpCuadranteCubit(getIt<JefaturaPersonalRepository>()));
   getIt.registerFactory<JpFichajesCubit>(() => JpFichajesCubit(getIt<JefaturaPersonalRepository>()));
+  getIt.registerFactory<JpCandidatosCubit>(() => JpCandidatosCubit(getIt<JefaturaPersonalRepository>()));
 }

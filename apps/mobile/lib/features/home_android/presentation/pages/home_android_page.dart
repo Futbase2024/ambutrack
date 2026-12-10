@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/cronometro_arranque.dart';
 import '../../../../core/widgets/loading/app_skeleton.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -84,6 +85,7 @@ class _HomeAndroidPageState extends State<HomeAndroidPage> with WidgetsBindingOb
               if (registroState is RegistroHorarioInitial) {
                 return const SafeArea(child: _HomeSkeleton());
               }
+              CronometroArranque.marcaUnaVez('Inicio: cabecera y contenido pintados');
               final HomeDatosTurno turno = HomeDatosTurno.desde(registroState);
               return Column(
                 children: <Widget>[
@@ -140,7 +142,7 @@ class _HomeContenido extends StatelessWidget {
         ] else
           const HomeIniciaTurnoCard(),
         const SizedBox(height: 24),
-        HomeAccesosRapidos(turnoActivo: turno.activo),
+        HomeAccesosRapidos(turno: turno),
       ],
     );
   }

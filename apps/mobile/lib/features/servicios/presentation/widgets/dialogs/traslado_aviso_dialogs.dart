@@ -4,7 +4,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_sizes.dart';
 import '../../../../../core/theme/app_text_styles.dart';
-import '../traslado_formato.dart';
+import 'traslado_resumen.dart';
 
 /// Diálogo: me han asignado (o reasignado) un traslado
 Future<void> mostrarTrasladoAsignadoDialog(
@@ -12,11 +12,33 @@ Future<void> mostrarTrasladoAsignadoDialog(
   required TrasladoEntity traslado,
   required bool esReasignacion,
 }) {
+  return mostrarResumenAsignadoDialog(
+    context,
+    resumen: TrasladoResumen.deTraslado(traslado),
+    esReasignacion: esReasignacion,
+  );
+}
+
+/// Diálogo: coordinación me ha quitado un traslado
+Future<void> mostrarTrasladoDesasignadoDialog(
+  BuildContext context, {
+  required TrasladoEntity traslado,
+  VoidCallback? alCerrar,
+}) {
+  return mostrarResumenDesasignadoDialog(context, resumen: TrasladoResumen.deTraslado(traslado), alCerrar: alCerrar);
+}
+
+/// Asignado (verde) a partir de un [TrasladoResumen] (traslado o notificación)
+Future<void> mostrarResumenAsignadoDialog(
+  BuildContext context, {
+  required TrasladoResumen resumen,
+  required bool esReasignacion,
+}) {
   return showDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (BuildContext dialogContext) => _TrasladoAvisoDialog(
-      traslado: traslado,
+      resumen: resumen,
       icon: Icons.check_circle_outline,
       color: AppColors.success,
       title: esReasignacion ? 'Traslado reasignado' : 'Nuevo traslado asignado',
@@ -27,21 +49,21 @@ Future<void> mostrarTrasladoAsignadoDialog(
   );
 }
 
-/// Diálogo: me han quitado un traslado desde la web
-Future<void> mostrarTrasladoDesasignadoDialog(
+/// Desasignado (naranja) a partir de un [TrasladoResumen] (traslado o notificación)
+Future<void> mostrarResumenDesasignadoDialog(
   BuildContext context, {
-  required TrasladoEntity traslado,
+  required TrasladoResumen resumen,
   VoidCallback? alCerrar,
 }) {
   return showDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (BuildContext dialogContext) => _TrasladoAvisoDialog(
-      traslado: traslado,
+      resumen: resumen,
       icon: Icons.warning_amber_rounded,
       color: AppColors.warning,
       title: 'Traslado desasignado',
-      message: 'Este traslado ha sido desasignado desde la web.',
+      message: 'Coordinación te ha desasignado este traslado.',
       buttonLabel: 'Entendido',
       buttonColor: AppColors.warning,
       onPressed: () {
@@ -67,7 +89,7 @@ Future<void> mostrarTrasladoNoDisponibleDialog(
     context: context,
     barrierDismissible: false,
     builder: (BuildContext dialogContext) => _TrasladoAvisoDialog(
-      traslado: traslado,
+      resumen: traslado == null ? null : TrasladoResumen.deTraslado(traslado),
       icon: Icons.warning_amber_rounded,
       color: AppColors.warning,
       title: titulo,
@@ -90,11 +112,11 @@ class _TrasladoAvisoDialog extends StatelessWidget {
     required this.buttonLabel,
     required this.buttonColor,
     required this.onPressed,
-    this.traslado,
+    this.resumen,
     this.message,
   });
 
-  final TrasladoEntity? traslado;
+  final TrasladoResumen? resumen;
   final IconData icon;
   final Color color;
   final String title;
@@ -124,9 +146,9 @@ class _TrasladoAvisoDialog extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(message!, style: AppTextStyles.body.copyWith(color: AppColors.gray700), textAlign: TextAlign.center),
               ],
-              if (traslado != null) ...<Widget>[
+              if (resumen != null) ...<Widget>[
                 const SizedBox(height: 20),
-                TrasladoResumenBox(traslado: traslado!),
+                TrasladoResumenBox(resumen: resumen!),
               ],
               const SizedBox(height: AppSizes.spacingLarge),
               SizedBox(
@@ -153,9 +175,9 @@ class _TrasladoAvisoDialog extends StatelessWidget {
 
 /// Resumen compacto: paciente, fecha/hora, origen y destino
 class TrasladoResumenBox extends StatelessWidget {
-  const TrasladoResumenBox({super.key, required this.traslado});
+  const TrasladoResumenBox({super.key, required this.resumen});
 
-  final TrasladoEntity traslado;
+  final TrasladoResumen resumen;
 
   @override
   Widget build(BuildContext context) {
@@ -175,7 +197,7 @@ class TrasladoResumenBox extends StatelessWidget {
               const Icon(Icons.person_outline, size: 18, color: AppColors.primary),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(traslado.pacienteNombre ?? 'No especificado', style: AppTextStyles.subtitle),
+                child: Text(resumen.paciente ?? 'No especificado', style: AppTextStyles.subtitle),
               ),
             ],
           ),
@@ -185,15 +207,15 @@ class TrasladoResumenBox extends StatelessWidget {
               const Icon(Icons.access_time_outlined, size: 20, color: AppColors.primary),
               const SizedBox(width: 10),
               Text(
-                TrasladoFormato.fechaYHora(traslado),
+                resumen.fechaHora ?? '--/--/---- - --:--',
                 style: AppTextStyles.titleSmall.copyWith(color: AppColors.primary),
               ),
             ],
           ),
           const SizedBox(height: AppSizes.spacingMedium),
-          _PuntoRuta(etiqueta: 'ORIGEN', texto: traslado.origenCompleto, color: AppColors.success),
+          _PuntoRuta(etiqueta: 'ORIGEN', texto: resumen.origen, color: AppColors.success),
           const SizedBox(height: 12),
-          _PuntoRuta(etiqueta: 'DESTINO', texto: traslado.destinoCompleto, color: AppColors.error),
+          _PuntoRuta(etiqueta: 'DESTINO', texto: resumen.destino, color: AppColors.error),
         ],
       ),
     );

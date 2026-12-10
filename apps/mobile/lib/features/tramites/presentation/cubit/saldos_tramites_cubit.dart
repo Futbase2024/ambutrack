@@ -44,6 +44,9 @@ sealed class SaldosTramitesState extends Equatable {
   /// Saldo de un motivo de ausencia, si tiene cupo
   SaldoAusenciaEntity? saldoDe(String idTipoAusencia) => null;
 
+  /// Cómputo de las vacaciones de la empresa (laborables si no hay cupo configurado)
+  ComputoDias get computoVacaciones => vacaciones?.computoDias ?? ComputoDias.laborables;
+
   @override
   List<Object?> get props => <Object?>[];
 }
@@ -62,8 +65,7 @@ final class SaldosTramitesError extends SaldosTramitesState {
 }
 
 final class SaldosTramitesCargado extends SaldosTramitesState {
-  const SaldosTramitesCargado({required this.saldos, required CalendarioLaboral calendario})
-      : _calendario = calendario;
+  const SaldosTramitesCargado({required this.saldos, required CalendarioLaboral calendario}) : _calendario = calendario;
 
   final List<SaldoAusenciaEntity> saldos;
   final CalendarioLaboral _calendario;

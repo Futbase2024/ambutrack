@@ -13,6 +13,7 @@ class JmIncidenciaDetalleState extends Equatable {
     this.incidencia,
     this.vehiculo,
     this.fotos = const <String>[],
+    this.historial = const <CambioEstadoIncidenciaEntity>[],
     this.guardando = false,
     this.error,
   });
@@ -23,6 +24,9 @@ class JmIncidenciaDetalleState extends Equatable {
 
   /// URLs firmadas de las fotos
   final List<String> fotos;
+
+  /// Cambios de estado (quién y cuándo), más antiguo primero
+  final List<CambioEstadoIncidenciaEntity> historial;
   final bool guardando;
   final String? error;
 
@@ -31,6 +35,7 @@ class JmIncidenciaDetalleState extends Equatable {
     IncidenciaVehiculoEntity? incidencia,
     VehiculoEntity? vehiculo,
     List<String>? fotos,
+    List<CambioEstadoIncidenciaEntity>? historial,
     bool? guardando,
     String? error,
   }) {
@@ -39,13 +44,14 @@ class JmIncidenciaDetalleState extends Equatable {
       incidencia: incidencia ?? this.incidencia,
       vehiculo: vehiculo ?? this.vehiculo,
       fotos: fotos ?? this.fotos,
+      historial: historial ?? this.historial,
       guardando: guardando ?? this.guardando,
       error: error,
     );
   }
 
   @override
-  List<Object?> get props => <Object?>[carga, incidencia, vehiculo, fotos, guardando, error];
+  List<Object?> get props => <Object?>[carga, incidencia, vehiculo, fotos, historial, guardando, error];
 }
 
 /// Ficha de una incidencia: datos, fotos, cambio de estado y estado operativo del vehículo
@@ -60,10 +66,20 @@ class JmIncidenciaDetalleCubit extends Cubit<JmIncidenciaDetalleState> {
       final IncidenciaVehiculoEntity incidencia = await _incidencias.getById(id);
       final VehiculoEntity? vehiculo = await _flota.getVehiculo(incidencia.vehiculoId);
       emit(JmIncidenciaDetalleState(carga: JmCarga.listo, incidencia: incidencia, vehiculo: vehiculo));
+      await _cargarHistorial(id);
       emit(state.copyWith(fotos: await _urlsFotos(incidencia.fotosUrls ?? const <String>[])));
     } catch (e) {
       debugPrint('❌ [JmIncidenciaDetalleCubit] Error al cargar $id: $e');
       emit(const JmIncidenciaDetalleState(carga: JmCarga.error, error: 'No se ha podido cargar la incidencia.'));
+    }
+  }
+
+  Future<void> _cargarHistorial(String id) async {
+    try {
+      emit(state.copyWith(historial: await _incidencias.getHistorial(id)));
+    } catch (e) {
+      // La línea de tiempo es informativa: si falla, la ficha sigue siendo usable
+      debugPrint('⚠️ [JmIncidenciaDetalleCubit] Historial no disponible: $e');
     }
   }
 
@@ -79,8 +95,8 @@ class JmIncidenciaDetalleCubit extends Cubit<JmIncidenciaDetalleState> {
     return urls;
   }
 
-  /// Cambia el estado y guarda la solución aplicada. Devuelve true si se ha guardado.
-  Future<bool> actualizar(EstadoIncidencia estado, String solucion) async {
+  /// Cambia el estado (y opcionalmente solución y coste). Devuelve true si se ha guardado.
+  Future<bool> actualizar(EstadoIncidencia estado, {String? solucion, double? coste}) async {
     final IncidenciaVehiculoEntity? actual = state.incidencia;
     if (actual == null) {
       return false;
@@ -88,17 +104,19 @@ class JmIncidenciaDetalleCubit extends Cubit<JmIncidenciaDetalleState> {
     emit(state.copyWith(guardando: true));
     final DateTime ahora = DateTime.now();
     final bool cierra = estado == EstadoIncidencia.resuelta || estado == EstadoIncidencia.cerrada;
-    final String texto = solucion.trim();
+    final String texto = (solucion ?? actual.solucionAplicada ?? '').trim();
     try {
       final IncidenciaVehiculoEntity guardada = await _incidencias.update(
         actual.copyWith(
           estado: estado,
           solucionAplicada: texto.isEmpty ? null : texto,
+          costoReparacion: coste ?? actual.costoReparacion,
           fechaResolucion: cierra ? (actual.fechaResolucion ?? ahora) : null,
           updatedAt: ahora,
         ),
       );
       emit(state.copyWith(incidencia: guardada, guardando: false));
+      await _cargarHistorial(actual.id);
       return true;
     } catch (e) {
       debugPrint('❌ [JmIncidenciaDetalleCubit] Error al actualizar: $e');

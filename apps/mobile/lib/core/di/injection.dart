@@ -36,6 +36,7 @@ import '../../features/tramites/domain/repositories/tipos_ausencia_repository.da
 import '../../features/tramites/domain/repositories/vacaciones_repository.dart';
 import '../../features/tramites/presentation/bloc/ausencias_bloc.dart';
 import '../../features/tramites/presentation/bloc/vacaciones_bloc.dart';
+import '../../features/tramites/presentation/cubit/anular_tramite_cubit.dart';
 import '../../features/tramites/presentation/cubit/saldos_tramites_cubit.dart';
 import '../../features/vehiculo/data/repositories/incidencias_repository_impl.dart';
 import '../../features/vehiculo/domain/repositories/incidencias_repository.dart';
@@ -45,8 +46,7 @@ import '../../features/vehiculo/domain/repositories/checklist_vehiculo_repositor
 import '../../features/vehiculo/data/repositories/itv_revisiones_repository_impl.dart';
 import '../../features/vehiculo/domain/repositories/itv_revisiones_repository.dart';
 import '../../features/vehiculo/presentation/bloc/historial/historial_vehiculo_cubit.dart';
-import '../../features/vehiculo/presentation/bloc/checklist/checklist_bloc.dart'
-    as vehiculo_checklist;
+import '../../features/vehiculo/presentation/bloc/checklist/checklist_bloc.dart' as vehiculo_checklist;
 import '../../features/vehiculo/presentation/bloc/vehiculo_asignado/vehiculo_asignado_bloc.dart';
 import '../../features/caducidades/data/repositories/caducidades_repository_impl.dart';
 import '../../features/caducidades/domain/repositories/caducidades_repository.dart';
@@ -66,6 +66,8 @@ import '../../features/alertas_turno/domain/repositories/alertas_turno_repositor
 import '../../features/alertas_turno/presentation/cubit/alertas_turno_cubit.dart';
 import '../../features/perfil/data/repositories/ajustes_dispositivo_repository_impl.dart';
 import '../../features/perfil/domain/repositories/ajustes_dispositivo_repository.dart';
+import '../../features/perfil/data/repositories/perfil_repository_impl.dart';
+import '../../features/perfil/domain/repositories/perfil_repository.dart';
 import '../services/push_notifications_service.dart';
 import '../services/sincronizacion_offline_service.dart';
 import '../services/app_lock_service.dart';
@@ -84,9 +86,7 @@ Future<void> configureDependencies() async {
   // ===== CORE =====
 
   // Registro de SupabaseClient
-  getIt.registerLazySingleton<SupabaseClient>(
-    () => Supabase.instance.client,
-  );
+  getIt.registerLazySingleton<SupabaseClient>(() => Supabase.instance.client);
 
   // Preferencias del dispositivo (modo personal/compartido, DNI recordado...)
   final PreferenciasDispositivoService preferencias = PreferenciasDispositivoService();
@@ -101,26 +101,17 @@ Future<void> configureDependencies() async {
   getIt.registerSingleton<SincronizacionOfflineService>(SincronizacionOfflineService(cola: colaOffline));
 
   // Bloqueo por inactividad (huella / PIN)
-  getIt.registerLazySingleton<AppLockService>(
-    () => AppLockService(getIt<PreferenciasDispositivoService>()),
-  );
+  getIt.registerLazySingleton<AppLockService>(() => AppLockService(getIt<PreferenciasDispositivoService>()));
 
-  getIt.registerLazySingleton<AjustesDispositivoRepository>(
-    () => AjustesDispositivoRepositoryImpl(),
-  );
+  getIt.registerLazySingleton<AjustesDispositivoRepository>(() => AjustesDispositivoRepositoryImpl());
+  getIt.registerLazySingleton<PerfilRepository>(() => PerfilRepositoryImpl());
 
   // Caducidades del técnico y del vehículo en turno (indicador global)
-  getIt.registerLazySingleton<AlertasTurnoRepository>(
-    () => AlertasTurnoRepositoryImpl(),
-  );
-  getIt.registerLazySingleton<AlertasTurnoCubit>(
-    () => AlertasTurnoCubit(getIt<AlertasTurnoRepository>()),
-  );
+  getIt.registerLazySingleton<AlertasTurnoRepository>(() => AlertasTurnoRepositoryImpl());
+  getIt.registerLazySingleton<AlertasTurnoCubit>(() => AlertasTurnoCubit(getIt<AlertasTurnoRepository>()));
 
   // DataSources
-  getIt.registerLazySingleton<TPersonalDataSource>(
-    () => TPersonalDataSourceFactory.createSupabase(),
-  );
+  getIt.registerLazySingleton<TPersonalDataSource>(() => TPersonalDataSourceFactory.createSupabase());
 
   // ===== AUTH =====
 
@@ -136,10 +127,7 @@ Future<void> configureDependencies() async {
 
   // BLoC (Singleton para mantener el estado global de autenticación)
   getIt.registerLazySingleton<AuthBloc>(
-    () => AuthBloc(
-      authRepository: getIt<AuthRepository>(),
-      tpersonalDataSource: getIt<TPersonalDataSource>(),
-    ),
+    () => AuthBloc(authRepository: getIt<AuthRepository>(), tpersonalDataSource: getIt<TPersonalDataSource>()),
   );
 
   // ===== REGISTRO HORARIO =====
@@ -149,14 +137,10 @@ Future<void> configureDependencies() async {
     () => RegistroHorarioRepositoryImpl(offline: getIt<SincronizacionOfflineService>()),
   );
 
-  getIt.registerLazySingleton<TurnoActualRepository>(
-    () => TurnoActualRepositoryImpl(),
-  );
+  getIt.registerLazySingleton<TurnoActualRepository>(() => TurnoActualRepositoryImpl());
 
   // Avisos locales de fin y exceso de jornada
-  getIt.registerLazySingleton<AvisosJornadaService>(
-    () => AvisosJornadaService(getIt<TurnoActualRepository>()),
-  );
+  getIt.registerLazySingleton<AvisosJornadaService>(() => AvisosJornadaService(getIt<TurnoActualRepository>()));
 
   // BLoC (Singleton para mantener el estado del turno globalmente)
   getIt.registerLazySingleton<RegistroHorarioBloc>(
@@ -169,40 +153,28 @@ Future<void> configureDependencies() async {
   );
 
   // ===== PARTE DIARIO (PDF) =====
-  getIt.registerLazySingleton<ParteDiarioPdfRepository>(
-    () => ParteDiarioPdfRepositoryImpl(),
-  );
+  getIt.registerLazySingleton<ParteDiarioPdfRepository>(() => ParteDiarioPdfRepositoryImpl());
 
   // ===== SERVICIOS/TRASLADOS =====
 
   // Repository (el datasource se crea internamente usando el factory del core package)
-  getIt.registerLazySingleton<TrasladosRepository>(
-    () => TrasladosRepositoryImpl(cola: getIt<ColaOfflineService>()),
-  );
+  getIt.registerLazySingleton<TrasladosRepository>(() => TrasladosRepositoryImpl(cola: getIt<ColaOfflineService>()));
 
   // Reenvío automático de los cambios de estado guardados sin conexión
   getIt.registerSingleton<SincronizacionTrasladosService>(
-    SincronizacionTrasladosService(
-      repository: getIt<TrasladosRepository>(),
-      cola: getIt<ColaOfflineService>(),
-    )..iniciar(),
+    SincronizacionTrasladosService(repository: getIt<TrasladosRepository>(), cola: getIt<ColaOfflineService>())
+      ..iniciar(),
   );
 
   // BLoC (Factory para crear nueva instancia en cada página)
-  getIt.registerFactory<TrasladosBloc>(
-    () => TrasladosBloc(getIt<TrasladosRepository>()),
-  );
+  getIt.registerFactory<TrasladosBloc>(() => TrasladosBloc(getIt<TrasladosRepository>()));
 
   // Catálogos del detalle (centros, tipos de ambulancia) + Cubit de extras
-  getIt.registerLazySingleton<TrasladoCatalogosRepository>(
-    () => TrasladoCatalogosRepositoryImpl(),
-  );
+  getIt.registerLazySingleton<TrasladoCatalogosRepository>(() => TrasladoCatalogosRepositoryImpl());
   getIt.registerFactory<TrasladoDetalleExtrasCubit>(
     () => TrasladoDetalleExtrasCubit(getIt<TrasladoCatalogosRepository>()),
   );
-  getIt.registerFactory<TrasladoCronologiaCubit>(
-    () => TrasladoCronologiaCubit(getIt<TrasladosRepository>()),
-  );
+  getIt.registerFactory<TrasladoCronologiaCubit>(() => TrasladoCronologiaCubit(getIt<TrasladosRepository>()));
 
   // Incidencias de servicio (no localizado, rechaza...) → coordinación
   getIt.registerLazySingleton<IncidenciasServicioRepository>(
@@ -218,33 +190,23 @@ Future<void> configureDependencies() async {
   // ===== TRÁMITES =====
 
   // Repositories (el datasource se crea internamente usando el factory del core package)
-  getIt.registerLazySingleton<VacacionesRepository>(
-    () => VacacionesRepositoryImpl(),
-  );
+  getIt.registerLazySingleton<VacacionesRepository>(() => VacacionesRepositoryImpl());
 
-  getIt.registerLazySingleton<AusenciasRepository>(
-    () => AusenciasRepositoryImpl(),
-  );
+  getIt.registerLazySingleton<AusenciasRepository>(() => AusenciasRepositoryImpl());
 
-  getIt.registerLazySingleton<TiposAusenciaRepository>(
-    () => TiposAusenciaRepositoryImpl(),
-  );
+  getIt.registerLazySingleton<TiposAusenciaRepository>(() => TiposAusenciaRepositoryImpl());
 
-  getIt.registerLazySingleton<SaldosAusenciaRepository>(
-    () => SaldosAusenciaRepositoryImpl(),
-  );
+  getIt.registerLazySingleton<SaldosAusenciaRepository>(() => SaldosAusenciaRepositoryImpl());
 
-  getIt.registerFactory<SaldosTramitesCubit>(
-    () => SaldosTramitesCubit(getIt<SaldosAusenciaRepository>()),
+  getIt.registerFactory<SaldosTramitesCubit>(() => SaldosTramitesCubit(getIt<SaldosAusenciaRepository>()));
+
+  getIt.registerFactory<AnularTramiteCubit>(
+    () => AnularTramiteCubit(getIt<VacacionesRepository>(), getIt<AusenciasRepository>()),
   );
 
   // BLoCs (Factory para crear nueva instancia en cada página)
   getIt.registerFactory<VacacionesBloc>(
-    () => VacacionesBloc(
-      getIt<VacacionesRepository>(),
-      getIt<NotificacionesRepository>(),
-      getIt<AuthBloc>(),
-    ),
+    () => VacacionesBloc(getIt<VacacionesRepository>(), getIt<NotificacionesRepository>(), getIt<AuthBloc>()),
   );
 
   getIt.registerFactory<AusenciasBloc>(
@@ -264,23 +226,16 @@ Future<void> configureDependencies() async {
   );
 
   // BLoC (Factory para crear nueva instancia en cada página)
-  getIt.registerFactory<IncidenciasBloc>(
-    () => IncidenciasBloc(getIt<IncidenciasRepository>()),
-  );
+  getIt.registerFactory<IncidenciasBloc>(() => IncidenciasBloc(getIt<IncidenciasRepository>()));
 
   // ===== CHECKLIST VEHÍCULO =====
 
   // Repository
-  getIt.registerLazySingleton<ChecklistVehiculoRepository>(
-    () => ChecklistVehiculoRepositoryImpl(),
-  );
+  getIt.registerLazySingleton<ChecklistVehiculoRepository>(() => ChecklistVehiculoRepositoryImpl());
 
   // BLoC (Factory para crear nueva instancia en cada página)
   getIt.registerFactory<vehiculo_checklist.ChecklistBloc>(
-    () => vehiculo_checklist.ChecklistBloc(
-      getIt<ChecklistVehiculoRepository>(),
-      getIt<AuthBloc>(),
-    ),
+    () => vehiculo_checklist.ChecklistBloc(getIt<ChecklistVehiculoRepository>(), getIt<AuthBloc>()),
   );
 
   // ===== HISTORIAL DEL VEHÍCULO =====
@@ -298,44 +253,30 @@ Future<void> configureDependencies() async {
   // ===== VEHÍCULO ASIGNADO =====
 
   // BLoC (Factory para crear nueva instancia en cada página)
-  getIt.registerFactory<VehiculoAsignadoBloc>(
-    () {
-      final authBloc = getIt<AuthBloc>();
-      final authState = authBloc.state;
-      // Usar Personal ID (necesario para buscar turnos y vehículos asignados)
-      // Si no hay personal, usar user.id como fallback
-      final userId = authState is AuthAuthenticated
-          ? (authState.personal?.id ?? authState.user.id)
-          : '';
-      return VehiculoAsignadoBloc(userId: userId);
-    },
-  );
+  getIt.registerFactory<VehiculoAsignadoBloc>(() {
+    final authBloc = getIt<AuthBloc>();
+    final authState = authBloc.state;
+    // Usar Personal ID (necesario para buscar turnos y vehículos asignados)
+    // Si no hay personal, usar user.id como fallback
+    final userId = authState is AuthAuthenticated ? (authState.personal?.id ?? authState.user.id) : '';
+    return VehiculoAsignadoBloc(userId: userId);
+  });
 
   // ===== EQUIPAMIENTO (dotación del vehículo por plantilla) =====
 
   // Repository
-  getIt.registerLazySingleton<EquipamientoRepository>(
-    () => EquipamientoRepositoryImpl(),
-  );
+  getIt.registerLazySingleton<EquipamientoRepository>(() => EquipamientoRepositoryImpl());
 
   // BLoC (Factory para crear nueva instancia en cada página)
-  getIt.registerFactory<EquipamientoBloc>(
-    () => EquipamientoBloc(getIt<EquipamientoRepository>()),
-  );
+  getIt.registerFactory<EquipamientoBloc>(() => EquipamientoBloc(getIt<EquipamientoRepository>()));
 
   // ===== CADUCIDADES (Nueva feature) =====
 
   // Repository
-  getIt.registerLazySingleton<CaducidadesRepository>(
-    () => CaducidadesRepositoryImpl(),
-  );
+  getIt.registerLazySingleton<CaducidadesRepository>(() => CaducidadesRepositoryImpl());
 
   // BLoC (Factory para crear nueva instancia en cada página)
-  getIt.registerFactory<CaducidadesBloc>(
-    () => CaducidadesBloc(
-      repository: getIt<CaducidadesRepository>(),
-    ),
-  );
+  getIt.registerFactory<CaducidadesBloc>(() => CaducidadesBloc(repository: getIt<CaducidadesRepository>()));
 
   // ===== CHECKLIST AMBULANCIA =====
 
@@ -345,16 +286,12 @@ Future<void> configureDependencies() async {
   );
 
   // BLoC (Factory para crear nueva instancia en cada página)
-  getIt.registerFactory<ChecklistBloc>(
-    () => ChecklistBloc(repository: getIt<ChecklistRepository>()),
-  );
+  getIt.registerFactory<ChecklistBloc>(() => ChecklistBloc(repository: getIt<ChecklistRepository>()));
 
   // ===== NOTIFICACIONES =====
 
   // Servicio de notificaciones locales (Singleton)
-  getIt.registerLazySingleton<LocalNotificationsService>(
-    () => LocalNotificationsService(),
-  );
+  getIt.registerLazySingleton<LocalNotificationsService>(() => LocalNotificationsService());
 
   // Repository
   getIt.registerLazySingleton<NotificacionesRepository>(

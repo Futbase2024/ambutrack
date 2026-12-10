@@ -46,7 +46,7 @@ enum PrioridadMensajeTrafico {
     case NotificacionTipo.alerta:
       return (Icons.warning_rounded, AppColors.error);
     case NotificacionTipo.trasladoAsignado:
-      return (Icons.local_shipping_rounded, AppColors.primary);
+      return (Icons.local_hospital_rounded, AppColors.primary);
     case NotificacionTipo.trasladoDesadjudicado:
       return (Icons.cancel_rounded, AppColors.warning);
     case NotificacionTipo.trasladoIniciado:

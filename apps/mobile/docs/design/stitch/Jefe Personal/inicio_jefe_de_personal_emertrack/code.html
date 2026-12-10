@@ -1,0 +1,280 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Inicio Jefe de Personal — EmerTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#001453',
+        'secondary': '#059669',
+        'on-secondary': '#002114',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'warning': '#A06707',
+        'error': '#D23C3C',
+        'info': '#3370D5',
+        'emergency': '#DC2626',
+        'surface': '#F8FAFC',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Cabecera fija: saludo, fecha y acceso a Fichajes -->
+    <header class="sticky top-0 z-20 bg-surface-card border-b border-outline px-gutter-lg pt-12 pb-gutter-md">
+      <div class="flex items-start justify-between gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs min-w-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wide">EmerTrack · Jefe de Personal</span>
+          <h1 data-component-id="typography-headline-md" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">Buenos días, CARLOS MENDOZA</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Miércoles, 9 de diciembre de 2026</p>
+        </div>
+
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="shrink-0 inline-flex items-center gap-1.5 min-h-[48px] px-3 py-2 rounded bg-surface border border-outline text-on-surface font-label text-label-md hover:bg-surface-subtle transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">schedule</span>
+          <span data-design-text-token="label-md">Fichajes</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 px-gutter-lg pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
+
+      <!-- Fila de 4 indicadores (cuadrícula 2x2 para máxima claridad) -->
+      <section aria-label="Indicadores de plantilla">
+        <div class="grid grid-cols-2 gap-gutter-sm items-stretch">
+          <div class="h-full p-gutter-md rounded-lg bg-surface-card border border-warning/40 shadow-sm flex flex-col justify-between gap-gutter-xs">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-warning tabular-nums">7</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Pendientes de aprobar</span>
+          </div>
+
+          <div class="h-full p-gutter-md rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col justify-between gap-gutter-xs">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary tabular-nums">24</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Fichados ahora</span>
+          </div>
+
+          <div class="h-full p-gutter-md rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col justify-between gap-gutter-xs">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">3</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Ausentes hoy</span>
+          </div>
+
+          <div class="h-full p-gutter-md rounded-lg bg-error/10 border border-error/40 shadow-sm flex flex-col justify-between gap-gutter-xs">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-emergency tabular-nums">2</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Huecos sin cubrir hoy</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tarjeta: Requiere tu atención -->
+      <section aria-label="Requiere tu atención" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Requiere tu atención</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">4 avisos</span>
+        </div>
+
+        <div class="rounded-lg bg-surface-card border border-outline shadow-sm divide-y divide-outline overflow-hidden">
+          <button type="button" class="w-full p-gutter-md min-h-[56px] flex items-center justify-between gap-gutter-sm text-left hover:bg-surface-subtle transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="w-10 h-10 rounded-md bg-warning/15 text-warning flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">beach_access</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">LAURA MARTÍN</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted truncate">22–26 dic · 5 días</span>
+              </div>
+            </div>
+            <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center px-2.5 py-1 rounded-full bg-warning/15 text-on-surface font-label text-label-sm w-fit shrink-0">
+              <span data-design-text-token="label-sm">Vacaciones</span>
+            </span>
+          </button>
+
+          <button type="button" class="w-full p-gutter-md min-h-[56px] flex items-center justify-between gap-gutter-sm text-left hover:bg-surface-subtle transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="w-10 h-10 rounded-md bg-error/15 text-error flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">medical_services</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">JAVIER RUIZ</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted truncate">Parte recibido hoy 06:40</span>
+              </div>
+            </div>
+            <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" class="inline-flex items-center px-2.5 py-1 rounded-full bg-error/15 text-on-surface font-label text-label-sm w-fit shrink-0">
+              <span data-design-text-token="label-sm">Baja nueva</span>
+            </span>
+          </button>
+
+          <button type="button" class="w-full p-gutter-md min-h-[56px] flex items-center justify-between gap-gutter-sm text-left hover:bg-surface-subtle transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="w-10 h-10 rounded-md bg-info/15 text-info flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">more_time</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">ELENA MORALES</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted truncate">+4h 20m esta semana</span>
+              </div>
+            </div>
+            <span data-component-id="badge-info" data-component-type="badge" data-component-variant="info" class="inline-flex items-center px-2.5 py-1 rounded-full bg-info/15 text-on-primary-soft font-label text-label-sm w-fit shrink-0">
+              <span data-design-text-token="label-sm">Exceso jornada</span>
+            </span>
+          </button>
+
+          <button type="button" class="w-full p-gutter-md min-h-[56px] flex items-center justify-between gap-gutter-sm text-left hover:bg-surface-subtle transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="w-10 h-10 rounded-md bg-warning/15 text-warning flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">badge</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">PEDRO SÁNCHEZ</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted truncate">Carné C1 caduca en 5 días</span>
+              </div>
+            </div>
+            <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center px-2.5 py-1 rounded-full bg-warning/15 text-on-surface font-label text-label-sm w-fit shrink-0">
+              <span data-design-text-token="label-sm">Doc. 5 días</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Tarjeta: Cobertura de hoy con barras por turno -->
+      <section aria-label="Cobertura de hoy" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Cobertura de hoy</h2>
+
+        <div class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-gutter-md">
+          <!-- Turno Mañana -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Mañana · 07:00–15:00</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-success tabular-nums">12 / 12 cubiertos</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden">
+              <div class="h-full w-full rounded-full bg-success"></div>
+            </div>
+          </div>
+
+          <!-- Turno Tarde -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Tarde · 15:00–23:00</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-success tabular-nums">10 / 10 cubiertos</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden">
+              <div class="h-full w-full rounded-full bg-success"></div>
+            </div>
+          </div>
+
+          <!-- Turno Noche (con 2 huecos) -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Noche · 23:00–07:00</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-emergency tabular-nums">6 / 8 · 2 huecos</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden">
+              <div class="h-full w-3/4 rounded-full bg-emergency"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Barra de navegación inferior Jefe de Personal (5 pestañas) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface-card border-t border-outline px-gutter-xs pt-2 pb-6">
+      <div class="grid grid-cols-5 items-center">
+        <a href="#" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-primary font-label">
+          <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Inicio</span>
+        </a>
+
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">inbox</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Solicitudes</span>
+        </a>
+
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">groups</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Plantilla</span>
+        </a>
+
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">calendar_month</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Cuadrante</span>
+        </a>
+
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Perfil</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+
+
+</body></html>

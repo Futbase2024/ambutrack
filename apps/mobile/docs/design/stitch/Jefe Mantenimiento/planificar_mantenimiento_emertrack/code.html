@@ -1,0 +1,259 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Planificar mantenimiento — EmerTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#001453',
+        'secondary': '#059669',
+        'on-secondary': '#002114',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'warning': '#A06707',
+        'error': '#D23C3C',
+        'info': '#3370D5',
+        'emergency': '#DC2626',
+        'surface': '#F8FAFC',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Cabecera contextual -->
+    <header class="sticky top-0 z-20 bg-surface-card border-b border-outline px-gutter-lg pt-12 pb-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Volver" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-subtle text-on-surface hover:bg-outline/50 shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-component-id="typography-headline-md" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface truncate">Planificar mantenimiento</h1>
+      </div>
+
+      <button id="open-schedule" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="shrink-0 inline-flex items-center justify-center min-h-[40px] px-3.5 py-1.5 rounded bg-primary text-on-primary font-label text-label-md shadow-sm">
+        <span data-design-text-token="label-md">Programar</span>
+      </button>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 px-gutter-lg pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
+
+      <!-- Calendario mensual (Diciembre 2026) -->
+      <section aria-label="Calendario mensual" class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Diciembre 2026</h2>
+          <div class="flex items-center gap-gutter-md">
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-on-surface-muted">
+              <span class="w-2 h-2 rounded-full bg-primary"></span> Revisión
+            </span>
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-on-surface-muted">
+              <span class="w-2 h-2 rounded-full bg-warning"></span> ITV
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-7 text-center gap-y-2">
+          <span class="font-label text-label-sm text-on-surface-muted">L</span>
+          <span class="font-label text-label-sm text-on-surface-muted">M</span>
+          <span class="font-label text-label-sm text-on-surface-muted">X</span>
+          <span class="font-label text-label-sm text-on-surface-muted">J</span>
+          <span class="font-label text-label-sm text-on-surface-muted">V</span>
+          <span class="font-label text-label-sm text-on-surface-muted">S</span>
+          <span class="font-label text-label-sm text-on-surface-muted">D</span>
+
+          <span class="py-1.5 font-label text-label-md text-on-surface-muted tabular-nums">30</span>
+          <span class="py-1.5 font-label text-label-md text-on-surface tabular-nums">1</span>
+          <span class="py-1.5 font-label text-label-md text-on-surface tabular-nums">2</span>
+          <span class="py-1.5 font-label text-label-md text-on-surface tabular-nums">3</span>
+          <span class="py-1.5 font-label text-label-md text-on-surface tabular-nums">4</span>
+          <span class="py-1.5 font-label text-label-md text-on-surface tabular-nums">5</span>
+          <span class="py-1.5 font-label text-label-md text-on-surface tabular-nums">6</span>
+
+          <span class="py-1.5 font-label text-label-md text-on-surface tabular-nums">7</span>
+          <span class="py-1.5 font-label text-label-md text-on-surface tabular-nums">8</span>
+          <span class="py-1.5 font-label text-label-md text-primary font-semibold tabular-nums">9</span>
+          <span class="py-1.5 font-label text-label-md text-on-surface tabular-nums">10</span>
+          <div class="flex flex-col items-center py-1">
+            <span class="font-label text-label-md text-on-surface tabular-nums">11</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+          </div>
+          <span class="py-1.5 font-label text-label-md text-on-surface tabular-nums">12</span>
+          <span class="py-1.5 font-label text-label-md text-on-surface tabular-nums">13</span>
+
+          <span class="py-1.5 font-label text-label-md text-on-surface tabular-nums">14</span>
+          <div class="flex flex-col items-center py-1">
+            <span class="font-label text-label-md text-on-surface tabular-nums">15</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-warning"></span>
+          </div>
+          <div class="flex flex-col items-center py-1 rounded-md bg-primary text-on-primary">
+            <span class="font-label text-label-md tabular-nums">16</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-on-primary"></span>
+          </div>
+          <span class="py-1.5 font-label text-label-md text-on-surface tabular-nums">17</span>
+          <span class="py-1.5 font-label text-label-md text-on-surface tabular-nums">18</span>
+          <span class="py-1.5 font-label text-label-md text-on-surface tabular-nums">19</span>
+          <span class="py-1.5 font-label text-label-md text-on-surface tabular-nums">20</span>
+        </div>
+      </section>
+
+      <!-- Citas del día seleccionado -->
+      <section aria-label="Citas programadas" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Miércoles, 16 de diciembre</h2>
+
+        <div class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">ITV periódica · AMB-04</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-muted">4821-KLP · 09:00 · Estación ITV Norte</span>
+            </div>
+            <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center px-3 py-1 rounded-full bg-warning/15 text-on-surface font-label text-label-sm shrink-0">
+              <span data-design-text-token="label-sm">ITV</span>
+            </span>
+          </div>
+          <div class="px-gutter-sm py-1.5 rounded bg-surface-subtle flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">notifications_active</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Jefe de tráfico avisado · No disponible 08:30–12:00</span>
+          </div>
+        </div>
+
+        <div class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Revisión 120.000 km · AMB-01</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-muted">1234-ABC · 15:30 · Talleres Centro</span>
+            </div>
+            <span data-component-id="badge-info" data-component-type="badge" data-component-variant="info" class="inline-flex items-center px-3 py-1 rounded-full bg-info/15 text-on-primary-soft font-label text-label-sm shrink-0">
+              <span data-design-text-token="label-sm">Revisión</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Hoja inferior: Programar cita -->
+    <div id="schedule-sheet" class="fixed inset-0 z-40 hidden items-end justify-center bg-on-surface/50">
+      <div class="w-full max-w-[390px] bg-surface-card rounded-t-xl p-gutter-xl pb-8 flex flex-col gap-gutter-md shadow-xl">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Programar mantenimiento</h2>
+          <button type="button" id="close-schedule" aria-label="Cerrar" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-muted hover:bg-surface-subtle">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-1.5">
+            <label for="sched-vehiculo" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Vehículo</label>
+            <select id="sched-vehiculo" class="w-full min-h-[48px] rounded border border-outline bg-surface px-3 py-2 font-body text-body-md text-on-surface">
+              <option>AMB-01 · 1234-ABC</option>
+              <option>AMB-02 · 0538-MYC</option>
+              <option>AMB-04 · 4821-KLP</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="sched-tipo" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Tipo de intervención</label>
+            <select id="sched-tipo" class="w-full min-h-[48px] rounded border border-outline bg-surface px-3 py-2 font-body text-body-md text-on-surface">
+              <option>Revisión por kilómetros</option>
+              <option>ITV periódica</option>
+              <option>Reparación en taller</option>
+            </select>
+          </div>
+
+          <label class="p-gutter-md rounded-md bg-primary-soft border border-primary/20 flex items-start gap-gutter-sm cursor-pointer">
+            <input type="checkbox" checked class="mt-0.5 rounded border-outline text-primary focus:ring-primary">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-soft">
+              Avisar al jefe de tráfico de que el vehículo no estará disponible en esta franja
+            </span>
+          </label>
+
+          <button type="button" id="confirm-schedule" class="w-full min-h-[48px] rounded bg-primary text-on-primary font-label text-label-lg">Confirmar cita</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const scheduleSheet = document.getElementById('schedule-sheet');
+    document.getElementById('open-schedule').addEventListener('click', () => {
+      scheduleSheet.classList.remove('hidden');
+      scheduleSheet.classList.add('flex');
+    });
+    ['close-schedule', 'confirm-schedule'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => {
+        scheduleSheet.classList.add('hidden');
+        scheduleSheet.classList.remove('flex');
+      });
+    });
+  </script>
+
+
+
+</body></html>

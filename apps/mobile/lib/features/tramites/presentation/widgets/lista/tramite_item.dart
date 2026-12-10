@@ -19,10 +19,11 @@ class TramiteItem {
     required this.estado,
     required this.esAusencia,
     required this.abrir,
-    this.cuentaLaborables = true,
+    this.computo,
   });
 
-  factory TramiteItem.vacacion(VacacionesEntity v) {
+  /// [computo]: cómo cuenta la empresa los días de vacaciones
+  factory TramiteItem.vacacion(VacacionesEntity v, {ComputoDias computo = ComputoDias.laborables}) {
     return TramiteItem(
       id: v.id,
       titulo: 'Vacaciones',
@@ -32,12 +33,13 @@ class TramiteItem {
       fin: v.fechaFin,
       estado: v.estado,
       esAusencia: false,
-      abrir: (BuildContext context) => context.push('/tramites/vacacion/${v.id}', extra: v),
+      computo: computo,
+      abrir: (BuildContext context) => context.push<bool>('/tramites/vacacion/${v.id}', extra: v),
     );
   }
 
-  /// [cuentaLaborables]: el motivo tiene cupo anual (se cuenta en laborables)
-  factory TramiteItem.ausencia(AusenciaEntity a, List<TipoAusenciaEntity> tipos, {bool cuentaLaborables = false}) {
+  /// Los días se cuentan con el cómputo del motivo (laborables o naturales)
+  factory TramiteItem.ausencia(AusenciaEntity a, List<TipoAusenciaEntity> tipos) {
     final TipoAusenciaEntity tipo = tipos.firstWhere(
       (TipoAusenciaEntity t) => t.id == a.idTipoAusencia,
       orElse: () => TipoAusenciaEntity(
@@ -61,11 +63,9 @@ class TramiteItem {
       fin: a.fechaFin,
       estado: a.estado.name,
       esAusencia: true,
-      cuentaLaborables: cuentaLaborables || tipo.diasAnuales != null,
-      abrir: (BuildContext context) => context.push(
-        '/tramites/ausencia/${a.id}',
-        extra: <String, dynamic>{'ausencia': a, 'tipo': tipo},
-      ),
+      computo: tipo.id.isEmpty ? null : tipo.computoDias,
+      abrir: (BuildContext context) =>
+          context.push<bool>('/tramites/ausencia/${a.id}', extra: <String, dynamic>{'ausencia': a, 'tipo': tipo}),
     );
   }
 
@@ -77,8 +77,12 @@ class TramiteItem {
   final DateTime fin;
   final String estado;
   final bool esAusencia;
-  final bool cuentaLaborables;
-  final void Function(BuildContext context) abrir;
+
+  /// Cómputo de días del motivo. `null` si no se conoce el motivo
+  final ComputoDias? computo;
+
+  /// Abre el detalle. Devuelve `true` si el trabajador anuló la solicitud
+  final Future<bool?> Function(BuildContext context) abrir;
 
   bool get pendiente => estado.toLowerCase() == 'pendiente';
 
@@ -95,16 +99,17 @@ class TramiteItem {
     return '$desde – ${completo.format(fin)}';
   }
 
-  /// "5 días laborables" / "1 día completo" / "Horario parcial · 09:00–13:00" / "3 días"
+  /// "5 días laborables" / "15 días naturales" / "1 día completo" / "Horario parcial · 09:00–13:00"
   String duracion(CalendarioLaboral calendario) {
     if (esHorarioParcial) {
       final DateFormat h = DateFormat('HH:mm');
       return 'Horario parcial · ${h.format(inicio)}–${h.format(fin)}';
     }
     if (DateUtils.isSameDay(inicio, fin)) return '1 día completo';
-    if (cuentaLaborables) {
-      final int n = calendario.diasLaborables(inicio, fin);
-      return '$n ${n == 1 ? 'día laborable' : 'días laborables'}';
+    final ComputoDias? c = computo;
+    if (c != null) {
+      final int n = calendario.diasSegun(inicio, fin, c);
+      return '$n ${c.etiquetaDias(n)}';
     }
     final int n = DateUtils.dateOnly(fin).difference(DateUtils.dateOnly(inicio)).inDays + 1;
     return '$n ${n == 1 ? 'día' : 'días'}';
@@ -112,12 +117,12 @@ class TramiteItem {
 
   /// Badge del estado (Pendiente ámbar, Aprobada verde, Rechazada rojo)
   AppBadgeEstilo get badge => switch (estado.toLowerCase()) {
-        'pendiente' => AppBadgeEstilo.aviso('Pendiente'),
-        'aprobada' => AppBadgeEstilo.ok('Aprobada'),
-        'rechazada' => AppBadgeEstilo.error('Rechazada'),
-        'cancelada' => AppBadgeEstilo.neutro('Cancelada'),
-        _ => AppBadgeEstilo.neutro(estado),
-      };
+    'pendiente' => AppBadgeEstilo.aviso('Pendiente'),
+    'aprobada' => AppBadgeEstilo.ok('Aprobada'),
+    'rechazada' => AppBadgeEstilo.error('Rechazada'),
+    'cancelada' => AppBadgeEstilo.neutro('Cancelada'),
+    _ => AppBadgeEstilo.neutro(estado),
+  };
 
   /// Icono y color según el nombre del tipo de ausencia
   static (IconData, Color) estiloTipoAusencia(String nombre) {

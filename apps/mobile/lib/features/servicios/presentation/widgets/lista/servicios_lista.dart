@@ -16,6 +16,7 @@ import '../cambio_estado/cambio_estado_flow.dart';
 import '../traslado_card_container.dart';
 import 'servicios_filtro.dart';
 import 'servicios_franjas.dart';
+import 'servicios_skeleton.dart';
 import 'servicios_vacio.dart';
 
 /// Servicios del día elegido, agrupados en franjas (Mañana, Tarde…)
@@ -70,11 +71,11 @@ class _ListaDelDia extends StatelessWidget {
         if (state is TrasladosError) {
           return AppErrorState(message: state.message, onRetry: onReintentar);
         }
-        if (state is! TrasladosLoaded) return const AppListSkeleton();
+        if (state is! TrasladosLoaded) return const ServiciosSkeleton();
 
         final List<TrasladoEntity> traslados =
             ServiciosFiltro.delDia(activos: state.traslados, cerrados: dia.cerrados, dia: dia.dia);
-        if (traslados.isEmpty && dia.cargando) return const AppListSkeleton();
+        if (traslados.isEmpty && dia.cargando) return const ServiciosSkeleton();
         if (traslados.isEmpty && dia.error) {
           return AppErrorState(
             message: 'No se pudieron cargar los servicios de este día',
@@ -84,7 +85,9 @@ class _ListaDelDia extends StatelessWidget {
         return RefreshIndicator(
           color: AppColors.primary,
           onRefresh: () => _refrescar(context),
-          child: _Contenido(traslados: traslados, dia: dia),
+          child: traslados.isEmpty
+              ? _Vacio(dia: dia, onActualizar: () => _refrescar(context))
+              : _Contenido(traslados: traslados, dia: dia),
         );
       },
     );
@@ -118,14 +121,36 @@ class _Contenido extends StatelessWidget {
       children: <Widget>[
         const _AvisoDeslizar(),
         const SizedBox(height: 16),
-        if (traslados.isEmpty)
-          ServiciosVacio(
-            esHoy: dia.esHoy,
-            onVolverHoy: () => context.read<ServiciosDiaCubit>().seleccionar(dia.hoy),
-          ),
         for (final MapEntry<FranjaServicio, List<TrasladoEntity>> f in franjas.entries)
           _SeccionFranja(franja: f.key, traslados: f.value, accionRapida: dia.esHoy),
       ],
+    );
+  }
+}
+
+/// Día sin servicios: estado vacío centrado, desplazable para pull-to-refresh
+class _Vacio extends StatelessWidget {
+  const _Vacio({required this.dia, required this.onActualizar});
+
+  final ServiciosDiaState dia;
+  final Future<void> Function() onActualizar;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) => SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Center(
+            child: ServiciosVacio(
+              esHoy: dia.esHoy,
+              onActualizar: onActualizar,
+              onVolverHoy: () => context.read<ServiciosDiaCubit>().seleccionar(dia.hoy),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

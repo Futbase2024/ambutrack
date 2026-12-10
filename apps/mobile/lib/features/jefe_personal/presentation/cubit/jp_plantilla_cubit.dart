@@ -12,6 +12,7 @@ class JpPlantillaState extends Equatable {
     this.carga = const JpCargaState<List<PersonalEstadoEntity>>(),
     this.busqueda = '',
     this.filtro,
+    this.base,
   });
 
   final JpCargaState<List<PersonalEstadoEntity>> carga;
@@ -20,22 +21,43 @@ class JpPlantillaState extends Equatable {
   /// null = todos
   final EstadoPersonalHoy? filtro;
 
-  /// Trabajadores que cumplen búsqueda (nombre, categoría) y filtro de estado
+  /// null = todas las bases
+  final String? base;
+
+  List<PersonalEstadoEntity> get _todos => carga.datos ?? const <PersonalEstadoEntity>[];
+
+  /// Trabajadores que cumplen búsqueda (nombre, categoría, base) y filtros de estado y base
   List<PersonalEstadoEntity> get visibles {
     final String q = busqueda.trim().toLowerCase();
-    return (carga.datos ?? const <PersonalEstadoEntity>[]).where((PersonalEstadoEntity p) {
-      final bool coincide = q.isEmpty ||
+    return _todos.where((PersonalEstadoEntity p) {
+      final bool coincide =
+          q.isEmpty ||
           p.nombreCompleto.toLowerCase().contains(q) ||
-          (p.categoria?.toLowerCase().contains(q) ?? false);
-      return coincide && (filtro == null || p.estado == filtro);
+          (p.categoria?.toLowerCase().contains(q) ?? false) ||
+          (p.base?.toLowerCase().contains(q) ?? false);
+      return coincide && (filtro == null || p.estado == filtro) && (base == null || p.base == base);
     }).toList();
   }
 
-  int contar(EstadoPersonalHoy e) =>
-      (carga.datos ?? const <PersonalEstadoEntity>[]).where((PersonalEstadoEntity p) => p.estado == e).length;
+  /// Bases presentes en la plantilla, ordenadas
+  List<String> get bases => _todos.map((PersonalEstadoEntity p) => p.base).whereType<String>().toSet().toList()..sort();
+
+  JpPlantillaState copyWith({
+    JpCargaState<List<PersonalEstadoEntity>>? carga,
+    String? busqueda,
+    EstadoPersonalHoy? Function()? filtro,
+    String? Function()? base,
+  }) {
+    return JpPlantillaState(
+      carga: carga ?? this.carga,
+      busqueda: busqueda ?? this.busqueda,
+      filtro: filtro != null ? filtro() : this.filtro,
+      base: base != null ? base() : this.base,
+    );
+  }
 
   @override
-  List<Object?> get props => <Object?>[carga, busqueda, filtro];
+  List<Object?> get props => <Object?>[carga, busqueda, filtro, base];
 }
 
 /// Plantilla con el estado de hoy de cada trabajador
@@ -45,26 +67,24 @@ class JpPlantillaCubit extends Cubit<JpPlantillaState> {
   final JefaturaPersonalRepository _repository;
 
   Future<void> cargar() async {
-    emit(JpPlantillaState(carga: state.carga.recargando(), busqueda: state.busqueda, filtro: state.filtro));
+    emit(state.copyWith(carga: state.carga.recargando()));
     try {
       final List<PersonalEstadoEntity> lista = await _repository.getPlantilla();
-      emit(JpPlantillaState(carga: state.carga.conDatos(lista), busqueda: state.busqueda, filtro: state.filtro));
+      emit(state.copyWith(carga: state.carga.conDatos(lista)));
     } catch (e) {
       debugPrint('❌ JpPlantillaCubit: $e');
-      emit(JpPlantillaState(
-        carga: state.carga.conError(jpMensajeError(e)),
-        busqueda: state.busqueda,
-        filtro: state.filtro,
-      ));
+      emit(state.copyWith(carga: state.carga.conError(jpMensajeError(e))));
     }
   }
 
-  void buscar(String texto) => emit(JpPlantillaState(carga: state.carga, busqueda: texto, filtro: state.filtro));
+  void buscar(String texto) => emit(state.copyWith(busqueda: texto));
 
   /// Pulsar el filtro activo lo quita
-  void filtrar(EstadoPersonalHoy e) => emit(JpPlantillaState(
-        carga: state.carga,
-        busqueda: state.busqueda,
-        filtro: state.filtro == e ? null : e,
-      ));
+  void filtrar(EstadoPersonalHoy e) => emit(state.copyWith(filtro: () => state.filtro == e ? null : e));
+
+  /// Quita el filtro de estado y el de base ("Todos")
+  void quitarFiltro() => emit(state.copyWith(filtro: () => null, base: () => null));
+
+  /// null = todas las bases
+  void filtrarBase(String? base) => emit(state.copyWith(base: () => base));
 }

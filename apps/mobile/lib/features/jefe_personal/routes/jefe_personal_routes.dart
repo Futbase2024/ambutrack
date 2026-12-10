@@ -17,7 +17,11 @@ const List<AppBottomNavItem> pestanasJefePersonal = <AppBottomNavItem>[
   AppBottomNavItem(icon: Icons.home_outlined, iconActivo: Icons.home_rounded, etiqueta: 'Inicio'),
   AppBottomNavItem(icon: Icons.inbox_outlined, iconActivo: Icons.inbox_rounded, etiqueta: 'Solicitudes'),
   AppBottomNavItem(icon: Icons.groups_outlined, iconActivo: Icons.groups_rounded, etiqueta: 'Plantilla'),
-  AppBottomNavItem(icon: Icons.calendar_month_outlined, iconActivo: Icons.calendar_month_rounded, etiqueta: 'Cuadrante'),
+  AppBottomNavItem(
+    icon: Icons.calendar_month_outlined,
+    iconActivo: Icons.calendar_month_rounded,
+    etiqueta: 'Cuadrante',
+  ),
   AppBottomNavItem(icon: Icons.person_outline_rounded, iconActivo: Icons.person_rounded, etiqueta: 'Perfil'),
 ];
 

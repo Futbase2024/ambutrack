@@ -9,7 +9,7 @@ Future<String?> pedirMotivoJefatura(
   required String titulo,
   required String descripcion,
   required String confirmar,
-  Color color = AppColors.error,
+  Color color = AppColors.emergency,
 }) {
   return showModalBottomSheet<String>(
     context: context,
@@ -17,8 +17,9 @@ Future<String?> pedirMotivoJefatura(
     isDismissible: false,
     useRootNavigator: true,
     backgroundColor: AppColors.surfaceCard,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-    builder: (BuildContext _) => _MotivoSheet(titulo: titulo, descripcion: descripcion, confirmar: confirmar, color: color),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+    builder: (BuildContext _) =>
+        _MotivoSheet(titulo: titulo, descripcion: descripcion, confirmar: confirmar, color: color),
   );
 }
 
@@ -50,45 +51,61 @@ class _MotivoSheetState extends State<_MotivoSheet> {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(widget.titulo, style: AppTextStyles.title.copyWith(color: AppColors.onSurface)),
-            const SizedBox(height: 6),
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(color: AppColors.outline, borderRadius: BorderRadius.circular(2)),
+              ),
+            ),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(widget.titulo, style: AppTextStyles.title.copyWith(color: AppColors.onSurface)),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  tooltip: 'Cerrar',
+                  icon: const Icon(Icons.close_rounded, color: AppColors.onSurfaceMuted),
+                ),
+              ],
+            ),
             Text(widget.descripcion, style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurfaceMuted)),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             TextField(
               controller: _controller,
               autofocus: true,
-              minLines: 2,
-              maxLines: 4,
+              minLines: 3,
+              maxLines: 5,
               maxLength: 300,
               textCapitalization: TextCapitalization.sentences,
               textInputAction: TextInputAction.newline,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(hintText: 'Motivo (obligatorio)', border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                hintText: 'Motivo (obligatorio)',
+                filled: true,
+                fillColor: AppColors.surface,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: AppColors.outline),
+                ),
+              ),
             ),
-            const SizedBox(height: 8),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                    child: const Text('Cancelar'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: _valido ? () => Navigator.of(context).pop(_controller.text.trim()) : null,
-                    style: FilledButton.styleFrom(backgroundColor: widget.color, minimumSize: const Size.fromHeight(48)),
-                    child: Text(widget.confirmar),
-                  ),
-                ),
-              ],
+            const SizedBox(height: 4),
+            FilledButton(
+              onPressed: _valido ? () => Navigator.of(context).pop(_controller.text.trim()) : null,
+              style: FilledButton.styleFrom(
+                backgroundColor: widget.color,
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              child: Text(widget.confirmar),
             ),
           ],
         ),

@@ -6,8 +6,8 @@ import '../../domain/repositories/jefatura_personal_repository.dart';
 /// Pass-through a los datasources del core (jefatura de personal + saldos de ausencia)
 class JefaturaPersonalRepositoryImpl implements JefaturaPersonalRepository {
   JefaturaPersonalRepositoryImpl()
-      : _dataSource = JefaturaPersonalDataSourceFactory.createSupabase(),
-        _cupos = CuposAusenciaDataSourceFactory.createSupabase();
+    : _dataSource = JefaturaPersonalDataSourceFactory.createSupabase(),
+      _cupos = CuposAusenciaDataSourceFactory.createSupabase();
 
   final JefaturaPersonalDataSource _dataSource;
   final CuposAusenciaDataSource _cupos;
@@ -58,4 +58,46 @@ class JefaturaPersonalRepositoryImpl implements JefaturaPersonalRepository {
   }) {
     return _dataSource.resolverFichaje(inicioId: inicioId, accion: accion, motivo: motivo, horaSalida: horaSalida);
   }
+
+  @override
+  Future<void> corregirFichaje({
+    required String inicioId,
+    required DateTime entrada,
+    required DateTime salida,
+    required String motivo,
+  }) {
+    return _dataSource.corregirFichaje(inicioId: inicioId, entrada: entrada, salida: salida, motivo: motivo);
+  }
+
+  @override
+  Future<List<CorreccionFichajeEntity>> getCorreccionesFichaje() => _dataSource.getCorreccionesFichaje();
+
+  @override
+  Future<List<CoberturaDiaEntity>> getCuadranteSemana(DateTime desde) => _dataSource.getCuadranteSemana(desde);
+
+  @override
+  Future<List<CandidatoHuecoEntity>> getCandidatosHueco({
+    required DateTime fecha,
+    required FranjaTurno franja,
+    String? dotacionId,
+  }) {
+    return _dataSource.getCandidatosHueco(fecha: fecha, franja: franja, dotacionId: dotacionId);
+  }
+
+  @override
+  Future<void> asignarHueco({
+    required DateTime fecha,
+    required FranjaTurno franja,
+    required String personalId,
+    String? dotacionId,
+  }) {
+    debugPrint('📦 JefaturaPersonalRepository: asignar hueco ${franja.valor}');
+    return _dataSource.asignarHueco(fecha: fecha, franja: franja, personalId: personalId, dotacionId: dotacionId);
+  }
+
+  @override
+  Future<int> contarPendientes() => _dataSource.contarPendientes();
+
+  @override
+  Future<String?> urlJustificante(String ref) => _dataSource.urlJustificante(ref);
 }

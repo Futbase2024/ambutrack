@@ -21,35 +21,26 @@ final class AusenciasLoading extends AusenciasState {
 
 /// Ausencias cargadas exitosamente.
 final class AusenciasLoaded extends AusenciasState {
-  const AusenciasLoaded({
-    required this.ausencias,
-    this.tiposAusencia = const [],
-    this.filteredByPersonal,
-  });
+  const AusenciasLoaded({required this.ausencias, this.tiposAusencia = const [], this.filteredByPersonal});
 
   final List<AusenciaEntity> ausencias;
   final List<TipoAusenciaEntity> tiposAusencia;
   final String? filteredByPersonal;
 
   /// Obtener ausencias pendientes.
-  List<AusenciaEntity> get pendientes =>
-      ausencias.where((a) => a.estado == EstadoAusencia.pendiente).toList();
+  List<AusenciaEntity> get pendientes => ausencias.where((a) => a.estado == EstadoAusencia.pendiente).toList();
 
   /// Obtener ausencias aprobadas.
-  List<AusenciaEntity> get aprobadas =>
-      ausencias.where((a) => a.estado == EstadoAusencia.aprobada).toList();
+  List<AusenciaEntity> get aprobadas => ausencias.where((a) => a.estado == EstadoAusencia.aprobada).toList();
 
   /// Obtener ausencias rechazadas.
-  List<AusenciaEntity> get rechazadas =>
-      ausencias.where((a) => a.estado == EstadoAusencia.rechazada).toList();
+  List<AusenciaEntity> get rechazadas => ausencias.where((a) => a.estado == EstadoAusencia.rechazada).toList();
 
   /// Obtener ausencias canceladas.
-  List<AusenciaEntity> get canceladas =>
-      ausencias.where((a) => a.estado == EstadoAusencia.cancelada).toList();
+  List<AusenciaEntity> get canceladas => ausencias.where((a) => a.estado == EstadoAusencia.cancelada).toList();
 
   /// Obtener total de días de ausencias.
-  int get totalDias =>
-      ausencias.fold(0, (sum, a) => sum + (a.activo ? a.diasAusencia : 0));
+  int get totalDias => ausencias.fold(0, (sum, a) => sum + (a.activo ? a.diasAusencia : 0));
 
   @override
   List<Object?> get props => [ausencias, tiposAusencia, filteredByPersonal];

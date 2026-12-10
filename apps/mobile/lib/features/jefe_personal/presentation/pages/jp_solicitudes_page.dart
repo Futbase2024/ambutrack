@@ -4,13 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/layouts/app_cabecera.dart';
-import '../../../../core/widgets/modo/selector_modo.dart';
 import '../../../../core/widgets/states/app_empty_state.dart';
 import '../../../../core/widgets/states/app_error_state.dart';
 import '../../../../core/widgets/states/app_list_skeleton.dart';
 import '../cubit/jp_solicitudes_cubit.dart';
 import '../widgets/jp_acciones.dart';
+import '../widgets/jp_comunes.dart';
 import '../widgets/jp_solicitud_card.dart';
 
 /// Solicitudes de vacaciones y ausencias — modo Jefe de Personal
@@ -31,24 +30,23 @@ class _JpSolicitudesVista extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final EstadoSolicitudPersonal estado = context.select((JpSolicitudesCubit c) => c.state.estado);
+    final JpSolicitudesState state = context.watch<JpSolicitudesCubit>().state;
+    final int? pendientes = state.estado == EstadoSolicitudPersonal.pendiente ? state.carga.datos?.length : null;
     return ColoredBox(
       color: AppColors.surface,
       child: Column(
         children: <Widget>[
-          AppCabecera(
+          JpCabeceraPestana(
             titulo: 'Solicitudes',
-            mostrarAtras: false,
-            acciones: const <Widget>[SelectorModoChip()],
-            inferior: SegmentedButton<EstadoSolicitudPersonal>(
-              showSelectedIcon: false,
-              segments: const <ButtonSegment<EstadoSolicitudPersonal>>[
-                ButtonSegment<EstadoSolicitudPersonal>(value: EstadoSolicitudPersonal.pendiente, label: Text('Pendientes')),
-                ButtonSegment<EstadoSolicitudPersonal>(value: EstadoSolicitudPersonal.aprobada, label: Text('Aprobadas')),
-                ButtonSegment<EstadoSolicitudPersonal>(value: EstadoSolicitudPersonal.rechazada, label: Text('Rechazadas')),
+            contador: pendientes == null ? null : (pendientes == 1 ? '1 pendiente' : '$pendientes pendientes'),
+            inferior: JpSegmentos<EstadoSolicitudPersonal>(
+              opciones: const <JpSegmento<EstadoSolicitudPersonal>>[
+                JpSegmento<EstadoSolicitudPersonal>(EstadoSolicitudPersonal.pendiente, 'Pendientes'),
+                JpSegmento<EstadoSolicitudPersonal>(EstadoSolicitudPersonal.aprobada, 'Aprobadas'),
+                JpSegmento<EstadoSolicitudPersonal>(EstadoSolicitudPersonal.rechazada, 'Rechazadas'),
               ],
-              selected: <EstadoSolicitudPersonal>{estado},
-              onSelectionChanged: (Set<EstadoSolicitudPersonal> s) => context.read<JpSolicitudesCubit>().cargar(s.first),
+              seleccionado: state.estado,
+              onCambiar: (EstadoSolicitudPersonal e) => context.read<JpSolicitudesCubit>().cargar(e),
             ),
           ),
           const Expanded(child: _JpSolicitudesLista()),
@@ -80,7 +78,7 @@ class _JpSolicitudesLista extends StatelessWidget {
         return RefreshIndicator(
           onRefresh: cubit.cargar,
           child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             itemCount: lista.length,
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (BuildContext context, int i) {

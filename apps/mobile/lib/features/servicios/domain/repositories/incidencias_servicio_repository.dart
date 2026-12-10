@@ -37,6 +37,9 @@ abstract class IncidenciasServicioRepository {
   /// Incidencias sin resolver del conductor
   Future<List<IncidenciaTrasladoEntity>> getPendientes();
 
+  /// Todas las incidencias de un traslado, resueltas incluidas (más recientes primero)
+  Future<List<IncidenciaTrasladoEntity>> getByTraslado(String trasladoId);
+
   /// Incidencias reportadas en [desde, hasta) (RLS: solo las del conductor)
   Future<List<IncidenciaTrasladoEntity>> getByRangoFechas({required DateTime desde, required DateTime hasta});
 

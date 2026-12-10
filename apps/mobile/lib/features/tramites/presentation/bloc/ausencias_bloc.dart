@@ -16,12 +16,8 @@ import 'ausencias_state.dart';
 /// BLoC para gestionar el estado de las ausencias.
 @injectable
 class AusenciasBloc extends Bloc<AusenciasEvent, AusenciasState> {
-  AusenciasBloc(
-    this._ausenciasRepository,
-    this._tiposRepository,
-    this._notificacionesRepository,
-    this._authBloc,
-  ) : super(const AusenciasInitial()) {
+  AusenciasBloc(this._ausenciasRepository, this._tiposRepository, this._notificacionesRepository, this._authBloc)
+    : super(const AusenciasInitial()) {
     on<AusenciasLoadRequested>(_onLoadRequested);
     on<AusenciasLoadByPersonalRequested>(_onLoadByPersonalRequested);
     on<AusenciasLoadByEstadoRequested>(_onLoadByEstadoRequested);
@@ -40,17 +36,13 @@ class AusenciasBloc extends Bloc<AusenciasEvent, AusenciasState> {
   final AuthBloc _authBloc;
   StreamSubscription<List<AusenciaEntity>>? _watchSubscription;
 
-  Future<void> _onLoadRequested(
-    AusenciasLoadRequested event,
-    Emitter<AusenciasState> emit,
-  ) async {
+  Future<void> _onLoadRequested(AusenciasLoadRequested event, Emitter<AusenciasState> emit) async {
     debugPrint('🏥 AusenciasBloc: Cargando todas las ausencias...');
     emit(const AusenciasLoading());
 
     try {
       final ausencias = await _ausenciasRepository.getAll();
-      debugPrint(
-          '🏥 AusenciasBloc: ✅ ${ausencias.length} ausencias cargadas');
+      debugPrint('🏥 AusenciasBloc: ✅ ${ausencias.length} ausencias cargadas');
 
       // Cargar también los tipos de ausencias si no están cargados
       List<TipoAusenciaEntity> tipos = [];
@@ -73,18 +65,12 @@ class AusenciasBloc extends Bloc<AusenciasEvent, AusenciasState> {
     }
   }
 
-  Future<void> _onLoadByPersonalRequested(
-    AusenciasLoadByPersonalRequested event,
-    Emitter<AusenciasState> emit,
-  ) async {
-    debugPrint(
-        '🏥 AusenciasBloc: Cargando ausencias del personal: ${event.idPersonal}');
+  Future<void> _onLoadByPersonalRequested(AusenciasLoadByPersonalRequested event, Emitter<AusenciasState> emit) async {
+    debugPrint('🏥 AusenciasBloc: Cargando ausencias del personal: ${event.idPersonal}');
     emit(const AusenciasLoading());
 
     try {
-      final ausencias = await _ausenciasRepository.getByPersonal(
-        event.idPersonal,
-      );
+      final ausencias = await _ausenciasRepository.getByPersonal(event.idPersonal);
       debugPrint('🏥 AusenciasBloc: ✅ ${ausencias.length} ausencias cargadas');
 
       // Mantener tipos si ya están cargados
@@ -101,23 +87,15 @@ class AusenciasBloc extends Bloc<AusenciasEvent, AusenciasState> {
         }
       }
 
-      emit(AusenciasLoaded(
-        ausencias: ausencias,
-        tiposAusencia: tipos,
-        filteredByPersonal: event.idPersonal,
-      ));
+      emit(AusenciasLoaded(ausencias: ausencias, tiposAusencia: tipos, filteredByPersonal: event.idPersonal));
     } catch (e) {
       debugPrint('🏥 AusenciasBloc: ❌ Error: $e');
       emit(AusenciasError(e.toString()));
     }
   }
 
-  Future<void> _onLoadByEstadoRequested(
-    AusenciasLoadByEstadoRequested event,
-    Emitter<AusenciasState> emit,
-  ) async {
-    debugPrint(
-        '🏥 AusenciasBloc: Cargando ausencias con estado: ${event.estado}');
+  Future<void> _onLoadByEstadoRequested(AusenciasLoadByEstadoRequested event, Emitter<AusenciasState> emit) async {
+    debugPrint('🏥 AusenciasBloc: Cargando ausencias con estado: ${event.estado}');
     emit(const AusenciasLoading());
 
     try {
@@ -141,8 +119,7 @@ class AusenciasBloc extends Bloc<AusenciasEvent, AusenciasState> {
     AusenciasLoadByRangoFechasRequested event,
     Emitter<AusenciasState> emit,
   ) async {
-    debugPrint(
-        '🏥 AusenciasBloc: Cargando ausencias entre ${event.fechaInicio} y ${event.fechaFin}');
+    debugPrint('🏥 AusenciasBloc: Cargando ausencias entre ${event.fechaInicio} y ${event.fechaFin}');
     emit(const AusenciasLoading());
 
     try {
@@ -165,10 +142,7 @@ class AusenciasBloc extends Bloc<AusenciasEvent, AusenciasState> {
     }
   }
 
-  Future<void> _onCreateRequested(
-    AusenciaCreateRequested event,
-    Emitter<AusenciasState> emit,
-  ) async {
+  Future<void> _onCreateRequested(AusenciaCreateRequested event, Emitter<AusenciasState> emit) async {
     debugPrint('🏥 AusenciasBloc: Creando ausencia...');
     emit(const AusenciasLoading());
 
@@ -236,7 +210,8 @@ class AusenciasBloc extends Bloc<AusenciasEvent, AusenciasState> {
       await _notificacionesRepository.notificarJefesPersonal(
         tipo: 'ausencia_solicitada',
         titulo: 'Nueva Solicitud de Ausencia',
-        mensaje: '$nombrePersonal ha solicitado $tipoAusenciaNombre ($fechaInicioStr - $fechaFinStr): ${ausencia.motivo}',
+        mensaje:
+            '$nombrePersonal ha solicitado $tipoAusenciaNombre ($fechaInicioStr - $fechaFinStr): ${ausencia.motivo}',
         entidadTipo: 'ausencia',
         entidadId: ausencia.id,
         metadata: {
@@ -257,12 +232,8 @@ class AusenciasBloc extends Bloc<AusenciasEvent, AusenciasState> {
     }
   }
 
-  Future<void> _onUpdateRequested(
-    AusenciaUpdateRequested event,
-    Emitter<AusenciasState> emit,
-  ) async {
-    debugPrint(
-        '🏥 AusenciasBloc: Actualizando ausencia ID: ${event.ausencia.id}');
+  Future<void> _onUpdateRequested(AusenciaUpdateRequested event, Emitter<AusenciasState> emit) async {
+    debugPrint('🏥 AusenciasBloc: Actualizando ausencia ID: ${event.ausencia.id}');
     emit(const AusenciasLoading());
 
     try {
@@ -278,10 +249,7 @@ class AusenciasBloc extends Bloc<AusenciasEvent, AusenciasState> {
     }
   }
 
-  Future<void> _onDeleteRequested(
-    AusenciaDeleteRequested event,
-    Emitter<AusenciasState> emit,
-  ) async {
+  Future<void> _onDeleteRequested(AusenciaDeleteRequested event, Emitter<AusenciasState> emit) async {
     debugPrint('🏥 AusenciasBloc: Eliminando ausencia ID: ${event.id}');
     emit(const AusenciasLoading());
 
@@ -294,8 +262,7 @@ class AusenciasBloc extends Bloc<AusenciasEvent, AusenciasState> {
       if (state is AusenciasLoaded) {
         final currentState = state as AusenciasLoaded;
         if (currentState.filteredByPersonal != null) {
-          add(AusenciasLoadByPersonalRequested(
-              currentState.filteredByPersonal!));
+          add(AusenciasLoadByPersonalRequested(currentState.filteredByPersonal!));
         } else {
           add(const AusenciasLoadRequested());
         }
@@ -306,10 +273,7 @@ class AusenciasBloc extends Bloc<AusenciasEvent, AusenciasState> {
     }
   }
 
-  Future<void> _onTiposLoadRequested(
-    TiposAusenciaLoadRequested event,
-    Emitter<AusenciasState> emit,
-  ) async {
+  Future<void> _onTiposLoadRequested(TiposAusenciaLoadRequested event, Emitter<AusenciasState> emit) async {
     debugPrint('🏥 AusenciasBloc: Cargando tipos de ausencias...');
 
     try {
@@ -329,10 +293,7 @@ class AusenciasBloc extends Bloc<AusenciasEvent, AusenciasState> {
     }
   }
 
-  Future<void> _onWatchRequested(
-    AusenciasWatchRequested event,
-    Emitter<AusenciasState> emit,
-  ) async {
+  Future<void> _onWatchRequested(AusenciasWatchRequested event, Emitter<AusenciasState> emit) async {
     debugPrint('🏥 AusenciasBloc: Observando todas las ausencias...');
     await _watchSubscription?.cancel();
 
@@ -340,8 +301,7 @@ class AusenciasBloc extends Bloc<AusenciasEvent, AusenciasState> {
 
     _watchSubscription = _ausenciasRepository.watchAll().listen(
       (ausencias) {
-        debugPrint(
-            '🏥 AusenciasBloc: 🔄 Actualización recibida: ${ausencias.length} ausencias');
+        debugPrint('🏥 AusenciasBloc: 🔄 Actualización recibida: ${ausencias.length} ausencias');
         add(const AusenciasLoadRequested());
       },
       onError: (error) {
@@ -355,24 +315,23 @@ class AusenciasBloc extends Bloc<AusenciasEvent, AusenciasState> {
     AusenciasWatchByPersonalRequested event,
     Emitter<AusenciasState> emit,
   ) async {
-    debugPrint(
-        '🏥 AusenciasBloc: Observando ausencias del personal: ${event.idPersonal}');
+    debugPrint('🏥 AusenciasBloc: Observando ausencias del personal: ${event.idPersonal}');
     await _watchSubscription?.cancel();
 
     emit(const AusenciasLoading());
 
-    _watchSubscription =
-        _ausenciasRepository.watchByPersonal(event.idPersonal).listen(
-      (ausencias) {
-        debugPrint(
-            '🏥 AusenciasBloc: 🔄 Actualización recibida: ${ausencias.length} ausencias');
-        add(AusenciasLoadByPersonalRequested(event.idPersonal));
-      },
-      onError: (error) {
-        debugPrint('🏥 AusenciasBloc: ❌ Error en stream: $error');
-        emit(AusenciasError(error.toString()));
-      },
-    );
+    _watchSubscription = _ausenciasRepository
+        .watchByPersonal(event.idPersonal)
+        .listen(
+          (ausencias) {
+            debugPrint('🏥 AusenciasBloc: 🔄 Actualización recibida: ${ausencias.length} ausencias');
+            add(AusenciasLoadByPersonalRequested(event.idPersonal));
+          },
+          onError: (error) {
+            debugPrint('🏥 AusenciasBloc: ❌ Error en stream: $error');
+            emit(AusenciasError(error.toString()));
+          },
+        );
   }
 
   @override

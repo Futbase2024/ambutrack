@@ -1,82 +1,169 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/dialogs/dialogs.dart';
 import '../cubit/jm_incidencia_detalle_cubit.dart';
 import '../utils/jm_formato.dart';
+import 'jm_estado_sheet.dart';
 
-/// Cambio de estado + solución aplicada.
-///
-/// Si [esPropia] (la reportó quien gestiona), los estados que cierran
-/// (Resuelta, Cerrada) quedan bloqueados: la cierra otro jefe o el admin.
-class JmIncidenciaGestion extends StatefulWidget {
-  const JmIncidenciaGestion({super.key, required this.incidencia, required this.esPropia});
-
-  final IncidenciaVehiculoEntity incidencia;
-  final bool esPropia;
-
-  @override
-  State<JmIncidenciaGestion> createState() => _JmIncidenciaGestionState();
+Future<void> _resultado(BuildContext context, {required bool ok, required String titulo, required String mensaje}) {
+  return showProfessionalResultDialog(
+    context,
+    title: ok ? titulo : 'Error',
+    message: ok
+        ? mensaje
+        : context.read<JmIncidenciaDetalleCubit>().state.error ?? 'No se ha podido guardar el cambio.',
+    icon: ok ? Icons.check_circle_outline : Icons.error_outline,
+    iconColor: ok ? AppColors.success : AppColors.error,
+  );
 }
 
-class _JmIncidenciaGestionState extends State<JmIncidenciaGestion> {
-  late EstadoIncidencia _estado = widget.incidencia.estado;
-  late final TextEditingController _solucion = TextEditingController(text: widget.incidencia.solucionAplicada ?? '');
+/// Botones "Cambiar estado" y "Marcar vehículo no operativo / operativo"
+class JmIncidenciaAcciones extends StatelessWidget {
+  const JmIncidenciaAcciones({super.key, required this.vehiculo, required this.esPropia});
 
-  @override
-  void dispose() {
-    _solucion.dispose();
-    super.dispose();
-  }
+  final VehiculoEntity? vehiculo;
+  final bool esPropia;
 
-  bool get _hayCambios =>
-      _estado != widget.incidencia.estado || _solucion.text.trim() != (widget.incidencia.solucionAplicada ?? '').trim();
-
-  bool _bloqueado(EstadoIncidencia e) => widget.esPropia && estadoCierra(e) && e != widget.incidencia.estado;
-
-  Future<void> _guardar() async {
-    final JmIncidenciaDetalleCubit cubit = context.read<JmIncidenciaDetalleCubit>();
-    final bool ok = await cubit.actualizar(_estado, _solucion.text);
-    if (!mounted) {
+  Future<void> _cambiarVehiculo(BuildContext context, VehiculoEntity v) async {
+    final bool operativo = v.estado == VehiculoEstado.activo;
+    final String etiqueta = etiquetaVehiculo(v);
+    final bool? confirmar = await showProfessionalConfirmDialog(
+      context,
+      title: operativo ? 'Marcar no operativo' : 'Marcar operativo',
+      message: operativo
+          ? '$etiqueta pasará a "En taller" y no estará disponible para servicios.'
+          : '$etiqueta volverá a estar operativo y disponible para servicios.',
+      confirmLabel: operativo ? 'Marcar no operativo' : 'Marcar operativo',
+      icon: operativo ? Icons.car_crash_outlined : Icons.check_circle_outline,
+      iconColor: operativo ? AppColors.warning : AppColors.success,
+    );
+    if (confirmar != true || !context.mounted) {
       return;
     }
-    await showProfessionalResultDialog(
-      context,
-      title: ok ? 'Incidencia actualizada' : 'Error al actualizar',
-      message: ok
-          ? 'La incidencia ha pasado a "${_estado.nombre}".'
-          : cubit.state.error ?? 'No se ha podido actualizar la incidencia.',
-      icon: ok ? Icons.check_circle_outline : Icons.error_outline,
-      iconColor: ok ? AppColors.success : AppColors.error,
+    final bool ok = await context.read<JmIncidenciaDetalleCubit>().cambiarEstadoVehiculo(
+      operativo ? VehiculoEstado.reparacion : VehiculoEstado.activo,
     );
+    if (context.mounted) {
+      await _resultado(context, ok: ok, titulo: 'Vehículo actualizado', mensaje: 'Estado de $etiqueta actualizado.');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final bool guardando = context.select((JmIncidenciaDetalleCubit c) => c.state.guardando);
+    final VehiculoEntity? v = vehiculo;
+    final bool operativo = v?.estado == VehiculoEstado.activo;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text('Cambiar estado', style: AppTextStyles.subtitle.copyWith(color: AppColors.onSurface)),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: <Widget>[
-            for (final EstadoIncidencia e in EstadoIncidencia.values)
-              ChoiceChip(
-                label: Text(e.nombre),
-                selected: _estado == e,
-                selectedColor: AppColors.primarySoft,
-                onSelected: guardando || _bloqueado(e) ? null : (_) => setState(() => _estado = e),
-              ),
-          ],
+        _BotonAccion(
+          icono: Icons.sync_alt_rounded,
+          texto: 'Cambiar estado',
+          color: AppColors.primary,
+          onPressed: guardando ? null : () => mostrarEstadoSheet(context, esPropia: esPropia),
         ),
-        if (widget.esPropia) ...<Widget>[const SizedBox(height: 10), const _AvisoPropia()],
-        const SizedBox(height: 16),
+        if (v != null && v.estado != VehiculoEstado.baja) ...<Widget>[
+          const SizedBox(height: 8),
+          _BotonAccion(
+            icono: operativo ? Icons.car_crash_outlined : Icons.check_circle_outline,
+            texto: operativo ? 'Marcar vehículo no operativo' : 'Marcar vehículo operativo',
+            color: operativo ? AppColors.warning : AppColors.success,
+            onPressed: guardando ? null : () => _cambiarVehiculo(context, v),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _BotonAccion extends StatelessWidget {
+  const _BotonAccion({required this.icono, required this.texto, required this.color, required this.onPressed});
+
+  final IconData icono;
+  final String texto;
+  final Color color;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icono, color: color),
+      label: Text(texto, style: AppTextStyles.button.copyWith(color: AppColors.onSurface)),
+      style: OutlinedButton.styleFrom(
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        side: const BorderSide(color: AppColors.outline),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+  }
+}
+
+/// Bloque de cierre: solución aplicada + coste → "Guardar cierre" (pasa a Resuelta).
+/// Si [esPropia], muestra el aviso en lugar del formulario.
+class JmCierreCard extends StatefulWidget {
+  const JmCierreCard({super.key, required this.incidencia, required this.esPropia});
+
+  final IncidenciaVehiculoEntity incidencia;
+  final bool esPropia;
+
+  @override
+  State<JmCierreCard> createState() => _JmCierreCardState();
+}
+
+class _JmCierreCardState extends State<JmCierreCard> {
+  static final NumberFormat _euros = NumberFormat('0.##', 'es');
+
+  late final TextEditingController _solucion = TextEditingController(text: widget.incidencia.solucionAplicada ?? '');
+  late final TextEditingController _coste = TextEditingController(
+    text: widget.incidencia.costoReparacion == null ? '' : _euros.format(widget.incidencia.costoReparacion),
+  );
+
+  @override
+  void dispose() {
+    _solucion.dispose();
+    _coste.dispose();
+    super.dispose();
+  }
+
+  double? get _costeValor => double.tryParse(_coste.text.trim().replaceAll(',', '.'));
+  bool get _costeValido => _coste.text.trim().isEmpty || (_costeValor != null && _costeValor! >= 0);
+  bool get _valido => _solucion.text.trim().isNotEmpty && _costeValido;
+
+  Future<void> _guardar() async {
+    final EstadoIncidencia actual = widget.incidencia.estado;
+    final EstadoIncidencia destino = estadoCierra(actual) ? actual : EstadoIncidencia.resuelta;
+    final bool ok = await context.read<JmIncidenciaDetalleCubit>().actualizar(
+      destino,
+      solucion: _solucion.text,
+      coste: _costeValor,
+    );
+    if (mounted) {
+      await _resultado(
+        context,
+        ok: ok,
+        titulo: 'Cierre guardado',
+        mensaje: 'La incidencia queda como "${destino.nombre}" con la solución aplicada.',
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.esPropia) {
+      return const _AvisoPropia();
+    }
+    final bool guardando = context.select((JmIncidenciaDetalleCubit c) => c.state.guardando);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
         TextField(
           controller: _solucion,
           enabled: !guardando,
@@ -84,28 +171,35 @@ class _JmIncidenciaGestionState extends State<JmIncidenciaGestion> {
           maxLines: 5,
           textInputAction: TextInputAction.newline,
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            labelText: 'Solución aplicada',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-          ),
+          decoration: _decoracion('Solución aplicada'),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _coste,
+          enabled: !guardando,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+          textInputAction: TextInputAction.done,
+          onChanged: (_) => setState(() {}),
+          decoration: _decoracion('Coste (€)').copyWith(errorText: _costeValido ? null : 'Importe no válido'),
         ),
         const SizedBox(height: 16),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            onPressed: guardando || !_hayCambios ? null : _guardar,
-            icon: const Icon(Icons.save),
-            label: const Text('Actualizar'),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
+        FilledButton.icon(
+          onPressed: guardando || !_valido ? null : _guardar,
+          icon: const Icon(Icons.task_alt_rounded),
+          label: const Text('Guardar cierre'),
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.success,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
         ),
       ],
     );
   }
+
+  static InputDecoration _decoracion(String etiqueta) =>
+      InputDecoration(labelText: etiqueta, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)));
 }
 
 class _AvisoPropia extends StatelessWidget {
@@ -123,79 +217,13 @@ class _AvisoPropia extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Esta incidencia la reportaste tú: no puedes marcarla como Resuelta ni Cerrada. '
+              'Esta incidencia la reportaste tú: no puedes cerrarla. '
               'Debe cerrarla otro jefe de mantenimiento o un administrador.',
               style: AppTextStyles.caption.copyWith(color: AppColors.onSurface, height: 1.4),
             ),
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Estado operativo del vehículo con botón para marcarlo operativo / no operativo
-class JmVehiculoOperativoCard extends StatelessWidget {
-  const JmVehiculoOperativoCard({super.key, required this.vehiculo});
-
-  final VehiculoEntity vehiculo;
-
-  bool get _operativo => vehiculo.estado == VehiculoEstado.activo;
-
-  Future<void> _cambiar(BuildContext context) async {
-    final JmIncidenciaDetalleCubit cubit = context.read<JmIncidenciaDetalleCubit>();
-    final String etiqueta = etiquetaVehiculo(vehiculo);
-    final bool? confirmar = await showProfessionalConfirmDialog(
-      context,
-      title: _operativo ? 'Marcar no operativo' : 'Marcar operativo',
-      message: _operativo
-          ? '$etiqueta pasará a "En taller" y no estará disponible para servicios.'
-          : '$etiqueta volverá a estar operativo y disponible para servicios.',
-      confirmLabel: _operativo ? 'Marcar no operativo' : 'Marcar operativo',
-      icon: _operativo ? Icons.car_crash_outlined : Icons.check_circle_outline,
-      iconColor: _operativo ? AppColors.warning : AppColors.success,
-    );
-    if (confirmar != true || !context.mounted) {
-      return;
-    }
-    final bool ok = await cubit.cambiarEstadoVehiculo(_operativo ? VehiculoEstado.reparacion : VehiculoEstado.activo);
-    if (!context.mounted) {
-      return;
-    }
-    await showProfessionalResultDialog(
-      context,
-      title: ok ? 'Vehículo actualizado' : 'Error',
-      message: ok ? 'Estado de $etiqueta actualizado.' : cubit.state.error ?? 'No se ha podido cambiar el estado.',
-      icon: ok ? Icons.check_circle_outline : Icons.error_outline,
-      iconColor: ok ? AppColors.success : AppColors.error,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bool guardando = context.select((JmIncidenciaDetalleCubit c) => c.state.guardando);
-    final bool baja = vehiculo.estado == VehiculoEstado.baja;
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(etiquetaVehiculo(vehiculo), style: AppTextStyles.body.copyWith(color: AppColors.onSurface)),
-              const SizedBox(height: 4),
-              Text(
-                estiloEstadoVehiculo(vehiculo.estado).texto,
-                style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted),
-              ),
-            ],
-          ),
-        ),
-        if (!baja)
-          OutlinedButton(
-            onPressed: guardando ? null : () => _cambiar(context),
-            child: Text(_operativo ? 'No operativo' : 'Operativo'),
-          ),
-      ],
     );
   }
 }

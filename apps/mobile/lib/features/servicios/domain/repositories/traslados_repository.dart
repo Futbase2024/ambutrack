@@ -75,7 +75,11 @@ abstract class TrasladosRepository {
   /// - Cambia el estado de un traslado mío (status_changed)
   ///
   /// [idConductor] ID del conductor a escuchar. Si es null, usa el usuario autenticado.
-  Stream<TrasladoEventoEntity> streamEventosConductor([String? idConductor]);
+  /// [onEstadoCanal] estado real del canal Realtime (para el aviso "Sin conexión").
+  Stream<TrasladoEventoEntity> streamEventosConductor(
+    String? idConductor, {
+    void Function(bool conectado, Object? error)? onEstadoCanal,
+  });
 
   /// Cierra todos los canales Realtime activos
   Future<void> disposeRealtimeChannels();

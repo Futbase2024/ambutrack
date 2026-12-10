@@ -15,10 +15,7 @@ abstract class AusenciasRepository {
   Future<List<AusenciaEntity>> getByEstado(EstadoAusencia estado);
 
   /// Obtiene las ausencias en un rango de fechas.
-  Future<List<AusenciaEntity>> getByRangoFechas({
-    required DateTime fechaInicio,
-    required DateTime fechaFin,
-  });
+  Future<List<AusenciaEntity>> getByRangoFechas({required DateTime fechaInicio, required DateTime fechaFin});
 
   /// Obtiene una ausencia por su ID.
   Future<AusenciaEntity> getById(String id);

@@ -1,3 +1,4 @@
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -9,6 +10,7 @@ import '../../../../core/widgets/states/app_empty_state.dart';
 import '../cubit/jm_almacen_cubit.dart';
 import '../utils/jm_resumen_flota.dart';
 import '../widgets/jm_comunes.dart';
+import '../widgets/jm_movimientos_lista.dart';
 import '../widgets/jm_tiles.dart';
 import '../widgets/jm_transferir_sheet.dart';
 
@@ -59,7 +61,7 @@ class _JmAlmacenView extends StatelessWidget {
                   child: RefreshIndicator(
                     onRefresh: cubit.cargar,
                     color: AppColors.primary,
-                    child: _Lista(lineas: state.visibles),
+                    child: _Lista(lineas: state.visibles, movimientos: state.movimientos),
                   ),
                 ),
               ),
@@ -72,27 +74,29 @@ class _JmAlmacenView extends StatelessWidget {
 }
 
 class _Lista extends StatelessWidget {
-  const _Lista({required this.lineas});
+  const _Lista({required this.lineas, required this.movimientos});
 
   final List<JmLineaStock> lineas;
+  final List<MovimientoAlmacenEntity> movimientos;
 
   @override
   Widget build(BuildContext context) {
-    if (lineas.isEmpty) {
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: const <Widget>[
-          SizedBox(height: 48),
-          AppEmptyState(icon: Icons.inventory_2_outlined, title: 'No hay material que mostrar'),
-        ],
-      );
-    }
+    // Último elemento: el registro de movimientos
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      itemCount: lineas.length,
-      separatorBuilder: (_, _) => const JmDivisor(),
+      itemCount: lineas.length + 1,
+      separatorBuilder: (_, int i) => i < lineas.length - 1 ? const JmDivisor() : const SizedBox(height: 16),
       itemBuilder: (BuildContext context, int i) {
+        if (i == lineas.length) {
+          return Column(
+            children: <Widget>[
+              if (lineas.isEmpty)
+                const AppEmptyState(icon: Icons.inventory_2_outlined, title: 'No hay material que mostrar'),
+              JmMovimientosSeccion(movimientos: movimientos),
+            ],
+          );
+        }
         final JmLineaStock l = lineas[i];
         return JmMaterialTile(
           linea: l,

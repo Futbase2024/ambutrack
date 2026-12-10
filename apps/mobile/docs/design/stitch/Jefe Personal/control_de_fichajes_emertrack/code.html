@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Control de fichajes — EmerTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#001453',
+        'secondary': '#059669',
+        'on-secondary': '#002114',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'warning': '#A06707',
+        'error': '#D23C3C',
+        'info': '#3370D5',
+        'emergency': '#DC2626',
+        'surface': '#F8FAFC',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Cabecera contextual -->
+    <header class="sticky top-0 z-20 bg-surface-card border-b border-outline px-gutter-lg pt-12 pb-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Volver a inicio" class="w-11 h-11 -ml-2 rounded-full inline-flex items-center justify-center bg-surface text-on-surface hover:bg-surface-subtle transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-component-id="typography-headline-md" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Control de fichajes</h1>
+      </div>
+
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-warning tabular-nums shrink-0">3 incidencias</span>
+    </header>
+
+    <!-- Lista de fichajes incompletos o fuera de horario -->
+    <main class="flex-1 px-gutter-lg pt-gutter-lg pb-12 flex flex-col gap-gutter-md">
+
+      <!-- Incidencia 1: Sin salida registrada -->
+      <article class="p-gutter-lg rounded-lg bg-surface-card border border-error/40 shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">ELENA MORALES</h2>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Conductor · 8 dic (Mañana)</span>
+          </div>
+          <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" class="inline-flex items-center px-3 py-1 rounded-full bg-error/15 text-on-surface font-label text-label-sm w-fit shrink-0">
+            <span data-design-text-token="label-sm">Incompleto</span>
+          </span>
+        </div>
+
+        <div class="p-gutter-sm rounded-md bg-surface-subtle flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">Entrada 07:01 · Sin salida</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">1234-ABC</span>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="fix-clock-btn w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg shadow-sm" data-worker="ELENA MORALES">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit</span>
+          <span data-design-text-token="label-lg">Corregir</span>
+        </button>
+      </article>
+
+      <!-- Incidencia 2: Fuera de horario -->
+      <article class="p-gutter-lg rounded-lg bg-surface-card border border-warning/40 shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">ANTONIO GARCÍA</h2>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">TES · Hoy (Mañana)</span>
+          </div>
+          <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center px-3 py-1 rounded-full bg-warning/15 text-on-surface font-label text-label-sm w-fit shrink-0">
+            <span data-design-text-token="label-sm">Fuera de horario</span>
+          </span>
+        </div>
+
+        <div class="p-gutter-sm rounded-md bg-surface-subtle flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">Entrada 07:38 (+38 min)</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">0538MYC</span>
+        </div>
+
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="fix-clock-btn w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded bg-surface border border-outline text-on-surface font-label text-label-lg hover:bg-surface-subtle" data-worker="ANTONIO GARCÍA">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">edit</span>
+          <span data-design-text-token="label-lg">Corregir</span>
+        </button>
+      </article>
+
+      <!-- Ejemplo ya corregido con constancia de auditoría -->
+      <article class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-gutter-sm">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">MARCOS RIVAS</h2>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Conductor · 8 dic (Noche)</span>
+          </div>
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-soft text-on-secondary font-label text-label-sm w-fit shrink-0">
+            <span data-design-text-token="label-sm">Corregido</span>
+          </span>
+        </div>
+
+        <div class="p-gutter-sm rounded-md bg-secondary-soft/60 flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">23:00 – 07:00 (ajustado)</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-secondary">Corregido por CARLOS MENDOZA · &#34;Olvido al cambiar de unidad&#34;</span>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Bottom sheet de corrección con motivo y auditoría -->
+    <div id="fix-sheet" class="hidden fixed inset-0 z-40 bg-on-surface/60 flex items-end justify-center">
+      <div class="w-full max-w-[390px] rounded-t-xl bg-surface-card p-gutter-xl pb-8 flex flex-col gap-gutter-md shadow-xl">
+        <div class="w-10 h-1 rounded-full bg-outline mx-auto" aria-hidden="true"></div>
+        <div class="flex items-center justify-between">
+          <div class="flex flex-col">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Corregir fichaje</h2>
+            <span id="fix-worker-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">ELENA MORALES</span>
+          </div>
+          <button id="close-fix-sheet" type="button" aria-label="Cerrar" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-muted hover:bg-surface-subtle">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Hora entrada</span>
+            <input type="time" value="07:01" class="min-h-[48px] rounded border border-outline bg-surface px-3 font-mono text-mono-md text-on-surface">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Hora salida</span>
+            <input type="time" value="15:00" class="min-h-[48px] rounded border border-outline bg-surface px-3 font-mono text-mono-md text-on-surface">
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Motivo de la corrección *</span>
+          <textarea rows="2" required placeholder="Ej.: Salida en urgencia sin cobertura en base..." class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-primary"></textarea>
+        </label>
+
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Quedará constancia de que CARLOS MENDOZA realizó esta corrección.</p>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" id="confirm-fix-btn" class="w-full inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded bg-primary text-on-primary font-label text-label-lg shadow-sm">
+          <span data-design-text-token="label-lg">Guardar corrección</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var sheet = document.getElementById('fix-sheet');
+      var workerLabel = document.getElementById('fix-worker-label');
+      var closeBtn = document.getElementById('close-fix-sheet');
+      var confirmBtn = document.getElementById('confirm-fix-btn');
+
+      document.querySelectorAll('.fix-clock-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (workerLabel) workerLabel.textContent = btn.dataset.worker;
+          if (sheet) sheet.classList.remove('hidden');
+        });
+      });
+
+      [closeBtn, confirmBtn].forEach(function (el) {
+        if (el) el.addEventListener('click', function () {
+          if (sheet) sheet.classList.add('hidden');
+        });
+      });
+    })();
+  </script>
+
+
+
+</body></html>

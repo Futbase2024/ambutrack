@@ -16,4 +16,7 @@ abstract class JmIncidenciasRepository {
 
   /// URL firmada temporal de una foto guardada en `fotos_urls`
   Future<String> getUrlFoto(String path);
+
+  /// Línea de tiempo de estados (quién y cuándo), más antiguo primero
+  Future<List<CambioEstadoIncidenciaEntity>> getHistorial(String id);
 }

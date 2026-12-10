@@ -21,29 +21,22 @@ final class VacacionesLoading extends VacacionesState {
 
 /// Vacaciones cargadas exitosamente.
 final class VacacionesLoaded extends VacacionesState {
-  const VacacionesLoaded({
-    required this.vacaciones,
-    this.filteredByPersonal,
-  });
+  const VacacionesLoaded({required this.vacaciones, this.filteredByPersonal});
 
   final List<VacacionesEntity> vacaciones;
   final String? filteredByPersonal;
 
   /// Obtener vacaciones pendientes.
-  List<VacacionesEntity> get pendientes =>
-      vacaciones.where((v) => v.estado == 'pendiente' && v.activo).toList();
+  List<VacacionesEntity> get pendientes => vacaciones.where((v) => v.estado == 'pendiente' && v.activo).toList();
 
   /// Obtener vacaciones aprobadas.
-  List<VacacionesEntity> get aprobadas =>
-      vacaciones.where((v) => v.estado == 'aprobada' && v.activo).toList();
+  List<VacacionesEntity> get aprobadas => vacaciones.where((v) => v.estado == 'aprobada' && v.activo).toList();
 
   /// Obtener vacaciones rechazadas.
-  List<VacacionesEntity> get rechazadas =>
-      vacaciones.where((v) => v.estado == 'rechazada' && v.activo).toList();
+  List<VacacionesEntity> get rechazadas => vacaciones.where((v) => v.estado == 'rechazada' && v.activo).toList();
 
   /// Obtener total de días de vacaciones.
-  int get totalDias =>
-      vacaciones.fold(0, (sum, v) => sum + (v.activo ? v.diasSolicitados : 0));
+  int get totalDias => vacaciones.fold(0, (sum, v) => sum + (v.activo ? v.diasSolicitados : 0));
 
   @override
   List<Object?> get props => [vacaciones, filteredByPersonal];

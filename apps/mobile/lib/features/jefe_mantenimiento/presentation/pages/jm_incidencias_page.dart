@@ -8,10 +8,11 @@ import '../../../../core/widgets/layouts/app_cabecera.dart';
 import '../../../../core/widgets/modo/selector_modo.dart';
 import '../../../../core/widgets/states/app_empty_state.dart';
 import '../cubit/jm_incidencias_cubit.dart';
+import '../cubit/jm_inicio_cubit.dart';
 import '../utils/jm_formato.dart';
 import '../utils/jm_resumen_flota.dart';
 import '../widgets/jm_comunes.dart';
-import '../widgets/jm_tiles.dart';
+import '../widgets/jm_incidencia_card.dart';
 
 /// Incidencias de vehículo por segmento: Abiertas · En taller · Resueltas
 class JmIncidenciasPage extends StatelessWidget {
@@ -40,6 +41,9 @@ class _JmIncidenciasView extends StatelessWidget {
             children: <Widget>[
               AppCabecera(
                 titulo: 'Incidencias',
+                subtitulo: state.carga == JmCarga.listo
+                    ? '${state.contar(SegmentoIncidencias.abiertas)} abiertas'
+                    : null,
                 mostrarAtras: false,
                 acciones: const <Widget>[SelectorModoChip()],
                 inferior: _Segmentos(state: state, onElegir: cubit.elegirSegmento),
@@ -119,11 +123,11 @@ class _Lista extends StatelessWidget {
     }
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.all(16),
       itemCount: items.length,
-      separatorBuilder: (_, _) => const JmDivisor(),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (BuildContext context, int i) =>
-          JmIncidenciaTile(item: items[i], mostrarEstado: true, onTap: () => _abrir(context, items[i].incidencia.id)),
+          JmIncidenciaCard(item: items[i], onTap: () => _abrir(context, items[i].incidencia.id)),
     );
   }
 }

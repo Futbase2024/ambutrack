@@ -6,8 +6,8 @@ import '../../domain/repositories/saldos_ausencia_repository.dart';
 /// Pass-through a los datasources de cupos y festivos
 class SaldosAusenciaRepositoryImpl implements SaldosAusenciaRepository {
   SaldosAusenciaRepositoryImpl()
-      : _cupos = CuposAusenciaDataSourceFactory.createSupabase(),
-        _festivos = ExcepcionesFestivosDataSourceFactory.createSupabase();
+    : _cupos = CuposAusenciaDataSourceFactory.createSupabase(),
+      _festivos = ExcepcionesFestivosDataSourceFactory.createSupabase();
 
   final CuposAusenciaDataSource _cupos;
   final ExcepcionesFestivosDataSource _festivos;

@@ -12,7 +12,6 @@ import '../cubit/jp_carga_state.dart';
 import '../cubit/jp_ficha_cubit.dart';
 import '../widgets/jp_comunes.dart';
 import '../widgets/jp_ficha_secciones.dart';
-import '../widgets/jp_formato.dart';
 
 /// Ficha de un trabajador (solo consulta) — modo Jefe de Personal
 class JpFichaPersonalPage extends StatelessWidget {
@@ -28,7 +27,7 @@ class JpFichaPersonalPage extends StatelessWidget {
         backgroundColor: AppColors.surface,
         body: Column(
           children: <Widget>[
-            AppCabecera(titulo: JpFormato.mayus(personal.nombreCompleto), subtitulo: personal.categoria),
+            const AppCabecera(titulo: 'Ficha de personal'),
             Expanded(
               child: SafeArea(
                 top: false,
@@ -45,15 +44,15 @@ class JpFichaPersonalPage extends StatelessWidget {
                       );
                     }
                     return ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                       children: <Widget>[
                         JpFichaContacto(personal: personal),
                         const JpSeccionTitulo('Saldos de días'),
                         JpFichaSaldos(saldos: d.saldos),
+                        const JpSeccionTitulo('Documentación'),
+                        JpFichaDocumentos(documentos: d.ficha.documentos),
                         const JpSeccionTitulo('Últimos fichajes'),
                         JpFichaFichajes(fichajes: d.ficha.fichajes),
-                        const JpSeccionTitulo('Documentos por caducar'),
-                        JpFichaDocumentos(documentos: d.ficha.documentos),
                       ],
                     );
                   },

@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/utils/cronometro_arranque.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../domain/repositories/registro_horario_repository.dart';
 import '../../domain/models/datos_inicio_turno.dart';
@@ -54,6 +58,18 @@ class RegistroHorarioBloc
     return authState is AuthAuthenticated ? authState.personal : null;
   }
 
+  /// Personal autenticado; si falta, pide a [AuthBloc] que lo vuelva a buscar
+  /// (la ficha pudo enlazarse a la cuenta después de iniciar sesión)
+  Future<TPersonalEntity?> _resolverPersonal() async {
+    final TPersonalEntity? enMemoria = _personal;
+    if (enMemoria != null) {
+      return enMemoria;
+    }
+    final Completer<TPersonalEntity?> resultado = Completer<TPersonalEntity?>();
+    _authBloc.add(AuthPersonalRecargaSolicitada(resultado));
+    return resultado.future.timeout(const Duration(seconds: 10), onTimeout: () => null);
+  }
+
   Future<void> _onCargarRegistrosHorario(
     CargarRegistrosHorario event,
     Emitter<RegistroHorarioState> emit,
@@ -67,7 +83,7 @@ class RegistroHorarioBloc
     FicharEntrada event,
     Emitter<RegistroHorarioState> emit,
   ) async {
-    final TPersonalEntity? personal = _personal;
+    final TPersonalEntity? personal = await _resolverPersonal();
     if (personal == null) {
       emit(const RegistroHorarioError(_sinFichaPersonal));
       return;
@@ -121,7 +137,7 @@ class RegistroHorarioBloc
     FicharEntradaSinVehiculo event,
     Emitter<RegistroHorarioState> emit,
   ) async {
-    final TPersonalEntity? personal = _personal;
+    final TPersonalEntity? personal = await _resolverPersonal();
     if (personal == null) {
       emit(const RegistroHorarioError(_sinFichaPersonal));
       return;
@@ -174,7 +190,7 @@ class RegistroHorarioBloc
     FicharSalida event,
     Emitter<RegistroHorarioState> emit,
   ) async {
-    final TPersonalEntity? personal = _personal;
+    final TPersonalEntity? personal = await _resolverPersonal();
     if (personal == null) {
       emit(const RegistroHorarioError(_sinFichaPersonal));
       return;
@@ -230,7 +246,7 @@ class RegistroHorarioBloc
     CambiarVehiculo event,
     Emitter<RegistroHorarioState> emit,
   ) async {
-    final TPersonalEntity? personal = _personal;
+    final TPersonalEntity? personal = await _resolverPersonal();
     if (personal == null) {
       emit(const RegistroHorarioError(_sinFichaPersonal));
       return;
@@ -284,32 +300,41 @@ class RegistroHorarioBloc
     ObtenerContextoTurno event,
     Emitter<RegistroHorarioState> emit,
   ) async {
-    final TPersonalEntity? personal = _personal;
+    CronometroArranque.marca('Turno: inicio de carga del contexto');
+    final TPersonalEntity? personal = await _resolverPersonal();
     if (personal == null) {
       emit(const RegistroHorarioError(_sinFichaPersonal));
       return;
     }
 
     try {
-      final RegistroHorarioEntity? ultimo = await _registroRepository.obtenerUltimo(personal.id);
-      final List<RegistroHorarioEntity> historial =
-          await _registroRepository.obtenerPorPersonal(personal.id, limit: 10);
-      final VehiculoEntity? vehiculo = await _vehiculoDelTurno(personal.id);
-
-      emit(RegistroHorarioLoadedWithContext(
-        ultimoRegistro: ultimo,
-        historial: historial,
-        estadoActual: _estadoActual(ultimo),
-        vehiculo: vehiculo,
-        companero: await _companero(vehiculo, personal.id),
-        proximoTurno: await _proximoTurno(personal.id),
-        finPrevisto: await _finPrevisto(personal.id),
-        fichajesSemana: await _registroRepository.obtenerPorRangoFechas(
+      // Consultas independientes en paralelo (antes, ~9 viajes a Supabase en serie)
+      final List<Object?> r = await Future.wait<Object?>(<Future<Object?>>[
+        _registroRepository.obtenerUltimo(personal.id),
+        _registroRepository.obtenerPorPersonal(personal.id, limit: 10),
+        _vehiculoYCompanero(personal.id),
+        _proximoTurno(personal.id),
+        _finPrevisto(personal.id),
+        _registroRepository.obtenerPorRangoFechas(
           personal.id,
           JornadasSemana.inicioSemana(DateTime.now()).subtract(const Duration(days: 1)),
           DateTime.now().add(const Duration(minutes: 1)),
         ),
+      ]);
+      final RegistroHorarioEntity? ultimo = r[0] as RegistroHorarioEntity?;
+      final (VehiculoEntity?, PersonalContexto?) vehiculo = r[2]! as (VehiculoEntity?, PersonalContexto?);
+
+      emit(RegistroHorarioLoadedWithContext(
+        ultimoRegistro: ultimo,
+        historial: r[1]! as List<RegistroHorarioEntity>,
+        estadoActual: _estadoActual(ultimo),
+        vehiculo: vehiculo.$1,
+        companero: vehiculo.$2,
+        proximoTurno: r[3] as TurnoContexto?,
+        finPrevisto: r[4] as DateTime?,
+        fichajesSemana: r[5]! as List<RegistroHorarioEntity>,
       ));
+      CronometroArranque.marca('Turno: contexto cargado');
     } catch (e) {
       debugPrint('❌ [RegistroHorarioBloc] Error al obtener contexto: $e');
       emit(RegistroHorarioError('Error al obtener contexto: $e'));
@@ -337,6 +362,12 @@ class RegistroHorarioBloc
       debugPrint('⚠️ [RegistroHorarioBloc] Sin vehículo de turno: $e');
       return null;
     }
+  }
+
+  /// Vehículo del turno y compañero (encadenados: el compañero depende del vehículo)
+  Future<(VehiculoEntity?, PersonalContexto?)> _vehiculoYCompanero(String personalId) async {
+    final VehiculoEntity? vehiculo = await _vehiculoDelTurno(personalId);
+    return (vehiculo, await _companero(vehiculo, personalId));
   }
 
   Future<VehiculoEntity?> _vehiculoPorId(String? id) async {

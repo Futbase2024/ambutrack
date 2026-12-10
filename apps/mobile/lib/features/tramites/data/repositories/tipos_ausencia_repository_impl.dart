@@ -8,19 +8,16 @@ import '../../domain/repositories/tipos_ausencia_repository.dart';
 /// Patrón pass-through: delega directamente al datasource sin conversiones.
 @LazySingleton(as: TiposAusenciaRepository)
 class TiposAusenciaRepositoryImpl implements TiposAusenciaRepository {
-  TiposAusenciaRepositoryImpl()
-      : _dataSource = TipoAusenciaDataSourceFactory.createSupabase();
+  TiposAusenciaRepositoryImpl() : _dataSource = TipoAusenciaDataSourceFactory.createSupabase();
 
   final TipoAusenciaDataSource _dataSource;
 
   @override
   Future<List<TipoAusenciaEntity>> getAll() async {
-    debugPrint(
-        '📦 TiposAusenciaRepository: Solicitando tipos de ausencias...');
+    debugPrint('📦 TiposAusenciaRepository: Solicitando tipos de ausencias...');
     try {
       final items = await _dataSource.getAll();
-      debugPrint(
-          '📦 TiposAusenciaRepository: ✅ ${items.length} tipos obtenidos');
+      debugPrint('📦 TiposAusenciaRepository: ✅ ${items.length} tipos obtenidos');
       return items;
     } catch (e) {
       debugPrint('📦 TiposAusenciaRepository: ❌ Error: $e');
@@ -36,8 +33,7 @@ class TiposAusenciaRepositoryImpl implements TiposAusenciaRepository {
 
   @override
   Stream<List<TipoAusenciaEntity>> watchAll() {
-    debugPrint(
-        '📦 TiposAusenciaRepository: Observando tipos de ausencias...');
+    debugPrint('📦 TiposAusenciaRepository: Observando tipos de ausencias...');
     return _dataSource.watchAll();
   }
 }

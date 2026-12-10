@@ -1,4 +1,3 @@
-
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
@@ -9,8 +8,7 @@ import '../../domain/repositories/ausencias_repository.dart';
 /// Patrón pass-through: delega directamente al datasource sin conversiones.
 @LazySingleton(as: AusenciasRepository)
 class AusenciasRepositoryImpl implements AusenciasRepository {
-  AusenciasRepositoryImpl()
-      : _dataSource = AusenciaDataSourceFactory.createSupabase();
+  AusenciasRepositoryImpl() : _dataSource = AusenciaDataSourceFactory.createSupabase();
 
   final AusenciaDataSource _dataSource;
 
@@ -19,8 +17,7 @@ class AusenciasRepositoryImpl implements AusenciasRepository {
     debugPrint('📦 AusenciasRepository: Solicitando todas las ausencias...');
     try {
       final items = await _dataSource.getAll();
-      debugPrint(
-          '📦 AusenciasRepository: ✅ ${items.length} ausencias obtenidas');
+      debugPrint('📦 AusenciasRepository: ✅ ${items.length} ausencias obtenidas');
       return items;
     } catch (e) {
       debugPrint('📦 AusenciasRepository: ❌ Error: $e');
@@ -30,12 +27,10 @@ class AusenciasRepositoryImpl implements AusenciasRepository {
 
   @override
   Future<List<AusenciaEntity>> getByPersonal(String idPersonal) async {
-    debugPrint(
-        '📦 AusenciasRepository: Obteniendo ausencias del personal: $idPersonal');
+    debugPrint('📦 AusenciasRepository: Obteniendo ausencias del personal: $idPersonal');
     try {
       final items = await _dataSource.getByPersonal(idPersonal);
-      debugPrint(
-          '📦 AusenciasRepository: ✅ ${items.length} ausencias obtenidas para el personal');
+      debugPrint('📦 AusenciasRepository: ✅ ${items.length} ausencias obtenidas para el personal');
       return items;
     } catch (e) {
       debugPrint('📦 AusenciasRepository: ❌ Error: $e');
@@ -45,12 +40,10 @@ class AusenciasRepositoryImpl implements AusenciasRepository {
 
   @override
   Future<List<AusenciaEntity>> getByEstado(EstadoAusencia estado) async {
-    debugPrint(
-        '📦 AusenciasRepository: Obteniendo ausencias con estado: $estado');
+    debugPrint('📦 AusenciasRepository: Obteniendo ausencias con estado: $estado');
     try {
       final items = await _dataSource.getByEstado(estado);
-      debugPrint(
-          '📦 AusenciasRepository: ✅ ${items.length} ausencias obtenidas');
+      debugPrint('📦 AusenciasRepository: ✅ ${items.length} ausencias obtenidas');
       return items;
     } catch (e) {
       debugPrint('📦 AusenciasRepository: ❌ Error: $e');
@@ -59,19 +52,11 @@ class AusenciasRepositoryImpl implements AusenciasRepository {
   }
 
   @override
-  Future<List<AusenciaEntity>> getByRangoFechas({
-    required DateTime fechaInicio,
-    required DateTime fechaFin,
-  }) async {
-    debugPrint(
-        '📦 AusenciasRepository: Obteniendo ausencias entre $fechaInicio y $fechaFin');
+  Future<List<AusenciaEntity>> getByRangoFechas({required DateTime fechaInicio, required DateTime fechaFin}) async {
+    debugPrint('📦 AusenciasRepository: Obteniendo ausencias entre $fechaInicio y $fechaFin');
     try {
-      final items = await _dataSource.getByRangoFechas(
-        fechaInicio: fechaInicio,
-        fechaFin: fechaFin,
-      );
-      debugPrint(
-          '📦 AusenciasRepository: ✅ ${items.length} ausencias obtenidas');
+      final items = await _dataSource.getByRangoFechas(fechaInicio: fechaInicio, fechaFin: fechaFin);
+      debugPrint('📦 AusenciasRepository: ✅ ${items.length} ausencias obtenidas');
       return items;
     } catch (e) {
       debugPrint('📦 AusenciasRepository: ❌ Error: $e');
@@ -100,8 +85,7 @@ class AusenciasRepositoryImpl implements AusenciasRepository {
 
   @override
   Future<AusenciaEntity> update(AusenciaEntity ausencia) async {
-    debugPrint(
-        '📦 AusenciasRepository: Actualizando ausencia ID: ${ausencia.id}');
+    debugPrint('📦 AusenciasRepository: Actualizando ausencia ID: ${ausencia.id}');
     try {
       final updated = await _dataSource.update(ausencia);
       debugPrint('📦 AusenciasRepository: ✅ Ausencia actualizada');
@@ -132,8 +116,7 @@ class AusenciasRepositoryImpl implements AusenciasRepository {
 
   @override
   Stream<List<AusenciaEntity>> watchByPersonal(String idPersonal) {
-    debugPrint(
-        '📦 AusenciasRepository: Observando ausencias del personal: $idPersonal');
+    debugPrint('📦 AusenciasRepository: Observando ausencias del personal: $idPersonal');
     return _dataSource.watchByPersonal(idPersonal);
   }
 

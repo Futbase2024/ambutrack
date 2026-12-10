@@ -5,11 +5,12 @@ import '../../../../core/services/app_lock_service.dart';
 import '../../../../core/services/preferencias_dispositivo_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/repositories/ajustes_dispositivo_repository.dart';
+import 'perfil_widgets.dart';
 
 /// Roles que pueden cambiar el modo del dispositivo
 const Set<String> _rolesGestion = <String>{'admin', 'jefe_personal', 'jefe_trafico', 'coordinador'};
 
-/// Tarjeta "Seguridad y dispositivo" del perfil
+/// Filas "Seguridad y dispositivo" del perfil (van dentro de una PerfilSeccion)
 ///
 /// - Modo del dispositivo (personal / compartido): solo gestión
 /// - Desbloqueo con huella / Face ID: solo modo personal
@@ -73,31 +74,33 @@ class _AjustesDispositivoCardState extends State<AjustesDispositivoCard> {
     return ListenableBuilder(
       listenable: _prefs,
       builder: (BuildContext context, _) {
-        return Card(
-          child: Column(
-            children: <Widget>[
-              ListTile(
-                leading: const Icon(Icons.devices_rounded, color: AppColors.primary),
-                title: const Text('Modo del dispositivo'),
-                subtitle: Text(_prefs.modo.label),
-                trailing: _puedeCambiarModo
-                    ? const Icon(Icons.chevron_right_rounded)
-                    : const Icon(Icons.lock_outline_rounded, size: 18, color: AppColors.gray400),
-                onTap: _puedeCambiarModo ? _elegirModo : null,
-              ),
-              if (!_prefs.esCompartido && _biometriaDisponible) ...<Widget>[
-                const Divider(height: 1),
-                SwitchListTile(
-                  secondary: const Icon(Icons.fingerprint_rounded, color: AppColors.primary),
-                  title: const Text('Desbloqueo con huella / Face ID'),
-                  subtitle: const Text('Para volver a la app sin escribir la clave'),
+        final bool mostrarBiometria = !_prefs.esCompartido && _biometriaDisponible;
+        return Column(
+          children: <Widget>[
+            PerfilOpcionFila(
+              icono: Icons.devices_rounded,
+              titulo: 'Modo del dispositivo',
+              subtitulo: _prefs.modo.label,
+              onTap: _puedeCambiarModo ? _elegirModo : null,
+              cola: _puedeCambiarModo
+                  ? null
+                  : const Icon(Icons.lock_outline_rounded, size: 18, color: AppColors.gray400),
+            ),
+            if (mostrarBiometria) ...<Widget>[
+              const Divider(height: 1, thickness: 1, color: AppColors.outline),
+              PerfilOpcionFila(
+                icono: Icons.fingerprint_rounded,
+                titulo: 'Huella / Face ID',
+                subtitulo: 'Volver a la app sin escribir la clave',
+                onTap: () => _cambiarBiometria(!_prefs.biometriaActiva),
+                cola: Switch(
                   value: _prefs.biometriaActiva,
                   activeThumbColor: AppColors.primary,
                   onChanged: _cambiarBiometria,
                 ),
-              ],
+              ),
             ],
-          ),
+          ],
         );
       },
     );

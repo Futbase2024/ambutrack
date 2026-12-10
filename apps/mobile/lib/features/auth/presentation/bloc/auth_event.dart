@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
@@ -56,4 +58,17 @@ class AuthStateChanged extends AuthEvent {
 /// Evento para verificar sesión al iniciar la app
 class AuthCheckRequested extends AuthEvent {
   const AuthCheckRequested();
+}
+
+/// Vuelve a buscar la ficha de personal del usuario autenticado.
+///
+/// Útil si la ficha se enlazó a la cuenta después de iniciar sesión.
+/// [resultado] se completa con la ficha (o null si sigue sin haberla).
+class AuthPersonalRecargaSolicitada extends AuthEvent {
+  const AuthPersonalRecargaSolicitada(this.resultado);
+
+  final Completer<TPersonalEntity?> resultado;
+
+  @override
+  List<Object?> get props => [resultado];
 }

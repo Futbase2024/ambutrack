@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Detalle de incidencia — EmerTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#001453',
+        'secondary': '#059669',
+        'on-secondary': '#002114',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'warning': '#A06707',
+        'error': '#D23C3C',
+        'info': '#3370D5',
+        'emergency': '#DC2626',
+        'surface': '#F8FAFC',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Cabecera contextual -->
+    <header class="sticky top-0 z-20 bg-surface-card border-b border-outline px-gutter-lg pt-12 pb-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Volver" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-subtle text-on-surface hover:bg-outline/50 shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-component-id="typography-headline-md" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface truncate">Incidencia #INC-408</h1>
+      </div>
+
+      <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" class="inline-flex items-center px-3 py-1 rounded-full bg-error/15 text-on-surface font-label text-label-sm w-fit shrink-0">
+        <span data-design-text-token="label-sm">Alta</span>
+      </span>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 px-gutter-lg pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
+
+      <!-- Vehículo y reporte -->
+      <section class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary">1234-ABC · AMB-01</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Hoy, 07:15</span>
+        </div>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Reportada por JAVIER RUIZ (Conductor)</span>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+          Testigo de fallo motor encendido en cuadro y pérdida puntual de potencia en subida hacia Hospital La Paz.
+        </p>
+      </section>
+
+      <!-- Galería de fotos -->
+      <section aria-label="Galería de fotos" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Fotos adjuntas</h2>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCd4bkMylch4z53wx5by_taztZXDVgz_wybq8HN4crGEZCeYA-vYT9oVKIVpPk1ZYwBhCGr_xs-612q5DYkzXJ8qiY40774P3AhqzbxNarWh1sbtLv8ATSEgGL-DU2IhzSUrHex29KNMZKi-QO4IP83v8Q_KNZANWe-yXlpZMI-QKYCYl-k1uywDXNVnwoY3KKzdMLswDPMLAppCSH5662anaMqC8E5UkpGTsvnC6UKn4W8zjUu4_L5dMSN0siMols" alt="Testigo motor en cuadro de instrumentos" class="w-full h-28 rounded-md object-cover border border-outline">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCV7jYH6n2Mk6IAHhb_ZZ1CMmGuKQua0xfM6hnwxMTkPhd5c3cy_pRkVUeIQy7b1uQz5Pl3lL-aBbUOL-SxEzddV3qMjgzBvDobJdgOIkli75bsM3xfO_tZ8jxtCMSad2CNJkxkqO2VeqmtVMXraiaxTunKxsTBw9JIU0DG7qWFojwu2qf0K70b5wmkuQ4j3t0qgePDJXFMU7STK4G-_pGL8OAR5uZCYYOzSBPO5U37ItVEL1CZOuTkREjE9PL-SyA" alt="Estado exterior de la unidad" class="w-full h-28 rounded-md object-cover border border-outline">
+        </div>
+      </section>
+
+      <!-- Línea de tiempo de estados -->
+      <section aria-label="Línea de tiempo" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Estado actual</h2>
+        <div class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-7 h-7 rounded-full bg-success text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+            </span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Abierta</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Hoy, 07:15 · JAVIER RUIZ</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">search</span>
+            </span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-primary">En revisión</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Hoy, 08:10 · ROBERTO VEGA</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-7 h-7 rounded-full bg-surface-subtle border border-outline text-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">home_repair_service</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">En taller</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-7 h-7 rounded-full bg-surface-subtle border border-outline text-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">task_alt</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Resuelta</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Acciones de estado y disponibilidad -->
+      <section class="flex flex-col gap-gutter-sm">
+        <button id="open-status-sheet" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded bg-primary text-on-primary font-label text-label-lg shadow-sm">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sync_alt</span>
+          <span data-design-text-token="label-lg">Cambiar estado</span>
+        </button>
+
+        <button id="toggle-unusable" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded bg-error/10 border border-error/40 text-on-surface font-label text-label-lg hover:bg-error/15 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-emergency" aria-hidden="true">no_crash</span>
+          <span data-design-text-token="label-lg">Marcar vehículo no operativo</span>
+        </button>
+      </section>
+
+      <!-- Solución aplicada y coste -->
+      <section class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-1.5">
+          <label for="solucion" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Solución aplicada</label>
+          <textarea id="solucion" rows="3" placeholder="Describe la reparación o diagnóstico realizado..." class="w-full rounded border border-outline bg-surface px-3 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-primary"></textarea>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="coste" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Coste (€)</label>
+          <input id="coste" type="text" inputmode="decimal" placeholder="0,00" class="w-full min-h-[48px] rounded border border-outline bg-surface px-3 py-2.5 font-body text-body-lg text-on-surface tabular-nums placeholder:text-on-surface-muted focus:border-primary focus:ring-primary">
+        </div>
+
+        <button data-component-id="button-success" data-component-type="button" data-component-variant="success" type="button" class="w-full inline-flex items-center justify-center min-h-[48px] px-4 py-3 rounded bg-success text-on-primary font-label text-label-lg shadow-sm">
+          <span data-design-text-token="label-lg">Guardar cierre</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Hoja inferior: Cambiar estado -->
+    <div id="status-sheet" class="fixed inset-0 z-40 hidden items-end justify-center bg-on-surface/50">
+      <div class="w-full max-w-[390px] bg-surface-card rounded-t-xl p-gutter-xl pb-8 flex flex-col gap-gutter-md shadow-xl">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Cambiar estado</h2>
+          <button type="button" id="close-status-sheet" aria-label="Cerrar" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-muted hover:bg-surface-subtle">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <button type="button" class="status-opt w-full min-h-[48px] px-gutter-md rounded-md border border-outline bg-surface text-left font-label text-label-lg text-on-surface hover:bg-primary-soft">Abierta</button>
+          <button type="button" class="status-opt w-full min-h-[48px] px-gutter-md rounded-md border border-primary bg-primary-soft text-left font-label text-label-lg text-primary">En revisión</button>
+          <button type="button" class="status-opt w-full min-h-[48px] px-gutter-md rounded-md border border-outline bg-surface text-left font-label text-label-lg text-on-surface hover:bg-primary-soft">En taller</button>
+          <button type="button" class="status-opt w-full min-h-[48px] px-gutter-md rounded-md border border-outline bg-surface text-left font-label text-label-lg text-on-surface hover:bg-primary-soft">Resuelta</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const sheet = document.getElementById('status-sheet');
+    document.getElementById('open-status-sheet').addEventListener('click', () => {
+      sheet.classList.remove('hidden');
+      sheet.classList.add('flex');
+    });
+    document.getElementById('close-status-sheet').addEventListener('click', () => {
+      sheet.classList.add('hidden');
+      sheet.classList.remove('flex');
+    });
+    document.querySelectorAll('.status-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sheet.classList.add('hidden');
+        sheet.classList.remove('flex');
+      });
+    });
+  </script>
+
+
+
+</body></html>

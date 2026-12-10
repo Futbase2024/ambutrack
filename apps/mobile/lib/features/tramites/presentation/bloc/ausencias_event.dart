@@ -38,10 +38,7 @@ final class AusenciasLoadByEstadoRequested extends AusenciasEvent {
 
 /// Cargar ausencias en un rango de fechas.
 final class AusenciasLoadByRangoFechasRequested extends AusenciasEvent {
-  const AusenciasLoadByRangoFechasRequested({
-    required this.fechaInicio,
-    required this.fechaFin,
-  });
+  const AusenciasLoadByRangoFechasRequested({required this.fechaInicio, required this.fechaFin});
 
   final DateTime fechaInicio;
   final DateTime fechaFin;

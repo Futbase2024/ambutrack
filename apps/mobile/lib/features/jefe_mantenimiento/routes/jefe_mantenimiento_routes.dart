@@ -9,6 +9,7 @@ import '../presentation/pages/jm_flota_page.dart';
 import '../presentation/pages/jm_incidencia_detalle_page.dart';
 import '../presentation/pages/jm_incidencias_page.dart';
 import '../presentation/pages/jm_inicio_page.dart';
+import '../presentation/pages/jm_planificar_page.dart';
 import '../presentation/pages/jm_vehiculo_detalle_page.dart';
 
 /// Pestañas del modo Jefe de Mantenimiento, en el mismo orden que [jefeMantenimientoBranches]
@@ -23,6 +24,9 @@ const List<AppBottomNavItem> pestanasJefeMantenimiento = <AppBottomNavItem>[
   AppBottomNavItem(icon: Icons.inventory_2_outlined, iconActivo: Icons.inventory_2_rounded, etiqueta: 'Almacén'),
   AppBottomNavItem(icon: Icons.person_outline_rounded, iconActivo: Icons.person_rounded, etiqueta: 'Perfil'),
 ];
+
+/// Ruta de la pantalla "Planificar mantenimiento" (a pantalla completa)
+const String rutaPlanificarMantenimiento = '/jefe-mantenimiento/flota/planificar';
 
 /// Raíces de las pestañas del modo Jefe de Mantenimiento
 const List<String> rutasPestanasJefeMantenimiento = <String>[
@@ -68,6 +72,13 @@ List<StatefulShellBranch> jefeMantenimientoBranches(GlobalKey<NavigatorState> ro
           name: 'jm-flota',
           builder: (_) => const JmFlotaPage(),
           routes: <RouteBase>[
+            // Antes de ':id' para que "planificar" no se interprete como ID de vehículo
+            animatedRoute(
+              parentNavigatorKey: rootKey,
+              path: 'planificar',
+              name: 'jm-planificar',
+              builder: (_) => const JmPlanificarPage(),
+            ),
             animatedRoute(
               parentNavigatorKey: rootKey,
               path: ':id',

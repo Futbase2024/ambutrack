@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/cronometro_arranque.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../caducidades/presentation/bloc/caducidades_bloc.dart';
@@ -55,6 +56,7 @@ class _AlertasCaducidadHomeSectionState extends State<AlertasCaducidadHomeSectio
       }
     }
 
+    CronometroArranque.marca('Inicio: vehículo para caducidades resuelto');
     if (mounted && vehiculoId != null) {
       setState(() => _vehiculoId = vehiculoId);
     }

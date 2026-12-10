@@ -53,7 +53,8 @@ class VacacionesAnilloCard extends StatelessWidget {
     final int d = saldo.diasDisponibles;
     if (d < 0) return 'Has solicitado ${-d} ${-d == 1 ? 'día' : 'días'} más de los que te corresponden.';
     final String pendientes = saldo.diasPendientes > 0 ? ' (${saldo.diasPendientes} pendientes de aprobar)' : '';
-    return 'Tienes $d ${d == 1 ? 'día laborable disponible' : 'días laborables disponibles'} este año$pendientes.';
+    final String disponibles = d == 1 ? 'disponible' : 'disponibles';
+    return 'Tienes $d ${saldo.computoDias.etiquetaDias(d)} $disponibles este año$pendientes.';
   }
 }
 
@@ -86,8 +87,7 @@ class _Anillo extends StatelessWidget {
                   fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
                 ),
               ),
-              if (s != null)
-                Text('de $total', style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted)),
+              if (s != null) Text('de $total', style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted)),
             ],
           ),
         ),

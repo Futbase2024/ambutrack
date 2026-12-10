@@ -30,4 +30,32 @@ abstract class JefaturaPersonalRepository {
     String? motivo,
     DateTime? horaSalida,
   });
+
+  Future<void> corregirFichaje({
+    required String inicioId,
+    required DateTime entrada,
+    required DateTime salida,
+    required String motivo,
+  });
+
+  Future<List<CorreccionFichajeEntity>> getCorreccionesFichaje();
+
+  Future<List<CoberturaDiaEntity>> getCuadranteSemana(DateTime desde);
+
+  Future<List<CandidatoHuecoEntity>> getCandidatosHueco({
+    required DateTime fecha,
+    required FranjaTurno franja,
+    String? dotacionId,
+  });
+
+  Future<void> asignarHueco({
+    required DateTime fecha,
+    required FranjaTurno franja,
+    required String personalId,
+    String? dotacionId,
+  });
+
+  Future<int> contarPendientes();
+
+  Future<String?> urlJustificante(String ref);
 }

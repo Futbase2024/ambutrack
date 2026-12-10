@@ -42,6 +42,10 @@ class PushNotificationsService {
   /// Se llama al tocar un push: (id de la notificación, tipo)
   void Function(String? notificacionId, NotificacionTipo tipo)? onAbrirNotificacion;
 
+  /// Push recibido con la app visible: el diálogo in-app lo pone Realtime, pero si el
+  /// canal estaba caído al insertarse la fila se pierde → la app recarga y lo detecta
+  VoidCallback? onPushConAppVisible;
+
   /// Inicializa Firebase. Llamar una vez al arrancar, tras Supabase y la DI.
   Future<void> inicializar() async {
     try {
@@ -175,10 +179,11 @@ class PushNotificationsService {
   }
 
   /// Push recibido con el proceso de la app vivo.
-  /// Visible → nada (diálogo in-app por Realtime). No visible → notificación del sistema.
+  /// Visible → diálogo in-app (Realtime o recarga). No visible → notificación del sistema.
   void _enPrimerPlano(RemoteMessage mensaje) {
     if (_local.enPrimerPlano) {
       debugPrint('📱 [Push] App visible: el aviso se muestra como diálogo in-app');
+      onPushConAppVisible?.call();
       return;
     }
     final RemoteNotification? n = mensaje.notification;

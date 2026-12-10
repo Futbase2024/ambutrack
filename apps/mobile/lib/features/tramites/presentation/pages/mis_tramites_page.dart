@@ -49,7 +49,7 @@ class _MisTramitesPageState extends State<MisTramitesPage> {
     final VacacionesState vacaciones = context.watch<VacacionesBloc>().state;
     final AusenciasState ausencias = context.watch<AusenciasBloc>().state;
     final SaldosTramitesState saldos = context.watch<SaldosTramitesCubit>().state;
-    final List<TramiteItem> todos = _items(vacaciones, ausencias);
+    final List<TramiteItem> todos = _items(vacaciones, ausencias, saldos.computoVacaciones);
     final String? error = switch ((vacaciones, ausencias)) {
       (VacacionesError(:final String message), _) => message,
       (_, AusenciasError(:final String message)) => message,
@@ -58,13 +58,13 @@ class _MisTramitesPageState extends State<MisTramitesPage> {
     final bool cargando = error == null && (vacaciones is! VacacionesLoaded || ausencias is! AusenciasLoaded);
 
     Widget lista(List<TramiteItem> items, String vacio) => TramitesLista(
-          items: items,
-          calendario: saldos.calendario,
-          onRefresh: _recargar,
-          textoVacio: vacio,
-          cargando: cargando,
-          error: error,
-        );
+      items: items,
+      calendario: saldos.calendario,
+      onRefresh: _recargar,
+      textoVacio: vacio,
+      cargando: cargando,
+      error: error,
+    );
 
     return DefaultTabController(
       length: 3,
@@ -80,7 +80,10 @@ class _MisTramitesPageState extends State<MisTramitesPage> {
                   children: <Widget>[
                     lista(todos, 'Cuando solicites vacaciones o una ausencia aparecerán aquí con su estado.'),
                     lista(todos.where((TramiteItem t) => t.pendiente).toList(), 'No tienes solicitudes pendientes.'),
-                    lista(todos.where((TramiteItem t) => !t.pendiente).toList(), 'Aún no tienes solicitudes resueltas.'),
+                    lista(
+                      todos.where((TramiteItem t) => !t.pendiente).toList(),
+                      'Aún no tienes solicitudes resueltas.',
+                    ),
                   ],
                 ),
               ),
@@ -92,11 +95,11 @@ class _MisTramitesPageState extends State<MisTramitesPage> {
   }
 
   /// Vacaciones + ausencias activas, de la más reciente a la más antigua
-  static List<TramiteItem> _items(VacacionesState v, AusenciasState a) {
+  static List<TramiteItem> _items(VacacionesState v, AusenciasState a, ComputoDias computoVacaciones) {
     final List<TramiteItem> items = <TramiteItem>[
       if (v is VacacionesLoaded)
         for (final VacacionesEntity x in v.vacaciones)
-          if (x.activo) TramiteItem.vacacion(x),
+          if (x.activo) TramiteItem.vacacion(x, computo: computoVacaciones),
       if (a is AusenciasLoaded)
         for (final AusenciaEntity x in a.ausencias)
           if (x.activo) TramiteItem.ausencia(x, a.tiposAusencia),

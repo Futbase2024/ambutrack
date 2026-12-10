@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/cronometro_arranque.dart';
 import '../../../../core/widgets/loading/app_skeleton.dart';
 import '../../../partes_diarios/domain/resumen_parte_diario.dart';
 import '../../../partes_diarios/presentation/cubit/parte_diario_cubit.dart';
@@ -31,6 +32,9 @@ class HomeResumenJornada extends StatelessWidget {
       )..cargar(),
       child: BlocBuilder<ParteDiarioCubit, ParteDiarioState>(
         builder: (BuildContext context, ParteDiarioState state) {
+          if (state is ParteDiarioLoaded) {
+            CronometroArranque.marcaUnaVez('Inicio: resumen de jornada pintado');
+          }
           return switch (state) {
             ParteDiarioLoaded() => _ResumenVivo(estado: state),
             ParteDiarioError() => const SizedBox.shrink(),

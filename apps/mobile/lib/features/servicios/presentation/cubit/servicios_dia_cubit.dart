@@ -59,9 +59,11 @@ class ServiciosDiaCubit extends Cubit<ServiciosDiaState> {
 
   static DateTime soloFecha(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  /// Días de la tira: ayer, hoy y los 4 siguientes
-  List<DateTime> get diasVisibles =>
-      <DateTime>[for (int i = -1; i <= 4; i++) DateTime(state.hoy.year, state.hoy.month, state.hoy.day + i)];
+  /// Días de la tira: semana natural de hoy, de lunes a domingo
+  List<DateTime> get diasVisibles {
+    final int lunes = state.hoy.day - (state.hoy.weekday - DateTime.monday);
+    return <DateTime>[for (int i = 0; i < 7; i++) DateTime(state.hoy.year, state.hoy.month, lunes + i)];
+  }
 
   Future<void> seleccionar(DateTime dia) async {
     final DateTime fecha = soloFecha(dia);

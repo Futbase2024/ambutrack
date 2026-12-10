@@ -37,30 +37,38 @@ class TramitesLista extends StatelessWidget {
       child: e != null
           ? AppErrorState(title: 'No se pudieron cargar tus trámites', message: e, onRetry: onRefresh)
           : items.isEmpty
-              ? AppEmptyState(icon: Icons.inbox_outlined, title: 'Sin solicitudes', message: textoVacio)
-              : ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (BuildContext context, int i) =>
-                      TramiteTarjeta(item: items[i], calendario: calendario),
-                ),
+          ? AppEmptyState(icon: Icons.inbox_outlined, title: 'Sin solicitudes', message: textoVacio)
+          : ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              itemCount: items.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (BuildContext context, int i) =>
+                  TramiteTarjeta(item: items[i], calendario: calendario, onAnulada: onRefresh),
+            ),
     );
   }
 }
 
 /// Tarjeta de un trámite: tipo, periodo y estado arriba; duración abajo
 class TramiteTarjeta extends StatelessWidget {
-  const TramiteTarjeta({super.key, required this.item, required this.calendario});
+  const TramiteTarjeta({super.key, required this.item, required this.calendario, this.onAnulada});
 
   final TramiteItem item;
   final CalendarioLaboral calendario;
 
+  /// Se llama al volver del detalle si se anuló la solicitud (recargar la lista)
+  final Future<void> Function()? onAnulada;
+
+  Future<void> _abrir(BuildContext context) async {
+    final bool? anulada = await item.abrir(context);
+    if (anulada ?? false) await onAnulada?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppTarjeta(
-      onTap: () => item.abrir(context),
+      onTap: () => _abrir(context),
       padding: EdgeInsets.zero,
       child: Column(
         children: <Widget>[

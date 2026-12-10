@@ -30,10 +30,11 @@ class JpFichaCubit extends Cubit<JpCargaState<JpFichaDatos>> {
         _repository.getFichaPersonal(personalId),
         _repository.getSaldos(personalId),
       ]);
-      emit(state.conDatos(JpFichaDatos(
-        ficha: r[0] as FichaPersonalJefaturaEntity,
-        saldos: r[1] as List<SaldoAusenciaEntity>,
-      )));
+      emit(
+        state.conDatos(
+          JpFichaDatos(ficha: r[0] as FichaPersonalJefaturaEntity, saldos: r[1] as List<SaldoAusenciaEntity>),
+        ),
+      );
     } catch (e) {
       debugPrint('❌ JpFichaCubit: $e');
       emit(state.conError(jpMensajeError(e)));

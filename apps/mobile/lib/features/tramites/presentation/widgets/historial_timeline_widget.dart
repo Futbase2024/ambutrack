@@ -3,9 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/tarjetas/app_tarjeta.dart';
 
-/// Widget que muestra el historial de un trámite en formato timeline.
+/// Tarjeta "Estado de tramitación": línea de tiempo del trámite.
+///
+/// Solo pinta datos reales: envío (fecha + solicitante) y resolución
+/// (fecha + responsable). Mientras está pendiente muestra "En revisión" sin
+/// fecha y la resolución en gris, porque no se registra cuándo empieza la revisión.
 class HistorialTimelineWidget extends StatefulWidget {
   const HistorialTimelineWidget({
     required this.fechaSolicitud,
@@ -13,7 +18,6 @@ class HistorialTimelineWidget extends StatefulWidget {
     required this.estado,
     this.fechaAprobacion,
     this.aprobadoPor,
-    this.observaciones,
     super.key,
   });
 
@@ -21,323 +25,177 @@ class HistorialTimelineWidget extends StatefulWidget {
   final String solicitadoPor;
   final String estado;
   final DateTime? fechaAprobacion;
+
+  /// Id del usuario que resolvió
   final String? aprobadoPor;
-  final String? observaciones;
 
   @override
-  State<HistorialTimelineWidget> createState() =>
-      _HistorialTimelineWidgetState();
+  State<HistorialTimelineWidget> createState() => _HistorialTimelineWidgetState();
 }
 
 class _HistorialTimelineWidgetState extends State<HistorialTimelineWidget> {
-  final _personalDataSource = UsuarioDataSourceFactory.createSupabase();
-  String? _nombreAprobador;
-  bool _cargandoNombre = false;
+  static final DateFormat _formato = DateFormat("d MMM yyyy '·' HH:mm", 'es');
+
+  final UsuarioDataSource _usuarios = UsuarioDataSourceFactory.createSupabase();
+  String? _nombreResponsable;
 
   @override
   void initState() {
     super.initState();
-    if (widget.aprobadoPor != null) {
-      _cargarNombreAprobador();
-    }
+    _cargarResponsable();
   }
 
-  Future<void> _cargarNombreAprobador() async {
-    if (widget.aprobadoPor == null) return;
-
-    setState(() => _cargandoNombre = true);
-
+  Future<void> _cargarResponsable() async {
+    final String? id = widget.aprobadoPor;
+    if (id == null) return;
     try {
-      final personal = await _personalDataSource.getById(widget.aprobadoPor!);
-      if (mounted && personal != null) {
-        setState(() {
-          _nombreAprobador = personal.nombreCompleto;
-          _cargandoNombre = false;
-        });
-      }
+      final UserEntity? usuario = await _usuarios.getById(id);
+      if (mounted) setState(() => _nombreResponsable = usuario?.nombreCompleto);
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          _nombreAprobador = 'Usuario desconocido';
-          _cargandoNombre = false;
-        });
-      }
+      debugPrint('❌ HistorialTimeline: error al cargar responsable: $e');
     }
   }
+
+  String _detalle(DateTime fecha, String? nombre) {
+    final String f = _formato.format(fecha.toLocal());
+    return nombre == null || nombre.isEmpty ? f : '$f · ${nombre.toUpperCase()}';
+  }
+
+  List<_Paso> _pasos() {
+    final _Paso enviada = _Paso(
+      titulo: 'Enviada',
+      detalle: _detalle(widget.fechaSolicitud, widget.solicitadoPor),
+      icono: Icons.check_rounded,
+      color: AppColors.success,
+    );
+    final String estado = widget.estado.toLowerCase();
+    if (estado == 'pendiente') {
+      return <_Paso>[
+        enviada,
+        const _Paso(
+          titulo: 'En revisión',
+          detalle: 'Pendiente de revisar por RR. HH.',
+          icono: Icons.hourglass_top_rounded,
+          color: AppColors.warning,
+        ),
+        const _Paso(titulo: 'Aprobada / Rechazada', detalle: 'Pendiente de resolución', icono: Icons.schedule_rounded),
+      ];
+    }
+    final DateTime? fecha = widget.fechaAprobacion;
+    final String detalle = fecha != null ? _detalle(fecha, _nombreResponsable) : 'Sin fecha registrada';
+    return <_Paso>[enviada, _pasoResolucion(estado, detalle)];
+  }
+
+  static _Paso _pasoResolucion(String estado, String detalle) => switch (estado) {
+    'aprobada' || 'aprobado' => _Paso(
+      titulo: 'Aprobada',
+      detalle: detalle,
+      icono: Icons.check_rounded,
+      color: AppColors.success,
+    ),
+    'rechazada' || 'rechazado' => _Paso(
+      titulo: 'Rechazada',
+      detalle: detalle,
+      icono: Icons.close_rounded,
+      color: AppColors.error,
+    ),
+    'cancelada' || 'cancelado' => _Paso(
+      titulo: 'Cancelada',
+      detalle: detalle,
+      icono: Icons.block_rounded,
+      color: AppColors.gray500,
+    ),
+    _ => _Paso(titulo: estado, detalle: detalle, icono: Icons.help_outline_rounded),
+  };
 
   @override
   Widget build(BuildContext context) {
-    final dateFormat = DateFormat('dd/MM/yyyy HH:mm');
-
-    return Container(
-      padding: const EdgeInsets.all(AppSizes.paddingMedium),
-      decoration: BoxDecoration(
-        color: AppColors.gray50,
-        borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-        border: Border.all(color: AppColors.gray200),
-      ),
+    final List<_Paso> pasos = _pasos();
+    return AppTarjeta(
+      radio: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header
-          const Row(
-            children: [
-              Icon(
-                Icons.history_rounded,
-                color: AppColors.primary,
-                size: 20,
-              ),
-              SizedBox(width: 8),
-              Text(
-                'Historial del Trámite',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.gray900,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSizes.spacingMedium),
-
-          // Timeline de eventos
-          Column(
-            children: [
-              // Evento 1: Solicitud creada
-              _TimelineItem(
-                icon: Icons.add_circle_rounded,
-                iconColor: AppColors.info,
-                titulo: 'Solicitud creada',
-                descripcion: 'Por: ${widget.solicitadoPor}',
-                fecha: dateFormat.format(widget.fechaSolicitud),
-                isLast: widget.fechaAprobacion == null,
-              ),
-
-              // Evento 2: Aprobación/Rechazo (si existe)
-              if (widget.fechaAprobacion != null) ...[
-                _TimelineItem(
-                  icon: _getIconoEstado(widget.estado),
-                  iconColor: _getColorEstado(widget.estado),
-                  titulo: _getTituloEstado(widget.estado),
-                  descripcion: _cargandoNombre
-                      ? 'Cargando...'
-                      : 'Por: ${_nombreAprobador ?? widget.aprobadoPor ?? 'Sistema'}',
-                  fecha: dateFormat.format(widget.fechaAprobacion!),
-                  observaciones: widget.observaciones,
-                  isLast: true,
-                ),
-              ],
-            ],
-          ),
+        children: <Widget>[
+          Text('Estado de tramitación', style: AppTextStyles.subtitle.copyWith(color: AppColors.onSurface)),
+          const SizedBox(height: 14),
+          for (int i = 0; i < pasos.length; i++) _PasoFila(paso: pasos[i], esUltimo: i == pasos.length - 1),
         ],
       ),
     );
   }
-
-  IconData _getIconoEstado(String estado) {
-    switch (estado.toLowerCase()) {
-      case 'aprobada':
-      case 'aprobado':
-        return Icons.check_circle_rounded;
-      case 'rechazada':
-      case 'rechazado':
-        return Icons.cancel_rounded;
-      case 'cancelada':
-      case 'cancelado':
-        return Icons.block_rounded;
-      default:
-        return Icons.help_outline_rounded;
-    }
-  }
-
-  Color _getColorEstado(String estado) {
-    switch (estado.toLowerCase()) {
-      case 'aprobada':
-      case 'aprobado':
-        return AppColors.success;
-      case 'rechazada':
-      case 'rechazado':
-        return AppColors.error;
-      case 'cancelada':
-      case 'cancelado':
-        return AppColors.gray500;
-      default:
-        return AppColors.warning;
-    }
-  }
-
-  String _getTituloEstado(String estado) {
-    switch (estado.toLowerCase()) {
-      case 'aprobada':
-      case 'aprobado':
-        return 'Solicitud aprobada';
-      case 'rechazada':
-      case 'rechazado':
-        return 'Solicitud rechazada';
-      case 'cancelada':
-      case 'cancelado':
-        return 'Solicitud cancelada';
-      default:
-        return 'Estado actualizado';
-    }
-  }
 }
 
-/// Item individual del timeline.
-class _TimelineItem extends StatelessWidget {
-  const _TimelineItem({
-    required this.icon,
-    required this.iconColor,
-    required this.titulo,
-    required this.descripcion,
-    required this.fecha,
-    required this.isLast,
-    this.observaciones,
-  });
+/// Paso del timeline. Sin [color] = paso futuro (gris, contorno)
+class _Paso {
+  const _Paso({required this.titulo, required this.detalle, required this.icono, this.color});
 
-  final IconData icon;
-  final Color iconColor;
   final String titulo;
-  final String descripcion;
-  final String fecha;
-  final String? observaciones;
-  final bool isLast;
+  final String detalle;
+  final IconData icono;
+  final Color? color;
+}
+
+class _PasoFila extends StatelessWidget {
+  const _PasoFila({required this.paso, required this.esUltimo});
+
+  final _Paso paso;
+  final bool esUltimo;
 
   @override
   Widget build(BuildContext context) {
+    final bool futuro = paso.color == null;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Línea vertical y punto
+        children: <Widget>[
           Column(
-            children: [
-              // Punto con icono
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: iconColor.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: iconColor,
-                    width: 2,
-                  ),
-                ),
-                child: Icon(
-                  icon,
-                  size: 16,
-                  color: iconColor,
-                ),
-              ),
-
-              // Línea vertical (si no es el último)
-              if (!isLast)
-                Expanded(
-                  child: Container(
-                    width: 2,
-                    margin: const EdgeInsets.symmetric(vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.gray300,
-                      borderRadius: BorderRadius.circular(1),
-                    ),
-                  ),
-                ),
+            children: <Widget>[
+              _PuntoPaso(paso: paso),
+              if (!esUltimo) Expanded(child: Container(width: 2, color: AppColors.outline)),
             ],
           ),
-
           const SizedBox(width: 12),
-
-          // Contenido del evento
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(
-                bottom: isLast ? 0 : AppSizes.spacingMedium,
-              ),
+              padding: EdgeInsets.only(top: 2, bottom: esUltimo ? 0 : 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Título
+                children: <Widget>[
                   Text(
-                    titulo,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.gray900,
+                    paso.titulo,
+                    style: AppTextStyles.subtitle.copyWith(
+                      color: futuro ? AppColors.onSurfaceMuted : AppColors.onSurface,
                     ),
                   ),
-                  const SizedBox(height: 4),
-
-                  // Descripción
-                  Text(
-                    descripcion,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AppColors.gray600,
-                    ),
-                  ),
-
-                  // Fecha
                   const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.access_time_rounded,
-                        size: 14,
-                        color: AppColors.gray500,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        fecha,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: AppColors.gray500,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  // Observaciones (si existen)
-                  if (observaciones != null && observaciones!.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AppColors.warning.withValues(alpha: 0.05),
-                        borderRadius:
-                            BorderRadius.circular(AppSizes.radiusSmall),
-                        border: Border.all(
-                          color: AppColors.warning.withValues(alpha: 0.2),
-                        ),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.note_rounded,
-                            size: 14,
-                            color: AppColors.warning,
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              observaciones!,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: AppColors.gray700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                  Text(paso.detalle, style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted)),
                 ],
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PuntoPaso extends StatelessWidget {
+  const _PuntoPaso({required this.paso});
+
+  final _Paso paso;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color? color = paso.color;
+    return Container(
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(
+        color: color ?? AppColors.surfaceSubtle,
+        shape: BoxShape.circle,
+        border: color == null ? Border.all(color: AppColors.outline) : null,
+      ),
+      child: Icon(paso.icono, size: 16, color: color == null ? AppColors.onSurfaceMuted : Colors.white),
     );
   }
 }

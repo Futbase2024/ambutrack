@@ -5,14 +5,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/layouts/app_cabecera.dart';
-import '../../../../core/widgets/modo/selector_modo.dart';
 import '../../../../core/widgets/states/app_empty_state.dart';
 import '../../../../core/widgets/states/app_error_state.dart';
 import '../../../../core/widgets/states/app_list_skeleton.dart';
 import '../cubit/jp_plantilla_cubit.dart';
-import '../widgets/jp_formato.dart';
+import '../widgets/jp_comunes.dart';
 import '../widgets/jp_personal_fila.dart';
+import '../widgets/jp_plantilla_filtros.dart';
 
 /// Plantilla con el estado de hoy de cada trabajador — modo Jefe de Personal
 class JpPlantillaPage extends StatelessWidget {
@@ -26,12 +25,7 @@ class JpPlantillaPage extends StatelessWidget {
         color: AppColors.surface,
         child: Column(
           children: <Widget>[
-            AppCabecera(
-              titulo: 'Plantilla',
-              mostrarAtras: false,
-              acciones: <Widget>[SelectorModoChip()],
-              inferior: _JpPlantillaFiltros(),
-            ),
+            _JpPlantillaCabecera(),
             Expanded(child: _JpPlantillaLista()),
           ],
         ),
@@ -40,44 +34,16 @@ class JpPlantillaPage extends StatelessWidget {
   }
 }
 
-class _JpPlantillaFiltros extends StatelessWidget {
-  const _JpPlantillaFiltros();
+class _JpPlantillaCabecera extends StatelessWidget {
+  const _JpPlantillaCabecera();
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<JpPlantillaCubit, JpPlantillaState>(
-      builder: (BuildContext context, JpPlantillaState state) {
-        final JpPlantillaCubit cubit = context.read<JpPlantillaCubit>();
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            TextField(
-              onChanged: cubit.buscar,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: 'Buscar por nombre o categoría',
-                prefixIcon: const Icon(Icons.search_rounded),
-                isDense: true,
-                filled: true,
-                fillColor: AppColors.surfaceCard,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: <Widget>[
-                for (final EstadoPersonalHoy e in EstadoPersonalHoy.values)
-                  FilterChip(
-                    label: Text('${JpFormato.etiquetaPersonal(e)} (${state.contar(e)})'),
-                    selected: state.filtro == e,
-                    onSelected: (_) => cubit.filtrar(e),
-                  ),
-              ],
-            ),
-          ],
-        );
-      },
+    final int? total = context.select((JpPlantillaCubit c) => c.state.carga.datos?.length);
+    return JpCabeceraPestana(
+      titulo: 'Plantilla',
+      contador: total == null ? null : (total == 1 ? '1 trabajador' : '$total trabajadores'),
+      inferior: const JpPlantillaFiltros(),
     );
   }
 }
@@ -103,7 +69,7 @@ class _JpPlantillaLista extends StatelessWidget {
         return RefreshIndicator(
           onRefresh: cubit.cargar,
           child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             itemCount: lista.length,
             separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (BuildContext context, int i) => JpPersonalFila(

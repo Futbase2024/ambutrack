@@ -34,7 +34,8 @@ void main() {
     repo = _MockRepo();
     eventos = StreamController<TrasladoEventoEntity>.broadcast();
     when(() => repo.getActivosByIdConductor('c1')).thenAnswer((_) async => <TrasladoEntity>[t1, t2]);
-    when(() => repo.streamEventosConductor(any())).thenAnswer((_) => eventos.stream);
+    when(() => repo.streamEventosConductor(any(), onEstadoCanal: any(named: 'onEstadoCanal')))
+        .thenAnswer((_) => eventos.stream);
   });
 
   tearDown(() => eventos.close());

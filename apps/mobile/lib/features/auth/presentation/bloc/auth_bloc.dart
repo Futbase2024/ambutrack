@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import '../../../../core/utils/cronometro_arranque.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
@@ -25,6 +26,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthSignInWithDniRequested>(_onAuthSignInWithDniRequested);
     on<AuthSignOutRequested>(_onAuthSignOutRequested);
     on<AuthStateChanged>(_onAuthStateChanged);
+    on<AuthPersonalRecargaSolicitada>(_onPersonalRecargaSolicitada);
 
     // Suscribirse a cambios de estado de autenticación
     _authStateSubscription = _authRepository.authStateChanges.listen(
@@ -56,6 +58,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
         if (personal != null) {
           debugPrint('✅ [AuthBloc] Datos de personal cargados: ${personal.nombreCompleto}');
+        CronometroArranque.marca('Auth: ficha de personal cargada');
         } else {
           debugPrint('⚠️ [AuthBloc] No se encontraron datos de personal para usuario_id: ${user.id}');
         }
@@ -78,6 +81,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     try {
       debugPrint('🔐 [AuthBloc] Iniciando login...');
+      CronometroArranque.iniciarLogin();
       emit(const AuthLoading());
 
       final user = await _authRepository.signInWithEmailAndPassword(
@@ -86,12 +90,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
 
       debugPrint('✅ [AuthBloc] Login exitoso: ${user.email}');
+      CronometroArranque.marca('Auth: login aceptado por Supabase');
 
       // Cargar datos de personal
       final personal = await _tpersonalDataSource.getByUsuarioId(user.id);
 
       if (personal != null) {
         debugPrint('✅ [AuthBloc] Datos de personal cargados: ${personal.nombreCompleto}');
+        CronometroArranque.marca('Auth: ficha de personal cargada');
       } else {
         debugPrint('⚠️ [AuthBloc] No se encontraron datos de personal para usuario_id: ${user.id}');
       }
@@ -112,6 +118,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     try {
       debugPrint('🔐 [AuthBloc] Iniciando login con DNI');
+      CronometroArranque.iniciarLogin();
       emit(const AuthLoading());
 
       // El servidor resuelve DNI → cuenta y devuelve la sesión
@@ -121,12 +128,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
 
       debugPrint('✅ [AuthBloc] Login exitoso: ${user.id}');
+      CronometroArranque.marca('Auth: login aceptado por Supabase');
 
       // Cargar datos de personal
       final personal = await _tpersonalDataSource.getByUsuarioId(user.id);
 
       if (personal != null) {
         debugPrint('✅ [AuthBloc] Datos de personal cargados: ${personal.nombreCompleto}');
+        CronometroArranque.marca('Auth: ficha de personal cargada');
       } else {
         debugPrint('⚠️ [AuthBloc] No se encontraron datos de personal para usuario_id: ${user.id}');
       }
@@ -164,6 +173,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthStateChanged event,
     Emitter<AuthState> emit,
   ) async {
+    final AuthState actual = state;
+    // Refresco de token o sesión ya gestionada por el login: no recargar ni re-emitir
+    if (event.user != null &&
+        (actual is AuthLoading || (actual is AuthAuthenticated && actual.user.id == event.user!.id))) {
+      return;
+    }
     if (event.user != null) {
       debugPrint('🔄 [AuthBloc] Estado cambiado: Autenticado');
 
@@ -172,6 +187,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       if (personal != null) {
         debugPrint('✅ [AuthBloc] Datos de personal cargados: ${personal.nombreCompleto}');
+        CronometroArranque.marca('Auth: ficha de personal cargada');
       } else {
         debugPrint('⚠️ [AuthBloc] No se encontraron datos de personal para usuario_id: ${event.user!.id}');
       }
@@ -180,6 +196,30 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     } else {
       debugPrint('🔄 [AuthBloc] Estado cambiado: No autenticado');
       emit(const AuthUnauthenticated());
+    }
+  }
+
+  /// Recarga la ficha de personal sin cerrar sesión
+  Future<void> _onPersonalRecargaSolicitada(
+    AuthPersonalRecargaSolicitada event,
+    Emitter<AuthState> emit,
+  ) async {
+    final AuthState actual = state;
+    if (actual is! AuthAuthenticated) {
+      event.resultado.complete(null);
+      return;
+    }
+    try {
+      debugPrint('🔄 [AuthBloc] Recargando ficha de personal de ${actual.user.id}');
+      final TPersonalEntity? personal = await _tpersonalDataSource.getByUsuarioId(actual.user.id);
+      if (personal != null) {
+        debugPrint('✅ [AuthBloc] Ficha de personal encontrada: ${personal.nombreCompleto}');
+        emit(AuthAuthenticated(user: actual.user, personal: personal));
+      }
+      event.resultado.complete(personal);
+    } catch (e) {
+      debugPrint('❌ [AuthBloc] Error al recargar la ficha de personal: $e');
+      event.resultado.complete(null);
     }
   }
 

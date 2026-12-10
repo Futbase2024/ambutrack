@@ -16,4 +16,13 @@ abstract class JmFlotaRepository {
 
   /// Alertas de mantenimiento abiertas
   Future<List<AlertaMantenimientoEntity>> getAlertas();
+
+  /// Último checklist del vehículo (de cualquier tipo), con sus elementos
+  Future<ChecklistVehiculoEntity?> getUltimoChecklist(String vehiculoId);
+
+  /// Dotación (equipamiento y documentación) del vehículo
+  Future<List<StockVehiculoEntity>> getDotacion(String vehiculoId);
+
+  /// Mantenimientos del vehículo
+  Future<List<MantenimientoEntity>> getMantenimientos(String vehiculoId);
 }

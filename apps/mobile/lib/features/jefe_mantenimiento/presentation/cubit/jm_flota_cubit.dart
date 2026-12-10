@@ -8,12 +8,32 @@ import '../../domain/repositories/jm_incidencias_repository.dart';
 import '../utils/jm_formato.dart';
 import 'jm_inicio_cubit.dart';
 
+/// Filtro por estado operativo de la lista de flota
+enum FiltroFlota {
+  todos('Todos'),
+  operativo('Operativo'),
+  enTaller('En taller'),
+  baja('De baja');
+
+  const FiltroFlota(this.etiqueta);
+
+  final String etiqueta;
+
+  bool admite(VehiculoEstado e) => switch (this) {
+    FiltroFlota.todos => true,
+    FiltroFlota.operativo => e == VehiculoEstado.activo,
+    FiltroFlota.enTaller => e == VehiculoEstado.mantenimiento || e == VehiculoEstado.reparacion,
+    FiltroFlota.baja => e == VehiculoEstado.baja,
+  };
+}
+
 class JmFlotaState extends Equatable {
   const JmFlotaState({
     this.carga = JmCarga.cargando,
     this.vehiculos = const <VehiculoEntity>[],
     this.abiertasPorVehiculo = const <String, int>{},
     this.busqueda = '',
+    this.filtro = FiltroFlota.todos,
     this.error,
   });
 
@@ -23,15 +43,17 @@ class JmFlotaState extends Equatable {
   /// Incidencias sin resolver por ID de vehículo
   final Map<String, int> abiertasPorVehiculo;
   final String busqueda;
+  final FiltroFlota filtro;
   final String? error;
 
   /// Vehículos que casan con la búsqueda (indicativo, matrícula, tipo, marca o modelo)
   List<VehiculoEntity> get visibles {
     final String q = busqueda.trim().toLowerCase();
+    final Iterable<VehiculoEntity> porEstado = vehiculos.where((VehiculoEntity v) => filtro.admite(v.estado));
     if (q.isEmpty) {
-      return vehiculos;
+      return porEstado.toList();
     }
-    return vehiculos.where((VehiculoEntity v) {
+    return porEstado.where((VehiculoEntity v) {
       final String texto = '${etiquetaVehiculo(v)} ${v.tipoVehiculo} ${v.marca} ${v.modelo}'.toLowerCase();
       return texto.contains(q);
     }).toList();
@@ -42,6 +64,7 @@ class JmFlotaState extends Equatable {
     List<VehiculoEntity>? vehiculos,
     Map<String, int>? abiertasPorVehiculo,
     String? busqueda,
+    FiltroFlota? filtro,
     String? error,
   }) {
     return JmFlotaState(
@@ -49,12 +72,13 @@ class JmFlotaState extends Equatable {
       vehiculos: vehiculos ?? this.vehiculos,
       abiertasPorVehiculo: abiertasPorVehiculo ?? this.abiertasPorVehiculo,
       busqueda: busqueda ?? this.busqueda,
+      filtro: filtro ?? this.filtro,
       error: error,
     );
   }
 
   @override
-  List<Object?> get props => <Object?>[carga, vehiculos, abiertasPorVehiculo, busqueda, error];
+  List<Object?> get props => <Object?>[carga, vehiculos, abiertasPorVehiculo, busqueda, filtro, error];
 }
 
 /// Lista de la flota con buscador; las bajas al final
@@ -84,4 +108,6 @@ class JmFlotaCubit extends Cubit<JmFlotaState> {
   }
 
   void buscar(String texto) => emit(state.copyWith(busqueda: texto));
+
+  void filtrar(FiltroFlota filtro) => emit(state.copyWith(filtro: filtro));
 }

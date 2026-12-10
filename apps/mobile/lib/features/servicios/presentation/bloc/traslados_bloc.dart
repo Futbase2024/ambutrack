@@ -226,6 +226,11 @@ class TrasladosBloc extends Bloc<TrasladosEvent, TrasladosState> with _Traslados
             ? null
             : traslados.firstWhere((TrasladoEntity t) => t.id == seleccionado.id, orElse: () => seleccionado),
       ));
+      // Deslizar para actualizar con red: si el tiempo real seguía caído, se reconecta ya
+      // (_idConductor solo existe si este BLoC abrió el canal con IniciarStreamEventos)
+      if (_idConductor != null && !_connectionManager.currentState.isConnected) {
+        _connectionManager.forceReconnect();
+      }
     } catch (e, stackTrace) {
       AppLogger.failOperation('Refrescar traslados', e, stackTrace, tag: _tag);
       emit(TrasladosAviso(ErrorMapper.mensaje(e, accion: 'actualizar los servicios')));

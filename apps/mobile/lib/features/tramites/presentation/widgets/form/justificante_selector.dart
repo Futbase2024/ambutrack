@@ -9,12 +9,7 @@ import '../../bloc/ausencias_event.dart';
 
 /// Zona para adjuntar el justificante (foto con la cámara o de la galería)
 class JustificanteSelector extends StatelessWidget {
-  const JustificanteSelector({
-    super.key,
-    required this.adjunto,
-    required this.onChanged,
-    this.enabled = true,
-  });
+  const JustificanteSelector({super.key, required this.adjunto, required this.onChanged, this.enabled = true});
 
   final JustificanteAdjunto? adjunto;
   final ValueChanged<JustificanteAdjunto?> onChanged;
@@ -147,8 +142,7 @@ class _BordeDiscontinuo extends CustomPainter {
       ..color = AppColors.primary.withValues(alpha: 0.5)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
-    final Path borde = Path()
-      ..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(12)));
+    final Path borde = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(12)));
     for (final PathMetric m in borde.computeMetrics()) {
       for (double d = 0; d < m.length; d += 10) {
         canvas.drawPath(m.extractPath(d, d + 5), pincel);

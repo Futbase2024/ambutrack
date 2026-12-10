@@ -190,51 +190,75 @@ class _NotificacionesViewState extends State<_NotificacionesView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: NotificacionesAppBar(
-        isSelectionMode: _isSelectionMode,
-        selectedCount: _selectedIds.length,
-        onCloseSelection: _toggleSelectionMode,
-        onOpenOptions: _mostrarMenuOpciones,
-        onToggleSelectAll: _toggleSelectAll,
-      ),
-      body: SafeArea(
-        child: BlocBuilder<NotificacionesBloc, NotificacionesState>(
-          builder: (BuildContext context, NotificacionesState state) => state.when(
-            initial: () => const AppListSkeleton(),
-            loading: () => const AppListSkeleton(),
-            loaded: (notificaciones, _, __) => notificaciones.isEmpty
-                ? const NotificacionesEmptyState()
-                : RefreshIndicator(
-                    onRefresh: _refrescar,
-                    child: NotificacionesLista(
-                      notificaciones: notificaciones,
-                      isSelectionMode: _isSelectionMode,
-                      selectedIds: _selectedIds,
-                      onToggleSelection: _toggleSelection,
-                      onTap: _abrirNotificacion,
-                      onDelete: _eliminarNotificacion,
-                    ),
-                  ),
-            error: (message, previas, _) => NotificacionesErrorView(
-              message: message,
-              notificacionesPrevias: previas,
-              onRetry: () => _bloc.add(const NotificacionesEvent.loadRequested()),
-              onTap: (n) => navegarSegunTipoNotificacion(context, n),
-              onDelete: (n) => _bloc.add(NotificacionesEvent.eliminar(n.id)),
+    return PopScope(
+      // En modo selección, "atrás" sale de la selección en vez de cerrar la pantalla
+      canPop: !_isSelectionMode,
+      onPopInvokedWithResult: (bool didPop, Object? _) {
+        if (!didPop && _isSelectionMode) _toggleSelectionMode();
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.surface,
+        body: Column(
+          children: <Widget>[
+            NotificacionesAppBar(
+              isSelectionMode: _isSelectionMode,
+              selectedCount: _selectedIds.length,
+              onCloseSelection: _toggleSelectionMode,
+              onOpenOptions: _mostrarMenuOpciones,
+              onToggleSelectAll: _toggleSelectAll,
+              onMarcarTodasLeidas: _marcarTodasLeidas,
             ),
-          ),
+            Expanded(child: SafeArea(top: false, child: _CuerpoNotificaciones(vista: this))),
+          ],
+        ),
+        floatingActionButton: _isSelectionMode && _selectedIds.isNotEmpty
+            ? FloatingActionButton.extended(
+                onPressed: _confirmarEliminarSeleccionadas,
+                backgroundColor: AppColors.error,
+                foregroundColor: Colors.white,
+                icon: const Icon(Icons.delete_rounded),
+                label: Text('Eliminar (${_selectedIds.length})'),
+              )
+            : null,
+      ),
+    );
+  }
+}
+
+/// Contenido según el estado del bloc: esqueleto, vacío, lista o error
+class _CuerpoNotificaciones extends StatelessWidget {
+  const _CuerpoNotificaciones({required this.vista});
+
+  final _NotificacionesViewState vista;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<NotificacionesBloc, NotificacionesState>(
+      builder: (BuildContext context, NotificacionesState state) => state.when(
+        initial: () => const AppListSkeleton(),
+        loading: () => const AppListSkeleton(),
+        loaded: (notificaciones, conteoNoLeidas, _) => notificaciones.isEmpty
+            ? const NotificacionesEmptyState()
+            : RefreshIndicator(
+                onRefresh: vista._refrescar,
+                child: NotificacionesLista(
+                  notificaciones: notificaciones,
+                  isSelectionMode: vista._isSelectionMode,
+                  selectedIds: vista._selectedIds,
+                  onToggleSelection: vista._toggleSelection,
+                  onTap: vista._abrirNotificacion,
+                  onDelete: vista._eliminarNotificacion,
+                  onLongPress: () => vista._mostrarMenuOpciones(conteoNoLeidas),
+                ),
+              ),
+        error: (message, previas, _) => NotificacionesErrorView(
+          message: message,
+          notificacionesPrevias: previas,
+          onRetry: () => vista._bloc.add(const NotificacionesEvent.loadRequested()),
+          onTap: (n) => navegarSegunTipoNotificacion(context, n),
+          onDelete: (n) => vista._bloc.add(NotificacionesEvent.eliminar(n.id)),
         ),
       ),
-      floatingActionButton: _isSelectionMode && _selectedIds.isNotEmpty
-          ? FloatingActionButton.extended(
-              onPressed: _confirmarEliminarSeleccionadas,
-              backgroundColor: AppColors.error,
-              foregroundColor: Colors.white,
-              icon: const Icon(Icons.delete_rounded),
-              label: Text('Eliminar (${_selectedIds.length})'),
-            )
-          : null,
     );
   }
 }

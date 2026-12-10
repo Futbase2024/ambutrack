@@ -1,10 +1,15 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/dialogs/dialogs.dart';
+import '../../domain/repositories/jefatura_personal_repository.dart';
+import '../cubit/jp_cuadrante_cubit.dart';
 import '../cubit/jp_fichajes_cubit.dart';
 import '../cubit/jp_solicitudes_cubit.dart';
+import 'jp_corregir_sheet.dart';
 import 'jp_formato.dart';
 import 'jp_motivo_sheet.dart';
 
@@ -36,7 +41,8 @@ Future<void> aprobarSolicitud(BuildContext context, JpSolicitudesCubit cubit, So
   final bool? ok = await showProfessionalConfirmDialog(
     context,
     title: 'Aprobar ${s.motivoNombre.toLowerCase()}',
-    message: '${s.esPropia ? 'Es tu propia solicitud. ' : ''}'
+    message:
+        '${s.esPropia ? 'Es tu propia solicitud. ' : ''}'
         '${JpFormato.mayus(s.personalNombre)}: ${JpFormato.rango(s.fechaInicio, s.fechaFin)}'
         '${s.dias != null ? ' (${s.dias} días)' : ''}.',
     confirmLabel: 'Aprobar',
@@ -61,8 +67,10 @@ Future<void> rechazarSolicitud(BuildContext context, JpSolicitudesCubit cubit, S
   final String? motivo = await pedirMotivoJefatura(
     context,
     titulo: 'Rechazar solicitud',
-    descripcion: '${JpFormato.mayus(s.personalNombre)} · ${s.motivoNombre}. El trabajador verá el motivo.',
-    confirmar: 'Rechazar',
+    descripcion:
+        'Indica el motivo del rechazo para ${JpFormato.mayus(s.personalNombre)} '
+        '(${s.motivoNombre}). El trabajador lo verá.',
+    confirmar: 'Confirmar rechazo',
   );
   if (motivo == null || !context.mounted) {
     return;
@@ -101,8 +109,8 @@ Future<void> validarInicioFueraBase(
     motivo = await pedirMotivoJefatura(
       context,
       titulo: 'Rechazar inicio de turno',
-      descripcion: 'El trabajador recibirá el motivo.',
-      confirmar: 'Rechazar',
+      descripcion: 'Indica el motivo para ${JpFormato.mayus(f.personalNombre)}. El trabajador lo recibirá.',
+      confirmar: 'Confirmar rechazo',
     );
     if (motivo == null) {
       return;
@@ -116,30 +124,80 @@ Future<void> validarInicioFueraBase(
     cargando: aprobar ? 'Validando...' : 'Rechazando...',
     exito: aprobar ? 'Inicio validado' : 'Inicio rechazado',
     mensajeExito: 'Se ha avisado al trabajador.',
-    accion: () => cubit.resolver(f, aprobar ? AccionFichajeJefatura.aprobar : AccionFichajeJefatura.rechazar,
-        motivo: motivo),
+    accion: () =>
+        cubit.resolver(f, aprobar ? AccionFichajeJefatura.aprobar : AccionFichajeJefatura.rechazar, motivo: motivo),
   );
 }
 
-/// Cerrar una jornada abierta a la hora prevista de fin (motivo obligatorio)
-Future<void> cerrarJornada(BuildContext context, JpFichajesCubit cubit, FichajeJefaturaEntity f) async {
-  final DateTime? fin = f.finPrevisto;
-  final String hora = fin == null ? 'ahora' : 'a las ${JpFormato.hora(fin)} (fin previsto)';
-  final String? motivo = await pedirMotivoJefatura(
-    context,
-    titulo: 'Cerrar jornada',
-    descripcion: 'Se registrará la salida de ${JpFormato.mayus(f.personalNombre)} $hora y se le avisará.',
-    confirmar: 'Cerrar jornada',
-    color: AppColors.warning,
-  );
-  if (motivo == null || !context.mounted) {
+/// Corregir entrada y salida de una jornada (motivo obligatorio, queda auditado)
+Future<void> corregirFichaje(BuildContext context, JpFichajesCubit cubit, FichajeJefaturaEntity f) async {
+  final JpCorreccion? c = await pedirCorreccionFichaje(context, f);
+  if (c == null || !context.mounted) {
     return;
   }
   await _ejecutar(
     context,
-    cargando: 'Cerrando jornada...',
-    exito: 'Jornada cerrada',
-    mensajeExito: 'Salida registrada. El trabajador ha sido avisado.',
-    accion: () => cubit.resolver(f, AccionFichajeJefatura.cerrar, motivo: motivo, horaSalida: fin),
+    cargando: 'Guardando corrección...',
+    exito: 'Fichaje corregido',
+    mensajeExito:
+        'Jornada de ${JpFormato.diaHora(c.entrada)} a ${JpFormato.diaHora(c.salida)}. '
+        'Queda constancia de la corrección y se ha avisado al trabajador.',
+    accion: () => cubit.corregir(f, entrada: c.entrada, salida: c.salida, motivo: c.motivo),
+  );
+}
+
+/// Asignar un hueco del cuadrante al trabajador elegido (con confirmación)
+Future<void> asignarHueco(
+  BuildContext context,
+  JpCuadranteCubit cubit, {
+  required CoberturaFranjaEntity franja,
+  required CandidatoHuecoEntity candidato,
+  String? dotacionId,
+}) async {
+  final String dia = JpFormato.diaLargo(cubit.state.fecha);
+  final bool? ok = await showProfessionalConfirmDialog(
+    context,
+    title: 'Asignar turno',
+    message:
+        '${JpFormato.mayus(candidato.nombre)} cubrirá el turno de ${franja.franja.etiqueta.toLowerCase()} '
+        'del $dia${franja.horario == null ? '' : ' (${franja.horario})'}.'
+        '${candidato.descansoOk ? '' : ' Atención: no respeta las 12 h de descanso con otro turno.'}',
+    confirmLabel: 'Asignar',
+    cancelLabel: 'Cancelar',
+    icon: Icons.person_add_alt_1_outlined,
+    iconColor: AppColors.primary,
+  );
+  if (ok != true || !context.mounted) {
+    return;
+  }
+  await _ejecutar(
+    context,
+    cargando: 'Asignando turno...',
+    exito: 'Turno asignado',
+    mensajeExito: 'Se ha creado el turno y se ha avisado al trabajador.',
+    accion: () => cubit.asignar(franja: franja.franja, personalId: candidato.personalId, dotacionId: dotacionId),
+  );
+}
+
+/// Abre el justificante adjunto de una solicitud en el visor del sistema
+Future<void> abrirJustificante(BuildContext context, String ref) async {
+  final VoidCallback cerrar = showProfessionalLoadingDialog(context, title: 'Abriendo justificante...');
+  bool abierto = false;
+  try {
+    final String? url = await getIt<JefaturaPersonalRepository>().urlJustificante(ref);
+    abierto = url != null && await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  } catch (e) {
+    debugPrint('❌ abrirJustificante: $e');
+  }
+  cerrar();
+  if (abierto || !context.mounted) {
+    return;
+  }
+  await showProfessionalResultDialog(
+    context,
+    title: 'No se pudo abrir',
+    message: 'El justificante no está disponible en el almacenamiento. Consúltalo desde la web.',
+    icon: Icons.error_outline,
+    iconColor: AppColors.error,
   );
 }

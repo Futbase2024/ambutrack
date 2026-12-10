@@ -6,19 +6,17 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 /// mientras el usuario elige fechas.
 class CalendarioLaboral {
   CalendarioLaboral(List<ExcepcionFestivoEntity> excepciones)
-      : _fijos = <DateTime>{
-          for (final ExcepcionFestivoEntity e in excepciones)
-            if (_esFestivo(e) && !e.repetirAnualmente) _dia(e.fecha),
-        },
-        _anuales = <(int, int)>{
-          for (final ExcepcionFestivoEntity e in excepciones)
-            if (_esFestivo(e) && e.repetirAnualmente) (e.fecha.month, e.fecha.day),
-        };
+    : _fijos = <DateTime>{
+        for (final ExcepcionFestivoEntity e in excepciones)
+          if (_esFestivo(e) && !e.repetirAnualmente) _dia(e.fecha),
+      },
+      _anuales = <(int, int)>{
+        for (final ExcepcionFestivoEntity e in excepciones)
+          if (_esFestivo(e) && e.repetirAnualmente) (e.fecha.month, e.fecha.day),
+      };
 
   /// Calendario sin festivos (mientras cargan o si fallan)
-  CalendarioLaboral.vacio()
-      : _fijos = const <DateTime>{},
-        _anuales = const <(int, int)>{};
+  CalendarioLaboral.vacio() : _fijos = const <DateTime>{}, _anuales = const <(int, int)>{};
 
   final Set<DateTime> _fijos;
   final Set<(int, int)> _anuales;
@@ -43,5 +41,13 @@ class CalendarioLaboral {
       d = DateTime(d.year, d.month, d.day + 1);
     }
     return total;
+  }
+
+  /// Días entre dos fechas (ambas incluidas) según el cómputo del motivo.
+  /// Mismas reglas que `fn_dias_computables` en BD
+  int diasSegun(DateTime desde, DateTime hasta, ComputoDias computo) {
+    if (!computo.esNaturales) return diasLaborables(desde, hasta);
+    final int n = _dia(hasta).difference(_dia(desde)).inDays + 1;
+    return n < 0 ? 0 : n;
   }
 }

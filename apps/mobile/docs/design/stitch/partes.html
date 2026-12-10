@@ -1,0 +1,307 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro Prestaciones de Servicios — AmbuTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#001453',
+        'secondary': '#059669',
+        'on-secondary': '#002114',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'warning': '#A06707',
+        'error': '#D23C3C',
+        'info': '#3370D5',
+        'emergency': '#DC2626',
+        'surface': '#F8FAFC',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body bg-surface-card text-on-surface antialiased p-gutter-xl">
+
+  <div class="w-full max-w-[746px] mx-auto bg-surface-card flex flex-col gap-gutter-md">
+
+    <!-- Cabecera del documento -->
+    <header class="flex items-start justify-between gap-gutter-lg">
+      <!-- Logo AmbuTrack + Datos empresa -->
+      <div class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">AmbuTrack</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">Transporte Sanitario</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col text-on-surface-muted leading-tight">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Ambulancias Barbate S.C.A.</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Calle del Choco, 5</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Tlf: 956475343</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">C.I.F.: B12345678</span>
+        </div>
+      </div>
+
+      <!-- Título principal en una sola línea -->
+      <div class="flex-1 flex items-center justify-end pt-2 text-right">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tracking-wide uppercase">REGISTRO PRESTACIONES DE SERVICIOS</h1>
+      </div>
+    </header>
+
+    <!-- Línea divisoria con pulso ECG -->
+    <div class="w-full flex items-center" aria-hidden="true">
+      <div class="flex-1 h-px bg-primary/30"></div>
+      <svg class="w-12 h-5 text-primary shrink-0" viewBox="0 0 48 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="0,10 14,10 18,3 23,17 28,6 32,10 48,10"></polyline>
+      </svg>
+      <div class="w-8 h-px bg-primary/30"></div>
+    </div>
+
+    <!-- Datos del turno y vehículo -->
+    <section aria-label="Datos del turno" class="flex flex-col gap-gutter-sm">
+      <div class="grid grid-cols-12 gap-gutter-md">
+        <div class="col-span-4 flex items-baseline gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary shrink-0">TÉCNICO:</span>
+          <span data-design-text-token="label-sm" class="flex-1 border-b border-primary/40 pb-0.5 font-label text-label-sm text-on-surface">MARÍA GARCÍA LÓPEZ</span>
+        </div>
+        <div class="col-span-3 flex items-baseline gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary shrink-0">MATRÍCULA:</span>
+          <span data-design-text-token="mono-md" class="flex-1 border-b border-primary/40 pb-0.5 font-mono text-mono-md text-on-surface tabular-nums">0538MYC</span>
+        </div>
+        <div class="col-span-2 flex items-baseline gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary shrink-0">FECHA:</span>
+          <span data-design-text-token="label-sm" class="flex-1 border-b border-primary/40 pb-0.5 font-label text-label-sm text-on-surface tabular-nums">09/12/2026</span>
+        </div>
+        <div class="col-span-3 flex items-baseline gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary shrink-0">COMPAÑERO:</span>
+          <span data-design-text-token="label-sm" class="flex-1 border-b border-primary/40 pb-0.5 font-label text-label-sm"> </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-gutter-md">
+        <div class="flex items-baseline gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary shrink-0">HORA ENTRADA:</span>
+          <span data-design-text-token="label-sm" class="flex-1 border-b border-primary/40 pb-0.5 font-label text-label-sm text-on-surface tabular-nums">07:25</span>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary shrink-0">HORA SALIDA:</span>
+          <span data-design-text-token="label-sm" class="flex-1 border-b border-primary/40 pb-0.5 font-label text-label-sm"> </span>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary shrink-0">KM ENTRADA:</span>
+          <span data-design-text-token="label-sm" class="flex-1 border-b border-primary/40 pb-0.5 font-label text-label-sm text-on-surface tabular-nums">150001</span>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary shrink-0">KM SALIDA:</span>
+          <span data-design-text-token="label-sm" class="flex-1 border-b border-primary/40 pb-0.5 font-label text-label-sm"> </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-gutter-md">
+        <div class="flex items-baseline gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary shrink-0">KM RECORRIDOS:</span>
+          <span data-design-text-token="label-sm" class="flex-1 border-b border-primary/40 pb-0.5 font-label text-label-sm"> </span>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary shrink-0">GASÓLEO LITROS:</span>
+          <span data-design-text-token="label-sm" class="flex-1 border-b border-primary/40 pb-0.5 font-label text-label-sm"> </span>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary shrink-0">IMPORTE:</span>
+          <span data-design-text-token="label-sm" class="flex-1 border-b border-primary/40 pb-0.5 font-label text-label-sm"> </span>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary shrink-0">E. SERVICIOS:</span>
+          <span data-design-text-token="label-sm" class="flex-1 border-b border-primary/40 pb-0.5 font-label text-label-sm text-on-surface tabular-nums">3</span>
+        </div>
+      </div>
+
+      <!-- Check de revisión -->
+      <div class="flex items-center gap-gutter-sm pt-1">
+        <span class="w-4 h-4 rounded-sm border border-primary bg-primary-soft text-primary inline-flex items-center justify-center font-label text-label-sm" aria-hidden="true">X</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-success tracking-wide">REVISADO CONTROLES DE MANTENIMIENTO Y SEGURIDAD</span>
+      </div>
+    </section>
+
+    <!-- Tabla de prestaciones de servicios con cabecera completa -->
+    <section aria-label="Listado de servicios">
+      <div class="rounded-md border border-primary/40 overflow-hidden divide-y divide-primary/25">
+        <!-- Fila de cabecera completa en color primario -->
+        <div class="grid grid-cols-12 divide-x divide-on-primary/25 bg-primary text-on-primary">
+          <div class="col-span-3 px-2 py-2 flex items-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tracking-wide">NOMBRE PACIENTE</span>
+          </div>
+          <div class="col-span-2 px-2 py-2 flex items-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tracking-wide">DOMICILIO</span>
+          </div>
+          <div class="col-span-4 px-2 py-2 flex items-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tracking-wide">TRAYECTO (ORIGEN / DESTINO)</span>
+          </div>
+          <div class="col-span-1 px-1.5 py-2 flex items-center justify-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tracking-wide">RECOG.</span>
+          </div>
+          <div class="col-span-1 px-1.5 py-2 flex items-center justify-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tracking-wide">FINAL</span>
+          </div>
+          <div class="col-span-1 px-1.5 py-2 flex items-center justify-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tracking-wide">ENTIDAD</span>
+          </div>
+        </div>
+
+        <!-- Fila 1 -->
+        <div class="grid grid-cols-12 divide-x divide-primary/25 bg-surface-card">
+          <div class="col-span-3 px-2 py-1.5"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">ANDRES NUÑEZ PECCI</span></div>
+          <div class="col-span-2 px-2 py-1.5"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">C/ AS DE GUIA, 21</span></div>
+          <div class="col-span-4 px-2 py-1.5 flex items-center justify-between gap-2">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">IDA · DOMICILIO</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">H. PTO. REAL</span>
+          </div>
+          <div class="col-span-1 px-1.5 py-1.5 text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums">08:11</span></div>
+          <div class="col-span-1 px-1.5 py-1.5 text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums">09:44</span></div>
+          <div class="col-span-1 px-1.5 py-1.5 text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">SAS</span></div>
+        </div>
+
+        <!-- Fila 2 -->
+        <div class="grid grid-cols-12 divide-x divide-primary/25 bg-surface/60">
+          <div class="col-span-3 px-2 py-1.5"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">JUAN GOMEZ RUIZ</span></div>
+          <div class="col-span-2 px-2 py-1.5"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">C/ JARILLO, 25</span></div>
+          <div class="col-span-4 px-2 py-1.5 flex items-center justify-between gap-2">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">IDA · DOMICILIO</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">H. PTO. REAL</span>
+          </div>
+          <div class="col-span-1 px-1.5 py-1.5 text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums">08:11</span></div>
+          <div class="col-span-1 px-1.5 py-1.5 text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums">09:44</span></div>
+          <div class="col-span-1 px-1.5 py-1.5 text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">SAS</span></div>
+        </div>
+
+        <!-- Fila 3 -->
+        <div class="grid grid-cols-12 divide-x divide-primary/25 bg-surface-card">
+          <div class="col-span-3 px-2 py-1.5"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">ANDRES NUÑEZ PECCI</span></div>
+          <div class="col-span-2 px-2 py-1.5"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">C/ AS DE GUIA, 21</span></div>
+          <div class="col-span-4 px-2 py-1.5 flex items-center justify-between gap-2">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">VUELTA · H. PTO. REAL</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">DOMICILIO</span>
+          </div>
+          <div class="col-span-1 px-1.5 py-1.5 text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums">11:19</span></div>
+          <div class="col-span-1 px-1.5 py-1.5 text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums">11:24</span></div>
+          <div class="col-span-1 px-1.5 py-1.5 text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">SAS</span></div>
+        </div>
+
+        <!-- Fila 4 -->
+        <div class="grid grid-cols-12 divide-x divide-primary/25 bg-surface/60">
+          <div class="col-span-3 px-2 py-1.5"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">JUAN GARCÍA LÓPEZ</span></div>
+          <div class="col-span-2 px-2 py-1.5"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">C/ MINA, 25</span></div>
+          <div class="col-span-4 px-2 py-1.5 flex items-center justify-between gap-2">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">IDA · DOMICILIO</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">H. PTO. REAL</span>
+          </div>
+          <div class="col-span-1 px-1.5 py-1.5 text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums">12:00</span></div>
+          <div class="col-span-1 px-1.5 py-1.5 text-center"></div>
+          <div class="col-span-1 px-1.5 py-1.5 text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">SAS</span></div>
+        </div>
+
+        <!-- Filas vacías para completar hoja -->
+        <div class="grid grid-cols-12 divide-x divide-primary/25 h-7 bg-surface-card"><div class="col-span-3"></div><div class="col-span-2"></div><div class="col-span-4"></div><div class="col-span-1"></div><div class="col-span-1"></div><div class="col-span-1"></div></div>
+        <div class="grid grid-cols-12 divide-x divide-primary/25 h-7 bg-surface/60"><div class="col-span-3"></div><div class="col-span-2"></div><div class="col-span-4"></div><div class="col-span-1"></div><div class="col-span-1"></div><div class="col-span-1"></div></div>
+        <div class="grid grid-cols-12 divide-x divide-primary/25 h-7 bg-surface-card"><div class="col-span-3"></div><div class="col-span-2"></div><div class="col-span-4"></div><div class="col-span-1"></div><div class="col-span-1"></div><div class="col-span-1"></div></div>
+        <div class="grid grid-cols-12 divide-x divide-primary/25 h-7 bg-surface/60"><div class="col-span-3"></div><div class="col-span-2"></div><div class="col-span-4"></div><div class="col-span-1"></div><div class="col-span-1"></div><div class="col-span-1"></div></div>
+        <div class="grid grid-cols-12 divide-x divide-primary/25 h-7 bg-surface-card"><div class="col-span-3"></div><div class="col-span-2"></div><div class="col-span-4"></div><div class="col-span-1"></div><div class="col-span-1"></div><div class="col-span-1"></div></div>
+        <div class="grid grid-cols-12 divide-x divide-primary/25 h-7 bg-surface/60"><div class="col-span-3"></div><div class="col-span-2"></div><div class="col-span-4"></div><div class="col-span-1"></div><div class="col-span-1"></div><div class="col-span-1"></div></div>
+      </div>
+    </section>
+
+    <!-- Incidencias y P-10 con cabecera completa -->
+    <section aria-label="Incidencias y P-10" class="flex flex-col gap-gutter-sm pt-1">
+      <div class="w-full rounded-md border border-primary/40 overflow-hidden bg-surface-card">
+        <div class="bg-primary text-on-primary px-gutter-md py-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm tracking-wide">INCIDENCIAS SERVICIOS / VEHÍCULO</span>
+        </div>
+        <div class="h-16 p-gutter-sm"></div>
+      </div>
+
+      <div class="flex items-baseline gap-gutter-sm pt-1">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary shrink-0">NÚMEROS DE P-10 ENTREGADOS:</span>
+        <span data-design-text-token="label-sm" class="w-48 border-b border-primary/40 pb-0.5 font-label text-label-sm"> </span>
+      </div>
+    </section>
+
+    <!-- Pie de documento -->
+    <footer class="pt-gutter-md flex items-center justify-between text-on-surface-muted border-t border-outline">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Generado por AmbuTrack · 09/12/2026 11:36</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Página 1 de 2</span>
+    </footer>
+
+  </div>
+
+
+
+</body></html>

@@ -5,8 +5,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/dialogs/professional_result_dialog.dart';
 import '../../domain/repositories/parte_diario_pdf_repository.dart';
-
-enum _AccionPdf { imprimir, compartir }
+import 'parte_pdf_dialogo.dart';
 
 /// Botón para imprimir o compartir el parte diario del día en PDF
 class PartePdfBoton extends StatefulWidget {
@@ -15,6 +14,7 @@ class PartePdfBoton extends StatefulWidget {
     required this.personalNombre,
     required this.dia,
     this.empresaId,
+    this.matricula,
     super.key,
   });
 
@@ -22,6 +22,9 @@ class PartePdfBoton extends StatefulWidget {
   final String personalNombre;
   final DateTime dia;
   final String? empresaId;
+
+  /// Vehículo del día (subtítulo del diálogo)
+  final String? matricula;
 
   @override
   State<PartePdfBoton> createState() => _PartePdfBotonState();
@@ -31,10 +34,10 @@ class _PartePdfBotonState extends State<PartePdfBoton> {
   bool _generando = false;
 
   Future<void> _onPressed() async {
-    final _AccionPdf? accion = await showModalBottomSheet<_AccionPdf>(
-      context: context,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
-      builder: (_) => const _AccionesSheet(),
+    final AccionPartePdf? accion = await showPartePdfDialogo(
+      context,
+      dia: widget.dia,
+      matricula: widget.matricula,
     );
     if (accion == null || !mounted) {
       return;
@@ -48,7 +51,7 @@ class _PartePdfBotonState extends State<PartePdfBoton> {
         empresaId: widget.empresaId,
       );
       final String nombre = ParteDiarioPdf.nombreArchivo(persona: widget.personalNombre, dia: widget.dia);
-      if (accion == _AccionPdf.imprimir) {
+      if (accion == AccionPartePdf.imprimir) {
         await ParteDiarioPdf.imprimir(partes, nombreArchivo: nombre);
       } else {
         await ParteDiarioPdf.compartir(partes, nombreArchivo: nombre);
@@ -86,35 +89,6 @@ class _PartePdfBotonState extends State<PartePdfBoton> {
           side: const BorderSide(color: AppColors.primary),
           padding: const EdgeInsets.symmetric(vertical: 14),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
-      ),
-    );
-  }
-}
-
-class _AccionesSheet extends StatelessWidget {
-  const _AccionesSheet();
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            ListTile(
-              leading: const Icon(Icons.print_outlined, color: AppColors.primary),
-              title: const Text('Imprimir o guardar'),
-              onTap: () => Navigator.of(context).pop(_AccionPdf.imprimir),
-            ),
-            ListTile(
-              leading: const Icon(Icons.share_outlined, color: AppColors.primary),
-              title: const Text('Compartir'),
-              onTap: () => Navigator.of(context).pop(_AccionPdf.compartir),
-            ),
-          ],
         ),
       ),
     );

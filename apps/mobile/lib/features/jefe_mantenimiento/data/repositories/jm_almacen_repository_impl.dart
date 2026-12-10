@@ -7,10 +7,12 @@ import '../../domain/repositories/jm_almacen_repository.dart';
 class JmAlmacenRepositoryImpl implements JmAlmacenRepository {
   JmAlmacenRepositoryImpl()
     : _stock = StockAlmacenDataSourceFactory.createSupabase(),
-      _productos = ProductoDataSourceFactory.createSupabase();
+      _productos = ProductoDataSourceFactory.createSupabase(),
+      _jefatura = JefaturaMantenimientoDataSourceFactory.createSupabase();
 
   final StockAlmacenDataSource _stock;
   final ProductoDataSource _productos;
+  final JefaturaMantenimientoDataSource _jefatura;
 
   @override
   Future<List<StockEntity>> getStock() {
@@ -31,4 +33,7 @@ class JmAlmacenRepositoryImpl implements JmAlmacenRepository {
     debugPrint('📦 [JmAlmacenRepository] Transfiriendo $cantidad de $idStock a $vehiculoId');
     return _stock.transferirAVehiculo(idStock: idStock, vehiculoId: vehiculoId, cantidad: cantidad, motivo: motivo);
   }
+
+  @override
+  Future<List<MovimientoAlmacenEntity>> getMovimientos() => _jefatura.getMovimientosAlmacen();
 }

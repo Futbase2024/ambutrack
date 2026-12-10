@@ -5,7 +5,7 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_text_styles.dart';
 import '../lista/tramite_item.dart';
 
-/// Resumen de la solicitud: días laborables, periodo y saldo tras solicitarla
+/// Resumen de la solicitud: días (laborables o naturales), periodo y saldo tras solicitarla
 ///
 /// Si la solicitud supera el saldo se muestra en ámbar (se avisa, no se bloquea).
 class SaldoSolicitudResumen extends StatelessWidget {
@@ -15,9 +15,13 @@ class SaldoSolicitudResumen extends StatelessWidget {
     required this.inicio,
     required this.fin,
     required this.saldo,
+    required this.computo,
   });
 
   final int dias;
+
+  /// Cómo se cuentan los días del motivo
+  final ComputoDias computo;
   final DateTime inicio;
   final DateTime fin;
 
@@ -43,7 +47,9 @@ class SaldoSolicitudResumen extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Expanded(child: _Periodo(dias: dias, inicio: inicio, fin: fin, color: color)),
+              Expanded(
+                child: _Periodo(dias: dias, computo: computo, inicio: inicio, fin: fin, color: color),
+              ),
               if (s != null && restante != null) _Saldo(restante: restante, total: s.diasTotales, color: color),
             ],
           ),
@@ -62,9 +68,16 @@ class SaldoSolicitudResumen extends StatelessWidget {
 }
 
 class _Periodo extends StatelessWidget {
-  const _Periodo({required this.dias, required this.inicio, required this.fin, required this.color});
+  const _Periodo({
+    required this.dias,
+    required this.computo,
+    required this.inicio,
+    required this.fin,
+    required this.color,
+  });
 
   final int dias;
+  final ComputoDias computo;
   final DateTime inicio;
   final DateTime fin;
   final Color color;
@@ -75,14 +88,11 @@ class _Periodo extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          '$dias ${dias == 1 ? 'día laborable' : 'días laborables'}',
+          '$dias ${computo.etiquetaDias(dias)}',
           style: AppTextStyles.subtitle.copyWith(color: color, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 2),
-        Text(
-          TramiteItem.periodo(inicio, fin),
-          style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurface),
-        ),
+        Text(TramiteItem.periodo(inicio, fin), style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurface)),
       ],
     );
   }

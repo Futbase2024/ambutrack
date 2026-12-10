@@ -7,6 +7,7 @@ import '../../../../core/widgets/offline/pendientes_sync_banner.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart' show AuthAuthenticated, AuthState;
 import '../../domain/repositories/traslados_repository.dart';
+import '../../services/avisos_traslado_en_pantalla.dart';
 import '../../services/sincronizacion_traslados_service.dart';
 import '../bloc/traslados_bloc.dart';
 import '../bloc/traslados_event.dart';
@@ -15,6 +16,7 @@ import '../cubit/servicios_dia_cubit.dart';
 import '../widgets/dialogs/traslado_aviso_dialogs.dart';
 import '../widgets/lista/servicios_cabecera.dart';
 import '../widgets/lista/servicios_lista.dart';
+import '../widgets/lista/servicios_sin_conexion_banner.dart';
 
 /// Página principal de servicios/traslados
 class ServiciosPage extends StatelessWidget {
@@ -72,10 +74,12 @@ class _ServiciosViewState extends State<_ServiciosView> {
     }
     if (_mostrandoAviso) return;
     if (state is TrasladoAsignado) {
+      if (!AvisosTrasladoEnPantalla.primeraVez(state.traslado.id, asignado: true)) return;
       _mostrandoAviso = true;
       await mostrarTrasladoAsignadoDialog(context, traslado: state.traslado, esReasignacion: state.esReasignacion);
       _mostrandoAviso = false;
     } else if (state is TrasladoDesasignado) {
+      if (!AvisosTrasladoEnPantalla.primeraVez(state.traslado.id, asignado: false)) return;
       _mostrandoAviso = true;
       await mostrarTrasladoDesasignadoDialog(context, traslado: state.traslado);
       _mostrandoAviso = false;
@@ -93,6 +97,7 @@ class _ServiciosViewState extends State<_ServiciosView> {
           children: <Widget>[
             // La cabecera ya incluye el SafeArea superior
             const ServiciosCabecera(),
+            ServiciosSinConexionBanner(connectionManager: context.read<TrasladosBloc>().connectionManager),
             PendientesSyncBanner(onReintentar: _sincronizar),
             Expanded(child: ServiciosLista(onReintentar: _iniciar)),
           ],

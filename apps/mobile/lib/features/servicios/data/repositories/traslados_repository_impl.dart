@@ -133,9 +133,12 @@ class TrasladosRepositoryImpl implements TrasladosRepository {
   }
 
   @override
-  Stream<TrasladoEventoEntity> streamEventosConductor([String? idConductor]) {
+  Stream<TrasladoEventoEntity> streamEventosConductor(
+    String? idConductor, {
+    void Function(bool conectado, Object? error)? onEstadoCanal,
+  }) {
     debugPrint('🔔 [TrasladosRepository] Iniciando stream de eventos de traslados${idConductor != null ? " para conductor: $idConductor" : ""}');
-    return _dataSource.streamEventosConductor(idConductor);
+    return _dataSource.streamEventosConductor(idConductor, onEstadoCanal: onEstadoCanal);
   }
 
   @override

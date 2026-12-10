@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Almacén — EmerTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#001453',
+        'secondary': '#059669',
+        'on-secondary': '#002114',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'warning': '#A06707',
+        'error': '#D23C3C',
+        'info': '#3370D5',
+        'emergency': '#DC2626',
+        'surface': '#F8FAFC',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Cabecera fija -->
+    <header class="sticky top-0 z-20 bg-surface-card border-b border-outline px-gutter-lg pt-12 pb-gutter-md flex items-center justify-between">
+      <h1 data-component-id="typography-headline-lg" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Almacén</h1>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Base Central</span>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 px-gutter-lg pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
+
+      <!-- Stock por producto con lotes y caducidades -->
+      <section aria-label="Stock por producto" class="flex flex-col gap-gutter-md">
+        <!-- Producto 1 -->
+        <article class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Suero fisiológico 500 ml</h2>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-muted">Lote SF-2026-08 · Cad. 09/2027</span>
+            </div>
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-soft text-on-secondary font-label text-label-sm tabular-nums shrink-0">
+              <span data-design-text-token="label-sm">64 uds</span>
+            </span>
+          </div>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="transfer-btn w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg shadow-sm" data-product="Suero fisiológico 500 ml">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
+            <span data-design-text-token="label-lg">Transferir a vehículo</span>
+          </button>
+        </article>
+
+        <!-- Producto 2 -->
+        <article class="p-gutter-lg rounded-lg bg-surface-card border border-error/40 shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Adrenalina 1 mg/ml</h2>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-emergency">Lote A-402 · Cad. 21/12/2026</span>
+            </div>
+            <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" class="inline-flex items-center px-3 py-1 rounded-full bg-error/15 text-on-surface font-label text-label-sm tabular-nums shrink-0">
+              <span data-design-text-token="label-sm">12 uds</span>
+            </span>
+          </div>
+
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="transfer-btn w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded bg-surface border border-outline text-on-surface font-label text-label-lg hover:bg-surface-subtle" data-product="Adrenalina 1 mg/ml">
+            <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">local_shipping</span>
+            <span data-design-text-token="label-lg">Transferir a vehículo</span>
+          </button>
+        </article>
+      </section>
+
+      <!-- Registro de movimientos -->
+      <section aria-label="Registro de movimientos" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Registro de movimientos</h2>
+        <div class="rounded-lg bg-surface-card border border-outline shadow-sm divide-y divide-outline">
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Guantes nitrilo L → AMB-03</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Lote GN-119 · Hoy, 09:10</span>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">-4 cajas</span>
+          </div>
+
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Suero fisiológico 500 ml → AMB-02</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Lote SF-2026-08 · Ayer, 17:25</span>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">-6 uds</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Hoja inferior: Transferir a vehículo -->
+    <div id="transfer-sheet" class="fixed inset-0 z-40 hidden items-end justify-center bg-on-surface/50">
+      <div class="w-full max-w-[390px] bg-surface-card rounded-t-xl p-gutter-xl pb-8 flex flex-col gap-gutter-md shadow-xl">
+        <div class="flex items-center justify-between">
+          <h2 id="transfer-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Transferir a vehículo</h2>
+          <button type="button" id="close-transfer" aria-label="Cerrar" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-muted hover:bg-surface-subtle">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-1.5">
+            <label for="vehiculo-sel" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Vehículo destino</label>
+            <select id="vehiculo-sel" class="w-full min-h-[48px] rounded border border-outline bg-surface px-3 py-2 font-body text-body-md text-on-surface">
+              <option>AMB-02 · 0538-MYC (SVB)</option>
+              <option>AMB-04 · 4821-KLP (SVB)</option>
+              <option>AMB-09 · 7390-LMP (SVA)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="lote-sel" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Lote</label>
+            <select id="lote-sel" class="w-full min-h-[48px] rounded border border-outline bg-surface px-3 py-2 font-mono text-mono-md text-on-surface">
+              <option>SF-2026-08 (Cad. 09/2027)</option>
+              <option>SF-2026-04 (Cad. 05/2027)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="cantidad-inp" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Cantidad</label>
+            <input id="cantidad-inp" type="number" min="1" value="4" class="w-full min-h-[48px] rounded border border-outline bg-surface px-3 py-2 font-body text-body-lg text-on-surface tabular-nums">
+          </div>
+
+          <button type="button" id="confirm-transfer" class="w-full min-h-[48px] rounded bg-primary text-on-primary font-label text-label-lg">Confirmar transferencia</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de navegación inferior Jefe de Mantenimiento (5 pestañas) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface-card border-t border-outline px-gutter-xs pt-2 pb-6">
+      <div class="grid grid-cols-5 items-center">
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Inicio</span>
+        </a>
+
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">build</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Incidencias</span>
+        </a>
+
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">ambulance</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Flota</span>
+        </a>
+
+        <a href="#" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-primary font-label">
+          <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">inventory_2</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Almacén</span>
+        </a>
+
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Perfil</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    const transferSheet = document.getElementById('transfer-sheet');
+    const transferTitle = document.getElementById('transfer-title');
+    document.querySelectorAll('.transfer-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        transferTitle.textContent = 'Transferir · ' + btn.dataset.product;
+        transferSheet.classList.remove('hidden');
+        transferSheet.classList.add('flex');
+      });
+    });
+    ['close-transfer', 'confirm-transfer'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => {
+        transferSheet.classList.add('hidden');
+        transferSheet.classList.remove('flex');
+      });
+    });
+  </script>
+
+
+
+</body></html>

@@ -1,141 +1,53 @@
-import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/utils/rol_label.dart';
 
-/// Cabecera del perfil: avatar, nombre, email y rol
-class PerfilCabecera extends StatelessWidget {
-  const PerfilCabecera({required this.user, super.key});
+/// Sección del perfil: etiqueta gris en mayúsculas + tarjeta con filas separadas
+class PerfilSeccion extends StatelessWidget {
+  const PerfilSeccion({required this.titulo, required this.children, super.key});
 
-  final UserEntity user;
+  final String titulo;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    final String? rol = rolLabel(user.rol);
-    return Center(
-      child: Column(
-        children: <Widget>[
-          CircleAvatar(
-            radius: 50,
-            backgroundColor: AppColors.primary,
-            backgroundImage: user.avatarUrl != null ? NetworkImage(user.avatarUrl!) : null,
-            child: user.avatarUrl == null
-                ? Text(
-                    _getInitials(user.nombreCompleto ?? user.email),
-                    style: AppTextStyles.display.copyWith(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.white,
-                    ),
-                  )
-                : null,
-          ),
-          const SizedBox(height: AppSizes.spacingMedium),
-          Text(
-            user.nombreCompleto ?? 'Usuario',
-            style: AppTextStyles.headline.copyWith(fontSize: 24, fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSizes.spacingSmall),
-          Text(user.email, style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondaryLight)),
-          if (rol != null) ...<Widget>[
-            const SizedBox(height: AppSizes.spacingSmall),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-              ),
-              child: Text(
-                rol.toUpperCase(),
-                style: AppTextStyles.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  String _getInitials(String name) {
-    final parts = name.trim().split(' ');
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts[0][0].toUpperCase();
-    return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
-  }
-}
-
-/// Tarjeta con la información básica del usuario
-class PerfilInfoCard extends StatelessWidget {
-  const PerfilInfoCard({required this.user, super.key});
-
-  final UserEntity user;
-
-  @override
-  Widget build(BuildContext context) {
-    final String? rol = rolLabel(user.rol);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSizes.paddingMedium),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text('Información', style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(height: AppSizes.spacingMedium),
-            PerfilInfoRow(icon: Icons.email, label: 'Email', value: user.email),
-            if (user.nombreCompleto != null) ...<Widget>[
-              const SizedBox(height: 12),
-              PerfilInfoRow(icon: Icons.person, label: 'Nombre', value: user.nombreCompleto!),
-            ],
-            if (rol != null) ...<Widget>[
-              const SizedBox(height: 12),
-              PerfilInfoRow(icon: Icons.badge, label: 'Rol', value: rol),
-            ],
-            const SizedBox(height: 12),
-            PerfilInfoRow(icon: Icons.fingerprint, label: 'ID', value: user.id.substring(0, 8)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Fila icono + etiqueta + valor
-class PerfilInfoRow extends StatelessWidget {
-  const PerfilInfoRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-    super.key,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
+    final List<Widget> filas = <Widget>[];
+    for (int i = 0; i < children.length; i++) {
+      if (i > 0) {
+        filas.add(const Divider(height: 1, thickness: 1, color: AppColors.outline));
+      }
+      filas.add(children[i]);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Icon(icon, size: 20, color: AppColors.textSecondaryLight),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                label,
-                style: AppTextStyles.caption.copyWith(
-                  fontWeight: FontWeight.w400,
-                  color: AppColors.textSecondaryLight,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(value, style: AppTextStyles.subtitle.copyWith(fontWeight: FontWeight.w500)),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(
+            titulo.toUpperCase(),
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.4,
+              color: AppColors.onSurfaceMuted,
+            ),
+          ),
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: <BoxShadow>[
+              BoxShadow(color: AppColors.onSurface.withValues(alpha: 0.04), blurRadius: 8, offset: const Offset(0, 2)),
             ],
+          ),
+          child: Material(
+            color: AppColors.surfaceCard,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: AppColors.outline),
+            ),
+            child: Column(children: filas),
           ),
         ),
       ],
@@ -143,32 +55,164 @@ class PerfilInfoRow extends StatelessWidget {
   }
 }
 
-/// Opción navegable del perfil (ListTile con chevron)
-class PerfilOpcion extends StatelessWidget {
-  const PerfilOpcion({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-    this.textColor,
-    super.key,
-  });
+/// Fila de dato personal: icono primario + etiqueta gris + valor a la derecha
+class PerfilDatoFila extends StatelessWidget {
+  const PerfilDatoFila({required this.icono, required this.etiqueta, required this.valor, super.key});
 
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-  final Color? textColor;
+  final IconData icono;
+  final String etiqueta;
+  final String valor;
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      minTileHeight: 56,
-      leading: Icon(icon, color: textColor),
-      title: Text(
-        title,
-        style: AppTextStyles.subtitle.copyWith(fontWeight: FontWeight.w400, color: textColor ?? AppColors.gray900),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Row(
+          children: <Widget>[
+            Icon(icono, size: 20, color: AppColors.primary),
+            const SizedBox(width: 12),
+            Text(
+              etiqueta,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.onSurfaceMuted),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                valor,
+                textAlign: TextAlign.right,
+                style: const TextStyle(
+                  fontSize: 15,
+                  color: AppColors.onSurface,
+                  fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-      trailing: const Icon(Icons.chevron_right),
+    );
+  }
+}
+
+/// Fila navegable: icono en cuadrado tintado, título y chevron (con extra opcional)
+class PerfilOpcionFila extends StatelessWidget {
+  const PerfilOpcionFila({
+    required this.icono,
+    required this.titulo,
+    this.onTap,
+    this.subtitulo,
+    this.destacada = true,
+    this.extra,
+    this.cola,
+    super.key,
+  });
+
+  final IconData icono;
+  final String titulo;
+  final String? subtitulo;
+  final VoidCallback? onTap;
+
+  /// Icono primario sobre primarySoft (true) o neutro sobre surfaceSubtle (false)
+  final bool destacada;
+
+  /// Widget antes del chevron (p. ej. contador)
+  final Widget? extra;
+
+  /// Sustituye al chevron (p. ej. un Switch o un candado)
+  final Widget? cola;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? sub = subtitulo;
+    final Widget? extraWidget = extra;
+    return InkWell(
       onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Row(
+            children: <Widget>[
+              _IconoCuadrado(icono: icono, destacada: destacada),
+              const SizedBox(width: 12),
+              Expanded(child: _TituloOpcion(titulo: titulo, subtitulo: sub)),
+              if (extraWidget != null) ...<Widget>[extraWidget, const SizedBox(width: 8)],
+              cola ?? const Icon(Icons.chevron_right_rounded, size: 22, color: AppColors.onSurfaceMuted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _IconoCuadrado extends StatelessWidget {
+  const _IconoCuadrado({required this.icono, required this.destacada});
+
+  final IconData icono;
+  final bool destacada;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: destacada ? AppColors.primarySoft : AppColors.surfaceSubtle,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icono, size: 20, color: destacada ? AppColors.primary : AppColors.onSurface),
+    );
+  }
+}
+
+class _TituloOpcion extends StatelessWidget {
+  const _TituloOpcion({required this.titulo, this.subtitulo});
+
+  final String titulo;
+  final String? subtitulo;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? sub = subtitulo;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(
+          titulo,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+        ),
+        if (sub != null && sub.isNotEmpty)
+          Text(sub, style: const TextStyle(fontSize: 13, color: AppColors.onSurfaceMuted)),
+      ],
+    );
+  }
+}
+
+/// Contador rojo de la fila de notificaciones
+class PerfilContador extends StatelessWidget {
+  const PerfilContador({required this.valor, super.key});
+
+  final int valor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minWidth: 24),
+      height: 24,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: AppColors.emergency,
+        borderRadius: BorderRadius.all(Radius.circular(999)),
+      ),
+      child: Text(
+        valor > 99 ? '99+' : '$valor',
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.white),
+      ),
     );
   }
 }

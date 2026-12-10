@@ -110,7 +110,8 @@ class _Contenido extends StatelessWidget {
               style: AppTextStyles.body.copyWith(color: AppColors.gray800),
             ),
           ],
-          if (inc != null) ...<Widget>[
+          // Con el traslado cerrado ya no cabe editar ni "paciente localizado"
+          if (inc != null && traslado.estaEnCurso) ...<Widget>[
             const SizedBox(height: 12),
             _Acciones(traslado: traslado, paciente: paciente),
           ],

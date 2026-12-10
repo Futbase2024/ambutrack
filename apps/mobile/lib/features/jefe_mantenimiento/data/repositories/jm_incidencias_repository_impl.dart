@@ -5,9 +5,12 @@ import '../../domain/repositories/jm_incidencias_repository.dart';
 
 /// Pass-through al datasource de incidencias de vehículo del core
 class JmIncidenciasRepositoryImpl implements JmIncidenciasRepository {
-  JmIncidenciasRepositoryImpl() : _dataSource = IncidenciaVehiculoDataSourceFactory.createSupabase();
+  JmIncidenciasRepositoryImpl()
+    : _dataSource = IncidenciaVehiculoDataSourceFactory.createSupabase(),
+      _jefatura = JefaturaMantenimientoDataSourceFactory.createSupabase();
 
   final IncidenciaVehiculoDataSource _dataSource;
+  final JefaturaMantenimientoDataSource _jefatura;
 
   @override
   Future<List<IncidenciaVehiculoEntity>> getAll() {
@@ -29,4 +32,7 @@ class JmIncidenciasRepositoryImpl implements JmIncidenciasRepository {
 
   @override
   Future<String> getUrlFoto(String path) => _dataSource.getUrlFoto(path);
+
+  @override
+  Future<List<CambioEstadoIncidenciaEntity>> getHistorial(String id) => _jefatura.getHistorialIncidencia(id);
 }

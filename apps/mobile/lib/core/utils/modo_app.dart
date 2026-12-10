@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 /// jefatura tiene su propio modo con su barra inferior. "Mi turno" está siempre.
 enum ModoApp {
   operativo(
-    etiqueta: 'Mi turno',
-    resumen: 'Turno, servicios, vehículo y checklist',
-    icono: Icons.local_hospital_rounded,
+    etiqueta: 'Técnico',
+    resumen: 'Mi turno, servicios, vehículo y checklist',
+    icono: Icons.medical_services_rounded,
     ruta: '/',
     roles: <String>{},
   ),

@@ -161,7 +161,9 @@ class _RejillaMes extends StatelessWidget {
           Row(
             children: <Widget>[
               for (int col = 0; col < 7; col++)
-                Expanded(child: _CeldaMes(numero: fila * 7 + col - huecos + 1, diasMes: diasMes, rejilla: this)),
+                Expanded(
+                  child: _CeldaMes(numero: fila * 7 + col - huecos + 1, diasMes: diasMes, rejilla: this),
+                ),
             ],
           ),
       ],
@@ -224,7 +226,11 @@ class _ItemLeyenda extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
         const SizedBox(width: 6),
         Text(texto, style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted)),
       ],

@@ -10,7 +10,11 @@ import '../../domain/repositories/incidencias_servicio_repository.dart';
 
 /// Incidencia pendiente de UN traslado (la que se pinta en el detalle)
 class IncidenciaServicioState extends Equatable {
-  const IncidenciaServicioState({this.pendiente, this.enCola});
+  const IncidenciaServicioState({
+    this.pendiente,
+    this.enCola,
+    this.resueltas = const <IncidenciaTrasladoEntity>[],
+  });
 
   /// Incidencia en el servidor esperando a coordinación (abierta o atendida)
   final IncidenciaTrasladoEntity? pendiente;
@@ -18,10 +22,13 @@ class IncidenciaServicioState extends Equatable {
   /// Incidencia guardada sin conexión, aún sin enviar
   final IncidenciaEnCola? enCola;
 
+  /// Incidencias ya cerradas del traslado (historial de solo lectura)
+  final List<IncidenciaTrasladoEntity> resueltas;
+
   bool get hayIncidencia => pendiente != null || enCola != null;
 
   @override
-  List<Object?> get props => <Object?>[pendiente, enCola];
+  List<Object?> get props => <Object?>[pendiente, enCola, resueltas];
 }
 
 /// Reporta incidencias del traslado y sigue la respuesta de coordinación
@@ -33,6 +40,7 @@ class IncidenciaServicioCubit extends Cubit<IncidenciaServicioState> {
   StreamSubscription<List<IncidenciaTrasladoEntity>>? _sub;
   String? _trasladoId;
   IncidenciaTrasladoEntity? _pendiente;
+  List<IncidenciaTrasladoEntity> _resueltas = const <IncidenciaTrasladoEntity>[];
 
   void iniciar(String trasladoId) {
     if (_trasladoId != null) return;
@@ -43,6 +51,7 @@ class IncidenciaServicioCubit extends Cubit<IncidenciaServicioState> {
       onError: (Object e) => debugPrint('⚠️ [IncidenciaServicioCubit] Realtime: $e'),
     );
     _emitir();
+    unawaited(_cargarResueltas());
     // Se precargan para poder reportar después aunque se pierda la cobertura
     unawaited(_repository.getMotivos().then((_) {}, onError: (Object e) {
       debugPrint('⚠️ [IncidenciaServicioCubit] Motivos: $e');
@@ -83,6 +92,16 @@ class IncidenciaServicioCubit extends Cubit<IncidenciaServicioState> {
     await _recargar();
   }
 
+  Future<void> _cargarResueltas() async {
+    try {
+      final List<IncidenciaTrasladoEntity> todas = await _repository.getByTraslado(_trasladoId!);
+      _resueltas = todas.where((IncidenciaTrasladoEntity i) => !i.pendiente).toList();
+      _emitir();
+    } catch (e) {
+      debugPrint('⚠️ [IncidenciaServicioCubit] Historial: $e');
+    }
+  }
+
   Future<void> _recargar() async {
     try {
       _aplicar(await _repository.getPendientes());
@@ -96,14 +115,17 @@ class IncidenciaServicioCubit extends Cubit<IncidenciaServicioState> {
     for (final IncidenciaTrasladoEntity i in lista) {
       if (i.trasladoId == _trasladoId) encontrada = i;
     }
+    final IncidenciaTrasladoEntity? anterior = _pendiente;
     _pendiente = encontrada;
     _emitir();
+    // La pendiente se ha cerrado: pasa al historial
+    if (anterior != null && anterior.id != encontrada?.id) unawaited(_cargarResueltas());
   }
 
   void _emitir() {
     final String? id = _trasladoId;
     if (isClosed || id == null) return;
-    emit(IncidenciaServicioState(pendiente: _pendiente, enCola: _repository.enColaPara(id)));
+    emit(IncidenciaServicioState(pendiente: _pendiente, enCola: _repository.enColaPara(id), resueltas: _resueltas));
   }
 
   @override

@@ -28,6 +28,7 @@ import '../widgets/detalle/detalle_servicio.dart';
 import '../widgets/detalle/detalle_timeline.dart';
 import '../widgets/dialogs/traslado_aviso_dialogs.dart';
 import '../widgets/incidencia/incidencia_pendiente_card.dart';
+import '../widgets/incidencia/incidencias_resueltas_card.dart';
 
 /// Gestión de un traslado: información + acción del siguiente estado
 ///
@@ -206,6 +207,7 @@ class _Contenido extends StatelessWidget {
                       DetalleTimeline(traslado: t),
                       DetallePaciente(traslado: t, paciente: paciente),
                       DetalleRuta(traslado: t, origen: origen, destino: destino, paciente: paciente),
+                      const IncidenciasResueltasCard(),
                       DetalleObservaciones(traslado: t, paciente: paciente),
                       DetalleDatosPaciente(paciente: paciente),
                       DetalleServicio(traslado: t, tipoAmbulancia: extras.tipoAmbulancia),

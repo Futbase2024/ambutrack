@@ -38,14 +38,14 @@ class _SolicitarVacacionesPageState extends State<SolicitarVacacionesPage> {
     super.dispose();
   }
 
-  void _enviar(CalendarioLaboral calendario) {
+  void _enviar(CalendarioLaboral calendario, ComputoDias computo) {
     final DateTime? inicio = _fechaInicio;
     final DateTime fin = _fechaFin ?? _fechaInicio ?? DateTime.now();
     if (inicio == null) {
       TramiteDialogos.faltaDato(context, 'Toca en el calendario el primer y el último día de tus vacaciones.');
       return;
     }
-    final int dias = calendario.diasLaborables(inicio, fin);
+    final int dias = calendario.diasSegun(inicio, fin, computo);
     if (dias == 0) {
       TramiteDialogos.faltaDato(context, 'El periodo elegido no incluye ningún día laborable.');
       return;
@@ -58,20 +58,20 @@ class _SolicitarVacacionesPageState extends State<SolicitarVacacionesPage> {
     }
     final String observaciones = _observacionesController.text.trim();
     context.read<VacacionesBloc>().add(
-          VacacionesCreateRequested(
-            VacacionesEntity(
-              id: const Uuid().v4(),
-              idPersonal: personalId,
-              fechaInicio: inicio,
-              fechaFin: fin,
-              diasSolicitados: dias,
-              estado: 'pendiente',
-              observaciones: observaciones.isEmpty ? null : observaciones,
-              fechaSolicitud: DateTime.now(),
-              activo: true,
-            ),
-          ),
-        );
+      VacacionesCreateRequested(
+        VacacionesEntity(
+          id: const Uuid().v4(),
+          idPersonal: personalId,
+          fechaInicio: inicio,
+          fechaFin: fin,
+          diasSolicitados: dias,
+          estado: 'pendiente',
+          observaciones: observaciones.isEmpty ? null : observaciones,
+          fechaSolicitud: DateTime.now(),
+          activo: true,
+        ),
+      ),
+    );
   }
 
   void _onEstado(BuildContext context, VacacionesState state) {
@@ -94,7 +94,10 @@ class _SolicitarVacacionesPageState extends State<SolicitarVacacionesPage> {
         final DateTime? fin = _fechaFin ?? _fechaInicio;
         return Scaffold(
           backgroundColor: AppColors.surface,
-          bottomNavigationBar: TramiteBotonEnviar(onPressed: () => _enviar(calendario), enviando: enviando),
+          bottomNavigationBar: TramiteBotonEnviar(
+            onPressed: () => _enviar(calendario, saldos.computoVacaciones),
+            enviando: enviando,
+          ),
           body: Column(
             children: <Widget>[
               const AppCabecera(titulo: 'Solicitar vacaciones'),
@@ -119,10 +122,11 @@ class _SolicitarVacacionesPageState extends State<SolicitarVacacionesPage> {
                       if (inicio != null && fin != null) ...<Widget>[
                         const SizedBox(height: 16),
                         SaldoSolicitudResumen(
-                          dias: calendario.diasLaborables(inicio, fin),
+                          dias: calendario.diasSegun(inicio, fin, saldos.computoVacaciones),
                           inicio: inicio,
                           fin: fin,
                           saldo: saldos.vacaciones,
+                          computo: saldos.computoVacaciones,
                         ),
                       ],
                       const SizedBox(height: 20),

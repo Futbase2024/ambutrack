@@ -16,6 +16,7 @@ import '../core/theme/app_theme.dart';
 import '../core/widgets/app_lock/app_lock_gate.dart';
 import '../core/widgets/app_lock/oferta_biometria.dart';
 import '../core/widgets/cambio_clave/cambio_clave_obligatorio_gate.dart';
+import '../core/widgets/layouts/escalado_tablet.dart';
 import '../core/widgets/teclado/cerrar_teclado_al_tocar_fuera.dart';
 import '../features/alertas_turno/presentation/cubit/alertas_turno_cubit.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
@@ -25,6 +26,8 @@ import '../features/notificaciones/presentation/bloc/notificaciones_bloc.dart';
 import '../features/notificaciones/presentation/bloc/notificaciones_event.dart';
 import '../features/notificaciones/presentation/widgets/notificacion_in_app_dialog.dart';
 import '../features/notificaciones/services/local_notifications_service.dart';
+import '../features/servicios/presentation/widgets/dialogs/aviso_traslado_notificacion.dart';
+import '../features/servicios/services/avisos_traslado_en_pantalla.dart';
 import '../features/registro_horario/presentation/bloc/registro_horario_bloc.dart';
 import '../features/registro_horario/services/avisos_jornada_service.dart';
 import 'flavors.dart';
@@ -91,6 +94,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
     // Push tocado (app en segundo plano o cerrada) → pantalla del aviso
     _push.onAbrirNotificacion = _abrirNotificacionPush;
+    _push.onPushConAppVisible = () => _notificacionesBloc?.add(const NotificacionesEvent.loadRequested());
     // Notificación local tocada (push con la app abierta en Android) → misma pantalla
     _notificationsService.onNotificationTap = (String id, NotificacionTipo tipo, String? _) {
       // Aviso local de fin/exceso de jornada → Registro horario (no es una notificación de BD)
@@ -243,20 +247,18 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   /// Muestra la notificación in-app (diálogo en medio de la pantalla)
   void _mostrarNotificacionInApp(NotificacionEntity notificacion) {
-    debugPrint('🔔 [App] Notificación recibida: ${notificacion.titulo}');
-    debugPrint('   Tipo: ${notificacion.tipo.value}');
+    debugPrint('🔔 [App] Notificación recibida: ${notificacion.titulo} (${notificacion.tipo.value})');
 
-    // ✅ VERIFICACIÓN: Si estamos en /servicios y es una notificación de traslado asignado/desasignado,
-    // NO mostrar la notificación in-app porque el TrasladosBloc ya maneja el evento con su propio diálogo
-    final routerState = _router.routerDelegate.currentConfiguration;
-    final ubicacionActual = routerState.last.matchedLocation;
-    final enServicios = ubicacionActual == '/servicios' || ubicacionActual.startsWith('/servicios/');
-    final esNotificacionTraslado = notificacion.tipo == NotificacionTipo.trasladoAsignado ||
-        notificacion.tipo == NotificacionTipo.trasladoDesadjudicado;
-
-    if (enServicios && esNotificacionTraslado) {
-      debugPrint('⚠️ [App] Usuario en /servicios con notificación de traslado - NO mostrar diálogo in-app');
-      debugPrint('   (El TrasladosBloc ya maneja este evento con su propio diálogo)');
+    // Asignado/desasignado: siempre el diálogo verde/naranja con los datos del traslado.
+    // Lo muestra quien llegue antes (esta notificación o el TrasladosBloc de Servicios).
+    final bool asignado = notificacion.tipo == NotificacionTipo.trasladoAsignado;
+    final BuildContext? ctxTraslado = _router.routerDelegate.navigatorKey.currentContext;
+    if ((asignado || notificacion.tipo == NotificacionTipo.trasladoDesadjudicado) && ctxTraslado != null) {
+      final String trasladoId = notificacion.entidadId ?? notificacion.id;
+      if (ctxTraslado.mounted && AvisosTrasladoEnPantalla.primeraVez(trasladoId, asignado: asignado)) {
+        _notificationsService.reproducirSonido();
+        unawaited(mostrarAvisoTrasladoDeNotificacion(ctxTraslado, notificacion: notificacion));
+      }
       return;
     }
 
@@ -383,9 +385,12 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
         // Bloqueo por inactividad (huella / PIN) sobre toda la app y, debajo,
         // cambio obligatorio del PIN provisional
-        builder: (BuildContext context, Widget? child) => CerrarTecladoAlTocarFuera(
-          child: AppLockGate(
-            child: CambioClaveObligatorioGate(child: child ?? const SizedBox.shrink()),
+        // En tablet se amplía toda la interfaz para ocupar el ancho (ver EscaladoTablet)
+        builder: (BuildContext context, Widget? child) => EscaladoTablet(
+          child: CerrarTecladoAlTocarFuera(
+            child: AppLockGate(
+              child: CambioClaveObligatorioGate(child: child ?? const SizedBox.shrink()),
+            ),
           ),
         ),
       ),

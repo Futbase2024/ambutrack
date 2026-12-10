@@ -7,10 +7,16 @@ import '../../domain/repositories/jm_flota_repository.dart';
 class JmFlotaRepositoryImpl implements JmFlotaRepository {
   JmFlotaRepositoryImpl()
     : _vehiculos = VehiculoDataSourceFactory.createSupabase(),
-      _alertas = AlertasMantenimientoDataSourceFactory.createSupabase();
+      _alertas = AlertasMantenimientoDataSourceFactory.createSupabase(),
+      _checklists = ChecklistVehiculoDataSourceFactory.createSupabase(),
+      _dotacion = EquipamientoVehiculoDataSourceFactory.createSupabase(),
+      _mantenimientos = MantenimientoDataSourceFactory.createSupabase();
 
   final VehiculoDataSource _vehiculos;
   final AlertasMantenimientoDataSource _alertas;
+  final ChecklistVehiculoDataSource _checklists;
+  final EquipamientoVehiculoDataSource _dotacion;
+  final MantenimientoDataSource _mantenimientos;
 
   @override
   Future<List<VehiculoEntity>> getVehiculos() {
@@ -32,4 +38,23 @@ class JmFlotaRepositoryImpl implements JmFlotaRepository {
 
   @override
   Future<List<AlertaMantenimientoEntity>> getAlertas() => _alertas.getAll();
+
+  @override
+  Future<ChecklistVehiculoEntity?> getUltimoChecklist(String vehiculoId) async {
+    // El datasource filtra por tipo: se pide el último de cada tipo y se queda el más reciente
+    final List<ChecklistVehiculoEntity?> ultimos = await Future.wait<ChecklistVehiculoEntity?>(
+      TipoChecklist.values.map((TipoChecklist t) => _checklists.getUltimoChecklist(vehiculoId, t)),
+    );
+    final List<ChecklistVehiculoEntity> hechos = ultimos.whereType<ChecklistVehiculoEntity>().toList()
+      ..sort(
+        (ChecklistVehiculoEntity a, ChecklistVehiculoEntity b) => b.fechaRealizacion.compareTo(a.fechaRealizacion),
+      );
+    return hechos.isEmpty ? null : hechos.first;
+  }
+
+  @override
+  Future<List<StockVehiculoEntity>> getDotacion(String vehiculoId) => _dotacion.getDotacion(vehiculoId);
+
+  @override
+  Future<List<MantenimientoEntity>> getMantenimientos(String vehiculoId) => _mantenimientos.getByVehiculo(vehiculoId);
 }

@@ -58,7 +58,8 @@ class AusenciaFormulario extends StatelessWidget {
   Future<void> _elegirHora(BuildContext context, {required bool esInicio}) async {
     final TimeOfDay? hora = await showTimePicker(
       context: context,
-      initialTime: (esInicio ? datos.horaInicio : datos.horaFin) ??
+      initialTime:
+          (esInicio ? datos.horaInicio : datos.horaFin) ??
           (esInicio ? const TimeOfDay(hour: 9, minute: 0) : const TimeOfDay(hour: 14, minute: 0)),
     );
     if (hora == null) return;
@@ -101,16 +102,14 @@ class AusenciaFormulario extends StatelessWidget {
         ),
         if (datos.parcial) ...<Widget>[
           const SizedBox(height: 12),
-          _Horas(datos: datos, onElegir: enabled ? (bool esInicio) => _elegirHora(context, esInicio: esInicio) : null),
+          _Horas(
+            datos: datos,
+            onElegir: enabled ? (bool esInicio) => _elegirHora(context, esInicio: esInicio) : null,
+          ),
         ],
         if (tipo != null && inicio != null && fin != null) _Saldo(tipo: tipo, datos: datos),
         const SizedBox(height: 16),
-        _MotivoYJustificante(
-          datos: datos,
-          motivoController: motivoController,
-          enabled: enabled,
-          onChanged: onChanged,
-        ),
+        _MotivoYJustificante(datos: datos, motivoController: motivoController, enabled: enabled, onChanged: onChanged),
       ],
     );
   }
@@ -166,10 +165,10 @@ class _Saldo extends StatelessWidget {
     final DateTime? inicio = datos.inicio;
     final DateTime? fin = datos.finEfectivo;
     if (saldo == null || inicio == null || fin == null) return const SizedBox.shrink();
-    final int dias = datos.parcial ? 1 : saldos.calendario.diasLaborables(inicio, fin);
+    final int dias = datos.parcial ? 1 : saldos.calendario.diasSegun(inicio, fin, tipo.computoDias);
     return Padding(
       padding: const EdgeInsets.only(top: 16),
-      child: SaldoSolicitudResumen(dias: dias, inicio: inicio, fin: fin, saldo: saldo),
+      child: SaldoSolicitudResumen(dias: dias, inicio: inicio, fin: fin, saldo: saldo, computo: tipo.computoDias),
     );
   }
 }
@@ -246,9 +245,8 @@ class _MotivoYJustificante extends StatelessWidget {
           child: JustificanteSelector(
             adjunto: datos.justificante,
             enabled: enabled,
-            onChanged: (JustificanteAdjunto? j) => onChanged(
-              j == null ? datos.copyWith(quitarJustificante: true) : datos.copyWith(justificante: j),
-            ),
+            onChanged: (JustificanteAdjunto? j) =>
+                onChanged(j == null ? datos.copyWith(quitarJustificante: true) : datos.copyWith(justificante: j)),
           ),
         ),
       ],

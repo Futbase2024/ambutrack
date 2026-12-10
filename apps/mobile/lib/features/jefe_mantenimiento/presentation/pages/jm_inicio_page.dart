@@ -10,6 +10,7 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../cubit/jm_inicio_cubit.dart';
 import '../utils/jm_resumen_flota.dart';
+import '../widgets/jm_boton_planificar.dart';
 import '../widgets/jm_comunes.dart';
 import '../widgets/jm_inicio_secciones.dart';
 
@@ -31,22 +32,31 @@ class _JmInicioView extends StatelessWidget {
       return '';
     }
     final String nombre = auth.personal?.nombreCompleto ?? auth.user.nombreCompleto ?? '';
-    return nombre.trim().split(' ').first.toUpperCase();
+    return nombre.trim().toUpperCase();
+  }
+
+  static String _saludo(DateTime ahora) {
+    if (ahora.hour >= 6 && ahora.hour < 14) {
+      return 'Buenos días';
+    }
+    return ahora.hour >= 14 && ahora.hour < 21 ? 'Buenas tardes' : 'Buenas noches';
   }
 
   @override
   Widget build(BuildContext context) {
     final String nombre = _nombre(context.watch<AuthBloc>().state);
-    final String fecha = DateFormat("EEEE d 'de' MMMM", 'es').format(DateTime.now());
+    final DateTime ahora = DateTime.now();
+    final String fecha = DateFormat("EEEE, d 'de' MMMM 'de' y", 'es').format(ahora);
+    final String saludo = _saludo(ahora);
     return ColoredBox(
       color: AppColors.surface,
       child: Column(
         children: <Widget>[
           AppCabecera(
-            titulo: nombre.isEmpty ? 'Hola' : 'Hola, $nombre',
-            subtitulo: 'Mantenimiento · $fecha',
+            titulo: nombre.isEmpty ? saludo : '$saludo, $nombre',
+            subtitulo: '${fecha[0].toUpperCase()}${fecha.substring(1)}',
             mostrarAtras: false,
-            acciones: const <Widget>[SelectorModoChip()],
+            acciones: const <Widget>[JmBotonPlanificar(), SelectorModoChip()],
           ),
           Expanded(
             child: BlocBuilder<JmInicioCubit, JmInicioState>(

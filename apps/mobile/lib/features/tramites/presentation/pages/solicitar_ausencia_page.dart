@@ -70,22 +70,22 @@ class _SolicitarAusenciaPageState extends State<SolicitarAusenciaPage> {
     final (DateTime inicio, DateTime fin) = _datos.periodo!;
     setState(() => _enviando = true);
     context.read<AusenciasBloc>().add(
-          AusenciaCreateRequested(
-            AusenciaEntity(
-              id: const Uuid().v4(),
-              idPersonal: personalId,
-              idTipoAusencia: _datos.tipo!.id,
-              fechaInicio: inicio,
-              fechaFin: fin,
-              motivo: _motivoController.text.trim(),
-              estado: EstadoAusencia.pendiente,
-              activo: true,
-              createdAt: DateTime.now(),
-              updatedAt: DateTime.now(),
-            ),
-            justificante: _datos.justificante,
-          ),
-        );
+      AusenciaCreateRequested(
+        AusenciaEntity(
+          id: const Uuid().v4(),
+          idPersonal: personalId,
+          idTipoAusencia: _datos.tipo!.id,
+          fechaInicio: inicio,
+          fechaFin: fin,
+          motivo: _motivoController.text.trim(),
+          estado: EstadoAusencia.pendiente,
+          activo: true,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        ),
+        justificante: _datos.justificante,
+      ),
+    );
   }
 
   void _onEstado(BuildContext context, AusenciasState state) {
@@ -106,11 +106,7 @@ class _SolicitarAusenciaPageState extends State<SolicitarAusenciaPage> {
       listener: _onEstado,
       builder: (BuildContext context, AusenciasState state) => Scaffold(
         backgroundColor: AppColors.surface,
-        bottomNavigationBar: TramiteBotonEnviar(
-          onPressed: _enviar,
-          enviando: _enviando,
-          color: AppColors.secondary,
-        ),
+        bottomNavigationBar: TramiteBotonEnviar(onPressed: _enviar, enviando: _enviando, color: AppColors.secondary),
         body: Column(
           children: <Widget>[
             const AppCabecera(titulo: 'Solicitar ausencia'),

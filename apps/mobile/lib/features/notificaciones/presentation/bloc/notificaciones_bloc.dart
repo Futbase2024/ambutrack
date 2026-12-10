@@ -29,6 +29,12 @@ class NotificacionesBloc extends Bloc<NotificacionesEvent, NotificacionesState> 
   StreamSubscription<List<NotificacionEntity>>? _notificacionesSubscription;
   StreamSubscription<int>? _conteoSubscription;
 
+  /// Notificaciones ya conocidas: cada una se avisa (diálogo in-app) una sola vez
+  final Set<String> _idsAvisados = <String>{};
+
+  /// Hasta cargar la lista inicial no se sabe qué es nuevo (no avisar nada)
+  bool _iniciado = false;
+
   Future<void> _onEvent(
     NotificacionesEvent event,
     Emitter<NotificacionesState> emit,
@@ -91,6 +97,12 @@ class NotificacionesBloc extends Bloc<NotificacionesEvent, NotificacionesState> 
 
       debugPrint('✅ [NotificacionesBloc] Cargadas ${notificaciones.length} notificaciones ($conteoNoLeidas no leídas)');
 
+      // Las ya existentes no se avisan al llegar la primera emisión de Realtime
+      _idsAvisados
+        ..clear()
+        ..addAll(notificaciones.map((n) => n.id));
+      _iniciado = true;
+
       emit(NotificacionesState.loaded(
         notificaciones: notificaciones,
         conteoNoLeidas: conteoNoLeidas,
@@ -115,36 +127,10 @@ class NotificacionesBloc extends Bloc<NotificacionesEvent, NotificacionesState> 
         debugPrint('📨 [NotificacionesBloc] Recibidas ${notificaciones.length} notificaciones desde Realtime');
         debugPrint('   Estado actual: ${state.runtimeType}');
 
-        // Si hay una nueva notificación (comparar con estado actual)
-        state.maybeWhen(
-          loaded: (notificacionesActuales, conteo, isRefreshing) {
-            debugPrint('   - Notificaciones actuales: ${notificacionesActuales.length}');
-            debugPrint('   - ¿Hay nuevas?: ${notificaciones.length > notificacionesActuales.length}');
+        _avisarNuevas(notificaciones);
 
-            if (notificaciones.length > notificacionesActuales.length) {
-              // Hay notificaciones nuevas, mostrar la más reciente
-              final nuevas = notificaciones
-                  .where((n) => !notificacionesActuales.any((actual) => actual.id == n.id))
-                  .toList();
-
-              debugPrint('   - ✅ ${nuevas.length} notificaciones NUEVAS detectadas');
-              for (final nueva in nuevas) {
-                debugPrint('   - 🔔 Procesando notificación: ${nueva.titulo}');
-                add(NotificacionesEvent.realtimeReceived(nueva));
-              }
-            } else {
-              debugPrint('   - ❌ No hay notificaciones nuevas (mismo número o menos)');
-            }
-
-            // Actualizar lista en el estado
-            add(const NotificacionesEvent.loadRequested());
-          },
-          orElse: () {
-            debugPrint('   - ⚠️ Estado no es "loaded", recargando...');
-            // En estado inicial o loading, solo recargar
-            add(const NotificacionesEvent.loadRequested());
-          },
-        );
+        // Actualizar lista en el estado
+        add(const NotificacionesEvent.loadRequested());
       },
       onError: (error) {
         debugPrint('❌ [NotificacionesBloc] Error en stream de notificaciones: $error');
@@ -164,6 +150,25 @@ class NotificacionesBloc extends Bloc<NotificacionesEvent, NotificacionesState> 
     );
   }
 
+  /// Lanza el diálogo de las notificaciones aún no avisadas (cada una una sola vez).
+  ///
+  /// No se compara con la lista del estado: una misma fila emite varias veces seguidas
+  /// (INSERT + UPDATE de push_enviado_at) antes de que la recarga actualice el estado.
+  /// Lo usan Realtime y la recarga: si Realtime pierde el INSERT (corte de red), el
+  /// push con la app visible pide una recarga y el aviso sale igualmente.
+  void _avisarNuevas(List<NotificacionEntity> notificaciones, {bool soloNoLeidas = false}) {
+    if (!_iniciado) return;
+    final nuevas = notificaciones
+        .where((n) => !_idsAvisados.contains(n.id) && (!soloNoLeidas || !n.leida))
+        .toList();
+    _idsAvisados.addAll(nuevas.map((n) => n.id));
+
+    for (final nueva in nuevas) {
+      debugPrint('   - 🔔 Notificación nueva: ${nueva.titulo}');
+      add(NotificacionesEvent.realtimeReceived(nueva));
+    }
+  }
+
   /// Recarga las notificaciones desde el servidor
   Future<void> _onLoadRequested(Emitter<NotificacionesState> emit) async {
     debugPrint('🔄 [NotificacionesBloc] Recargando notificaciones...');
@@ -171,6 +176,8 @@ class NotificacionesBloc extends Bloc<NotificacionesEvent, NotificacionesState> 
     try {
       final notificaciones = await _repository.getNotificaciones();
       final conteoNoLeidas = await _repository.getConteoNoLeidas();
+
+      _avisarNuevas(notificaciones, soloNoLeidas: true);
 
       emit(NotificacionesState.loaded(
         notificaciones: notificaciones,

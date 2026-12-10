@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../notificaciones/services/notificacion_canales.dart';
@@ -28,14 +27,13 @@ class AvisosJornadaService {
   /// Rango de IDs reservado para estos avisos
   static const int _idBase = 471000;
 
-  bool _tzListo = false;
-
   /// Programa los avisos para [finPrevisto] (sustituye a los anteriores)
   Future<void> programar(DateTime finPrevisto, {ConfigJornadaEntity? config}) async {
     try {
       final ConfigJornadaEntity cfg = config ?? await _config();
       await cancelar();
-      _iniciarZonas();
+      // Solo se usa tz.UTC (incluida en el paquete): NO cargar la base de zonas
+      // horarias (initializeTimeZones bloqueaba el hilo de Dart varios segundos)
       final List<AvisoJornada> avisos =
           CalculadorAvisosJornada.calcular(finPrevisto: finPrevisto, config: cfg, ahora: DateTime.now());
       for (final AvisoJornada aviso in avisos) {
@@ -91,13 +89,6 @@ class AvisosJornadaService {
     } catch (e) {
       debugPrint('⚠️ [AvisosJornada] Configuración por defecto: $e');
       return const ConfigJornadaEntity();
-    }
-  }
-
-  void _iniciarZonas() {
-    if (!_tzListo) {
-      tz_data.initializeTimeZones();
-      _tzListo = true;
     }
   }
 

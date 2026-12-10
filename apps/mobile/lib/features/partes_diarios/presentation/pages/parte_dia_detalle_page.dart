@@ -90,6 +90,9 @@ class _ParteDiarioView extends StatelessWidget {
                           personalNombre: personal.nombreCompleto,
                           dia: state.dia,
                           empresaId: personal.empresaId,
+                          matricula: state.fichajes
+                              .map((RegistroHorarioEntity f) => f.vehiculoMatricula)
+                              .firstWhere((String? m) => m != null && m.isNotEmpty, orElse: () => null),
                         ),
                         const SizedBox(height: 16),
                         ParteResumenCard(resumen: state.resumen),

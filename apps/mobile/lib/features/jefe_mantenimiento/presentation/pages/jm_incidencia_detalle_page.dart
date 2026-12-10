@@ -13,6 +13,7 @@ import '../utils/jm_formato.dart';
 import '../widgets/jm_comunes.dart';
 import '../widgets/jm_incidencia_fotos.dart';
 import '../widgets/jm_incidencia_gestion.dart';
+import '../widgets/jm_linea_tiempo.dart';
 
 /// Ficha a pantalla completa de una incidencia de vehículo
 class JmIncidenciaDetallePage extends StatelessWidget {
@@ -70,24 +71,31 @@ class _Contenido extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final VehiculoEntity? v = state.vehiculo;
+    final bool propia = _esPropia(context, i);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
         IncidenciaDatos(incidencia: i, matricula: v == null ? null : etiquetaVehiculo(v)),
         if (state.fotos.isNotEmpty) ...<Widget>[const SizedBox(height: 8), JmIncidenciaFotos(urls: state.fotos)],
-        if (v != null) ...<Widget>[
-          const SizedBox(height: 16),
-          JmSeccion(
-            titulo: 'Vehículo',
-            icono: Icons.airport_shuttle_rounded,
-            child: JmVehiculoOperativoCard(vehiculo: v),
-          ),
-        ],
         const SizedBox(height: 16),
         JmSeccion(
-          titulo: 'Gestión',
+          titulo: 'Estado actual',
+          icono: Icons.timeline_rounded,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              JmLineaTiempo(estadoActual: i.estado, historial: state.historial),
+              const SizedBox(height: 16),
+              JmIncidenciaAcciones(vehiculo: v, esPropia: propia),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        JmSeccion(
+          titulo: 'Solución aplicada',
           icono: Icons.build_rounded,
-          child: JmIncidenciaGestion(key: ValueKey<Object>(i), incidencia: i, esPropia: _esPropia(context, i)),
+          color: AppColors.success,
+          child: JmCierreCard(key: ValueKey<Object>(i), incidencia: i, esPropia: propia),
         ),
       ],
     );

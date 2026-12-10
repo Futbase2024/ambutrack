@@ -14,6 +14,8 @@ import 'detalle_seccion.dart';
 ///
 /// "Navegar" lleva al origen hasta recoger al paciente y después al destino.
 /// Tocar cualquiera de los dos puntos abre el navegador hacia ese punto.
+/// Con el traslado cerrado (finalizado, anulado...) solo se consulta: ni
+/// llamar ni navegar.
 class DetalleRuta extends StatelessWidget {
   const DetalleRuta({super.key, required this.traslado, required this.origen, required this.destino, this.paciente});
 
@@ -28,39 +30,50 @@ class DetalleRuta extends StatelessWidget {
     return e == null || e.indicePaso < 2;
   }
 
-  static VoidCallback? _navegar(BuildContext context, PuntoRuta p) {
-    final String? destino = p.navegarA;
+  static VoidCallback? _navegar(BuildContext context, PuntoRuta p, {required bool activo}) {
+    final String? destino = activo ? p.navegarA : null;
     return destino == null ? null : () => DetalleAccionesExternas.navegar(context, destino);
   }
 
   @override
   Widget build(BuildContext context) {
+    final bool activo = traslado.estaEnCurso;
     final bool haciaOrigen = vaHaciaOrigen(traslado);
     final PuntoRuta siguiente = haciaOrigen ? origen : destino;
     return DetalleTarjeta(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          DetalleRutaPunto(punto: origen, icon: Icons.radio_button_checked, onNavegar: _navegar(context, origen)),
+          DetalleRutaPunto(
+            punto: origen,
+            icon: Icons.radio_button_checked,
+            onNavegar: _navegar(context, origen, activo: activo),
+          ),
           const SizedBox(height: 12),
-          DetalleRutaPunto(punto: destino, icon: Icons.flag_outlined, onNavegar: _navegar(context, destino)),
+          DetalleRutaPunto(
+            punto: destino,
+            icon: Icons.flag_outlined,
+            onNavegar: _navegar(context, destino, activo: activo),
+          ),
           if (traslado.prioridad <= 3) ...<Widget>[
             const SizedBox(height: 12),
             const _PrioridadAlta(),
           ],
-          const SizedBox(height: AppSizes.spacingMedium),
-          Row(
-            children: <Widget>[
-              Expanded(child: DetalleBotonLlamar(paciente: paciente)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _BotonNavegar(
-                  texto: haciaOrigen ? 'Al origen' : 'Al destino',
-                  onPressed: _navegar(context, siguiente),
+          if (activo) ...<Widget>[
+            const SizedBox(height: AppSizes.spacingMedium),
+            Row(
+              children: <Widget>[
+                Expanded(child: DetalleBotonLlamar(paciente: paciente)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _BotonNavegar(
+                    texto: haciaOrigen ? 'Al origen' : 'Al destino',
+                    onPressed: _navegar(context, siguiente, activo: activo),
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ],
       ),
     );
