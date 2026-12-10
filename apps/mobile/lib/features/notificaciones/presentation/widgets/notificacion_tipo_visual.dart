@@ -92,6 +92,10 @@ enum PrioridadMensajeTrafico {
       return (Icons.cancel_rounded, AppColors.error);
     case NotificacionTipo.vestuarioSolicitado:
       return (Icons.checkroom_rounded, AppColors.primary);
+    case NotificacionTipo.reposicionSolicitada:
+      return (Icons.inventory_2_rounded, AppColors.warning);
+    case NotificacionTipo.reposicionResuelta:
+      return (Icons.inventory_rounded, AppColors.primary);
     case NotificacionTipo.info:
       return (Icons.info_rounded, AppColors.primary);
   }

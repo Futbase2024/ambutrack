@@ -38,22 +38,33 @@ class _TransferirSheet extends StatefulWidget {
 
 class _TransferirSheetState extends State<_TransferirSheet> {
   final TextEditingController _cantidad = TextEditingController(text: '1');
+  final TextEditingController _motivo = TextEditingController();
   VehiculoEntity? _vehiculo;
 
   int get _maximo => widget.linea.stock.cantidadDisponible.floor();
   int? get _valor => int.tryParse(_cantidad.text);
-  bool get _valido => _vehiculo != null && (_valor ?? 0) > 0 && (_valor ?? 0) <= _maximo;
+
+  /// Si el lote no es el que antes caduca, hace falta motivo (FEFO)
+  bool _valido(bool fefo) =>
+      _vehiculo != null && (_valor ?? 0) > 0 && (_valor ?? 0) <= _maximo && (fefo || _motivo.text.trim().isNotEmpty);
 
   @override
   void dispose() {
     _cantidad.dispose();
+    _motivo.dispose();
     super.dispose();
   }
 
   Future<void> _transferir() async {
     final JmAlmacenCubit cubit = context.read<JmAlmacenCubit>();
     final NavigatorState navigator = Navigator.of(context);
-    final String? error = await cubit.transferir(linea: widget.linea, vehiculo: _vehiculo!, cantidad: _valor!);
+    final String motivo = _motivo.text.trim();
+    final String? error = await cubit.transferir(
+      linea: widget.linea,
+      vehiculo: _vehiculo!,
+      cantidad: _valor!,
+      motivoNoFefo: motivo.isEmpty ? null : motivo,
+    );
     if (!mounted) {
       return;
     }
@@ -72,6 +83,7 @@ class _TransferirSheetState extends State<_TransferirSheet> {
   @override
   Widget build(BuildContext context) {
     final JmAlmacenState state = context.watch<JmAlmacenCubit>().state;
+    final bool fefo = state.esFefo(widget.linea);
     return SafeArea(
       top: false,
       child: Padding(
@@ -112,6 +124,20 @@ class _TransferirSheetState extends State<_TransferirSheet> {
                 border: const OutlineInputBorder(),
               ),
             ),
+            if (!fefo) ...<Widget>[
+              const SizedBox(height: 12),
+              TextField(
+                controller: _motivo,
+                enabled: !state.transfiriendo,
+                textInputAction: TextInputAction.done,
+                onChanged: (_) => setState(() {}),
+                decoration: const InputDecoration(
+                  labelText: 'Motivo para no usar el lote que antes caduca',
+                  helperText: 'Hay otro lote de este material que caduca antes',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
             Row(
               children: <Widget>[
@@ -124,7 +150,7 @@ class _TransferirSheetState extends State<_TransferirSheet> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton.icon(
-                    onPressed: state.transfiriendo || !_valido ? null : _transferir,
+                    onPressed: state.transfiriendo || !_valido(fefo) ? null : _transferir,
                     icon: const Icon(Icons.local_shipping_outlined),
                     label: const Text('Transferir'),
                     style: FilledButton.styleFrom(backgroundColor: AppColors.primary),

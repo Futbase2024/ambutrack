@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart' show ReposicionException;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Traduce excepciones técnicas a mensajes comprensibles para el usuario
@@ -52,6 +53,8 @@ class ErrorMapper {
   static String _mensajeBase(Object error) {
     if (esErrorDeRed(error)) return _sinConexion;
     if (error is AuthException) return _sesionCaducada;
+    // Reglas de negocio de reposición (FEFO, lote caducado, solicitud duplicada): el mensaje ya es para el usuario
+    if (error is ReposicionException) return error.mensaje;
     if (error is PostgrestException) return _mensajePostgrest(error);
     return _generico;
   }

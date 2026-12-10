@@ -13,6 +13,7 @@ import 'package:ambutrack_web/features/almacen/presentation/pages/almacen_dashbo
 import 'package:ambutrack_web/features/almacen/presentation/pages/movimientos_stock_page.dart';
 import 'package:ambutrack_web/features/almacen/presentation/pages/productos_page.dart';
 import 'package:ambutrack_web/features/almacen/presentation/pages/proveedores_page.dart';
+import 'package:ambutrack_web/features/almacen/presentation/pages/solicitudes_reposicion_page.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/pages/ausencias_page.dart';
 import 'package:ambutrack_web/features/auth/domain/repositories/auth_repository.dart';
 import 'package:ambutrack_web/features/auth/presentation/pages/login_page.dart';
@@ -1053,6 +1054,15 @@ final GoRouter appRouter = GoRouter(
         key: state.pageKey,
         child: const MovimientosStockPage(),
       ),
+        ),
+        // Solicitudes de reposición de material de los vehículos
+        GoRoute(
+          path: '/almacen/solicitudes',
+          name: 'almacen_solicitudes',
+          pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
+            key: state.pageKey,
+            child: const SolicitudesReposicionPage(),
+          ),
         ),
 
         GoRoute(

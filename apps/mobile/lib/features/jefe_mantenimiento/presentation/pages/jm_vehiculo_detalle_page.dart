@@ -12,6 +12,7 @@ import '../utils/jm_formato.dart';
 import '../utils/jm_resumen_flota.dart';
 import '../widgets/jm_comunes.dart';
 import '../widgets/jm_ficha_secciones.dart';
+import '../widgets/jm_lotes_vehiculo_sheet.dart';
 import '../widgets/jm_tiles.dart';
 import '../widgets/jm_vehiculo_ficha.dart';
 
@@ -89,7 +90,14 @@ class _Contenido extends StatelessWidget {
         const SizedBox(height: 16),
         JmDocumentacionSeccion(vehiculo: vehiculo, dotacion: state.dotacion),
         const SizedBox(height: 16),
-        JmEquipamientoSeccion(dotacion: state.dotacion),
+        JmEquipamientoSeccion(
+          dotacion: state.dotacion,
+          onLinea: (StockVehiculoEntity linea) => mostrarLotesVehiculoSheet(
+            context,
+            linea,
+            onCambio: () => context.read<JmVehiculoDetalleCubit>().cargar(vehiculo.id),
+          ),
+        ),
         const SizedBox(height: 16),
         JmHistorialMantenimientoSeccion(mantenimientos: state.mantenimientos),
         const SizedBox(height: 16),

@@ -57,6 +57,7 @@ abstract class StockRepository {
     required String vehiculoId,
     required int cantidad,
     required String motivo,
+    String? motivoNoFefo,
   });
 
   /// Stream para observar todo el stock

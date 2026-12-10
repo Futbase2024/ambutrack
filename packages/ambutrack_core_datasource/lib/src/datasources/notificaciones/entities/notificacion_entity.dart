@@ -49,6 +49,10 @@ enum NotificacionTipo {
   vestuarioRechazado('vestuario_rechazado', 'Vestuario Rechazado'),
   vestuarioEntregado('vestuario_entregado', 'Vestuario Entregado'),
 
+  // Reposición de material del vehículo
+  reposicionSolicitada('reposicion_solicitada', 'Solicitud de Reposición'),
+  reposicionResuelta('reposicion_resuelta', 'Reposición Resuelta'),
+
   // Generales
   alerta('alerta', 'Alerta'),
   info('info', 'Información');

@@ -307,6 +307,7 @@ class RolePermissions {
       // Almacén
       AppModule.almacenDashboard,
       AppModule.almacenMovimientos,
+      AppModule.almacenSolicitudes,
       AppModule.almacenProveedores,
       AppModule.almacenProductos,
       // Tablas (referencia)
@@ -344,6 +345,7 @@ class RolePermissions {
       // Almacén
       AppModule.almacenDashboard,
       AppModule.almacenMovimientos,
+      AppModule.almacenSolicitudes,
       AppModule.almacenProveedores,
       AppModule.almacenProductos,
     ],

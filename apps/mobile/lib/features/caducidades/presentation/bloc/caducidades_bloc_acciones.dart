@@ -36,7 +36,7 @@ mixin _CaducidadesAccionesMixin on Bloc<CaducidadesEvent, CaducidadesState> {
       debugPrint('✅ CaducidadesBloc: Reposición solicitada exitosamente');
       emit(
         CaducidadesState.accionExitosa(
-          mensaje: 'Solicitud de reposición registrada correctamente',
+          mensaje: 'Solicitud enviada al jefe de mantenimiento. Puedes seguirla en "Mis solicitudes".',
           vehiculoId: vehiculoId,
         ),
       );

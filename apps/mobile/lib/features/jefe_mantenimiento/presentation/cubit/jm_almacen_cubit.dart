@@ -3,8 +3,10 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/utils/error_mapper.dart';
 import '../../domain/repositories/jm_almacen_repository.dart';
 import '../../domain/repositories/jm_flota_repository.dart';
+import '../../domain/repositories/jm_reposicion_repository.dart';
 import '../utils/jm_resumen_flota.dart';
 import 'jm_inicio_cubit.dart';
 
@@ -32,6 +34,29 @@ class JmAlmacenState extends Equatable {
   final bool soloAtencion;
   final bool transfiriendo;
   final String? error;
+
+  /// true si [linea] es (o caduca el mismo día que) el lote que antes caduca de su producto en su almacén.
+  /// Si no lo es, transferirlo exige motivo (FEFO).
+  bool esFefo(JmLineaStock linea) {
+    final List<StockEntity> candidatos = lineas
+        .map((JmLineaStock l) => l.stock)
+        .where(
+          (StockEntity s) =>
+              s.idProducto == linea.stock.idProducto &&
+              s.idAlmacen == linea.stock.idAlmacen &&
+              !s.caducado &&
+              s.cantidadDisponible > 0,
+        )
+        .toList();
+    final List<DateTime> fechas = candidatos.map((StockEntity s) => s.fechaCaducidad).whereType<DateTime>().toList()
+      ..sort();
+    final DateTime? primera = fechas.isEmpty ? null : fechas.first;
+    final DateTime? propia = linea.stock.fechaCaducidad;
+    if (primera == null) {
+      return true;
+    }
+    return propia != null && !propia.isAfter(primera);
+  }
 
   List<JmLineaStock> get visibles =>
       soloAtencion ? lineas.where((JmLineaStock l) => l.requiereAtencion).toList() : lineas;
@@ -62,10 +87,11 @@ class JmAlmacenState extends Equatable {
 
 /// Stock del almacén por lote y transferencias a vehículo
 class JmAlmacenCubit extends Cubit<JmAlmacenState> {
-  JmAlmacenCubit(this._almacen, this._flota) : super(const JmAlmacenState());
+  JmAlmacenCubit(this._almacen, this._flota, this._reposicion) : super(const JmAlmacenState());
 
   final JmAlmacenRepository _almacen;
   final JmFlotaRepository _flota;
+  final JmReposicionRepository _reposicion;
 
   Future<void> cargar() async {
     try {
@@ -107,14 +133,15 @@ class JmAlmacenCubit extends Cubit<JmAlmacenState> {
     required JmLineaStock linea,
     required VehiculoEntity vehiculo,
     required int cantidad,
+    String? motivoNoFefo,
   }) async {
     emit(state.copyWith(transfiriendo: true));
     try {
-      await _almacen.transferirAVehiculo(
-        idStock: linea.stock.id,
+      await _reposicion.transferir(
+        stockId: linea.stock.id,
         vehiculoId: vehiculo.id,
         cantidad: cantidad,
-        motivo: 'Transferencia desde la app (jefe de mantenimiento)',
+        motivoNoFefo: motivoNoFefo,
       );
       emit(state.copyWith(transfiriendo: false));
       await cargar();
@@ -122,7 +149,7 @@ class JmAlmacenCubit extends Cubit<JmAlmacenState> {
     } catch (e) {
       debugPrint('❌ [JmAlmacenCubit] Error al transferir: $e');
       emit(state.copyWith(transfiriendo: false));
-      return 'No se ha podido transferir el material. ${e.toString().replaceFirst('Exception: ', '')}';
+      return ErrorMapper.mensaje(e, accion: 'transferir el material');
     }
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../reposicion/reposicion_contract.dart';
 import '../../entities/stock_entity.dart';
 import '../../models/stock_supabase_model.dart';
 import '../../stock_contract.dart';
@@ -583,19 +584,27 @@ class SupabaseStockDataSource implements StockDataSource {
     required String vehiculoId,
     required int cantidad,
     required String motivo,
+    String? motivoNoFefo,
   }) async {
     try {
       debugPrint('📦 Stock DS: Transfiriendo $cantidad uds del stock $idStock al vehículo $vehiculoId');
 
-      final dynamic resultado = await _supabase.rpc<dynamic>(
-        'transferir_stock_a_vehiculo',
-        params: <String, dynamic>{
-          'p_stock_id': idStock,
-          'p_vehiculo_id': vehiculoId,
-          'p_cantidad': cantidad,
-          'p_motivo': motivo,
-        },
-      );
+      final dynamic resultado;
+      try {
+        resultado = await _supabase.rpc<dynamic>(
+          'fn_transferir_lote_a_vehiculo',
+          params: <String, dynamic>{
+            'p_stock_id': idStock,
+            'p_vehiculo_id': vehiculoId,
+            'p_cantidad': cantidad,
+            'p_motivo': motivo,
+            'p_motivo_no_fefo': (motivoNoFefo == null || motivoNoFefo.trim().isEmpty) ? null : motivoNoFefo.trim(),
+          },
+        );
+      } on PostgrestException catch (e) {
+        // Reglas de negocio (FEFO, lote caducado, stock insuficiente): mensaje ya legible
+        throw ReposicionException(e.message, requiereMotivoFefo: e.hint == 'FEFO');
+      }
 
       final String accion = resultado is Map ? '${resultado['accion']}' : '?';
       debugPrint('📦 Stock DS: ✅ Transferencia exitosa ($accion)');

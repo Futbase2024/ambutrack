@@ -156,6 +156,9 @@ enum AppModule {
   /// Movimientos de stock
   almacenMovimientos('almacen_movimientos', 'Movimientos Stock', '/almacen/movimientos'),
 
+  /// Solicitudes de reposición de material de los vehículos
+  almacenSolicitudes('almacen_solicitudes', 'Solicitudes Reposición', '/almacen/solicitudes'),
+
   /// Proveedores de almacén
   almacenProveedores('almacen_proveedores', 'Proveedores Almacén', '/almacen/proveedores'),
 

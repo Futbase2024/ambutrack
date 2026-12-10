@@ -59,6 +59,19 @@ NotificacionTipoConfig getNotificacionTipoConfig(NotificacionTipo tipo) {
         color: AppColors.error,
         label: 'Vestuario Rechazado',
       );
+    case NotificacionTipo.reposicionSolicitada:
+      return const NotificacionTipoConfig(
+        icon: Icons.inventory_2_outlined,
+        color: AppColors.warning,
+        label: 'Solicitud de Reposición',
+        routeName: 'almacen_solicitudes',
+      );
+    case NotificacionTipo.reposicionResuelta:
+      return const NotificacionTipoConfig(
+        icon: Icons.inventory_outlined,
+        color: AppColors.info,
+        label: 'Reposición Resuelta',
+      );
     case NotificacionTipo.incidenciaVehiculoReportada:
       return const NotificacionTipoConfig(
         icon: Icons.car_crash_outlined,

@@ -328,6 +328,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       case NotificacionTipo.vestuarioRechazado:
       case NotificacionTipo.vestuarioEntregado:
         return '/vestuario';
+      case NotificacionTipo.reposicionSolicitada:
+        return '/jefe-mantenimiento/almacen';
+      case NotificacionTipo.reposicionResuelta:
+        return '/vehiculo/caducidades/solicitudes';
       case NotificacionTipo.vacacionSolicitada:
       case NotificacionTipo.vacacionAprobada:
       case NotificacionTipo.vacacionRechazada:

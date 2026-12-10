@@ -68,6 +68,12 @@ void navegarSegunTipoNotificacion(BuildContext context, NotificacionEntity notif
     case NotificacionTipo.vestuarioEntregado:
       context.push('/vestuario');
 
+    case NotificacionTipo.reposicionSolicitada:
+      context.go('/jefe-mantenimiento/almacen');
+
+    case NotificacionTipo.reposicionResuelta:
+      context.push('/vehiculo/caducidades/solicitudes');
+
     case NotificacionTipo.alerta:
     case NotificacionTipo.info:
       // Solo marcar como leída, sin navegación adicional

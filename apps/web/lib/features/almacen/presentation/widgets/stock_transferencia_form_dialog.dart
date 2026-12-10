@@ -34,6 +34,30 @@ class _StockTransferenciaFormDialogState extends State<StockTransferenciaFormDia
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   late TextEditingController _motivoController;
+  final TextEditingController _motivoFefoController = TextEditingController();
+
+  /// true si el lote es el que antes caduca (o caduca el mismo día) entre los del producto en su almacén
+  bool get _esFefo {
+    final StockState state = context.read<StockBloc>().state;
+    if (state is! StockLoaded) {
+      return true;
+    }
+    final List<DateTime> fechas = state.stocks
+        .where(
+          (StockEntity s) =>
+              s.idProducto == widget.stock.idProducto &&
+              s.idAlmacen == widget.stock.idAlmacen &&
+              s.activo &&
+              !s.caducado &&
+              s.cantidadDisponible > 0,
+        )
+        .map((StockEntity s) => s.fechaCaducidad)
+        .whereType<DateTime>()
+        .toList()
+      ..sort();
+    final DateTime? propia = widget.stock.fechaCaducidad;
+    return fechas.isEmpty || (propia != null && !propia.isAfter(fechas.first));
+  }
 
   int _cantidadTransferir = 1;
 
@@ -61,6 +85,7 @@ class _StockTransferenciaFormDialogState extends State<StockTransferenciaFormDia
   @override
   void dispose() {
     _motivoController.dispose();
+    _motivoFefoController.dispose();
     super.dispose();
   }
 
@@ -183,6 +208,7 @@ class _StockTransferenciaFormDialogState extends State<StockTransferenciaFormDia
               vehiculoId: vehiculo.id,
               cantidad: _cantidadTransferir,
               motivo: _motivoController.text.trim(),
+              motivoNoFefo: _esFefo ? null : _motivoFefoController.text.trim(),
             ),
           );
     }
@@ -236,6 +262,7 @@ class _StockTransferenciaFormDialogState extends State<StockTransferenciaFormDia
               vehiculo: _vehiculoSeleccionado,
               onVehiculo: (String? v) => setState(() => _vehiculoSeleccionado = v),
               motivo: _motivoController,
+              motivoFefo: _esFefo ? null : _motivoFefoController,
             ),
         ],
       ),

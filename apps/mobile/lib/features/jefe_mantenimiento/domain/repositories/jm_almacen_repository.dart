@@ -8,13 +8,7 @@ abstract class JmAlmacenRepository {
   /// Catálogo de productos (para mostrar nombres)
   Future<List<ProductoEntity>> getProductos();
 
-  /// Transfiere unidades de un lote al vehículo (RPC `transferir_stock_a_vehiculo`)
-  Future<StockEntity> transferirAVehiculo({
-    required String idStock,
-    required String vehiculoId,
-    required int cantidad,
-    required String motivo,
-  });
+  // La transferencia a vehículo (con FEFO) está en JmReposicionRepository
 
   /// Últimos movimientos que entran o salen del almacén
   Future<List<MovimientoAlmacenEntity>> getMovimientos();

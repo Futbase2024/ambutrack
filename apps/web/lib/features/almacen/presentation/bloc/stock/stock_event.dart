@@ -108,6 +108,7 @@ class StockTransferirAVehiculoRequested extends StockEvent {
     required this.vehiculoId,
     required this.cantidad,
     required this.motivo,
+    this.motivoNoFefo,
   });
 
   final String stockId;
@@ -115,8 +116,11 @@ class StockTransferirAVehiculoRequested extends StockEvent {
   final int cantidad;
   final String motivo;
 
+  /// Obligatorio si el lote no es el que antes caduca (FEFO)
+  final String? motivoNoFefo;
+
   @override
-  List<Object?> get props => <Object?>[stockId, vehiculoId, cantidad, motivo];
+  List<Object?> get props => <Object?>[stockId, vehiculoId, cantidad, motivo, motivoNoFefo];
 }
 
 /// Solicita suscribirse a cambios en todo el stock

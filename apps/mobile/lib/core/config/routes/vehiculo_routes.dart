@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../features/caducidades/presentation/pages/caducidades_page.dart';
+import '../../../features/caducidades/presentation/pages/mis_solicitudes_page.dart';
 import '../../../features/equipamiento/presentation/pages/equipamiento_page.dart';
 import '../../../features/vehiculo/presentation/pages/historial/historial_page.dart';
 import '../../../features/vehiculo/presentation/pages/incidencias/reportar_incidencia_page.dart';
@@ -34,6 +35,15 @@ GoRoute vehiculoRoute(GlobalKey<NavigatorState> rootKey) => tabRoute(
           path: 'caducidades',
           name: 'caducidades',
           builder: (_) => const CaducidadesPage(),
+          routes: <RouteBase>[
+            // Mis solicitudes de reposición
+            animatedRoute(
+              parentNavigatorKey: rootKey,
+              path: 'solicitudes',
+              name: 'caducidades-solicitudes',
+              builder: (_) => const MisSolicitudesPage(),
+            ),
+          ],
         ),
         // Historial
         animatedRoute(

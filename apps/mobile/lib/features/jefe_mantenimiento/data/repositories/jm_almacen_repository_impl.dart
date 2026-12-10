@@ -24,16 +24,5 @@ class JmAlmacenRepositoryImpl implements JmAlmacenRepository {
   Future<List<ProductoEntity>> getProductos() => _productos.getAll();
 
   @override
-  Future<StockEntity> transferirAVehiculo({
-    required String idStock,
-    required String vehiculoId,
-    required int cantidad,
-    required String motivo,
-  }) {
-    debugPrint('📦 [JmAlmacenRepository] Transfiriendo $cantidad de $idStock a $vehiculoId');
-    return _stock.transferirAVehiculo(idStock: idStock, vehiculoId: vehiculoId, cantidad: cantidad, motivo: motivo);
-  }
-
-  @override
   Future<List<MovimientoAlmacenEntity>> getMovimientos() => _jefatura.getMovimientosAlmacen();
 }

@@ -59,11 +59,11 @@ abstract class StockDataSource implements BaseDatasource<StockEntity> {
   /// Stream para observar el stock de un producto
   Stream<List<StockEntity>> watchByProducto(String idProducto);
 
-  /// Transfiere unidades de un lote del almacén a un vehículo (RPC `transferir_stock_a_vehiculo`).
+  /// Transfiere unidades de un lote del almacén a un vehículo (RPC `fn_transferir_lote_a_vehiculo`).
   ///
-  /// - Lote y caducidad se toman de la fila de stock origen.
-  /// - En el vehículo se suma al mismo lote; si no lo tiene, se rellena la fila de plantilla
-  ///   vacía o se crea una línea aparte.
+  /// - Lote y caducidad se toman de la fila de stock origen y pasan a los lotes de la línea del vehículo.
+  /// - FEFO: si hay otro lote que caduca antes, [motivoNoFefo] es obligatorio (si falta, lanza
+  ///   `ReposicionException` con `requiereMotivoFefo`).
   /// - Registra el movimiento de tipo `transferencia`.
   ///
   /// Retorna el stock actualizado del almacén
@@ -72,5 +72,6 @@ abstract class StockDataSource implements BaseDatasource<StockEntity> {
     required String vehiculoId,
     required int cantidad,
     required String motivo,
+    String? motivoNoFefo,
   });
 }

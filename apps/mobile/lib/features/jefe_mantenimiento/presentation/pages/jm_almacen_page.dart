@@ -8,20 +8,25 @@ import '../../../../core/widgets/layouts/app_cabecera.dart';
 import '../../../../core/widgets/modo/selector_modo.dart';
 import '../../../../core/widgets/states/app_empty_state.dart';
 import '../cubit/jm_almacen_cubit.dart';
+import '../cubit/jm_solicitudes_cubit.dart';
 import '../utils/jm_resumen_flota.dart';
 import '../widgets/jm_comunes.dart';
 import '../widgets/jm_movimientos_lista.dart';
+import '../widgets/jm_solicitudes_seccion.dart';
 import '../widgets/jm_tiles.dart';
 import '../widgets/jm_transferir_sheet.dart';
 
-/// Stock del almacén por producto y lote, con transferencia a vehículo
+/// Solicitudes de reposición y stock del almacén por producto y lote, con transferencia a vehículo
 class JmAlmacenPage extends StatelessWidget {
   const JmAlmacenPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<JmAlmacenCubit>(
-      create: (_) => getIt<JmAlmacenCubit>()..cargar(),
+    return MultiBlocProvider(
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<JmAlmacenCubit>(create: (_) => getIt<JmAlmacenCubit>()..cargar()),
+        BlocProvider<JmSolicitudesCubit>(create: (_) => getIt<JmSolicitudesCubit>()..cargar()),
+      ],
       child: const _JmAlmacenView(),
     );
   }
@@ -59,7 +64,10 @@ class _JmAlmacenView extends StatelessWidget {
                   error: state.error,
                   onReintentar: cubit.cargar,
                   child: RefreshIndicator(
-                    onRefresh: cubit.cargar,
+                    onRefresh: () => Future.wait<void>(<Future<void>>[
+                      cubit.cargar(),
+                      context.read<JmSolicitudesCubit>().cargar(),
+                    ]),
                     color: AppColors.primary,
                     child: _Lista(lineas: state.visibles, movimientos: state.movimientos),
                   ),
@@ -81,13 +89,18 @@ class _Lista extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Último elemento: el registro de movimientos
+    // Primer elemento: solicitudes de reposición; último: el registro de movimientos
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      itemCount: lineas.length + 1,
-      separatorBuilder: (_, int i) => i < lineas.length - 1 ? const JmDivisor() : const SizedBox(height: 16),
-      itemBuilder: (BuildContext context, int i) {
+      itemCount: lineas.length + 2,
+      separatorBuilder: (_, int i) =>
+          i > 0 && i < lineas.length ? const JmDivisor() : const SizedBox(height: 16),
+      itemBuilder: (BuildContext context, int indice) {
+        if (indice == 0) {
+          return const JmSolicitudesSeccion();
+        }
+        final int i = indice - 1;
         if (i == lineas.length) {
           return Column(
             children: <Widget>[

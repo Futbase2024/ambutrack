@@ -1,5 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.config.dart';
+import 'package:ambutrack_web/features/almacen/data/repositories/reposicion_repository_impl.dart';
+import 'package:ambutrack_web/features/almacen/domain/repositories/reposicion_repository.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -62,4 +64,8 @@ Future<void> configureDependencies() async => getIt.init();
 /// Función helper que debe ser llamada en main.dart
 Future<void> initializeDependencies() async {
   await configureDependencies();
+  // Registro manual (sin build_runner) de dependencias nuevas
+  if (!getIt.isRegistered<ReposicionRepository>()) {
+    getIt.registerLazySingleton<ReposicionRepository>(ReposicionRepositoryImpl.new);
+  }
 }

@@ -1,0 +1,130 @@
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
+import 'package:ambutrack_web/features/almacen/presentation/cubit/solicitudes_reposicion_cubit.dart';
+import 'package:ambutrack_web/features/almacen/presentation/widgets/reposicion/rechazar_reposicion_dialog.dart';
+import 'package:ambutrack_web/features/almacen/presentation/widgets/reposicion/servir_reposicion_dialog.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+
+final DateFormat _fechaHora = DateFormat('dd/MM/yyyy HH:mm');
+
+/// Una solicitud de reposición con sus datos y las acciones Servir / Rechazar si está pendiente
+class SolicitudReposicionFila extends StatelessWidget {
+  const SolicitudReposicionFila({required this.solicitud, super.key});
+
+  final SolicitudReposicionEntity solicitud;
+
+  @override
+  Widget build(BuildContext context) {
+    final SolicitudReposicionEntity s = solicitud;
+    final bool procesando = context.select((SolicitudesReposicionCubit c) => c.state.procesando);
+    final TextStyle detalle = GoogleFonts.inter(fontSize: 12, color: AppColors.onSurfaceMuted);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        (s.productoNombre ?? 'Material').toUpperCase(),
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.onSurface,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _EstadoBadge(estado: s.estado),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${s.cantidad} uds · ${s.matricula ?? ''} · ${s.causa.nombre} · ${_fechaHora.format(s.createdAt)}',
+                  style: detalle,
+                ),
+                if (s.solicitanteNombre != null) Text(s.solicitanteNombre!.toUpperCase(), style: detalle),
+                if (s.observaciones != null)
+                  Text('"${s.observaciones}"', style: detalle.copyWith(color: AppColors.onSurface)),
+                if (s.motivoRechazo != null)
+                  Text('Rechazo: ${s.motivoRechazo}', style: detalle.copyWith(color: AppColors.error)),
+              ],
+            ),
+          ),
+          if (s.pendiente) ...<Widget>[
+            TextButton(
+              onPressed: procesando ? null : () => _rechazar(context),
+              child: const Text('Rechazar', style: TextStyle(color: AppColors.error)),
+            ),
+            const SizedBox(width: 8),
+            FilledButton.icon(
+              onPressed: procesando ? null : () => mostrarServirReposicionDialog(context, s),
+              icon: const Icon(Icons.local_shipping_outlined, size: 18),
+              label: const Text('Servir'),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _rechazar(BuildContext context) async {
+    final SolicitudesReposicionCubit cubit = context.read<SolicitudesReposicionCubit>();
+    final String? motivo = await pedirMotivoRechazo(context, solicitud);
+    if (motivo == null) {
+      return;
+    }
+    final String? error = await cubit.rechazar(solicitud, motivo);
+    if (!context.mounted) {
+      return;
+    }
+    await showResultDialog(
+      context: context,
+      title: error == null ? 'Solicitud rechazada' : 'Error',
+      message: error ?? 'Se ha avisado al solicitante del motivo.',
+      type: error == null ? ResultType.success : ResultType.error,
+    );
+  }
+}
+
+class _EstadoBadge extends StatelessWidget {
+  const _EstadoBadge({required this.estado});
+
+  final EstadoSolicitudReposicion estado;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color = switch (estado) {
+      EstadoSolicitudReposicion.pendiente => AppColors.warning,
+      EstadoSolicitudReposicion.servida => AppColors.success,
+      EstadoSolicitudReposicion.rechazada => AppColors.error,
+      EstadoSolicitudReposicion.anulada => AppColors.gray500,
+    };
+    return Align(
+      alignment: Alignment.centerLeft,
+      widthFactor: 1,
+      child: IntrinsicWidth(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            estado.nombre,
+            style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -392,6 +392,7 @@ class StockBloc extends Bloc<StockEvent, StockState> {
         vehiculoId: event.vehiculoId,
         cantidad: event.cantidad,
         motivo: event.motivo,
+        motivoNoFefo: event.motivoNoFefo,
       );
 
       debugPrint('✅ StockBloc: Transferencia a vehículo exitosa');
@@ -408,7 +409,7 @@ class StockBloc extends Bloc<StockEvent, StockState> {
         emit(StockLoaded((state as StockLoaded).stocks));
       }
 
-      emit(StockError('Error al transferir stock: $e'));
+      emit(StockError(e is ReposicionException ? e.mensaje : 'Error al transferir stock: $e'));
     }
   }
 }

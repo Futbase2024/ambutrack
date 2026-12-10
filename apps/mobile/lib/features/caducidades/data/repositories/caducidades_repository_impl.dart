@@ -15,11 +15,13 @@ class CaducidadesRepositoryImpl implements CaducidadesRepository {
         _incidenciaDataSource =
             IncidenciaVehiculoDataSourceFactory.createSupabase(),
         _equipamientoDataSource =
-            EquipamientoVehiculoDataSourceFactory.createSupabase();
+            EquipamientoVehiculoDataSourceFactory.createSupabase(),
+        _reposicionDataSource = ReposicionDataSourceFactory.createSupabase();
 
   final StockDataSource _stockDataSource;
   final EquipamientoVehiculoDataSource _equipamientoDataSource;
   final IncidenciaVehiculoDataSource _incidenciaDataSource;
+  final ReposicionDataSource _reposicionDataSource;
   final _uuid = const Uuid();
 
   @override
@@ -69,21 +71,46 @@ class CaducidadesRepositoryImpl implements CaducidadesRepository {
     required String motivo,
     required String usuarioId,
   }) async {
-    debugPrint('📝 CaducidadesRepository: Solicitando reposición...');
-    debugPrint('   - Producto: $productoId');
-    debugPrint('   - Cantidad: $cantidadSolicitada');
+    debugPrint('📝 CaducidadesRepository: Solicitando reposición de $productoId ($cantidadSolicitada uds)...');
 
-    // Registrar movimiento manual con motivo de reposición por caducidad
-    await _stockDataSource.registrarStockManual(
+    // Lote que motiva la solicitud: el que antes caduca de la línea (para retirarlo al servir)
+    final List<StockVehiculoEntity> lineas = await _stockDataSource.getStockVehiculo(vehiculoId);
+    final StockVehiculoEntity? linea =
+        lineas.where((StockVehiculoEntity l) => l.productoId == productoId).firstOrNull;
+    final List<LoteVehiculoEntity> lotes =
+        linea == null ? const <LoteVehiculoEntity>[] : await _reposicionDataSource.getLotesLinea(linea.id);
+    final LoteVehiculoEntity? lote = lotes.where((LoteVehiculoEntity l) => l.cantidad > 0).firstOrNull;
+
+    await _reposicionDataSource.solicitar(
       vehiculoId: vehiculoId,
       productoId: productoId,
-      cantidad: 0, // 0 porque es solo solicitud, no entrada real
-      motivo: 'SOLICITUD REPOSICIÓN POR CADUCIDAD: $motivo',
-      usuarioId: usuarioId,
+      cantidad: cantidadSolicitada,
+      causa: (lote?.caducado ?? false) ? CausaReposicion.caducidad : CausaReposicion.falta,
+      observaciones: motivo,
+      loteVehiculoId: lote?.id,
     );
-
-    debugPrint('✅ CaducidadesRepository: Solicitud de reposición registrada');
+    debugPrint('✅ CaducidadesRepository: Solicitud de reposición creada');
   }
+
+  @override
+  Future<List<LoteVehiculoEntity>> getLotesLinea(String stockVehiculoId) =>
+      _reposicionDataSource.getLotesLinea(stockVehiculoId);
+
+  @override
+  Future<void> editarLote({
+    required String loteId,
+    String? lote,
+    DateTime? fechaCaducidad,
+    required int cantidad,
+  }) =>
+      _reposicionDataSource.editarLote(loteId: loteId, lote: lote, fechaCaducidad: fechaCaducidad, cantidad: cantidad);
+
+  @override
+  Future<List<SolicitudReposicionEntity>> getMisSolicitudes(String usuarioId) =>
+      _reposicionDataSource.getSolicitudes(solicitadoPor: usuarioId, limite: 50);
+
+  @override
+  Future<void> anularSolicitud(String solicitudId) => _reposicionDataSource.anular(solicitudId);
 
   @override
   Future<IncidenciaVehiculoEntity> registrarIncidencia({

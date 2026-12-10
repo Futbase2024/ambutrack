@@ -456,7 +456,7 @@ class SupabaseStockDataSource implements StockDataSource {
 
   /// Registra stock manual directamente en vehículo (sin pasar por almacén)
   ///
-  /// Este método NO usa la función RPC, hace INSERT/UPDATE directo en stock_vehiculo.
+  /// Usa la RPC `fn_registrar_lote_vehiculo` (lotes por línea de dotación).
   /// Útil para añadir stock que ya existe en la ambulancia o proviene de fuente externa.
   @override
   Future<Map<String, dynamic>> registrarStockManual({
@@ -475,77 +475,28 @@ class SupabaseStockDataSource implements StockDataSource {
       debugPrint('   - Cantidad: $cantidad');
       debugPrint('   - Lote: $lote');
 
-      // Obtener usuario actual si no se proporciona
-      final userId = usuarioId ?? _supabase.auth.currentUser?.id;
-
-      // Buscar si ya existe el producto en el vehículo con ese lote
-      var query = _supabase
-          .from('stock_vehiculo')
-          .select('id, cantidad_actual')
-          .eq('vehiculo_id', vehiculoId)
-          .eq('producto_id', productoId);
-
-      // Filtrar por lote si existe
-      if (lote != null && lote.isNotEmpty) {
-        query = query.eq('lote', lote);
-      } else {
-        query = query.isFilter('lote', null);
-      }
-
-      final existingStock = await query.maybeSingle();
-
-      if (existingStock != null) {
-        // Actualizar cantidad existente (sumar)
-        final stockId = existingStock['id'] as String;
-        final cantidadActual = existingStock['cantidad_actual'] as int;
-        final cantidadNueva = cantidadActual + cantidad;
-
-        debugPrint('   📝 Stock existente encontrado (ID: $stockId)');
-        debugPrint('   📊 Cantidad actual: $cantidadActual → Nueva: $cantidadNueva');
-
-        await _supabase.from('stock_vehiculo').update(<String, dynamic>{
-          'cantidad_actual': cantidadNueva,
-          if (fechaCaducidad != null)
-            'fecha_caducidad': fechaCaducidad.toIso8601String().split('T')[0],
-          'updated_at': DateTime.now().toIso8601String(),
-          'updated_by': userId,
-        }).eq('id', stockId);
-
-        debugPrint('📦 StockDataSource: ✅ Stock actualizado exitosamente');
-
-        return <String, dynamic>{
-          'success': true,
-          'stock_id': stockId,
-          'cantidad_anterior': cantidadActual,
-          'cantidad_nueva': cantidadNueva,
-          'action': 'updated',
-        };
-      } else {
-        // Crear nuevo registro
-        debugPrint('   ➕ Creando nuevo registro de stock...');
-
-        final response = await _supabase.from('stock_vehiculo').insert(<String, dynamic>{
-          'vehiculo_id': vehiculoId,
-          'producto_id': productoId,
-          'cantidad_actual': cantidad,
-          if (lote != null && lote.isNotEmpty) 'lote': lote,
-          if (fechaCaducidad != null)
-            'fecha_caducidad': fechaCaducidad.toIso8601String().split('T')[0],
-          'updated_by': userId,
-        }).select('id').single();
-
-        final stockId = response['id'] as String;
-
-        debugPrint('📦 StockDataSource: ✅ Stock creado exitosamente (ID: $stockId)');
-
-        return <String, dynamic>{
-          'success': true,
-          'stock_id': stockId,
-          'cantidad_anterior': 0,
-          'cantidad_nueva': cantidad,
-          'action': 'created',
-        };
-      }
+      // Desde la Fase 2 (lotes por línea) el alta va por RPC: suma al lote si existe o lo crea en la línea
+      // del vehículo (plantilla o manual) y deja el movimiento `entrada`.
+      final dynamic r = await _supabase.rpc<dynamic>(
+        'fn_registrar_lote_vehiculo',
+        params: <String, dynamic>{
+          'p_vehiculo_id': vehiculoId,
+          'p_producto_id': productoId,
+          'p_cantidad': cantidad,
+          'p_lote': (lote == null || lote.trim().isEmpty) ? null : lote.trim(),
+          'p_fecha_caducidad': fechaCaducidad?.toIso8601String().split('T')[0],
+          'p_motivo': motivo,
+        },
+      );
+      final Map<String, dynamic> res = r is Map<String, dynamic> ? r : <String, dynamic>{};
+      debugPrint('📦 StockDataSource: ✅ Stock manual registrado (${res['cantidad_nueva']} uds en la línea)');
+      return <String, dynamic>{
+        'success': true,
+        'stock_id': res['stock_vehiculo_id'],
+        'cantidad_anterior': res['cantidad_anterior'],
+        'cantidad_nueva': res['cantidad_nueva'],
+        'action': 'updated',
+      };
     } catch (e, stackTrace) {
       debugPrint('📦 StockDataSource: ❌ Error al registrar stock manual: $e');
       debugPrint('📦 StackTrace: $stackTrace');

@@ -220,6 +220,7 @@ class StockRepositoryImpl implements StockRepository {
     required String vehiculoId,
     required int cantidad,
     required String motivo,
+    String? motivoNoFefo,
   }) async {
     debugPrint('📦 StockRepository: Transfiriendo $cantidad unidades a vehículo $vehiculoId...');
     try {
@@ -228,6 +229,7 @@ class StockRepositoryImpl implements StockRepository {
         vehiculoId: vehiculoId,
         cantidad: cantidad,
         motivo: motivo,
+        motivoNoFefo: motivoNoFefo,
       );
       debugPrint('📦 StockRepository: ✅ Transferencia a vehículo exitosa');
       return transferred;

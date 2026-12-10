@@ -6,11 +6,13 @@ import '../../../../../core/theme/app_text_styles.dart';
 /// Cabecera fija de Caducidades: atrás, título, vehículo y buscador
 ///
 /// Sin [onBuscar] no se muestra el buscador (p. ej. sin vehículo asignado).
+/// Con [onSolicitudes] aparece el acceso a "Mis solicitudes" de reposición.
 class CaducidadesCabecera extends StatelessWidget {
-  const CaducidadesCabecera({super.key, this.matricula, this.onBuscar});
+  const CaducidadesCabecera({super.key, this.matricula, this.onBuscar, this.onSolicitudes});
 
   final String? matricula;
   final ValueChanged<String>? onBuscar;
+  final VoidCallback? onSolicitudes;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +40,13 @@ class CaducidadesCabecera extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Expanded(child: _Titulo(matricula: m)),
+                  if (onSolicitudes != null)
+                    IconButton(
+                      onPressed: onSolicitudes,
+                      icon: const Icon(Icons.assignment_outlined, color: AppColors.primary),
+                      tooltip: 'Mis solicitudes',
+                      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                    ),
                 ],
               ),
               if (buscar != null) ...<Widget>[

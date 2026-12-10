@@ -485,6 +485,12 @@ class MenuRepositoryImpl implements MenuRepository {
           route: '/almacen/movimientos',
         ),
         MenuItem(
+          key: 'almacen_solicitudes',
+          label: 'Solicitudes de reposición',
+          icon: Icons.assignment_return_outlined,
+          route: '/almacen/solicitudes',
+        ),
+        MenuItem(
           key: 'almacen_proveedores',
           label: 'Proveedores',
           icon: Icons.business,

@@ -507,6 +507,11 @@ export 'src/datasources/jefatura_mantenimiento/entities/movimiento_almacen_entit
 export 'src/datasources/jefatura_mantenimiento/jefatura_mantenimiento_contract.dart';
 export 'src/datasources/jefatura_mantenimiento/jefatura_mantenimiento_factory.dart'
     show JefaturaMantenimientoDataSourceFactory;
+// ✅ STOCK - Lotes por línea, FEFO y solicitudes de reposición (Fase 2)
+export 'src/datasources/reposicion/entities/lote_vehiculo_entity.dart';
+export 'src/datasources/reposicion/entities/solicitud_reposicion_entity.dart';
+export 'src/datasources/reposicion/reposicion_contract.dart';
+export 'src/datasources/reposicion/reposicion_factory.dart' show ReposicionDataSourceFactory;
 export 'src/datasources/jefatura_personal/entities/correccion_fichaje_entity.dart';
 export 'src/datasources/jefatura_personal/entities/cuadrante_jefatura_entity.dart';
 export 'src/datasources/jefatura_personal/entities/fichaje_jefatura_entity.dart';

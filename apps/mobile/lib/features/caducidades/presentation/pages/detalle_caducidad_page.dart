@@ -2,19 +2,37 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../bloc/caducidades_bloc.dart';
 import '../bloc/caducidades_event.dart';
 import '../bloc/caducidades_state.dart';
+import '../cubit/lotes_linea_cubit.dart';
 import '../widgets/detalle/detalle_cabecera.dart';
 import '../widgets/detalle/detalle_datos_card.dart';
 import '../widgets/detalle/detalle_dock.dart';
+import '../widgets/detalle/detalle_lotes_card.dart';
 import '../widgets/detalle/detalle_producto_card.dart';
 
 /// Detalle de un material con caducidad: cuenta atrás, datos del lote
 /// y dock con "Marcar como repuesto" / "Avisar a almacén"
 class DetalleCaducidadPage extends StatelessWidget {
   const DetalleCaducidadPage({super.key, required this.item, required this.vehiculoId});
+
+  final StockVehiculoEntity item;
+  final String vehiculoId;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<LotesLineaCubit>(
+      create: (_) => LotesLineaCubit(repository: getIt(), stockVehiculoId: item.id)..cargar(),
+      child: _DetalleVista(item: item, vehiculoId: vehiculoId),
+    );
+  }
+}
+
+class _DetalleVista extends StatelessWidget {
+  const _DetalleVista({required this.item, required this.vehiculoId});
 
   final StockVehiculoEntity item;
   final String vehiculoId;
@@ -52,6 +70,13 @@ class DetalleCaducidadPage extends StatelessWidget {
                       DetalleProductoCard(item: actual),
                       const SizedBox(height: 16),
                       DetalleDatosCard(item: actual),
+                      const SizedBox(height: 16),
+                      DetalleLotesCard(
+                        productoNombre: actual.productoNombre ?? 'Material',
+                        onCambio: () => context
+                            .read<CaducidadesBloc>()
+                            .add(CaducidadesEvent.cargarCaducidades(vehiculoId: vehiculoId)),
+                      ),
                     ],
                   ),
                 ),

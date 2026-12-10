@@ -15,7 +15,7 @@ abstract class CaducidadesRepository {
 
   /// Solicita reposición de un item caducado/próximo a caducar
   ///
-  /// Registra un movimiento de stock manual con motivo "Reposición por caducidad"
+  /// Crea una solicitud (`solicitudes_reposicion`) que llega a los jefes de mantenimiento
   /// [vehiculoId] ID del vehículo
   /// [productoId] ID del producto
   /// [cantidadSolicitada] Cantidad a reponer
@@ -65,6 +65,23 @@ abstract class CaducidadesRepository {
     required String usuarioId,
     required String motivo,
   });
+
+  /// Lotes de una línea de dotación (los que antes caducan primero)
+  Future<List<LoteVehiculoEntity>> getLotesLinea(String stockVehiculoId);
+
+  /// Corrige lote, caducidad o cantidad de un lote concreto
+  Future<void> editarLote({
+    required String loteId,
+    String? lote,
+    DateTime? fechaCaducidad,
+    required int cantidad,
+  });
+
+  /// Solicitudes de reposición del usuario (más recientes primero)
+  Future<List<SolicitudReposicionEntity>> getMisSolicitudes(String usuarioId);
+
+  /// Anula una solicitud propia que siga pendiente
+  Future<void> anularSolicitud(String solicitudId);
 
   /// Aviso en tiempo real cuando cambia el stock/caducidades del vehículo
   Stream<void> watchCambios(String vehiculoId);

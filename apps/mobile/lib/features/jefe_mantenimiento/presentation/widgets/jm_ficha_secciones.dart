@@ -67,10 +67,13 @@ class _FilaFallo extends StatelessWidget {
 }
 
 /// Resumen de la dotación (sin documentos) y los elementos con problemas
+///
+/// Con [onLinea], cada elemento con aviso abre sus lotes (reponer, devolver, baja).
 class JmEquipamientoSeccion extends StatelessWidget {
-  const JmEquipamientoSeccion({super.key, required this.dotacion});
+  const JmEquipamientoSeccion({super.key, required this.dotacion, this.onLinea});
 
   final List<StockVehiculoEntity> dotacion;
+  final ValueChanged<StockVehiculoEntity>? onLinea;
 
   static const Set<String> _problemas = <String>{'falta', 'caducado', 'proximo'};
 
@@ -96,7 +99,8 @@ class JmEquipamientoSeccion extends StatelessWidget {
                   style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurfaceMuted),
                 ),
                 const SizedBox(height: 8),
-                for (final StockVehiculoEntity l in conProblema) _FilaEquipo(linea: l),
+                for (final StockVehiculoEntity l in conProblema)
+                  _FilaEquipo(linea: l, onTap: onLinea == null ? null : () => onLinea!(l)),
               ],
             ),
     );
@@ -104,9 +108,10 @@ class JmEquipamientoSeccion extends StatelessWidget {
 }
 
 class _FilaEquipo extends StatelessWidget {
-  const _FilaEquipo({required this.linea});
+  const _FilaEquipo({required this.linea, this.onTap});
 
   final StockVehiculoEntity linea;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -117,20 +122,24 @@ class _FilaEquipo extends StatelessWidget {
       'caducado' => 'Caducado',
       _ => 'Caduca pronto',
     };
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        children: <Widget>[
-          Icon(Icons.circle, size: 8, color: color),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              linea.productoNombre ?? linea.nombreComercial ?? 'Elemento',
-              style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurface),
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: <Widget>[
+            Icon(Icons.circle, size: 8, color: color),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                linea.productoNombre ?? linea.nombreComercial ?? 'Elemento',
+                style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurface),
+              ),
             ),
-          ),
-          Text(texto, style: AppTextStyles.caption.copyWith(color: color, fontWeight: FontWeight.w600)),
-        ],
+            Text(texto, style: AppTextStyles.caption.copyWith(color: color, fontWeight: FontWeight.w600)),
+            if (onTap != null) const Icon(Icons.chevron_right, size: 20, color: AppColors.onSurfaceMuted),
+          ],
+        ),
       ),
     );
   }

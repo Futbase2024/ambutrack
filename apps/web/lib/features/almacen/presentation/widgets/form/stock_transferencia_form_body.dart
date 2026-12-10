@@ -17,6 +17,7 @@ class StockTransferenciaFormBody extends StatelessWidget {
     required this.vehiculo,
     required this.onVehiculo,
     required this.motivo,
+    this.motivoFefo,
   });
 
   final StockEntity stock;
@@ -27,6 +28,9 @@ class StockTransferenciaFormBody extends StatelessWidget {
   final String? vehiculo;
   final ValueChanged<String?> onVehiculo;
   final TextEditingController motivo;
+
+  /// Solo si el lote no es el que antes caduca (FEFO): motivo obligatorio para usarlo
+  final TextEditingController? motivoFefo;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +81,18 @@ class StockTransferenciaFormBody extends StatelessWidget {
           ),
         ),
         const _AvisoLote(),
+        if (motivoFefo != null)
+          GestionFormRow(
+            label: 'Fuera de FEFO',
+            required: true,
+            multiline: true,
+            child: GestionTextField(
+              controller: motivoFefo!,
+              hint: 'Hay otro lote que caduca antes: indica por qué usas este',
+              maxLines: 2,
+              validator: (String? v) => (v == null || v.trim().isEmpty) ? 'Indica el motivo' : null,
+            ),
+          ),
         GestionFormRow(
           label: 'Motivo',
           required: true,
@@ -114,8 +130,8 @@ class _AvisoLote extends StatelessWidget {
           SizedBox(width: 8),
           Expanded(
             child: Text(
-              'El lote y su caducidad pasan al vehículo. Si ya tiene ese lote, se suma; '
-              'si tiene otro distinto, se añade como línea aparte para no mezclar caducidades.',
+              'El lote y su caducidad pasan al vehículo como un lote más de su línea de dotación: '
+              'si ya tiene ese lote, se suma; si no, se añade sin mezclar caducidades.',
               style: TextStyle(fontSize: 12, color: AppColors.gray700, height: 1.4),
             ),
           ),
