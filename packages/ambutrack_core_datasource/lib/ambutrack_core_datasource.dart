@@ -512,6 +512,11 @@ export 'src/datasources/reposicion/entities/lote_vehiculo_entity.dart';
 export 'src/datasources/reposicion/entities/solicitud_reposicion_entity.dart';
 export 'src/datasources/reposicion/reposicion_contract.dart';
 export 'src/datasources/reposicion/reposicion_factory.dart' show ReposicionDataSourceFactory;
+// ✅ ITS - Inspección Técnico-Sanitaria del vehículo
+export 'src/datasources/vehiculo_its/entities/its_estado_vehiculo_entity.dart';
+export 'src/datasources/vehiculo_its/entities/vehiculo_its_entity.dart';
+export 'src/datasources/vehiculo_its/vehiculo_its_contract.dart';
+export 'src/datasources/vehiculo_its/vehiculo_its_factory.dart' show VehiculoItsDataSourceFactory;
 export 'src/datasources/jefatura_personal/entities/correccion_fichaje_entity.dart';
 export 'src/datasources/jefatura_personal/entities/cuadrante_jefatura_entity.dart';
 export 'src/datasources/jefatura_personal/entities/fichaje_jefatura_entity.dart';

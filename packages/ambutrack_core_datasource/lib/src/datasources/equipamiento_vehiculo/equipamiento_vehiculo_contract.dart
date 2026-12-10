@@ -6,7 +6,7 @@ import '../stock/entities/stock_vehiculo_entity.dart';
 ///
 /// Trabaja sobre `stock_vehiculo` y la vista `v_stock_vehiculo_estado`.
 /// - Técnicos: cantidad, caducidad, lote, observaciones y adjunto.
-/// - `admin` / `jefe_mantenimiento`: además excluir items y añadir/quitar extras
+/// - `admin` / `responsable_farmacia`: además excluir items y añadir/quitar extras
 ///   (lo garantiza un trigger en Supabase).
 abstract class EquipamientoVehiculoDataSource {
   /// Dotación completa del vehículo ordenada por sección y orden de la plantilla

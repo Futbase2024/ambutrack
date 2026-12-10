@@ -3,7 +3,7 @@ import 'entities/plantilla_equipamiento_item_entity.dart';
 
 /// Contrato del datasource de plantillas de equipamiento por tipo de vehículo
 ///
-/// Escritura restringida por RLS a `admin` y `jefe_mantenimiento`.
+/// Escritura restringida por RLS a `admin` y `responsable_farmacia`.
 /// La propagación a los vehículos la hacen los triggers de Supabase.
 abstract class PlantillasEquipamientoDataSource {
   // ---------------------------------------------------------------- Plantillas

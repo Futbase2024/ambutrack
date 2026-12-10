@@ -25,7 +25,7 @@ const corsHeaders = {
 
 const ROLES_VALIDOS = [
   'admin', 'administrativo', 'conductor', 'coordinador', 'jefe_mantenimiento',
-  'jefe_personal', 'jefe_trafico', 'operador', 'sanitario', 'tecnico',
+  'jefe_personal', 'jefe_trafico', 'operador', 'responsable_farmacia', 'sanitario', 'tecnico',
 ];
 
 /** Roles que el jefe de personal puede crear y gestionar */

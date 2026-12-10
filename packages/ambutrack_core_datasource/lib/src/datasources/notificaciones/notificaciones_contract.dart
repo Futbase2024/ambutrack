@@ -48,7 +48,7 @@ abstract class NotificacionesDataSource {
 
   /// Notifica a los gestores de flota sobre incidencias de vehículos
   ///
-  /// Roles notificados: admin, jefe_mantenimiento
+  /// Roles notificados: admin, jefe_mantenimiento (las reposiciones van a admin y responsable_farmacia)
   /// [excluirUsuarioId] - ID del usuario a excluir de las notificaciones
   Future<void> notificarGestoresFlota({
     required String tipo,
