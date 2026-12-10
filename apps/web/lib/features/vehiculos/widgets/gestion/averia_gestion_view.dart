@@ -311,6 +311,7 @@ class _AveriaGestionViewState extends State<AveriaGestionView> {
             onDelete: () => _confirmDelete(selected!, vehiculos),
             onCrearOrden: () => _crearOrden(selected!),
             onReenviarAviso: () => _reenviarAviso(selected!),
+            urlFoto: getIt<IncidenciaVehiculoRepository>().getUrlFoto,
             ordenesRefresh: _ordenesRefresh,
           ),
           statusBar: GestionStatusBar(

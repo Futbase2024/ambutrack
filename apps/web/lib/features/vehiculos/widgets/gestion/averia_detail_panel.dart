@@ -2,6 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/historial/registro_historial_tab.dart';
+import 'package:ambutrack_web/features/vehiculos/widgets/gestion/averia_fotos.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/averia_gestion_columns.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/averia_ordenes_tab.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
@@ -16,6 +17,7 @@ class AveriaDetailPanel extends StatelessWidget {
     required this.onDelete,
     required this.onCrearOrden,
     required this.onReenviarAviso,
+    required this.urlFoto,
     this.ordenesRefresh = 0,
     super.key,
   });
@@ -30,6 +32,9 @@ class AveriaDetailPanel extends StatelessWidget {
 
   /// Vuelve a avisar (notificación + push) a los gestores de flota
   final VoidCallback onReenviarAviso;
+
+  /// URL firmada de una foto adjunta (bucket privado)
+  final AveriaUrlFoto urlFoto;
 
   /// Cambia para recargar la pestaña de órdenes vinculadas
   final int ordenesRefresh;
@@ -56,7 +61,7 @@ class AveriaDetailPanel extends StatelessWidget {
       tabs: <GestionDetailTab>[
         GestionDetailTab(
           label: 'General',
-          child: _AveriaGeneralTab(incidencia: i, vehiculo: vehiculos[i.vehiculoId]),
+          child: _AveriaGeneralTab(incidencia: i, vehiculo: vehiculos[i.vehiculoId], urlFoto: urlFoto),
         ),
         GestionDetailTab(label: 'Resolución', child: _AveriaResolucionTab(incidencia: i)),
         GestionDetailTab(
@@ -90,10 +95,11 @@ class AveriaDetailPanel extends StatelessWidget {
 }
 
 class _AveriaGeneralTab extends StatelessWidget {
-  const _AveriaGeneralTab({required this.incidencia, required this.vehiculo});
+  const _AveriaGeneralTab({required this.incidencia, required this.vehiculo, required this.urlFoto});
 
   final IncidenciaVehiculoEntity incidencia;
   final VehiculoEntity? vehiculo;
+  final AveriaUrlFoto urlFoto;
 
   @override
   Widget build(BuildContext context) {
@@ -121,9 +127,14 @@ class _AveriaGeneralTab extends StatelessWidget {
           value: i.kilometrajeReporte == null ? null : flotaKm(i.kilometrajeReporte),
         ),
         GestionDetailField(label: 'Ubicación', value: i.ubicacionReporte),
-        GestionDetailField(label: 'Fotos', value: '${i.fotosUrls?.length ?? 0}'),
         const GestionDetailSection(title: 'Descripción'),
         FlotaNotes(i.descripcion),
+        GestionDetailSection(title: 'Fotos (${i.fotosUrls?.length ?? 0})'),
+        AveriaFotos(
+          rutas: i.fotosUrls ?? const <String>[],
+          urlFoto: urlFoto,
+          titulo: v?.matricula ?? i.titulo,
+        ),
         const GestionDetailSection(title: 'Registro'),
         GestionDetailField(label: 'Alta', value: GestionFormatters.fecha(i.createdAt)),
         GestionDetailField(

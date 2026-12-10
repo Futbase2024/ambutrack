@@ -32,6 +32,9 @@ abstract class IncidenciaVehiculoRepository {
   /// Devuelve a cuántos gestores se avisó.
   Future<int> reenviarAviso(String id);
 
+  /// URL firmada temporal (1 h) para ver una foto guardada en `fotos_urls`
+  Future<String> getUrlFoto(String ruta);
+
   /// Stream en tiempo real de incidencias de un vehículo
   Stream<List<IncidenciaVehiculoEntity>> watchByVehiculoId(String vehiculoId);
 }

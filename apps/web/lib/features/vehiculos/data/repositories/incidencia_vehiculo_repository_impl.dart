@@ -186,6 +186,11 @@ class IncidenciaVehiculoRepositoryImpl implements IncidenciaVehiculoRepository {
   }
 
   @override
+  Future<String> getUrlFoto(String ruta) {
+    return _incidenciasDataSource.getUrlFoto(ruta);
+  }
+
+  @override
   Stream<List<IncidenciaVehiculoEntity>> watchByVehiculoId(String vehiculoId) {
     debugPrint(
         '📦 IncidenciaVehiculoRepository: 🔄 Stream de incidencias para vehículo: $vehiculoId');
