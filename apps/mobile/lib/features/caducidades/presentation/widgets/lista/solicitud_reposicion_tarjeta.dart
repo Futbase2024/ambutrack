@@ -30,6 +30,7 @@ class SolicitudReposicionTarjeta extends StatelessWidget {
   Widget build(BuildContext context) {
     final SolicitudReposicionEntity s = solicitud;
     final String? rechazo = s.motivoRechazo;
+    final String? nota = s.notaResolucion;
     final VoidCallback? anular = onAnular;
     return AppTarjeta(
       radio: 16,
@@ -59,6 +60,10 @@ class SolicitudReposicionTarjeta extends StatelessWidget {
           if (rechazo != null) ...<Widget>[
             const SizedBox(height: 6),
             Text('Motivo: $rechazo', style: AppTextStyles.caption.copyWith(color: AppColors.error)),
+          ],
+          if (nota != null) ...<Widget>[
+            const SizedBox(height: 6),
+            Text('Atendida: $nota', style: AppTextStyles.caption.copyWith(color: AppColors.success)),
           ],
           if (anular != null)
             Align(

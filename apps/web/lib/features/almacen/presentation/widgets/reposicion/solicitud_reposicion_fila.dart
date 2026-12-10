@@ -11,7 +11,7 @@ import 'package:intl/intl.dart';
 
 final DateFormat _fechaHora = DateFormat('dd/MM/yyyy HH:mm');
 
-/// Una solicitud de reposición con sus datos y las acciones Servir / Rechazar si está pendiente
+/// Una solicitud de reposición con sus datos y las acciones Servir / Sin almacén / Rechazar si está pendiente
 class SolicitudReposicionFila extends StatelessWidget {
   const SolicitudReposicionFila({required this.solicitud, super.key});
 
@@ -56,6 +56,8 @@ class SolicitudReposicionFila extends StatelessWidget {
                   Text('"${s.observaciones}"', style: detalle.copyWith(color: AppColors.onSurface)),
                 if (s.motivoRechazo != null)
                   Text('Rechazo: ${s.motivoRechazo}', style: detalle.copyWith(color: AppColors.error)),
+                if (s.notaResolucion != null)
+                  Text('Atendida: ${s.notaResolucion}', style: detalle.copyWith(color: AppColors.success)),
               ],
             ),
           ),
@@ -63,6 +65,13 @@ class SolicitudReposicionFila extends StatelessWidget {
             TextButton(
               onPressed: procesando ? null : () => _rechazar(context),
               child: const Text('Rechazar', style: TextStyle(color: AppColors.error)),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton.icon(
+              onPressed: procesando ? null : () => _atenderSinAlmacen(context),
+              icon: const Icon(Icons.task_alt, size: 18),
+              label: const Text('Sin almacén'),
+              style: OutlinedButton.styleFrom(foregroundColor: AppColors.secondary),
             ),
             const SizedBox(width: 8),
             FilledButton.icon(
@@ -74,6 +83,24 @@ class SolicitudReposicionFila extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+
+  Future<void> _atenderSinAlmacen(BuildContext context) async {
+    final SolicitudesReposicionCubit cubit = context.read<SolicitudesReposicionCubit>();
+    final String? nota = await pedirNotaAtencion(context, solicitud);
+    if (nota == null) {
+      return;
+    }
+    final String? error = await cubit.atenderSinAlmacen(solicitud, nota);
+    if (!context.mounted) {
+      return;
+    }
+    await showResultDialog(
+      context: context,
+      title: error == null ? 'Solicitud atendida' : 'Error',
+      message: error ?? 'Se ha marcado como servida sin mover stock y se ha avisado al solicitante.',
+      type: error == null ? ResultType.success : ResultType.error,
     );
   }
 

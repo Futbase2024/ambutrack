@@ -84,6 +84,12 @@ class RfSolicitudesCubit extends Cubit<RfSolicitudesState> {
   Future<String?> rechazar(SolicitudReposicionEntity solicitud, String motivo) =>
       _ejecutar(() => _repository.rechazar(solicitudId: solicitud.id, motivo: motivo), 'rechazar la solicitud');
 
+  /// Servida sin movimiento de almacén, con la nota de cómo se atendió
+  Future<String?> atenderSinAlmacen(SolicitudReposicionEntity solicitud, String nota) => _ejecutar(
+    () => _repository.atenderSinAlmacen(solicitudId: solicitud.id, nota: nota),
+    'atender la solicitud',
+  );
+
   Future<String?> _ejecutar(Future<void> Function() accion, String descripcion) async {
     emit(state.copyWith(procesando: true));
     try {

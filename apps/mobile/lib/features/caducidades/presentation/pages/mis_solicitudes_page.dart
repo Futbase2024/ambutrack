@@ -54,7 +54,7 @@ class _Lista extends StatelessWidget {
           return const AppEmptyState(
             icon: Icons.inventory_2_outlined,
             title: 'Sin solicitudes',
-            message: 'Pide reposición desde el detalle de un material de Caducidades.',
+            message: 'Pide material desde "Pedir material" en Mi vehículo o desde el detalle de Caducidades.',
           );
         }
         return RefreshIndicator(

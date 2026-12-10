@@ -17,4 +17,7 @@ abstract class ReposicionRepository {
   });
 
   Future<void> rechazar({required String solicitudId, required String motivo});
+
+  /// Servida sin mover stock del almacén (p. ej. cambio de botella de oxígeno por el proveedor)
+  Future<void> atenderSinAlmacen({required String solicitudId, required String nota});
 }

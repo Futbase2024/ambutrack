@@ -1,4 +1,6 @@
+import '../entities/botella_oxigeno_entity.dart';
 import '../entities/lote_vehiculo_entity.dart';
+import '../entities/pedido_reposicion_entity.dart';
 import '../entities/solicitud_reposicion_entity.dart';
 
 String? _texto(Object? v) {
@@ -95,7 +97,85 @@ class SolicitudReposicionSupabaseModel {
       resueltoPor: _texto(json['resuelto_por']),
       resueltaAt: _instante(json['resuelta_at']),
       motivoRechazo: _texto(json['motivo_rechazo']),
+      pedidoId: _texto(json['pedido_id']),
+      notaResolucion: _texto(json['nota_resolucion']),
       createdAt: _instante(json['created_at']) ?? DateTime.now(),
     );
   }
+}
+
+List<LineaResultadoReposicion> _lineasResultado(Object? v, {required bool creadas}) {
+  if (v is! List) {
+    return const <LineaResultadoReposicion>[];
+  }
+  return v.whereType<Map<String, dynamic>>().map((Map<String, dynamic> j) {
+    final int? cantidad = j['cantidad'] == null ? null : _entero(j['cantidad']);
+    return LineaResultadoReposicion(
+      producto: _texto(j['producto']) ?? 'MATERIAL',
+      cantidad: cantidad,
+      solicitudId: creadas ? _texto(j['id']) : null,
+      motivo: _texto(j['motivo']),
+    );
+  }).toList();
+}
+
+/// Respuesta de `fn_solicitar_reposicion_pedido`
+class ResultadoPedidoSupabaseModel {
+  const ResultadoPedidoSupabaseModel(this.json);
+
+  final Map<String, dynamic> json;
+
+  ResultadoPedidoReposicion toEntity() => ResultadoPedidoReposicion(
+    pedidoId: _texto(json['pedido_id']),
+    creadas: _lineasResultado(json['creadas'], creadas: true),
+    omitidas: _lineasResultado(json['omitidas'], creadas: false),
+  );
+}
+
+/// Respuesta de `fn_registrar_oxigeno`
+class ResultadoLecturasOxigenoSupabaseModel {
+  const ResultadoLecturasOxigenoSupabaseModel(this.json);
+
+  final Map<String, dynamic> json;
+
+  ResultadoLecturasOxigeno toEntity() => ResultadoLecturasOxigeno(
+    lecturas: _entero(json['lecturas']),
+    umbral: json['umbral'] == null ? BotellaOxigenoEntity.umbralBajo : _entero(json['umbral']),
+    creadas: _lineasResultado(json['creadas'], creadas: true),
+    omitidas: _lineasResultado(json['omitidas'], creadas: false),
+  );
+}
+
+/// Fila de `fn_estado_oxigeno`
+class BotellaOxigenoSupabaseModel {
+  const BotellaOxigenoSupabaseModel(this.json);
+
+  final Map<String, dynamic> json;
+
+  BotellaOxigenoEntity toEntity() => BotellaOxigenoEntity(
+    stockVehiculoId: json['stock_vehiculo_id']?.toString() ?? '',
+    productoId: json['producto_id']?.toString() ?? '',
+    productoNombre: _texto(json['producto_nombre']) ?? 'BOTELLA',
+    posicion: _entero(json['posicion']),
+    nivelPct: json['nivel_pct'] == null ? null : _entero(json['nivel_pct']),
+    registradoAt: _instante(json['registrado_at']),
+    registradoPorNombre: _texto(json['registrado_por_nombre']),
+  );
+}
+
+/// Fila de `productos` para el catálogo del pedido
+class ProductoCatalogoSupabaseModel {
+  const ProductoCatalogoSupabaseModel(this.json);
+
+  final Map<String, dynamic> json;
+
+  static const String select = 'id, nombre, nombre_comercial, categoria, unidad_medida';
+
+  ProductoCatalogoEntity toEntity() => ProductoCatalogoEntity(
+    id: json['id']?.toString() ?? '',
+    nombre: (_texto(json['nombre']) ?? '').toUpperCase(),
+    nombreComercial: _texto(json['nombre_comercial']),
+    categoria: _texto(json['categoria']),
+    unidadMedida: _texto(json['unidad_medida']),
+  );
 }

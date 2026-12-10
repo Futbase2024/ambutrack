@@ -42,6 +42,12 @@ class RfReposicionRepositoryImpl implements RfReposicionRepository {
       _reposicion.rechazar(solicitudId: solicitudId, motivo: motivo);
 
   @override
+  Future<void> atenderSinAlmacen({required String solicitudId, required String nota}) {
+    debugPrint('📦 [RfReposicionRepository] Atendiendo sin almacén la solicitud $solicitudId');
+    return _reposicion.atenderSinAlmacen(solicitudId: solicitudId, nota: nota);
+  }
+
+  @override
   Future<void> transferir({
     required String stockId,
     required String vehiculoId,

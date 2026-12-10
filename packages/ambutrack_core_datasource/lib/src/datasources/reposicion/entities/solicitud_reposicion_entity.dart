@@ -23,6 +23,7 @@ enum CausaReposicion {
   caducidad('caducidad', 'Caducado'),
   falta('falta', 'Falta material'),
   deterioro('deterioro', 'Deteriorado'),
+  oxigenoBajo('oxigeno_bajo', 'Oxígeno bajo'),
   otro('otro', 'Otro');
 
   const CausaReposicion(this.valor, this.nombre);
@@ -57,6 +58,8 @@ class SolicitudReposicionEntity extends Equatable {
     this.resueltoPor,
     this.resueltaAt,
     this.motivoRechazo,
+    this.pedidoId,
+    this.notaResolucion,
   });
 
   final String id;
@@ -82,6 +85,12 @@ class SolicitudReposicionEntity extends Equatable {
   final String? resueltoPor;
   final DateTime? resueltaAt;
   final String? motivoRechazo;
+
+  /// Pedido que agrupa varias solicitudes enviadas juntas
+  final String? pedidoId;
+
+  /// Cómo se atendió la solicitud cuando se sirvió sin pasar por el almacén
+  final String? notaResolucion;
   final DateTime createdAt;
 
   bool get pendiente => estado == EstadoSolicitudReposicion.pendiente;
@@ -106,6 +115,8 @@ class SolicitudReposicionEntity extends Equatable {
     resueltoPor: resueltoPor,
     resueltaAt: resueltaAt,
     motivoRechazo: motivoRechazo,
+    pedidoId: pedidoId,
+    notaResolucion: notaResolucion,
     createdAt: createdAt,
   );
 

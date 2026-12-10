@@ -42,4 +42,10 @@ class ReposicionRepositoryImpl implements ReposicionRepository {
     debugPrint('📦 ReposicionRepository: rechazar $solicitudId');
     return _dataSource.rechazar(solicitudId: solicitudId, motivo: motivo);
   }
+
+  @override
+  Future<void> atenderSinAlmacen({required String solicitudId, required String nota}) {
+    debugPrint('📦 ReposicionRepository: atender sin almacén $solicitudId');
+    return _dataSource.atenderSinAlmacen(solicitudId: solicitudId, nota: nota);
+  }
 }

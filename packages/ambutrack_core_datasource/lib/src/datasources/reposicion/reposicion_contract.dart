@@ -1,4 +1,6 @@
+import 'entities/botella_oxigeno_entity.dart';
 import 'entities/lote_vehiculo_entity.dart';
+import 'entities/pedido_reposicion_entity.dart';
 import 'entities/solicitud_reposicion_entity.dart';
 
 /// Error de una operación de reposición.
@@ -84,4 +86,28 @@ abstract class ReposicionDataSource {
   Future<void> rechazar({required String solicitudId, required String motivo});
 
   Future<void> anular(String solicitudId);
+
+  /// Marca la solicitud como servida sin movimiento de almacén (p. ej. cambio de botella por el proveedor)
+  Future<void> atenderSinAlmacen({required String solicitudId, required String nota});
+
+  // --------------------------------------------------------------- Pedidos
+  /// Pide varias líneas a la vez. Las que ya tienen una solicitud pendiente se omiten y se informan
+  Future<ResultadoPedidoReposicion> solicitarPedido({
+    required String vehiculoId,
+    required List<LineaPedidoReposicion> lineas,
+    String? observaciones,
+  });
+
+  /// Productos activos del catálogo (orden alfabético)
+  Future<List<ProductoCatalogoEntity>> getCatalogoProductos();
+
+  // --------------------------------------------------------------- Oxígeno
+  /// Botellas de gas medicinal del vehículo con su última lectura
+  Future<List<BotellaOxigenoEntity>> getEstadoOxigeno(String vehiculoId);
+
+  /// Guarda niveles; las botellas al umbral o por debajo generan una solicitud `oxigeno_bajo`
+  Future<ResultadoLecturasOxigeno> registrarOxigeno({
+    required String vehiculoId,
+    required List<LecturaOxigeno> lecturas,
+  });
 }

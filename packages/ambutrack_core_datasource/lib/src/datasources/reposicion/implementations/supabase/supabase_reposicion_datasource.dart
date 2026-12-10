@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../entities/botella_oxigeno_entity.dart';
 import '../../entities/lote_vehiculo_entity.dart';
+import '../../entities/pedido_reposicion_entity.dart';
 import '../../entities/solicitud_reposicion_entity.dart';
 import '../../models/reposicion_supabase_models.dart';
 import '../../reposicion_contract.dart';
@@ -243,4 +245,63 @@ class SupabaseReposicionDataSource implements ReposicionDataSource {
   Future<void> anular(String solicitudId) async {
     await _rpc('fn_anular_reposicion', <String, dynamic>{'p_id': solicitudId});
   }
+
+  @override
+  Future<void> atenderSinAlmacen({required String solicitudId, required String nota}) async {
+    await _rpc('fn_atender_reposicion_sin_almacen', <String, dynamic>{'p_id': solicitudId, 'p_nota': nota.trim()});
+  }
+
+  // --------------------------------------------------------------- Pedidos
+
+  @override
+  Future<ResultadoPedidoReposicion> solicitarPedido({
+    required String vehiculoId,
+    required List<LineaPedidoReposicion> lineas,
+    String? observaciones,
+  }) async {
+    final dynamic r = await _rpc('fn_solicitar_reposicion_pedido', <String, dynamic>{
+      'p_vehiculo_id': vehiculoId,
+      'p_lineas': lineas.map((LineaPedidoReposicion l) => l.toJson()).toList(),
+      'p_observaciones': _limpio(observaciones),
+    });
+    return ResultadoPedidoSupabaseModel(_mapa(r)).toEntity();
+  }
+
+  @override
+  Future<List<ProductoCatalogoEntity>> getCatalogoProductos() async {
+    final List<Map<String, dynamic>> filas = await _supabase
+        .from('productos')
+        .select(ProductoCatalogoSupabaseModel.select)
+        .eq('activo', true)
+        .order('nombre');
+    return filas.map((Map<String, dynamic> j) => ProductoCatalogoSupabaseModel(j).toEntity()).toList();
+  }
+
+  // --------------------------------------------------------------- Oxígeno
+
+  @override
+  Future<List<BotellaOxigenoEntity>> getEstadoOxigeno(String vehiculoId) async {
+    final dynamic r = await _rpc('fn_estado_oxigeno', <String, dynamic>{'p_vehiculo_id': vehiculoId});
+    if (r is! List) {
+      return const <BotellaOxigenoEntity>[];
+    }
+    return r
+        .whereType<Map<String, dynamic>>()
+        .map((Map<String, dynamic> j) => BotellaOxigenoSupabaseModel(j).toEntity())
+        .toList();
+  }
+
+  @override
+  Future<ResultadoLecturasOxigeno> registrarOxigeno({
+    required String vehiculoId,
+    required List<LecturaOxigeno> lecturas,
+  }) async {
+    final dynamic r = await _rpc('fn_registrar_oxigeno', <String, dynamic>{
+      'p_vehiculo_id': vehiculoId,
+      'p_lecturas': lecturas.map((LecturaOxigeno l) => l.toJson()).toList(),
+    });
+    return ResultadoLecturasOxigenoSupabaseModel(_mapa(r)).toEntity();
+  }
+
+  static Map<String, dynamic> _mapa(Object? v) => v is Map<String, dynamic> ? v : const <String, dynamic>{};
 }

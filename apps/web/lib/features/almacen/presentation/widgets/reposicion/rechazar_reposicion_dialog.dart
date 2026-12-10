@@ -10,20 +10,60 @@ Future<String?> pedirMotivoRechazo(BuildContext context, SolicitudReposicionEnti
   return showDialog<String>(
     context: context,
     barrierDismissible: false,
-    builder: (BuildContext _) => _RechazarDialog(solicitud: solicitud),
+    builder: (BuildContext _) => _TextoSolicitudDialog(
+      solicitud: solicitud,
+      titulo: 'Rechazar solicitud',
+      icono: Icons.block,
+      etiqueta: 'Motivo',
+      pista: 'El técnico recibirá este motivo',
+      boton: 'Rechazar',
+      destructivo: true,
+    ),
   );
 }
 
-class _RechazarDialog extends StatefulWidget {
-  const _RechazarDialog({required this.solicitud});
-
-  final SolicitudReposicionEntity solicitud;
-
-  @override
-  State<_RechazarDialog> createState() => _RechazarDialogState();
+/// Pide cómo se ha atendido la solicitud sin pasar por el almacén. Devuelve null si se cancela
+Future<String?> pedirNotaAtencion(BuildContext context, SolicitudReposicionEntity solicitud) {
+  return showDialog<String>(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext _) => _TextoSolicitudDialog(
+      solicitud: solicitud,
+      titulo: 'Atender sin almacén',
+      icono: Icons.task_alt,
+      etiqueta: 'Cómo se ha atendido',
+      pista: 'Ej.: botella cambiada por el proveedor de gases. No se mueve stock del almacén.',
+      boton: 'Atender',
+      destructivo: false,
+    ),
+  );
 }
 
-class _RechazarDialogState extends State<_RechazarDialog> {
+/// Diálogo con un texto obligatorio sobre una solicitud (motivo de rechazo o nota de atención)
+class _TextoSolicitudDialog extends StatefulWidget {
+  const _TextoSolicitudDialog({
+    required this.solicitud,
+    required this.titulo,
+    required this.icono,
+    required this.etiqueta,
+    required this.pista,
+    required this.boton,
+    required this.destructivo,
+  });
+
+  final SolicitudReposicionEntity solicitud;
+  final String titulo;
+  final IconData icono;
+  final String etiqueta;
+  final String pista;
+  final String boton;
+  final bool destructivo;
+
+  @override
+  State<_TextoSolicitudDialog> createState() => _TextoSolicitudDialogState();
+}
+
+class _TextoSolicitudDialogState extends State<_TextoSolicitudDialog> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _motivo = TextEditingController();
 
@@ -43,23 +83,23 @@ class _RechazarDialogState extends State<_RechazarDialog> {
   Widget build(BuildContext context) {
     final SolicitudReposicionEntity s = widget.solicitud;
     return GestionFormDialog(
-      title: 'Rechazar solicitud',
+      title: widget.titulo,
       subtitle: '${(s.productoNombre ?? 'Material').toUpperCase()} · ${s.matricula ?? ''}',
-      icon: Icons.block,
+      icon: widget.icono,
       size: GestionFormSize.small,
       formKey: _formKey,
-      destructive: true,
-      saveLabel: 'Rechazar',
+      destructive: widget.destructivo,
+      saveLabel: widget.boton,
       onSave: _guardar,
       children: <Widget>[
         GestionFormRow(
-          label: 'Motivo',
+          label: widget.etiqueta,
           required: true,
           multiline: true,
           child: GestionTextField(
             controller: _motivo,
             maxLines: 3,
-            hint: 'El técnico recibirá este motivo',
+            hint: widget.pista,
             validator: GestionFormStyle.requerido,
           ),
         ),

@@ -25,8 +25,10 @@ import '../../features/notificaciones/data/repositories/notificaciones_repositor
 import '../../features/notificaciones/domain/repositories/notificaciones_repository.dart';
 import '../../features/notificaciones/presentation/bloc/notificaciones_bloc.dart';
 import '../../features/notificaciones/services/local_notifications_service.dart';
+import '../../features/oxigeno/di/oxigeno_di.dart';
 import '../../features/partes_diarios/data/repositories/parte_diario_pdf_repository_impl.dart';
 import '../../features/partes_diarios/domain/repositories/parte_diario_pdf_repository.dart';
+import '../../features/pedido_material/di/pedido_material_di.dart';
 import '../../features/perfil/data/repositories/ajustes_dispositivo_repository_impl.dart';
 import '../../features/perfil/data/repositories/perfil_repository_impl.dart';
 import '../../features/perfil/domain/repositories/ajustes_dispositivo_repository.dart';
@@ -315,6 +317,10 @@ Future<void> configureDependencies() async {
   registrarJefePersonal(getIt);
   registrarJefeMantenimiento(getIt);
   registrarResponsableFarmacia(getIt);
+
+  // ===== REPOSICIÓN DE MATERIAL (técnico) =====
+  registrarPedidoMaterial(getIt);
+  registrarOxigeno(getIt);
 
   // Los repositorios con cola offline registran su procesador al crearse:
   // se crean ya para poder enviar lo pendiente desde el arranque

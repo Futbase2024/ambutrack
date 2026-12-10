@@ -18,6 +18,9 @@ abstract class RfReposicionRepository {
 
   Future<void> rechazar({required String solicitudId, required String motivo});
 
+  /// Marca la solicitud como servida sin mover stock del almacén (p. ej. cambio de botella por el proveedor)
+  Future<void> atenderSinAlmacen({required String solicitudId, required String nota});
+
   /// Almacén → vehículo (FEFO: motivo si el lote no es el que antes caduca)
   Future<void> transferir({
     required String stockId,

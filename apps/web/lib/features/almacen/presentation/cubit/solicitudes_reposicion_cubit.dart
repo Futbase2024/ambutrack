@@ -42,7 +42,7 @@ class SolicitudesReposicionState extends Equatable {
   List<Object?> get props => <Object?>[cargando, procesando, solicitudes, filtro, error];
 }
 
-/// Bandeja de solicitudes: carga por estado, servir (FEFO) y rechazar
+/// Bandeja de solicitudes: carga por estado, servir (FEFO), atender sin almacén y rechazar
 class SolicitudesReposicionCubit extends Cubit<SolicitudesReposicionState> {
   SolicitudesReposicionCubit(this._repository) : super(const SolicitudesReposicionState());
 
@@ -93,6 +93,13 @@ class SolicitudesReposicionCubit extends Cubit<SolicitudesReposicionState> {
     return _ejecutar(
       () => _repository.rechazar(solicitudId: solicitud.id, motivo: motivo),
       'rechazar la solicitud',
+    );
+  }
+
+  Future<String?> atenderSinAlmacen(SolicitudReposicionEntity solicitud, String nota) {
+    return _ejecutar(
+      () => _repository.atenderSinAlmacen(solicitudId: solicitud.id, nota: nota),
+      'atender la solicitud',
     );
   }
 
