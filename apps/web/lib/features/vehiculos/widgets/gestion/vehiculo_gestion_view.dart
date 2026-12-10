@@ -295,6 +295,7 @@ class _VehiculoGestionViewState extends State<VehiculoGestionView> with Vehiculo
             errorTitle: 'Error al cargar vehículos',
             onRetry: _refresh,
             child: GestionGrid<VehiculoEntity>(
+              layoutKey: kVehiculoGridLayoutKey,
               columns: _columns,
               rows: flotaPageOf(visibles, _page, _pageSize),
               filters: _colFilters,

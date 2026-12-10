@@ -10,10 +10,6 @@ import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestio
 class VehiculoReports {
   const VehiculoReports._();
 
-  /// Columnas de la rejilla que se pueden exportar (las que elige el usuario)
-  static List<GestionColumn<VehiculoEntity>> get columnasExportables =>
-      vehiculoGestionColumns.where((GestionColumn<VehiculoEntity> c) => c.exportValue != null).toList();
-
   /// Listado idéntico a la rejilla: filtros, orden y estilos, con las [columnas]
   /// elegidas (todas si es null). Con [todosLosDatos] (Excel) añade una hoja con todos los campos.
   static GestionReport listado(

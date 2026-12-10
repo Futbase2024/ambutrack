@@ -5,7 +5,7 @@ import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:flutter/material.dart';
 
 /// Qué se exporta
-enum VehiculoExportAlcance { listado, ficha, completo }
+enum VehiculoExportAlcance { listado, ficha, completo, kilometraje }
 
 /// En qué formato se exporta
 enum VehiculoExportFormato {
@@ -92,6 +92,13 @@ class VehiculoExportOptions extends StatelessWidget {
           selected: alcance == VehiculoExportAlcance.completo,
           onTap: enabled && totalVehiculos > 0 ? () => onAlcance(VehiculoExportAlcance.completo) : null,
         ),
+        _OptionCard(
+          icon: Icons.timeline,
+          title: 'Resumen de kilometraje ($totalVehiculos vehículos)',
+          subtitle: 'Promedio de km/año por clasificación (A1, A2, C) y el listado de la rejilla separado por clasificación',
+          selected: alcance == VehiculoExportAlcance.kilometraje,
+          onTap: enabled && totalVehiculos > 0 ? () => onAlcance(VehiculoExportAlcance.kilometraje) : null,
+        ),
         const GestionFormSection(title: 'Formato'),
         Row(
           children: <Widget>[
@@ -135,7 +142,7 @@ class VehiculoExportOptions extends StatelessWidget {
             ],
           ),
         ],
-        if (alcance == VehiculoExportAlcance.listado) ...<Widget>[
+        if (alcance == VehiculoExportAlcance.listado || alcance == VehiculoExportAlcance.kilometraje) ...<Widget>[
           const GestionFormSection(title: 'Columnas del listado'),
           GestionExportColumnsPicker(
             labels: columnLabels,

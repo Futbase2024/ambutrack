@@ -94,11 +94,17 @@ class GestionColumnFilters {
     });
   }
 
+  /// Máximo de valores que se enumeran; con más se resume como "N seleccionados"
+  static const int _maxValoresDescritos = 5;
+
+  static String _valores(Set<String> valores) =>
+      valores.length > _maxValoresDescritos ? '${valores.length} seleccionados' : valores.join(', ');
+
   /// Descripción legible, p. ej. "Estado: Baja, Mantenimiento · Nombre «juan»"
   List<String> describe<T>(List<GestionColumn<T>> columns) {
     return <String>[
       for (final MapEntry<int, Set<String>> e in values.entries)
-        if (e.key < columns.length) '${columns[e.key].label}: ${e.value.join(', ')}',
+        if (e.key < columns.length) '${columns[e.key].label}: ${_valores(e.value)}',
       for (final MapEntry<int, String> e in texts.entries)
         if (e.key < columns.length) '${columns[e.key].label} «${e.value.trim()}»',
     ];

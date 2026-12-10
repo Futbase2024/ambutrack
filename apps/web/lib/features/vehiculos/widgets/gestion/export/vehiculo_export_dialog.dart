@@ -1,13 +1,17 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_web/core/preferencias_rejilla/preferencias_rejilla_store.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/export/gestion_report.dart';
 import 'package:ambutrack_web/core/widgets/gestion/export/gestion_report_excel.dart';
 import 'package:ambutrack_web/core/widgets/gestion/export/gestion_report_pdf.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_grid_column.dart';
+import 'package:ambutrack_web/core/widgets/gestion/gestion_grid_layout.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/export/vehiculo_export_options.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/export/vehiculo_ficha_data.dart';
+import 'package:ambutrack_web/features/vehiculos/widgets/gestion/export/vehiculo_report_km.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/export/vehiculo_reports.dart';
+import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestion_columns.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -23,6 +27,9 @@ Future<void> showVehiculoExportDialog(
   VehiculoExportAlcance? alcance,
 }) {
   final VehiculoFichaLoader loader = VehiculoFichaLoader.of(context);
+  // Configuración de columnas de la rejilla (orden y ocultas) para imprimir igual que se ve
+  final GestionGridLayout layout =
+      GestionGridPrefs.fromJson(PreferenciasRejillaStore.instance.cached(kVehiculoGridLayoutKey)).layout;
   return showDialog<void>(
     context: context,
     barrierDismissible: false,
@@ -31,6 +38,7 @@ Future<void> showVehiculoExportDialog(
       seleccionado: seleccionado,
       filtros: filtros,
       loader: loader,
+      layout: layout,
       alcanceInicial: alcance ?? (seleccionado != null ? VehiculoExportAlcance.ficha : VehiculoExportAlcance.listado),
     ),
   );
@@ -43,6 +51,7 @@ class VehiculoExportDialog extends StatefulWidget {
     required this.seleccionado,
     required this.filtros,
     required this.loader,
+    required this.layout,
     required this.alcanceInicial,
     super.key,
   });
@@ -51,6 +60,9 @@ class VehiculoExportDialog extends StatefulWidget {
   final VehiculoEntity? seleccionado;
   final String filtros;
   final VehiculoFichaLoader loader;
+
+  /// Configuración de columnas de la rejilla (orden y columnas ocultas)
+  final GestionGridLayout layout;
   final VehiculoExportAlcance alcanceInicial;
 
   @override
@@ -58,12 +70,19 @@ class VehiculoExportDialog extends StatefulWidget {
 }
 
 class _VehiculoExportDialogState extends State<VehiculoExportDialog> {
-  /// Última selección de columnas (se recuerda mientras la app está abierta)
-  static Set<int>? _ultimasColumnas;
-
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final List<GestionColumn<VehiculoEntity>> _exportables = VehiculoReports.columnasExportables;
-  late Set<int> _columnas = _ultimasColumnas ?? <int>{for (int i = 0; i < _exportables.length; i++) i};
+
+  /// Columnas exportables en el orden de la rejilla
+  late final List<GestionColumn<VehiculoEntity>> _exportables = <GestionColumn<VehiculoEntity>>[
+    for (final int i in widget.layout.orderedIndexes(vehiculoGestionColumns))
+      if (vehiculoGestionColumns[i].exportValue != null) vehiculoGestionColumns[i],
+  ];
+
+  /// Marcadas de inicio: las visibles en la rejilla
+  late Set<int> _columnas = <int>{
+    for (int i = 0; i < _exportables.length; i++)
+      if (!widget.layout.isHidden(_exportables[i])) i,
+  };
   late VehiculoExportAlcance _alcance = widget.alcanceInicial;
 
   /// El listado sale en horizontal por defecto; la ficha, en vertical
@@ -73,7 +92,7 @@ class _VehiculoExportDialogState extends State<VehiculoExportDialog> {
   double? _progreso;
 
   Future<void> _exportar() async {
-    if (_alcance == VehiculoExportAlcance.listado && _columnas.isEmpty) {
+    if (_usaColumnas && _columnas.isEmpty) {
       return;
     }
     setState(() {
@@ -112,20 +131,26 @@ class _VehiculoExportDialogState extends State<VehiculoExportDialog> {
     }
   }
 
+  /// Columnas de la rejilla marcadas por el usuario, en el mismo orden que en la rejilla
+  List<GestionColumn<VehiculoEntity>> get _columnasElegidas => <GestionColumn<VehiculoEntity>>[
+        for (int i = 0; i < _exportables.length; i++)
+          if (_columnas.contains(i)) _exportables[i],
+      ];
+
+  /// Alcances que usan las columnas de la rejilla
+  bool get _usaColumnas =>
+      _alcance == VehiculoExportAlcance.listado || _alcance == VehiculoExportAlcance.kilometraje;
+
   Future<List<GestionReport>> _informes() async {
     final bool excel = _formato == VehiculoExportFormato.excel;
     switch (_alcance) {
       case VehiculoExportAlcance.listado:
-        _ultimasColumnas = _columnas;
         return <GestionReport>[
           VehiculoReports.listado(
             widget.vehiculos,
             filtros: widget.filtros,
             todosLosDatos: excel,
-            columnas: <GestionColumn<VehiculoEntity>>[
-              for (int i = 0; i < _exportables.length; i++)
-                if (_columnas.contains(i)) _exportables[i],
-            ],
+            columnas: _columnasElegidas,
           ),
         ];
       case VehiculoExportAlcance.ficha:
@@ -139,6 +164,10 @@ class _VehiculoExportDialogState extends State<VehiculoExportDialog> {
         return excel
             ? <GestionReport>[VehiculoReports.completoExcel(datos, filtros: widget.filtros)]
             : datos.map(VehiculoReports.ficha).toList();
+      case VehiculoExportAlcance.kilometraje:
+        return <GestionReport>[
+          VehiculoReportKm.resumen(widget.vehiculos, filtros: widget.filtros, columnas: _columnasElegidas),
+        ];
     }
   }
 
@@ -148,6 +177,7 @@ class _VehiculoExportDialogState extends State<VehiculoExportDialog> {
       VehiculoExportAlcance.listado => 'Vehiculos_listado_$fecha',
       VehiculoExportAlcance.ficha => 'Vehiculo_${widget.seleccionado!.matricula}_$fecha',
       VehiculoExportAlcance.completo => 'Vehiculos_informe_completo_$fecha',
+      VehiculoExportAlcance.kilometraje => 'Vehiculos_kilometraje_$fecha',
     };
   }
 
@@ -170,7 +200,7 @@ class _VehiculoExportDialogState extends State<VehiculoExportDialog> {
           enabled: !_exportando,
           onAlcance: (VehiculoExportAlcance a) => setState(() {
             _alcance = a;
-            _horizontal = a == VehiculoExportAlcance.listado;
+            _horizontal = a == VehiculoExportAlcance.listado || a == VehiculoExportAlcance.kilometraje;
           }),
           onFormato: (VehiculoExportFormato f) => setState(() => _formato = f),
           horizontal: _horizontal,
