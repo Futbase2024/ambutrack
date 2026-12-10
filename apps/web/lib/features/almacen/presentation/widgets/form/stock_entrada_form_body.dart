@@ -49,6 +49,8 @@ class StockEntradaFormBody extends StatelessWidget {
         return 'Material';
       case CategoriaProducto.gasesMedicinales:
         return 'Gas Medicinal';
+      case CategoriaProducto.repuestosTaller:
+        return 'Repuesto';
       case CategoriaProducto.otros:
         return 'Otro';
     }

@@ -142,6 +142,7 @@ class _ProductoCategoriaCampos extends StatelessWidget {
         );
       case CategoriaProducto.fungibles:
       case CategoriaProducto.gasesMedicinales:
+      case CategoriaProducto.repuestosTaller:
       case CategoriaProducto.otros:
       case null:
         return const SizedBox.shrink();

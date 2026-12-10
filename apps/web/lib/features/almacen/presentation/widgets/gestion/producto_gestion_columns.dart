@@ -19,6 +19,8 @@ Color productoCategoriaColor(CategoriaProducto? categoria) {
       return AppColors.secondary;
     case CategoriaProducto.gasesMedicinales:
       return AppColors.info;
+    case CategoriaProducto.repuestosTaller:
+      return AppColors.highPriority;
     case CategoriaProducto.otros:
       return AppColors.inactive;
   }
@@ -131,6 +133,7 @@ List<String> resumenProductos(List<ProductoEntity> todos, int filtrados) {
     'Electromedicina ${count(CategoriaProducto.electromedicina)}',
     'Fungibles ${count(CategoriaProducto.fungibles)}',
     'Material ${count(CategoriaProducto.materialAmbulancia)}',
+    'Taller ${count(CategoriaProducto.repuestosTaller)}',
   ];
 }
 
