@@ -34,9 +34,11 @@ class PersonalFkField extends StatelessWidget {
 
 /// Contraseña oculta con el estilo de los formularios de gestión
 class PersonalPasswordField extends StatefulWidget {
-  const PersonalPasswordField({required this.controller, super.key});
+  const PersonalPasswordField({required this.controller, this.hint = '••••••••', this.validator, super.key});
 
   final TextEditingController controller;
+  final String hint;
+  final FormFieldValidator<String>? validator;
 
   @override
   State<PersonalPasswordField> createState() => _PersonalPasswordFieldState();
@@ -51,9 +53,12 @@ class _PersonalPasswordFieldState extends State<PersonalPasswordField> {
       controller: widget.controller,
       obscureText: _oculta,
       textInputAction: TextInputAction.next,
+      autofillHints: const <String>[AutofillHints.newPassword],
+      validator: widget.validator,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
       style: GestionFormStyle.text,
       decoration: GestionFormStyle.decoration(
-        hint: '••••••••',
+        hint: widget.hint,
         suffix: IconButton(
           icon: Icon(_oculta ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 16),
           tooltip: _oculta ? 'Mostrar' : 'Ocultar',

@@ -1,15 +1,20 @@
 import 'package:ambutrack_web/app/flavors.dart';
 import 'package:ambutrack_web/core/layout/shell/shell_navigation.dart';
 import 'package:ambutrack_web/core/layout/shell/shell_preferences.dart';
+import 'package:ambutrack_web/core/layout/shell/sidebar_empresa_selector.dart';
 import 'package:ambutrack_web/core/layout/shell/sidebar_tiles.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/theme/app_typography.dart';
 import 'package:ambutrack_web/features/menu/domain/entities/menu_item.dart';
 import 'package:flutter/material.dart';
 
-const double kSidebarWidth = 224;
-const double kSidebarCollapsedWidth = 58;
+const double kSidebarWidth = 264;
+const double kSidebarCollapsedWidth = 72;
 
-/// Menú lateral de la aplicación (estilo programa de gestión)
+/// Altura de la cabecera del menú (igual que la barra superior)
+const double kShellBarHeight = 64;
+
+/// Menú lateral de la aplicación (264 px, plegable a 72 px)
 class AppSidebar extends StatelessWidget {
   const AppSidebar({
     required this.navigation,
@@ -35,18 +40,23 @@ class AppSidebar extends StatelessWidget {
         final bool collapsed = prefs.collapsed && !forceExpanded;
         return AnimatedContainer(
           duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
           width: collapsed ? kSidebarCollapsedWidth : kSidebarWidth,
           decoration: const BoxDecoration(
-            color: AppColors.gray50,
-            border: Border(right: BorderSide(color: AppColors.gray200)),
+            color: Colors.white,
+            border: Border(right: BorderSide(color: AppColors.outline)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              _SidebarHeader(collapsed: collapsed),
+              _SidebarHeader(
+                collapsed: collapsed,
+                onToggle: forceExpanded ? null : prefs.toggleCollapsed,
+              ),
+              SidebarEmpresaSelector(collapsed: collapsed),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(top: 4, bottom: 12),
                   children: <Widget>[
                     _Favoritos(navigation: navigation, path: path, collapsed: collapsed, onNavigate: onNavigate),
                     for (final ShellNavGroup g in navigation.grupos) ...<Widget>[
@@ -57,7 +67,7 @@ class AppSidebar extends StatelessWidget {
                   ],
                 ),
               ),
-              if (!forceExpanded) _CollapseButton(collapsed: collapsed, onTap: prefs.toggleCollapsed),
+              _SidebarFooter(collapsed: collapsed),
             ],
           ),
         );
@@ -67,49 +77,89 @@ class AppSidebar extends StatelessWidget {
 }
 
 class _SidebarHeader extends StatelessWidget {
-  const _SidebarHeader({required this.collapsed});
+  const _SidebarHeader({required this.collapsed, required this.onToggle});
 
   final bool collapsed;
 
+  /// null en modo cajón (no se puede plegar)
+  final VoidCallback? onToggle;
+
   @override
   Widget build(BuildContext context) {
-    final bool isDev = F.appFlavor == Flavor.dev;
-    const Widget logo = Image(
-      image: AssetImage('lib/core/assets/logo_emertrack_simbolo.png'),
-      width: 30,
-      height: 30,
-    );
+    final Widget toggle = onToggle == null
+        ? const SizedBox.shrink()
+        : _ToggleButton(collapsed: collapsed, onTap: onToggle!);
     return Container(
-      height: 52,
-      padding: EdgeInsets.symmetric(horizontal: collapsed ? 0 : 14),
-      alignment: collapsed ? Alignment.center : Alignment.centerLeft,
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.gray200))),
+      height: kShellBarHeight,
+      padding: EdgeInsets.symmetric(horizontal: collapsed ? 0 : 16),
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.outline))),
       child: collapsed
-          ? logo
+          ? toggle
           : Row(
               children: <Widget>[
-                logo,
+                const Image(image: AssetImage('lib/core/assets/logo_emertrack_simbolo.png'), width: 36, height: 36),
                 const SizedBox(width: 10),
-                const Text(
-                  'EmerTrack',
-                  style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppColors.gray900),
-                ),
-                if (isDev) ...<Widget>[
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: AppColors.warning.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: const Text(
-                      'DEV',
-                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.warning),
-                    ),
-                  ),
-                ],
+                const Expanded(child: _BrandText()),
+                toggle,
               ],
             ),
+    );
+  }
+}
+
+class _BrandText extends StatelessWidget {
+  const _BrandText();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Text('EmerTrack', style: AppTypography.bodySemibold),
+            if (F.appFlavor == Flavor.dev) ...<Widget>[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(color: AppColors.warningSoft, borderRadius: BorderRadius.circular(999)),
+                child: Text('DEV', style: AppTypography.label.copyWith(color: AppColors.warning, fontSize: 10)),
+              ),
+            ],
+          ],
+        ),
+        Text('Gestión sanitaria', style: AppTypography.label),
+      ],
+    );
+  }
+}
+
+class _ToggleButton extends StatelessWidget {
+  const _ToggleButton({required this.collapsed, required this.onTap});
+
+  final bool collapsed;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: collapsed ? 'Desplegar menú' : 'Plegar menú',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        hoverColor: AppColors.surfaceSubtle,
+        child: SizedBox(
+          width: 32,
+          height: 32,
+          child: Icon(
+            collapsed ? Icons.keyboard_double_arrow_right_rounded : Icons.view_sidebar_outlined,
+            size: 20,
+            color: AppColors.onSurfaceMuted,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -134,7 +184,7 @@ class _Favoritos extends StatelessWidget {
         .whereType<ShellDestino>()
         .toList();
     if (favs.isEmpty) {
-      return const SizedBox(height: 6);
+      return const SizedBox.shrink();
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -143,6 +193,7 @@ class _Favoritos extends StatelessWidget {
         for (final ShellDestino d in favs)
           SidebarTile(
             icon: collapsed ? d.item.icon : Icons.star_rounded,
+            iconColor: collapsed ? null : AppColors.warning,
             label: d.label,
             collapsed: collapsed,
             selected: d.route == path,
@@ -153,26 +204,30 @@ class _Favoritos extends StatelessWidget {
   }
 }
 
-class _CollapseButton extends StatelessWidget {
-  const _CollapseButton({required this.collapsed, required this.onTap});
+class _SidebarFooter extends StatelessWidget {
+  const _SidebarFooter({required this.collapsed});
 
   final bool collapsed;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.gray200))),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: SidebarTile(
-          icon: collapsed ? Icons.keyboard_double_arrow_right : Icons.keyboard_double_arrow_left,
-          label: collapsed ? 'Expandir menú' : 'Contraer menú',
-          selected: false,
-          collapsed: collapsed,
-          onTap: onTap,
-        ),
-      ),
+    const Widget punto = SizedBox(
+      width: 8,
+      height: 8,
+      child: DecoratedBox(decoration: BoxDecoration(color: AppColors.success, shape: BoxShape.circle)),
+    );
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.outline))),
+      child: collapsed
+          ? const Tooltip(message: 'Centro de control activo', child: Center(child: punto))
+          : Row(
+              children: <Widget>[
+                punto,
+                const SizedBox(width: 10),
+                Expanded(child: Text('Centro de control activo', style: AppTypography.label)),
+              ],
+            ),
     );
   }
 }

@@ -122,8 +122,12 @@ class _VacacionFormDialogState extends State<VacacionFormDialog> {
     } catch (e) {
       debugPrint('❌ Error al seleccionar archivo: $e');
       if (mounted) {
-        await _aviso('Error al seleccionar archivo', 'No se pudo leer el archivo.',
-            type: ResultType.error, details: e.toString());
+        await _aviso(
+          'Error al seleccionar archivo',
+          'No se pudo leer el archivo.',
+          type: ResultType.error,
+          details: e.toString(),
+        );
       }
     }
   }
@@ -181,8 +185,12 @@ class _VacacionFormDialogState extends State<VacacionFormDialog> {
         if (mounted) {
           Navigator.of(context).pop(); // Cerrar loading
           setState(() => _isSaving = false);
-          await _aviso('Error al subir el archivo', 'No se pudo subir el documento adjunto.',
-              type: ResultType.error, details: e.toString());
+          await _aviso(
+            'Error al subir el archivo',
+            'No se pudo subir el documento adjunto.',
+            type: ResultType.error,
+            details: e.toString(),
+          );
         }
         return;
       }
@@ -194,13 +202,14 @@ class _VacacionFormDialogState extends State<VacacionFormDialog> {
     final VacacionesEntity vacacion = _buildEntity(documentoUrl);
     if (mounted) {
       context.read<VacacionesBloc>().add(
-            _isEditing ? VacacionesUpdateRequested(vacacion) : VacacionesCreateRequested(vacacion),
-          );
+        _isEditing ? VacacionesUpdateRequested(vacacion) : VacacionesCreateRequested(vacacion),
+      );
     }
   }
 
   VacacionesEntity _buildEntity(String? documentoUrl) {
-    // Calcular días solicitados
+    // Provisional: la BD recalcula dias_solicitados con el cómputo de la empresa
+    // (laborables o naturales, según el motivo 'Vacaciones')
     final int diasSolicitados = _data.fechaFin!.difference(_data.fechaInicio!).inDays + 1;
     final String observaciones = _data.observaciones.text.trim();
     return VacacionesEntity(

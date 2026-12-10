@@ -51,6 +51,7 @@ import 'package:ambutrack_web/features/personal/presentation/pages/formacion_pag
 import 'package:ambutrack_web/features/personal/presentation/pages/historial_medico_page.dart';
 import 'package:ambutrack_web/features/personal/presentation/pages/horarios_page.dart';
 import 'package:ambutrack_web/features/personal/presentation/pages/vestuario_page.dart';
+import 'package:ambutrack_web/features/planificacion_ausencias/presentation/pages/planificacion_ausencias_page.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/pages/estado_servicios_page.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/pages/generar_diarios_page.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/pages/historico_servicios_page.dart';
@@ -88,6 +89,7 @@ import 'package:ambutrack_web/features/usuarios/presentation/pages/usuarios_page
 import 'package:ambutrack_web/features/vacaciones/presentation/pages/vacaciones_page.dart';
 import 'package:ambutrack_web/features/vehiculos/consumo_km_page.dart';
 import 'package:ambutrack_web/features/vehiculos/documentacion/presentation/pages/documentacion_vehiculos_page.dart';
+import 'package:ambutrack_web/features/vehiculos/ficha/presentation/pages/ficha_vehiculo_page.dart';
 import 'package:ambutrack_web/features/vehiculos/geolocalizacion_page.dart';
 import 'package:ambutrack_web/features/vehiculos/historial_averias_page.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/pages/stock_equipamiento_page.dart';
@@ -597,6 +599,15 @@ final GoRouter appRouter = GoRouter(
         child: const AusenciasPage(),
       ),
         ),
+        // Planificación de vacaciones y ausencias (Gantt + pendientes)
+        GoRoute(
+          path: '/personal/ausencias/planificacion',
+          name: 'personal_planificacion_ausencias',
+          pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
+            key: state.pageKey,
+            child: const PlanificacionAusenciasPage(),
+          ),
+        ),
         // Vacaciones
         GoRoute(
           path: '/personal/vacaciones',
@@ -768,6 +779,19 @@ final GoRouter appRouter = GoRouter(
             key: state.pageKey,
             child: const StockEquipamientoPage(),
           ),
+        ),
+
+        // Ficha completa de un vehículo
+        GoRoute(
+          path: '/flota/vehiculo/:vehiculoId',
+          name: 'flota_ficha_vehiculo',
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            final String vehiculoId = state.pathParameters['vehiculoId']!;
+            return _buildPageWithTransition(
+              key: state.pageKey,
+              child: FichaVehiculoPage(vehiculoId: vehiculoId),
+            );
+          },
         ),
 
         // Stock de vehículo individual

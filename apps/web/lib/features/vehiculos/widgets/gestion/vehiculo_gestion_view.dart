@@ -156,6 +156,14 @@ class _VehiculoGestionViewState extends State<VehiculoGestionView> with Vehiculo
     );
   }
 
+  /// Abre la ficha completa del vehículo (también con doble clic en la fila)
+  void _openFicha(VehiculoEntity vehiculo) {
+    context.goNamed(
+      'flota_ficha_vehiculo',
+      pathParameters: <String, String>{'vehiculoId': vehiculo.id},
+    );
+  }
+
   /// Abre la pantalla de stock del vehículo (antigua acción "Ver" de la tabla)
   void _openStock(VehiculoEntity vehiculo) {
     context.goNamed(
@@ -307,7 +315,7 @@ class _VehiculoGestionViewState extends State<VehiculoGestionView> with Vehiculo
               rowId: (VehiculoEntity v) => v.id,
               selectedId: _selectedId,
               onSelect: (VehiculoEntity v) => setState(() => _selectedId = v.id),
-              onActivate: _openForm,
+              onActivate: _openFicha,
               sort: _sort,
               onSort: (GestionSort s) => setState(() => _sort = s),
               firstRowNumber: _page * _pageSize + 1,
@@ -322,6 +330,7 @@ class _VehiculoGestionViewState extends State<VehiculoGestionView> with Vehiculo
             onDelete: () => _confirmDelete(selected!),
             onStock: () => _openStock(selected!),
             onExport: () => _openExport(alcance: VehiculoExportAlcance.ficha),
+            onOpenFicha: () => _openFicha(selected!),
           ),
           statusBar: GestionStatusBar(
             items: resumenVehiculos(_vehiculos ?? <VehiculoEntity>[], visibles.length),

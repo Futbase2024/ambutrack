@@ -24,7 +24,10 @@ class DiasAnualesSelectorAnio extends StatelessWidget {
           icon: const Icon(Icons.chevron_left, size: 18),
           visualDensity: VisualDensity.compact,
         ),
-        Text('$anio', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.gray900)),
+        Text(
+          '$anio',
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.gray900),
+        ),
         IconButton(
           onPressed: cambiar == null ? null : () => cambiar(anio + 1),
           tooltip: 'Año siguiente',
@@ -40,10 +43,7 @@ class DiasAnualesSelectorAnio extends StatelessWidget {
 class DiasAnualesFila extends StatelessWidget {
   const DiasAnualesFila({required SaldoAusenciaEntity this.saldo, this.onEditar, this.onRestablecer, super.key});
 
-  const DiasAnualesFila.cabecera({super.key})
-      : saldo = null,
-        onEditar = null,
-        onRestablecer = null;
+  const DiasAnualesFila.cabecera({super.key}) : saldo = null, onEditar = null, onRestablecer = null;
 
   final SaldoAusenciaEntity? saldo;
   final VoidCallback? onEditar;
@@ -57,10 +57,15 @@ class DiasAnualesFila extends StatelessWidget {
     final SaldoAusenciaEntity? s = saldo;
     return Container(
       constraints: const BoxConstraints(minHeight: 32),
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.gray100))),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.gray100)),
+      ),
       child: Row(
         children: <Widget>[
-          Expanded(flex: 4, child: s == null ? const Text('Motivo', style: _cab) : _Motivo(saldo: s)),
+          Expanded(
+            flex: 4,
+            child: s == null ? const Text('Motivo', style: _cab) : _Motivo(saldo: s),
+          ),
           _Num(texto: s == null ? 'Total' : '${s.diasTotales}', estilo: s == null ? _cab : _num),
           _Num(texto: s == null ? 'Aprob.' : '${s.diasAprobados}', estilo: s == null ? _cab : _num),
           _Num(texto: s == null ? 'Pend.' : '${s.diasPendientes}', estilo: s == null ? _cab : _num),
@@ -73,7 +78,10 @@ class DiasAnualesFila extends StatelessWidget {
                     color: s.diasDisponibles < 0 ? AppColors.error : AppColors.success,
                   ),
           ),
-          SizedBox(width: 64, child: _Acciones(onEditar: onEditar, onRestablecer: onRestablecer)),
+          SizedBox(
+            width: 64,
+            child: _Acciones(onEditar: onEditar, onRestablecer: onRestablecer),
+          ),
         ],
       ),
     );
@@ -95,16 +103,26 @@ class _Motivo extends StatelessWidget {
           saldo.nombre,
           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.gray800),
         ),
-        if (saldo.ajustado)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-            decoration: BoxDecoration(
-              color: AppColors.info.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Text('Ajustado', style: TextStyle(fontSize: 10.5, color: AppColors.info)),
-          ),
+        _Etiqueta(texto: saldo.computoDias.esNaturales ? 'Naturales' : 'Laborables', color: AppColors.gray500),
+        if (saldo.ajustado) const _Etiqueta(texto: 'Ajustado', color: AppColors.info),
       ],
+    );
+  }
+}
+
+/// Etiqueta pequeña ajustada al texto (cómputo, ajustado)
+class _Etiqueta extends StatelessWidget {
+  const _Etiqueta({required this.texto, required this.color});
+
+  final String texto;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
+      child: Text(texto, style: TextStyle(fontSize: 10.5, color: color)),
     );
   }
 }
@@ -117,7 +135,10 @@ class _Num extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(width: 48, child: Text(texto, textAlign: TextAlign.end, style: estilo));
+    return SizedBox(
+      width: 48,
+      child: Text(texto, textAlign: TextAlign.end, style: estilo),
+    );
   }
 }
 

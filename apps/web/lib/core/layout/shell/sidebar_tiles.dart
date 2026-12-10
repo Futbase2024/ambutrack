@@ -1,6 +1,7 @@
 import 'package:ambutrack_web/core/layout/shell/shell_navigation.dart';
 import 'package:ambutrack_web/core/layout/shell/shell_preferences.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/theme/app_typography.dart';
 import 'package:ambutrack_web/features/menu/domain/entities/menu_item.dart';
 import 'package:flutter/material.dart';
 
@@ -15,20 +16,15 @@ class SidebarGroupTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     if (collapsed) {
       return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 8, horizontal: 14),
-        child: Divider(height: 1, color: AppColors.gray200),
+        padding: EdgeInsets.symmetric(vertical: 10, horizontal: 18),
+        child: Divider(height: 1, color: AppColors.outline),
       );
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 6),
       child: Text(
         title.toUpperCase(),
-        style: const TextStyle(
-          fontSize: 10.5,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.8,
-          color: AppColors.gray400,
-        ),
+        style: AppTypography.label.copyWith(letterSpacing: 0.6),
       ),
     );
   }
@@ -43,6 +39,7 @@ class SidebarTile extends StatelessWidget {
     required this.onTap,
     required this.collapsed,
     this.indent = false,
+    this.iconColor,
     this.trailing,
     super.key,
   });
@@ -53,60 +50,77 @@ class SidebarTile extends StatelessWidget {
   final VoidCallback onTap;
   final bool collapsed;
   final bool indent;
+
+  /// Color fijo del icono (p. ej. estrella ámbar de favoritos)
+  final Color? iconColor;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final Color fg = selected ? AppColors.primary : AppColors.gray700;
+    final Color fg = selected ? AppColors.primary : (indent ? AppColors.onSurfaceMuted : AppColors.onSurface);
+    final Color iconFg = iconColor ?? (selected ? AppColors.primary : AppColors.onSurfaceMuted);
+    final TextStyle style = (indent ? AppTypography.tableCell : AppTypography.bodyMedium).copyWith(
+      color: fg,
+      fontWeight: selected ? FontWeight.w600 : (indent ? FontWeight.w400 : FontWeight.w500),
+    );
     final Widget tile = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
       child: Material(
-        color: selected ? AppColors.primarySurface : Colors.transparent,
-        borderRadius: BorderRadius.circular(6),
+        color: selected ? AppColors.primarySoft : Colors.transparent,
+        borderRadius: BorderRadius.circular(indent ? 6 : 10),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(6),
-          hoverColor: AppColors.gray100,
-          child: Container(
-            height: indent ? 30 : 34,
-            padding: EdgeInsets.only(left: collapsed ? 0 : (indent ? 34 : 10), right: 6),
-            alignment: collapsed ? Alignment.center : Alignment.centerLeft,
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(
-                  color: selected && !collapsed ? AppColors.primary : Colors.transparent,
-                  width: 3,
-                ),
-              ),
-            ),
-            child: collapsed
-                ? Icon(icon, size: 19, color: fg)
-                : Row(
-                    children: <Widget>[
-                      if (!indent) ...<Widget>[
-                        Icon(icon, size: 17, color: fg),
-                        const SizedBox(width: 10),
-                      ],
-                      Expanded(
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: indent ? 12.5 : 13,
-                            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                            color: fg,
+          hoverColor: AppColors.surfaceSubtle,
+          child: SizedBox(
+            height: indent ? 30 : 36,
+            child: Stack(
+              children: <Widget>[
+                if (selected && !collapsed && !indent)
+                  const Positioned(left: 0, top: 6, bottom: 6, child: _BarraActiva()),
+                Padding(
+                  padding: EdgeInsets.only(left: collapsed ? 0 : (indent ? 42 : 12), right: 8),
+                  child: Align(
+                    alignment: collapsed ? Alignment.center : Alignment.centerLeft,
+                    child: collapsed
+                        ? Icon(icon, size: 20, color: iconFg)
+                        : Row(
+                            children: <Widget>[
+                              if (!indent) ...<Widget>[
+                                Icon(icon, size: 20, color: iconFg),
+                                const SizedBox(width: 10),
+                              ],
+                              Expanded(
+                                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+                              ),
+                              if (trailing != null) trailing!,
+                            ],
                           ),
-                        ),
-                      ),
-                      if (trailing != null) trailing!,
-                    ],
                   ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
     return collapsed ? Tooltip(message: label, waitDuration: const Duration(milliseconds: 300), child: tile) : tile;
+  }
+}
+
+/// Barra de 3 px a la izquierda del elemento activo
+class _BarraActiva extends StatelessWidget {
+  const _BarraActiva();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 3,
+      decoration: const BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.horizontal(right: Radius.circular(6)),
+      ),
+    );
   }
 }
 
@@ -152,9 +166,9 @@ class SidebarModule extends StatelessWidget {
           collapsed: false,
           onTap: () => prefs.setExpanded(item.key, expanded: !prefs.isExpanded(item.key)),
           trailing: Icon(
-            expanded ? Icons.expand_less : Icons.expand_more,
-            size: 16,
-            color: AppColors.gray400,
+            expanded ? Icons.expand_more_rounded : Icons.chevron_right_rounded,
+            size: 18,
+            color: AppColors.onSurfaceMuted,
           ),
         ),
         if (expanded)
@@ -190,7 +204,7 @@ class _CollapsedModule extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MenuAnchor(
-      alignmentOffset: const Offset(52, -34),
+      alignmentOffset: const Offset(66, -36),
       style: const MenuStyle(
         backgroundColor: WidgetStatePropertyAll<Color>(Colors.white),
         padding: WidgetStatePropertyAll<EdgeInsets>(EdgeInsets.symmetric(vertical: 4)),

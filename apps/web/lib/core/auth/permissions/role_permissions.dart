@@ -41,6 +41,11 @@ class RolePermissions {
       return allowedModules.contains(AppModule.stockEquipamiento);
     }
 
+    // Ficha completa de un vehículo (/flota/vehiculo/:id): mismo permiso que "Vehículos"
+    if (_fichaVehiculoRoute.hasMatch(normalizedRoute)) {
+      return allowedModules.contains(AppModule.vehiculos);
+    }
+
     return allowedModules.any((AppModule module) {
       final String moduleRoute = module.route;
 
@@ -70,6 +75,9 @@ class RolePermissions {
   /// Mapa de rol → módulos permitidos
   /// Ruta de equipamiento de un vehículo concreto
   static final RegExp _equipamientoVehiculoRoute = RegExp(r'^/flota/vehiculo/[^/]+/stock$');
+
+  /// Ruta de la ficha completa de un vehículo
+  static final RegExp _fichaVehiculoRoute = RegExp(r'^/flota/vehiculo/[^/]+$');
 
   static final Map<UserRole, List<AppModule>> _roleModuleMap =
       <UserRole, List<AppModule>>{

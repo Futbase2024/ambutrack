@@ -1,4 +1,5 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_web/features/personal/data/services/acceso_personal_service.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/categoria_personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/categoria_servicio.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/configuracion_validacion_entity.dart';
@@ -21,9 +22,8 @@ class PersonalFormData {
         direccion = TextEditingController(text: p?.direccion ?? ''),
         codigoPostal = TextEditingController(text: p?.codigoPostal ?? ''),
         nass = TextEditingController(text: p?.nass ?? ''),
-        usuario = TextEditingController(text: p?.usuario ?? ''),
-        pwdWeb = TextEditingController(text: p?.pwdWeb ?? ''),
-        pwd = TextEditingController(text: p?.pwd ?? '') {
+        clave = TextEditingController(),
+        tieneAcceso = p?.usuarioId != null {
     if (p != null) {
       tesSiNo = p.tesSiNo ?? false;
       fechaNacimiento = p.fechaNacimiento;
@@ -44,9 +44,15 @@ class PersonalFormData {
   final TextEditingController direccion;
   final TextEditingController codigoPostal;
   final TextEditingController nass;
-  final TextEditingController usuario;
-  final TextEditingController pwdWeb;
-  final TextEditingController pwd;
+
+  /// Clave de acceso nueva (vacía = no cambiarla). Nunca se guarda en `tpersonal`.
+  final TextEditingController clave;
+
+  /// La ficha ya tiene cuenta de acceso enlazada
+  final bool tieneAcceso;
+
+  /// Rol de la cuenta si hay que crearla
+  String rolAcceso = AccesoPersonalService.rolPorDefecto;
 
   bool tesSiNo = false;
   DateTime? fechaNacimiento;
@@ -111,9 +117,7 @@ class PersonalFormData {
       direccion,
       codigoPostal,
       nass,
-      usuario,
-      pwdWeb,
-      pwd,
+      clave,
     ]) {
       c.dispose();
     }

@@ -1,5 +1,7 @@
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart' show CuentaUsuarioException;
 import 'package:ambutrack_web/core/auth/enums/app_module.dart';
 import 'package:ambutrack_web/core/auth/services/role_service.dart';
+import 'package:ambutrack_web/features/personal/data/services/acceso_personal_service.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/personal_repository.dart';
 import 'package:ambutrack_web/features/personal/presentation/bloc/personal_event.dart';
@@ -29,6 +31,11 @@ class PersonalBloc extends Bloc<PersonalEvent, PersonalState> {
 
   final PersonalRepository _personalRepository;
   final RoleService _roleService;
+
+  /// Cuenta de acceso ligada a la ficha (Edge Function `admin-users`)
+  final AccesoPersonalService _acceso = AccesoPersonalService();
+
+  static const String _rolPorDefecto = AccesoPersonalService.rolPorDefecto;
 
   Future<void> _onLoadRequested(
     PersonalLoadRequested event,
@@ -91,27 +98,21 @@ class PersonalBloc extends Bloc<PersonalEvent, PersonalState> {
         return;
       }
 
-      final DateTime startTime = DateTime.now();
-      debugPrint('⏱️ PersonalBloc: Iniciando creación de personal...');
+      debugPrint('👥 PersonalBloc: Creando personal...');
+      final PersonalEntity creado = await _personalRepository.create(event.persona);
 
-      final DateTime t1 = DateTime.now();
-      await _personalRepository.create(event.persona);
-      debugPrint('⏱️ PersonalBloc: Create completado en ${DateTime.now().difference(t1).inMilliseconds}ms');
+      try {
+        await _acceso.sincronizar(persona: creado, clave: event.clave, rol: event.rolAcceso ?? _rolPorDefecto);
+      } on Exception catch (e) {
+        // Rollback: sin acceso válido no dejamos la ficha a medias (se podría duplicar al reintentar)
+        debugPrint('❌ PersonalBloc: Falló el acceso, deshaciendo alta de ${creado.id} - $e');
+        await _personalRepository.delete(creado.id);
+        emit(PersonalError(message: 'No se ha creado la ficha porque falló el acceso:\n${_mensaje(e)}'));
+        return;
+      }
 
-      final DateTime t2 = DateTime.now();
-      final List<PersonalEntity> personal = await _personalRepository.getAll();
-      debugPrint('⏱️ PersonalBloc: GetAll completado en ${DateTime.now().difference(t2).inMilliseconds}ms');
-
-      emit(PersonalLoaded(
-        personal: personal,
-        total: personal.length,
-        enServicio: 0,
-        disponibles: 0,
-        ausentes: 0,
-      ));
-
-      final Duration totalTime = DateTime.now().difference(startTime);
-      debugPrint('⏱️ PersonalBloc: ✅ TOTAL creación: ${totalTime.inMilliseconds}ms');
+      await _emitirLista(emit);
+      debugPrint('✅ PersonalBloc: Personal creado');
     } on Exception catch (e) {
       debugPrint('❌ PersonalBloc: Error al crear personal - $e');
       emit(PersonalError(message: e.toString()));
@@ -133,32 +134,41 @@ class PersonalBloc extends Bloc<PersonalEvent, PersonalState> {
         return;
       }
 
-      final DateTime startTime = DateTime.now();
-      debugPrint('⏱️ PersonalBloc: Iniciando actualización de personal...');
-
-      final DateTime t1 = DateTime.now();
+      debugPrint('👥 PersonalBloc: Actualizando personal ${event.persona.id}...');
       await _personalRepository.update(event.persona);
-      debugPrint('⏱️ PersonalBloc: Update completado en ${DateTime.now().difference(t1).inMilliseconds}ms');
 
-      final DateTime t2 = DateTime.now();
-      final List<PersonalEntity> personal = await _personalRepository.getAll();
-      debugPrint('⏱️ PersonalBloc: GetAll completado en ${DateTime.now().difference(t2).inMilliseconds}ms');
+      try {
+        await _acceso.sincronizar(
+          persona: event.persona,
+          clave: event.clave,
+          rol: event.rolAcceso ?? _rolPorDefecto,
+        );
+      } on Exception catch (e) {
+        debugPrint('❌ PersonalBloc: Ficha guardada pero falló el acceso - $e');
+        emit(PersonalError(message: 'La ficha se ha guardado, pero no se pudo actualizar el acceso:\n${_mensaje(e)}'));
+        return;
+      }
 
-      emit(PersonalLoaded(
-        personal: personal,
-        total: personal.length,
-        enServicio: 0,
-        disponibles: 0,
-        ausentes: 0,
-      ));
-
-      final Duration totalTime = DateTime.now().difference(startTime);
-      debugPrint('⏱️ PersonalBloc: ✅ TOTAL actualización: ${totalTime.inMilliseconds}ms');
+      await _emitirLista(emit);
+      debugPrint('✅ PersonalBloc: Personal actualizado');
     } on Exception catch (e) {
       debugPrint('❌ PersonalBloc: Error al actualizar personal - $e');
       emit(PersonalError(message: e.toString()));
     }
   }
+
+  Future<void> _emitirLista(Emitter<PersonalState> emit) async {
+    final List<PersonalEntity> personal = await _personalRepository.getAll();
+    emit(PersonalLoaded(
+      personal: personal,
+      total: personal.length,
+      enServicio: 0,
+      disponibles: 0,
+      ausentes: 0,
+    ));
+  }
+
+  static String _mensaje(Exception e) => e is CuentaUsuarioException ? e.message : e.toString();
 
   Future<void> _onDeleteRequested(
     PersonalDeleteRequested event,

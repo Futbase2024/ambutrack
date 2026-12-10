@@ -36,11 +36,8 @@ class PersonalDiasAnualesTab extends StatelessWidget {
           final CuposAusenciaCubit cubit = context.read<CuposAusenciaCubit>();
           return GestionDetailBody(
             children: <Widget>[
-              DiasAnualesSelectorAnio(
-                anio: state.anio,
-                onCambiar: state.cargando ? null : cubit.cargar,
-              ),
-              const GestionDetailSection(title: 'Saldo por motivo (días laborables)'),
+              DiasAnualesSelectorAnio(anio: state.anio, onCambiar: state.cargando ? null : cubit.cargar),
+              const GestionDetailSection(title: 'Saldo por motivo'),
               if (state.cargando)
                 const GestionDetailLoading()
               else if (state.saldos.isEmpty)
@@ -50,7 +47,9 @@ class PersonalDiasAnualesTab extends StatelessWidget {
                 for (final SaldoAusenciaEntity s in state.saldos)
                   DiasAnualesFila(
                     saldo: s,
-                    onEditar: state.puedeEditar ? () => mostrarCupoAusenciaForm(context, nombre: nombre, saldo: s) : null,
+                    onEditar: state.puedeEditar
+                        ? () => mostrarCupoAusenciaForm(context, nombre: nombre, saldo: s)
+                        : null,
                     onRestablecer: state.puedeEditar && s.ajustado ? () => _restablecer(context, s) : null,
                   ),
               ],
@@ -85,7 +84,8 @@ class PersonalDiasAnualesTab extends StatelessWidget {
     final bool? ok = await showSimpleConfirmationDialog(
       context: context,
       title: 'Restablecer días',
-      message: '¿Quitar el ajuste de ${saldo.nombre} ${cubit.state.anio} de ${nombre.toUpperCase()}?\n\n'
+      message:
+          '¿Quitar el ajuste de ${saldo.nombre} ${cubit.state.anio} de ${nombre.toUpperCase()}?\n\n'
           'Volverá a valer el valor por defecto de la empresa.',
       confirmText: 'Restablecer',
       icon: Icons.restart_alt,

@@ -17,6 +17,7 @@ class GestionDetailPanel extends StatelessWidget {
     required this.tabs,
     this.badges = const <Widget>[],
     this.actions = const <Widget>[],
+    this.primaryAction,
     super.key,
   });
 
@@ -24,6 +25,9 @@ class GestionDetailPanel extends StatelessWidget {
   final List<Widget> badges;
   final List<GestionDetailTab> tabs;
   final List<Widget> actions;
+
+  /// Acción principal a ancho completo, encima de la fila de [actions]
+  final Widget? primaryAction;
 
   @override
   Widget build(BuildContext context) {
@@ -52,18 +56,26 @@ class GestionDetailPanel extends StatelessWidget {
             ),
           ),
           Expanded(child: TabBarView(children: tabs.map((GestionDetailTab t) => t.child).toList())),
-          if (actions.isNotEmpty)
+          if (actions.isNotEmpty || primaryAction != null)
             Container(
               padding: const EdgeInsets.all(10),
               decoration: const BoxDecoration(
                 border: Border(top: BorderSide(color: AppColors.gray200)),
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  for (int i = 0; i < actions.length; i++) ...<Widget>[
-                    if (i > 0) const SizedBox(width: 8),
-                    Expanded(child: actions[i]),
-                  ],
+                  if (primaryAction != null) primaryAction!,
+                  if (primaryAction != null && actions.isNotEmpty) const SizedBox(height: 8),
+                  if (actions.isNotEmpty)
+                    Row(
+                      children: <Widget>[
+                        for (int i = 0; i < actions.length; i++) ...<Widget>[
+                          if (i > 0) const SizedBox(width: 8),
+                          Expanded(child: actions[i]),
+                        ],
+                      ],
+                    ),
                 ],
               ),
             ),

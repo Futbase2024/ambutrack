@@ -16,6 +16,7 @@ import 'package:ambutrack_web/features/personal/presentation/bloc/personal_event
 import 'package:ambutrack_web/features/personal/presentation/bloc/personal_state.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/asignacion_default_section.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/configuracion_validaciones_widget.dart';
+import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_acceso.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_body.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_data.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_laboral.dart';
@@ -207,6 +208,7 @@ class _PersonalFormDialogState extends State<PersonalFormDialog> {
                   onProvinciaChanged: _onProvinciaChanged,
                 ),
                 PersonalFormLaboral(data: _data, onChanged: () => setState(() {})),
+                PersonalFormAcceso(data: _data, onChanged: () => setState(() {})),
                 ConfiguracionValidacionesWidget(
                   configuracion: _data.configuracionValidaciones,
                   onConfiguracionChanged: (ConfiguracionValidacionEntity? config) {
@@ -257,9 +259,11 @@ class _PersonalFormDialogState extends State<PersonalFormDialog> {
         movil: _data.movil.text.isNotEmpty ? _data.movil.text.trim() : null,
         direccion: _data.direccion.text.isNotEmpty ? _data.direccion.text.trim() : null,
         codigoPostal: _data.codigoPostal.text.isNotEmpty ? _data.codigoPostal.text.trim() : null,
-        usuario: _data.usuario.text.isNotEmpty ? _data.usuario.text.trim() : null,
-        pwdWeb: _data.pwdWeb.text.isNotEmpty ? _data.pwdWeb.text.trim() : null,
-        pwd: _data.pwd.text.isNotEmpty ? _data.pwd.text.trim() : null,
+        // Usuario = DNI. Las claves ya no se guardan en tpersonal (null limpia las antiguas en claro)
+        usuario: _data.dni.text.isNotEmpty ? _data.dni.text.trim().toUpperCase() : null,
+        // Conservar enlace con la cuenta y estado (antes se perdían al editar)
+        usuarioId: widget.persona?.usuarioId,
+        activo: widget.persona?.activo ?? true,
         tesSiNo: _data.tesSiNo,
         dataAnti: _data.dataAnti,
         fechaNacimiento: _data.fechaNacimiento,
@@ -303,12 +307,15 @@ class _PersonalFormDialogState extends State<PersonalFormDialog> {
         },
       );
 
+      final String? clave = _data.clave.text.isNotEmpty ? _data.clave.text : null;
+      final String rol = _data.rolAcceso;
+
       if (_isEditing) {
         debugPrint('👤 PersonalFormDialog: Enviando evento PersonalUpdateRequested al BLoC...');
-        context.read<PersonalBloc>().add(PersonalUpdateRequested(persona: persona));
+        context.read<PersonalBloc>().add(PersonalUpdateRequested(persona: persona, clave: clave, rolAcceso: rol));
       } else {
         debugPrint('👤 PersonalFormDialog: Enviando evento PersonalCreateRequested al BLoC...');
-        context.read<PersonalBloc>().add(PersonalCreateRequested(persona: persona));
+        context.read<PersonalBloc>().add(PersonalCreateRequested(persona: persona, clave: clave, rolAcceso: rol));
       }
     } else {
       debugPrint('❌ PersonalFormDialog: Validación fallida');

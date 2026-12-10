@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión — AmbuTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#1E40AF',
+        'secondary': '#059669',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'success-soft': '#F4FBF8',
+        'warning': '#A06707',
+        'warning-soft': '#FEF9F0',
+        'error': '#D23C3C',
+        'error-soft': '#FFF9F9',
+        'info': '#3370D5',
+        'info-soft': '#F8FBFF',
+        'emergency': '#DC2626',
+        'emergency-soft': '#FEE2E2',
+        'priority-high': '#EA580C',
+        'priority-medium': '#D97706',
+        'priority-low': '#059669',
+        'inactive': '#6B7280',
+        'surface-page': '#F8FAFC',
+        'surface': '#FFFFFF',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'surface-subtle': '#F1F5F9',
+        'surface-erp-bar': '#F9FAFB',
+        'surface-erp-header': '#F0F2F5',
+        'surface-erp-hover': '#F3F4F6',
+        'surface-erp-selected': '#F0F4FF',
+        'outline': '#E5E7EB',
+        'outline-strong': '#D1D5DB',
+        'on-surface-header': '#333333',
+        'on-surface-status': '#4B5563',
+        'disabled': '#9CA3AF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'control': '10px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'page-margin': '24px',
+        'control-h': '40px',
+        'sidebar-w': '264px',
+        'sidebar-collapsed-w': '72px',
+        'topbar-h': '64px',
+      },
+      fontFamily: {
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'table': ['"Inter"', 'sans-serif'],
+        'erp': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'kpi-value': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'section-title': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-semibold': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-medium': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'body': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'table-cell': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'erp-status': ['12.5px', { lineHeight: '16px', fontWeight: '500' }],
+        'table-header': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'erp-header': ['11.5px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'erp-section': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-code': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface-page text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-2" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Panel izquierdo azul primario -->
+    <section class="bg-primary text-on-primary p-12 flex flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-11 h-11 rounded-control bg-surface text-primary shrink-0">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 14V7C3 5.89543 3.89543 5 5 5H14C15.1046 5 16 5.89543 16 7V14H3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+            <path d="M16 9H19.2C19.86 9 20.46 9.37 20.76 9.96L21.8 12.04C21.93 12.3 22 12.59 22 12.88V15C22 15.55 21.55 16 21 16H16V9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+            <path d="M9.5 7.5V11.5M7.5 9.5H11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+            <circle cx="7" cy="17" r="2" fill="currentColor"></circle>
+            <circle cx="18" cy="17" r="2" fill="currentColor"></circle>
+          </svg>
+        </span>
+        <div>
+          <span class="block font-title text-page-title font-bold leading-tight">AmbuTrack</span>
+          <span class="block font-label text-label text-on-primary/80">Plataforma de Transporte Sanitario</span>
+        </div>
+      </div>
+
+      <div class="my-auto py-8 flex flex-col gap-6 max-w-lg">
+        <h1 class="font-title text-[32px] leading-tight font-bold tracking-tight">Gestión integral de transporte sanitario</h1>
+        <p class="font-body text-body text-on-primary/85 leading-relaxed">Coordinación de servicios programados y urgentes, control de flota en tiempo real, cuadrantes y mantenimiento preventivo para centros de control en España.</p>
+
+        <!-- Ilustración lineal sutil de ambulancia -->
+        <div class="mt-4 pt-6 border-t border-on-primary/20">
+          <svg viewBox="0 0 420 150" fill="none" class="w-full max-w-md text-on-primary/90" aria-hidden="true">
+            <line x1="16" y1="126" x2="404" y2="126" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" stroke-linecap="round"></line>
+            <path d="M52 106V46C52 38.268 58.268 32 66 32H252C259.732 32 266 38.268 266 46V106H52Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+            <path d="M266 54H318C326.5 54 334.2 58.8 338 66.4L352 94.4C353.3 97 354 99.9 354 102.8V106H266V54Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+            <path d="M280 66H314L326 88H280V66Z" stroke="currentColor" stroke-opacity="0.65" stroke-width="1.5" stroke-linejoin="round"></path>
+            <path d="M159 54V82M145 68H173" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
+            <rect x="76" y="54" width="44" height="28" rx="3" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5"></rect>
+            <path d="M224 24H244V32H224V24Z" stroke="currentColor" stroke-width="1.5"></path>
+            <circle cx="110" cy="112" r="16" fill="#1E40AF" stroke="currentColor" stroke-width="2"></circle>
+            <circle cx="110" cy="112" r="6" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.5"></circle>
+            <circle cx="308" cy="112" r="16" fill="#1E40AF" stroke="currentColor" stroke-width="2"></circle>
+            <circle cx="308" cy="112" r="6" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.5"></circle>
+          </svg>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-label text-on-primary/75">
+        <span>Ambulancias Andalucía Sur · Centro de Control</span>
+        <span class="font-mono">v4.8.2</span>
+      </div>
+    </section>
+
+    <!-- Panel derecho con tarjeta de acceso -->
+    <main class="flex items-center justify-center p-lg bg-surface-page min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="w-full max-w-[440px] bg-surface border border-outline rounded-card shadow-card p-8 flex flex-col gap-6">
+        <div>
+          <h2 class="font-title text-page-title text-on-surface">Acceso al sistema</h2>
+          <p class="mt-1 font-body text-body text-on-surface-muted">Introduce tus credenciales corporativas para acceder al centro de control.</p>
+        </div>
+
+        <form class="flex flex-col gap-4" onsubmit="return false;">
+          <div class="flex flex-col gap-1.5">
+            <label for="login-email" class="font-label text-label font-medium text-on-surface">Correo electrónico</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-rounded text-[18px] text-on-surface-muted absolute left-3 pointer-events-none">mail</span>
+              <input id="login-email" type="email" value="c.mendoza@ambutrack.es" placeholder="usuario@empresa.es" class="w-full h-control-h pl-10 pr-3 rounded-control bg-surface border border-outline-strong font-body text-body text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="login-pass" class="font-label text-label font-medium text-on-surface">Contraseña</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-rounded text-[18px] text-on-surface-muted absolute left-3 pointer-events-none">lock</span>
+              <input id="login-pass" type="password" value="••••••••••••" class="w-full h-control-h pl-10 pr-10 rounded-control bg-surface border border-outline-strong font-body text-body text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+              <button type="button" aria-label="Mostrar contraseña" class="absolute right-2.5 text-on-surface-muted hover:text-on-surface p-1">
+                <span class="material-symbols-rounded text-[18px]">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked class="w-4 h-4 rounded-sm border-outline-strong text-primary focus:ring-primary/20">
+              <span class="font-body text-table-cell text-on-surface">Recordarme</span>
+            </label>
+            <a href="#recuperar" class="font-body text-table-cell font-medium text-primary hover:underline">¿Has olvidado tu contraseña?</a>
+          </div>
+
+          <button type="submit" class="mt-2 w-full h-control-h rounded-control bg-primary text-on-primary font-body text-body-semibold hover:opacity-95 inline-flex items-center justify-center gap-2">
+            <span>Entrar</span>
+            <span class="material-symbols-rounded text-[18px]">arrow_forward</span>
+          </button>
+        </form>
+
+        <div class="pt-4 border-t border-outline flex items-center justify-between text-label text-on-surface-muted">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-success"></span>Conexión segura TLS 1.3</span>
+          <span>Soporte técnico 24 h</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

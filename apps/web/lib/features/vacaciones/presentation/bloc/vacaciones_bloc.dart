@@ -12,11 +12,8 @@ import 'package:injectable/injectable.dart';
 /// BLoC para gestión de Vacaciones
 @injectable
 class VacacionesBloc extends Bloc<VacacionesEvent, VacacionesState> {
-  VacacionesBloc(
-    this._repository,
-    this._notificacionesRepository,
-    this._personalRepository,
-  ) : super(const VacacionesInitial()) {
+  VacacionesBloc(this._repository, this._notificacionesRepository, this._personalRepository)
+    : super(const VacacionesInitial()) {
     on<VacacionesLoadRequested>(_onLoadRequested);
     on<VacacionesLoadByYearRequested>(_onLoadByYearRequested);
     on<VacacionesCreateRequested>(_onCreateRequested);
@@ -31,10 +28,7 @@ class VacacionesBloc extends Bloc<VacacionesEvent, VacacionesState> {
   final PersonalRepository _personalRepository;
 
   /// Maneja la carga de todas las vacaciones
-  Future<void> _onLoadRequested(
-    VacacionesLoadRequested event,
-    Emitter<VacacionesState> emit,
-  ) async {
+  Future<void> _onLoadRequested(VacacionesLoadRequested event, Emitter<VacacionesState> emit) async {
     debugPrint('🏖️ VacacionesBloc: Cargando todas las vacaciones...');
     emit(const VacacionesLoading());
 
@@ -49,10 +43,7 @@ class VacacionesBloc extends Bloc<VacacionesEvent, VacacionesState> {
   }
 
   /// Maneja la carga de vacaciones por año
-  Future<void> _onLoadByYearRequested(
-    VacacionesLoadByYearRequested event,
-    Emitter<VacacionesState> emit,
-  ) async {
+  Future<void> _onLoadByYearRequested(VacacionesLoadByYearRequested event, Emitter<VacacionesState> emit) async {
     debugPrint('🏖️ VacacionesBloc: Cargando vacaciones del año ${event.year}...');
     emit(const VacacionesLoading());
 
@@ -62,9 +53,7 @@ class VacacionesBloc extends Bloc<VacacionesEvent, VacacionesState> {
         return v.fechaInicio.year == event.year || v.fechaFin.year == event.year;
       }).toList();
 
-      debugPrint(
-        '🏖️ VacacionesBloc: ✅ ${vacaciones.length} vacaciones del año ${event.year} cargadas',
-      );
+      debugPrint('🏖️ VacacionesBloc: ✅ ${vacaciones.length} vacaciones del año ${event.year} cargadas');
       emit(VacacionesLoaded(vacaciones: vacaciones, year: event.year));
     } catch (e) {
       debugPrint('🏖️ VacacionesBloc: ❌ Error: $e');
@@ -86,8 +75,7 @@ class VacacionesBloc extends Bloc<VacacionesEvent, VacacionesState> {
     emit(const VacacionesLoading());
 
     try {
-      final List<core.VacacionesEntity> vacaciones =
-          await _repository.getByPersonalId(event.idPersonal!);
+      final List<core.VacacionesEntity> vacaciones = await _repository.getByPersonalId(event.idPersonal!);
       debugPrint('🏖️ VacacionesBloc: ✅ ${vacaciones.length} vacaciones del personal');
       emit(VacacionesLoaded(vacaciones: vacaciones));
     } catch (e) {
@@ -97,10 +85,7 @@ class VacacionesBloc extends Bloc<VacacionesEvent, VacacionesState> {
   }
 
   /// Maneja la creación de una vacación
-  Future<void> _onCreateRequested(
-    VacacionesCreateRequested event,
-    Emitter<VacacionesState> emit,
-  ) async {
+  Future<void> _onCreateRequested(VacacionesCreateRequested event, Emitter<VacacionesState> emit) async {
     debugPrint('🏖️ VacacionesBloc: Creando nueva vacación...');
 
     try {
@@ -121,10 +106,7 @@ class VacacionesBloc extends Bloc<VacacionesEvent, VacacionesState> {
         ];
 
         debugPrint('🏖️ VacacionesBloc: Agregando vacación al estado sin recargar desde BD');
-        emit(VacacionesLoaded(
-          vacaciones: updatedVacaciones,
-          year: currentState.year,
-        ));
+        emit(VacacionesLoaded(vacaciones: updatedVacaciones, year: currentState.year));
       } else {
         // Si no hay estado cargado, recargar todo
         add(const VacacionesLoadRequested());
@@ -142,14 +124,16 @@ class VacacionesBloc extends Bloc<VacacionesEvent, VacacionesState> {
       final PersonalEntity personal = await _personalRepository.getById(vacacion.idPersonal);
 
       final String nombrePersonal = '${personal.nombre} ${personal.apellidos}'.trim();
-      final String fechaInicioStr = '${vacacion.fechaInicio.day}/${vacacion.fechaInicio.month}/${vacacion.fechaInicio.year}';
+      final String fechaInicioStr =
+          '${vacacion.fechaInicio.day}/${vacacion.fechaInicio.month}/${vacacion.fechaInicio.year}';
       final String fechaFinStr = '${vacacion.fechaFin.day}/${vacacion.fechaFin.month}/${vacacion.fechaFin.year}';
 
       // Crear notificación para jefes de personal
       await _notificacionesRepository.notificarJefesPersonal(
         tipo: 'vacacion_solicitada',
         titulo: 'Nueva Solicitud de Vacaciones',
-        mensaje: '$nombrePersonal ha solicitado ${vacacion.diasSolicitados} días de vacaciones ($fechaInicioStr - $fechaFinStr)',
+        mensaje:
+            '$nombrePersonal ha solicitado ${vacacion.diasSolicitados} días de vacaciones ($fechaInicioStr - $fechaFinStr)',
         entidadTipo: 'vacacion',
         entidadId: vacacion.id,
         metadata: <String, dynamic>{
@@ -169,28 +153,23 @@ class VacacionesBloc extends Bloc<VacacionesEvent, VacacionesState> {
   }
 
   /// Maneja la actualización de una vacación
-  Future<void> _onUpdateRequested(
-    VacacionesUpdateRequested event,
-    Emitter<VacacionesState> emit,
-  ) async {
+  Future<void> _onUpdateRequested(VacacionesUpdateRequested event, Emitter<VacacionesState> emit) async {
     debugPrint('🏖️ VacacionesBloc: Actualizando vacación ${event.vacacion.id}...');
 
     try {
-      await _repository.update(event.vacacion);
+      // La BD recalcula dias_solicitados según el cómputo de la empresa
+      final core.VacacionesEntity actualizada = await _repository.update(event.vacacion);
       debugPrint('🏖️ VacacionesBloc: ✅ Vacación actualizada exitosamente');
 
       // Actualizar solo la vacación en el estado actual sin recargar todo
       if (state is VacacionesLoaded) {
         final VacacionesLoaded currentState = state as VacacionesLoaded;
         final List<core.VacacionesEntity> updatedVacaciones = currentState.vacaciones.map((core.VacacionesEntity v) {
-          return v.id == event.vacacion.id ? event.vacacion : v;
+          return v.id == actualizada.id ? actualizada : v;
         }).toList();
 
         debugPrint('🏖️ VacacionesBloc: Actualizando estado sin recargar desde BD');
-        emit(VacacionesLoaded(
-          vacaciones: updatedVacaciones,
-          year: currentState.year,
-        ));
+        emit(VacacionesLoaded(vacaciones: updatedVacaciones, year: currentState.year));
       } else {
         // Si no hay estado cargado, recargar todo
         add(const VacacionesLoadRequested());
@@ -202,10 +181,7 @@ class VacacionesBloc extends Bloc<VacacionesEvent, VacacionesState> {
   }
 
   /// Maneja la eliminación de una vacación
-  Future<void> _onDeleteRequested(
-    VacacionesDeleteRequested event,
-    Emitter<VacacionesState> emit,
-  ) async {
+  Future<void> _onDeleteRequested(VacacionesDeleteRequested event, Emitter<VacacionesState> emit) async {
     debugPrint('🏖️ VacacionesBloc: Eliminando vacación ${event.id}...');
 
     try {
@@ -220,10 +196,7 @@ class VacacionesBloc extends Bloc<VacacionesEvent, VacacionesState> {
             .toList();
 
         debugPrint('🏖️ VacacionesBloc: Eliminando vacación del estado sin recargar desde BD');
-        emit(VacacionesLoaded(
-          vacaciones: updatedVacaciones,
-          year: currentState.year,
-        ));
+        emit(VacacionesLoaded(vacaciones: updatedVacaciones, year: currentState.year));
       } else {
         // Si no hay estado cargado, recargar todo
         add(const VacacionesLoadRequested());
@@ -256,16 +229,14 @@ class VacacionesBloc extends Bloc<VacacionesEvent, VacacionesState> {
       final DateTime finOriginal = _normalizeDate(vacacion.fechaFin);
 
       // Caso 1: Se elimina todo el rango
-      if (_isSameDay(inicioEliminar, inicioOriginal) &&
-          _isSameDay(finEliminar, finOriginal)) {
+      if (_isSameDay(inicioEliminar, inicioOriginal) && _isSameDay(finEliminar, finOriginal)) {
         debugPrint('✂️ Caso 1: Eliminando vacación completa');
         add(VacacionesDeleteRequested(vacacion.id));
         return;
       }
 
       // Caso 2: Se elimina desde el inicio
-      if (_isSameDay(inicioEliminar, inicioOriginal) &&
-          finEliminar.isBefore(finOriginal)) {
+      if (_isSameDay(inicioEliminar, inicioOriginal) && finEliminar.isBefore(finOriginal)) {
         debugPrint('✂️ Caso 2: Eliminando desde el inicio');
         final DateTime nuevaFechaInicio = finEliminar.add(const Duration(days: 1));
         final int nuevosDias = finOriginal.difference(nuevaFechaInicio).inDays + 1;
@@ -276,14 +247,12 @@ class VacacionesBloc extends Bloc<VacacionesEvent, VacacionesState> {
           updatedAt: DateTime.now(),
         );
 
-        await _repository.update(vacacionActualizada);
-        _actualizarEstadoOptimista(vacacionActualizada, emit);
+        _actualizarEstadoOptimista(await _repository.update(vacacionActualizada), emit);
         return;
       }
 
       // Caso 3: Se elimina desde el final
-      if (inicioEliminar.isAfter(inicioOriginal) &&
-          _isSameDay(finEliminar, finOriginal)) {
+      if (inicioEliminar.isAfter(inicioOriginal) && _isSameDay(finEliminar, finOriginal)) {
         debugPrint('✂️ Caso 3: Eliminando desde el final');
         final DateTime nuevaFechaFin = inicioEliminar.subtract(const Duration(days: 1));
         final int nuevosDias = nuevaFechaFin.difference(inicioOriginal).inDays + 1;
@@ -294,14 +263,12 @@ class VacacionesBloc extends Bloc<VacacionesEvent, VacacionesState> {
           updatedAt: DateTime.now(),
         );
 
-        await _repository.update(vacacionActualizada);
-        _actualizarEstadoOptimista(vacacionActualizada, emit);
+        _actualizarEstadoOptimista(await _repository.update(vacacionActualizada), emit);
         return;
       }
 
       // Caso 4: Se elimina del medio → dividir en dos vacaciones
-      if (inicioEliminar.isAfter(inicioOriginal) &&
-          finEliminar.isBefore(finOriginal)) {
+      if (inicioEliminar.isAfter(inicioOriginal) && finEliminar.isBefore(finOriginal)) {
         debugPrint('✂️ Caso 4: Eliminando del medio, dividiendo vacación');
 
         // Primera parte: desde inicio original hasta día antes de eliminar
@@ -335,23 +302,18 @@ class VacacionesBloc extends Bloc<VacacionesEvent, VacacionesState> {
         );
 
         // Actualizar primera vacación y crear segunda
-        await _repository.update(vacacionActualizada);
-        await _repository.create(nuevaVacacion);
+        final core.VacacionesEntity primera = await _repository.update(vacacionActualizada);
+        final core.VacacionesEntity segunda = await _repository.create(nuevaVacacion);
 
         // Actualizar estado con ambas vacaciones
         if (state is VacacionesLoaded) {
           final VacacionesLoaded currentState = state as VacacionesLoaded;
-          final List<core.VacacionesEntity> updatedVacaciones =
-              currentState.vacaciones.map((core.VacacionesEntity v) {
-            return v.id == vacacion.id ? vacacionActualizada : v;
-          }).toList()
-                ..add(nuevaVacacion);
+          final List<core.VacacionesEntity> updatedVacaciones = currentState.vacaciones.map((core.VacacionesEntity v) {
+            return v.id == vacacion.id ? primera : v;
+          }).toList()..add(segunda);
 
           debugPrint('✂️ VacacionesBloc: ✅ Vacación dividida exitosamente');
-          emit(VacacionesLoaded(
-            vacaciones: updatedVacaciones,
-            year: currentState.year,
-          ));
+          emit(VacacionesLoaded(vacaciones: updatedVacaciones, year: currentState.year));
         }
       }
     } catch (e) {
@@ -367,28 +329,19 @@ class VacacionesBloc extends Bloc<VacacionesEvent, VacacionesState> {
 
   /// Compara si dos fechas son el mismo día
   bool _isSameDay(DateTime date1, DateTime date2) {
-    return date1.year == date2.year &&
-        date1.month == date2.month &&
-        date1.day == date2.day;
+    return date1.year == date2.year && date1.month == date2.month && date1.day == date2.day;
   }
 
   /// Actualiza el estado de forma optimista con una vacación actualizada
-  void _actualizarEstadoOptimista(
-    core.VacacionesEntity vacacionActualizada,
-    Emitter<VacacionesState> emit,
-  ) {
+  void _actualizarEstadoOptimista(core.VacacionesEntity vacacionActualizada, Emitter<VacacionesState> emit) {
     if (state is VacacionesLoaded) {
       final VacacionesLoaded currentState = state as VacacionesLoaded;
-      final List<core.VacacionesEntity> updatedVacaciones =
-          currentState.vacaciones.map((core.VacacionesEntity v) {
+      final List<core.VacacionesEntity> updatedVacaciones = currentState.vacaciones.map((core.VacacionesEntity v) {
         return v.id == vacacionActualizada.id ? vacacionActualizada : v;
       }).toList();
 
       debugPrint('✂️ VacacionesBloc: ✅ Vacación actualizada exitosamente');
-      emit(VacacionesLoaded(
-        vacaciones: updatedVacaciones,
-        year: currentState.year,
-      ));
+      emit(VacacionesLoaded(vacaciones: updatedVacaciones, year: currentState.year));
     }
   }
 }

@@ -48,7 +48,10 @@ class _TiposAusenciaDiasDialogState extends State<TiposAusenciaDiasDialog> {
           BlocBuilder<TiposAusenciaDiasCubit, TiposAusenciaDiasState>(
             builder: (BuildContext context, TiposAusenciaDiasState state) {
               if (state.cargando) {
-                return const Padding(padding: EdgeInsets.all(24), child: Center(child: AppLoadingIndicator()));
+                return const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: AppLoadingIndicator()),
+                );
               }
               if (state.tipos.isEmpty) {
                 return _Mensaje(state.error ?? 'No hay tipos de ausencia activos.');
@@ -57,9 +60,9 @@ class _TiposAusenciaDiasDialogState extends State<TiposAusenciaDiasDialog> {
             },
           ),
           const _Mensaje(
-            'Vacío = sin límite (bajas, formación...). Los días se cuentan laborables '
-            '(lunes a viernes sin festivos). En la ficha de cada trabajador, pestaña '
-            '"Días anuales", se puede ajustar por año.',
+            'Vacío = sin límite (bajas, formación...). Cómputo: laborables (lunes a viernes '
+            'sin festivos) o naturales (días seguidos), según el convenio de cada motivo. '
+            'En la ficha de cada trabajador, pestaña "Días anuales", se puede ajustar por año.',
           ),
         ],
       ),
@@ -76,11 +79,18 @@ class _Tabla extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
-        const _Fila(motivo: 'Motivo', aprobacion: 'Aprobación', dias: 'Días al año', cabecera: true),
+        const _Fila(
+          motivo: 'Motivo',
+          aprobacion: 'Aprobación',
+          computo: 'Cómputo',
+          dias: 'Días al año',
+          cabecera: true,
+        ),
         for (final TipoAusenciaEntity t in tipos)
           _Fila(
             motivo: t.nombre,
             aprobacion: t.requiereAprobacion ? 'Sí' : 'No',
+            computo: t.computoDias.esNaturales ? 'Naturales' : 'Laborables',
             dias: t.diasAnuales == null ? 'Sin límite' : '${t.diasAnuales}',
             onEditar: () => mostrarTipoAusenciaDiasForm(context, tipo: t),
           ),
@@ -93,6 +103,7 @@ class _Fila extends StatelessWidget {
   const _Fila({
     required this.motivo,
     required this.aprobacion,
+    required this.computo,
     required this.dias,
     this.cabecera = false,
     this.onEditar,
@@ -100,6 +111,7 @@ class _Fila extends StatelessWidget {
 
   final String motivo;
   final String aprobacion;
+  final String computo;
   final String dias;
   final bool cabecera;
   final VoidCallback? onEditar;
@@ -118,9 +130,16 @@ class _Fila extends StatelessWidget {
       padding: const EdgeInsets.only(left: 8),
       child: Row(
         children: <Widget>[
-          Expanded(flex: 5, child: Text(motivo, style: estilo.copyWith(fontWeight: FontWeight.w600))),
+          Expanded(
+            flex: 5,
+            child: Text(motivo, style: estilo.copyWith(fontWeight: FontWeight.w600)),
+          ),
           Expanded(flex: 2, child: Text(aprobacion, style: estilo)),
-          Expanded(flex: 2, child: Text(dias, textAlign: TextAlign.end, style: estilo)),
+          Expanded(flex: 2, child: Text(computo, style: estilo)),
+          Expanded(
+            flex: 2,
+            child: Text(dias, textAlign: TextAlign.end, style: estilo),
+          ),
           SizedBox(
             width: 44,
             child: onEditar == null

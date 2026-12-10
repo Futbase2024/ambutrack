@@ -4,6 +4,7 @@ import 'dart:html' as html;
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/theme/app_typography.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
@@ -13,13 +14,16 @@ import 'package:ambutrack_web/features/auth/presentation/bloc/auth_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Selector de empresa activa de la barra superior.
+/// Empresa activa en el menú lateral.
 ///
-/// Solo se pinta para superadmin de plataforma (RPC `fn_es_superadmin`).
+/// Todos los usuarios ven el nombre de su empresa; solo el superadmin de
+/// plataforma (RPC `fn_es_superadmin`) puede desplegarlo y cambiarla.
 /// Al elegir otra empresa cambia `usuarios.empresa_id` y recarga la web entera,
 /// porque la RLS filtra por esa empresa y los blocs/cachés no deben mezclar datos.
-class TopBarEmpresaSelector extends StatelessWidget {
-  const TopBarEmpresaSelector({super.key});
+class SidebarEmpresaSelector extends StatelessWidget {
+  const SidebarEmpresaSelector({required this.collapsed, super.key});
+
+  final bool collapsed;
 
   @override
   Widget build(BuildContext context) {
@@ -31,14 +35,23 @@ class TopBarEmpresaSelector extends StatelessWidget {
       // Un usuario distinto (re-login) vuelve a comprobar si es superadmin
       key: ValueKey<String>(auth.user.uid),
       empresaActivaId: auth.user.empresaId,
+      empresaNombre: auth.user.empresaNombre,
+      collapsed: collapsed,
     );
   }
 }
 
 class _EmpresaSelector extends StatefulWidget {
-  const _EmpresaSelector({required this.empresaActivaId, super.key});
+  const _EmpresaSelector({
+    required this.empresaActivaId,
+    required this.empresaNombre,
+    required this.collapsed,
+    super.key,
+  });
 
   final String? empresaActivaId;
+  final String? empresaNombre;
+  final bool collapsed;
 
   @override
   State<_EmpresaSelector> createState() => _EmpresaSelectorState();
@@ -71,7 +84,7 @@ class _EmpresaSelectorState extends State<_EmpresaSelector> {
       });
     } catch (e) {
       // Si falla la comprobación, el selector simplemente no se muestra
-      debugPrint('⚠️ TopBarEmpresaSelector: no se pudo cargar: $e');
+      debugPrint('⚠️ SidebarEmpresaSelector: no se pudo cargar: $e');
     }
   }
 
@@ -117,10 +130,10 @@ class _EmpresaSelectorState extends State<_EmpresaSelector> {
     ).ignore();
     try {
       await _repository.cambiarEmpresaActiva(destino.id);
-      debugPrint('✅ TopBarEmpresaSelector: empresa activa → ${destino.nombre}, recargando');
+      debugPrint('✅ SidebarEmpresaSelector: empresa activa → ${destino.nombre}, recargando');
       html.window.location.reload();
     } catch (e) {
-      debugPrint('❌ TopBarEmpresaSelector: error al cambiar de empresa: $e');
+      debugPrint('❌ SidebarEmpresaSelector: error al cambiar de empresa: $e');
       navigator.pop();
       if (!mounted) {
         return;
@@ -137,69 +150,73 @@ class _EmpresaSelectorState extends State<_EmpresaSelector> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_esSuperadmin || _empresas.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: PopupMenuButton<EmpresaTenantEntity>(
-        tooltip: 'Empresa activa (superadmin)',
-        offset: const Offset(0, 40),
-        color: Colors.white,
-        constraints: const BoxConstraints(minWidth: 240, maxWidth: 320, maxHeight: 420),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: const BorderSide(color: AppColors.gray200),
-        ),
-        onSelected: _onSeleccionar,
-        itemBuilder: (BuildContext _) => <PopupMenuEntry<EmpresaTenantEntity>>[
-          for (final EmpresaTenantEntity e in _empresas)
-            PopupMenuItem<EmpresaTenantEntity>(
-              value: e,
-              height: 38,
-              child: _EmpresaMenuItem(nombre: e.nombre, activa: e.id == widget.empresaActivaId),
+    final String nombre = _activa?.nombre ?? widget.empresaNombre ?? 'Empresa';
+    final bool puedeCambiar = _esSuperadmin && _empresas.isNotEmpty;
+    final Widget chip = _EmpresaChip(nombre: nombre, collapsed: widget.collapsed, desplegable: puedeCambiar);
+    return Container(
+      padding: EdgeInsets.all(widget.collapsed ? 12 : 16),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.outline))),
+      child: !puedeCambiar
+          ? Tooltip(message: nombre, child: chip)
+          : PopupMenuButton<EmpresaTenantEntity>(
+              tooltip: 'Cambiar empresa activa',
+              offset: const Offset(0, 44),
+              color: Colors.white,
+              constraints: const BoxConstraints(minWidth: 240, maxWidth: 320, maxHeight: 420),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+                side: const BorderSide(color: AppColors.outline),
+              ),
+              onSelected: _onSeleccionar,
+              itemBuilder: (BuildContext _) => <PopupMenuEntry<EmpresaTenantEntity>>[
+                for (final EmpresaTenantEntity e in _empresas)
+                  PopupMenuItem<EmpresaTenantEntity>(
+                    value: e,
+                    height: 38,
+                    child: _EmpresaMenuItem(nombre: e.nombre, activa: e.id == widget.empresaActivaId),
+                  ),
+              ],
+              child: chip,
             ),
-        ],
-        child: _EmpresaChip(nombre: _activa?.nombre ?? 'Seleccionar empresa'),
-      ),
     );
   }
 }
 
-/// Chip compacto con la empresa activa
+/// Caja de 40 px con la empresa activa
 class _EmpresaChip extends StatelessWidget {
-  const _EmpresaChip({required this.nombre});
+  const _EmpresaChip({required this.nombre, required this.collapsed, required this.desplegable});
 
   final String nombre;
+  final bool collapsed;
+  final bool desplegable;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 30,
-      constraints: const BoxConstraints(maxWidth: 220),
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      height: 40,
+      padding: EdgeInsets.symmetric(horizontal: collapsed ? 0 : 12),
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+        color: AppColors.surfacePage,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.outline),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          const Icon(Icons.business_rounded, size: 15, color: AppColors.primary),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              nombre,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.primary),
+      child: collapsed
+          ? const Center(child: Icon(Icons.domain_rounded, size: 18, color: AppColors.primary))
+          : Row(
+              children: <Widget>[
+                const Icon(Icons.domain_rounded, size: 18, color: AppColors.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    nombre,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.tableCell.copyWith(fontWeight: FontWeight.w500),
+                  ),
+                ),
+                if (desplegable) const Icon(Icons.unfold_more_rounded, size: 18, color: AppColors.onSurfaceMuted),
+              ],
             ),
-          ),
-          const SizedBox(width: 4),
-          const Icon(Icons.expand_more, size: 16, color: AppColors.primary),
-        ],
-      ),
     );
   }
 }

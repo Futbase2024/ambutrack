@@ -55,12 +55,12 @@ class TiposAusenciaDiasCubit extends Cubit<TiposAusenciaDiasState> {
     }
   }
 
-  /// [dias] null = sin límite
-  Future<void> guardarDias(TipoAusenciaEntity tipo, int? dias) async {
+  /// [dias] null = sin límite. [computo]: cómo se cuentan los días del motivo
+  Future<void> guardarDias(TipoAusenciaEntity tipo, int? dias, ComputoDias computo) async {
     emit(state.copyWith(operacion: TiposDiasOperacion.guardando));
     try {
       final TipoAusenciaEntity guardado = await _repository.update(
-        tipo.copyWith(diasAnuales: dias, limpiarDiasAnuales: dias == null),
+        tipo.copyWith(diasAnuales: dias, limpiarDiasAnuales: dias == null, computoDias: computo),
       );
       final List<TipoAusenciaEntity> tipos = <TipoAusenciaEntity>[
         for (final TipoAusenciaEntity t in state.tipos)

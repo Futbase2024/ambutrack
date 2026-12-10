@@ -1,0 +1,220 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nuevo servicio — AmbuTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#1E40AF',
+        'secondary': '#059669',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'success-soft': '#F4FBF8',
+        'warning': '#A06707',
+        'warning-soft': '#FEF9F0',
+        'error': '#D23C3C',
+        'error-soft': '#FFF9F9',
+        'info': '#3370D5',
+        'info-soft': '#F8FBFF',
+        'emergency': '#DC2626',
+        'emergency-soft': '#FEE2E2',
+        'priority-high': '#EA580C',
+        'priority-medium': '#D97706',
+        'priority-low': '#059669',
+        'inactive': '#6B7280',
+        'surface-page': '#F8FAFC',
+        'surface': '#FFFFFF',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'surface-subtle': '#F1F5F9',
+        'surface-erp-bar': '#F9FAFB',
+        'surface-erp-header': '#F0F2F5',
+        'surface-erp-hover': '#F3F4F6',
+        'surface-erp-selected': '#F0F4FF',
+        'outline': '#E5E7EB',
+        'outline-strong': '#D1D5DB',
+        'on-surface-header': '#333333',
+        'on-surface-status': '#4B5563',
+        'disabled': '#9CA3AF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'control': '10px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'page-margin': '24px',
+        'control-h': '40px',
+        'sidebar-w': '264px',
+        'sidebar-collapsed-w': '72px',
+        'topbar-h': '64px',
+      },
+      fontFamily: {
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'table': ['"Inter"', 'sans-serif'],
+        'erp': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'kpi-value': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'section-title': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-semibold': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-medium': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'body': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'table-cell': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'erp-status': ['12.5px', { lineHeight: '16px', fontWeight: '500' }],
+        'table-header': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'erp-header': ['11.5px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'erp-section': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-code': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface-page text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface-page relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shell de fondo -->
+    <aside class="w-sidebar-w shrink-0 min-h-[1024px] bg-surface border-r border-outline flex flex-col justify-between opacity-100" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="h-topbar-h px-md border-b border-outline flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-control bg-primary text-on-primary shrink-0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 14V7C3 5.89543 3.89543 5 5 5H14C15.1046 5 16 5.89543 16 7V14H3Z" stroke="currentColor" stroke-width="1.8"></path><path d="M16 9H19.2C19.86 9 20.46 9.37 20.76 9.96L21.8 12.04C21.93 12.3 22 12.59 22 12.88V15C22 15.55 21.55 16 21 16H16V9Z" stroke="currentColor" stroke-width="1.8"></path><circle cx="7" cy="17" r="2" fill="currentColor"></circle><circle cx="18" cy="17" r="2" fill="currentColor"></circle></svg></span>
+          <span class="font-title text-body-semibold text-on-surface">AmbuTrack</span>
+        </div>
+      </div>
+    </aside>
+    <div class="flex-1 min-w-0 flex flex-col opacity-100">
+      <header class="h-topbar-h bg-surface border-b border-outline px-lg flex items-center justify-between">
+        <span class="font-body text-table-cell font-semibold">Servicios</span>
+      </header>
+    </div>
+
+    <!-- DIÁLOGO MODAL CENTRADO (840px) -->
+    <div class="fixed inset-0 bg-on-surface/40 flex items-center justify-center p-lg z-50">
+      <div role="dialog" aria-labelledby="dlg-title" class="w-full max-w-[840px] bg-surface border border-outline rounded-card shadow-card flex flex-col overflow-hidden">
+        <!-- Cabecera del modal -->
+        <div class="px-lg py-4 border-b border-outline flex items-center justify-between">
+          <div>
+            <h1 id="dlg-title" class="font-title text-section-title text-on-surface">Nuevo servicio programado</h1>
+            <p class="font-label text-label text-on-surface-muted">Código asignado: <span class="font-mono">SRV-4895</span> · Paciente: <span class="font-medium text-on-surface">FERNÁNDEZ RUIZ, ANTONIO</span></p>
+          </div>
+          <button type="button" aria-label="Cerrar" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-on-surface-muted hover:bg-surface-subtle"><span class="material-symbols-rounded text-[20px]">close</span></button>
+        </div>
+
+        <!-- Stepper de 5 pasos -->
+        <div class="px-lg py-3 bg-surface-erp-bar border-b border-outline flex items-center justify-between gap-2 text-table-cell">
+          <div class="flex items-center gap-2 text-success font-medium"><span class="w-6 h-6 rounded-full bg-success text-on-primary inline-flex items-center justify-center text-label">✓</span><span>1. Paciente</span></div>
+          <div class="h-px flex-1 bg-outline"></div>
+          <div class="flex items-center gap-2 text-primary font-semibold"><span class="w-6 h-6 rounded-full bg-primary text-on-primary inline-flex items-center justify-center text-label">2</span><span>2. Trayecto</span></div>
+          <div class="h-px flex-1 bg-outline"></div>
+          <div class="flex items-center gap-2 text-on-surface-muted"><span class="w-6 h-6 rounded-full border border-outline-strong bg-surface inline-flex items-center justify-center text-label">3</span><span>3. Programación</span></div>
+          <div class="h-px flex-1 bg-outline"></div>
+          <div class="flex items-center gap-2 text-on-surface-muted"><span class="w-6 h-6 rounded-full border border-outline-strong bg-surface inline-flex items-center justify-center text-label">4</span><span>4. Movilidad</span></div>
+          <div class="h-px flex-1 bg-outline"></div>
+          <div class="flex items-center gap-2 text-on-surface-muted"><span class="w-6 h-6 rounded-full border border-outline-strong bg-surface inline-flex items-center justify-center text-label">5</span><span>5. Resumen</span></div>
+        </div>
+
+        <!-- Cuerpo en dos columnas -->
+        <div class="p-lg grid grid-cols-2 gap-lg">
+          <div class="flex flex-col gap-4">
+            <p class="font-body text-erp-section text-on-surface-muted uppercase">── ORIGEN DE RECOGIDA ──</p>
+            <div class="flex flex-col gap-1.5">
+              <label for="orig-tipo" class="font-label text-label font-medium text-on-surface">Tipo de origen</label>
+              <select id="orig-tipo" class="h-control-h px-3 rounded-control border border-outline-strong bg-surface font-body text-body">
+                <option>Domicilio particular</option>
+                <option>Centro hospitalario</option>
+                <option>Residencia</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="orig-dir" class="font-label text-label font-medium text-on-surface">Dirección de recogida</label>
+              <input id="orig-dir" type="text" value="C/ Real Utrera, 48 · 3º B" class="h-control-h px-3 rounded-control border border-outline-strong bg-surface font-body text-body">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="flex flex-col gap-1.5">
+                <label for="orig-loc" class="font-label text-label font-medium text-on-surface">Localidad</label>
+                <input id="orig-loc" type="text" value="Dos Hermanas" class="h-control-h px-3 rounded-control border border-outline-strong bg-surface font-body text-body">
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="orig-hora" class="font-label text-label font-medium text-on-surface">Hora recogida</label>
+                <input id="orig-hora" type="text" value="08:30" class="h-control-h px-3 rounded-control border border-outline-strong bg-surface font-mono text-mono-code">
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-4">
+            <p class="font-body text-erp-section text-on-surface-muted uppercase">── DESTINO SANITARIO ──</p>
+            <div class="flex flex-col gap-1.5 relative">
+              <label for="dest-centro" class="font-label text-label font-medium text-on-surface">Centro hospitalario (autocompletado)</label>
+              <input id="dest-centro" type="text" value="Hospital Universitario Virgen del Rocío" class="h-control-h px-3 rounded-control border border-primary bg-surface font-body text-body focus:outline-none focus:ring-2 focus:ring-primary/20">
+              <div class="border border-outline rounded-control bg-surface shadow-card divide-y divide-outline text-table-cell">
+                <div class="px-3 py-2 bg-primary-soft text-on-primary-soft font-medium flex items-center justify-between"><span>Hospital Universitario Virgen del Rocío</span><span class="font-mono text-label">HUVR-SEV</span></div>
+                <div class="px-3 py-2 hover:bg-surface-subtle flex items-center justify-between"><span>Hospital Universitario Virgen Macarena</span><span class="font-mono text-label text-on-surface-muted">HUVM-SEV</span></div>
+                <div class="px-3 py-2 hover:bg-surface-subtle flex items-center justify-between"><span>Hospital Universitario de Valme</span><span class="font-mono text-label text-on-surface-muted">HUVL-DH</span></div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="dest-serv" class="font-label text-label font-medium text-on-surface">Área / Consulta destino</label>
+              <input id="dest-serv" type="text" value="Unidad de Hemodiálisis · Planta 1" class="h-control-h px-3 rounded-control border border-outline-strong bg-surface font-body text-body">
+            </div>
+          </div>
+        </div>
+
+        <!-- Pie del modal -->
+        <div class="px-lg py-4 border-t border-outline bg-surface-erp-bar flex items-center justify-between">
+          <span class="font-body text-table-cell text-on-surface-muted">Distancia estimada: <strong class="text-on-surface font-mono">14,2 km</strong> · ~22 min</span>
+          <div class="flex items-center gap-3">
+            <button type="button" class="h-control-h px-4 rounded-control border border-outline-strong bg-surface font-body text-body-medium text-on-surface hover:bg-surface-subtle">Cancelar</button>
+            <button type="button" class="h-control-h px-4 rounded-control border border-outline-strong bg-surface font-body text-body-medium text-on-surface hover:bg-surface-subtle">Anterior</button>
+            <button type="button" class="h-control-h px-5 rounded-control bg-primary font-body text-body-semibold text-on-primary hover:opacity-95">Siguiente: Programación</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+</body></html>

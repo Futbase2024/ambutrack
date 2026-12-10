@@ -1,0 +1,1151 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — AmbuTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#1E40AF',
+        'secondary': '#059669',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'success-soft': '#F4FBF8',
+        'warning': '#A06707',
+        'warning-soft': '#FEF9F0',
+        'error': '#D23C3C',
+        'error-soft': '#FFF9F9',
+        'info': '#3370D5',
+        'info-soft': '#F8FBFF',
+        'emergency': '#DC2626',
+        'emergency-soft': '#FEE2E2',
+        'priority-high': '#EA580C',
+        'priority-medium': '#D97706',
+        'priority-low': '#059669',
+        'inactive': '#6B7280',
+        'surface-page': '#F8FAFC',
+        'surface': '#FFFFFF',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'surface-subtle': '#F1F5F9',
+        'surface-erp-bar': '#F9FAFB',
+        'surface-erp-header': '#F0F2F5',
+        'surface-erp-hover': '#F3F4F6',
+        'surface-erp-selected': '#F0F4FF',
+        'outline': '#E5E7EB',
+        'outline-strong': '#D1D5DB',
+        'on-surface-header': '#333333',
+        'on-surface-status': '#4B5563',
+        'disabled': '#9CA3AF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'control': '10px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'page-margin': '24px',
+        'control-h': '40px',
+        'sidebar-w': '264px',
+        'sidebar-collapsed-w': '72px',
+        'topbar-h': '64px',
+      },
+      fontFamily: {
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'table': ['"Inter"', 'sans-serif'],
+        'erp': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'kpi-value': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'section-title': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-semibold': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-medium': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'body': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'table-cell': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'erp-status': ['12.5px', { lineHeight: '16px', fontWeight: '500' }],
+        'table-header': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'erp-header': ['11.5px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'erp-section': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-code': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-elevated {
+      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.04);
+    }
+    #sidebar.is-collapsed {
+      width: 72px;
+    }
+    #sidebar.is-collapsed .sidebar-label,
+    #sidebar.is-collapsed .sidebar-section-title,
+    #sidebar.is-collapsed .sidebar-chevron,
+    #sidebar.is-collapsed .company-selector-text,
+    #sidebar.is-collapsed .sidebar-sublist {
+      display: none;
+    }
+    #sidebar.is-collapsed .sidebar-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    #sidebar.is-collapsed .company-selector-btn {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+  </style>
+</head>
+<body class="bg-surface-page text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-surface-page" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- BARRA LATERAL IZQUIERDA (264px fija, plegable a 72px) -->
+    <aside id="sidebar" class="w-sidebar-w shrink-0 min-h-[1024px] bg-surface border-r border-outline flex flex-col justify-between transition-colors duration-state-change ease-state-change" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <!-- Logo AmbuTrack + botón plegar -->
+        <div class="h-topbar-h px-md border-b border-outline flex items-center justify-between gap-sm">
+          <a href="#dashboard" class="flex items-center gap-2.5 min-w-0">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-control bg-primary text-on-primary shrink-0" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 14V7C3 5.89543 3.89543 5 5 5H14C15.1046 5 16 5.89543 16 7V14H3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+                <path d="M16 9H19.2C19.86 9 20.46 9.37 20.76 9.96L21.8 12.04C21.93 12.3 22 12.59 22 12.88V15C22 15.55 21.55 16 21 16H16V9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+                <path d="M9.5 7.5V11.5M7.5 9.5H11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                <circle cx="7" cy="17" r="2" fill="currentColor"></circle>
+                <circle cx="18" cy="17" r="2" fill="currentColor"></circle>
+              </svg>
+            </span>
+            <div class="sidebar-label flex flex-col min-w-0">
+              <span class="font-title text-body-semibold text-on-surface leading-tight">AmbuTrack</span>
+              <span class="font-label text-label text-on-surface-muted leading-tight">Gestión Sanitaria</span>
+            </div>
+          </a>
+          <button id="toggle-sidebar-btn" type="button" aria-label="Plegar o desplegar menú lateral" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change shrink-0">
+            <span id="toggle-sidebar-icon" class="material-symbols-rounded text-[20px]" aria-hidden="true">dock_to_right</span>
+          </button>
+        </div>
+
+        <!-- Selector de empresa (multiempresa) -->
+        <div class="p-md border-b border-outline">
+          <button type="button" aria-label="Cambiar empresa activa" class="company-selector-btn w-full h-control-h px-3 rounded-control bg-surface-page border border-outline flex items-center justify-between gap-sm hover:border-primary/40 transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-sm min-w-0">
+              <span class="material-symbols-rounded text-[18px] text-primary shrink-0" aria-hidden="true">domain</span>
+              <span class="company-selector-text font-body text-table-cell font-medium text-on-surface truncate">Ambulancias Andalucía Sur</span>
+            </span>
+            <span class="sidebar-chevron material-symbols-rounded text-[18px] text-on-surface-muted shrink-0" aria-hidden="true">unfold_more</span>
+          </button>
+        </div>
+
+        <!-- Navegación principal -->
+        <nav aria-label="Navegación principal" class="p-3 flex flex-col gap-md">
+          <!-- Favoritos -->
+          <div>
+            <p class="sidebar-section-title px-3 mb-1.5 font-label text-label text-on-surface-muted uppercase tracking-wider">Favoritos</p>
+            <ul class="flex flex-col gap-0.5">
+              <li>
+                <a href="#trafico" class="sidebar-item flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-rounded text-[18px] text-warning shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="sidebar-label font-body text-body-medium truncate">Tráfico diario</span>
+                </a>
+              </li>
+              <li>
+                <a href="#servicios" class="sidebar-item flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-rounded text-[18px] text-warning shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="sidebar-label font-body text-body-medium truncate">Diálisis programada</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Módulos del sistema -->
+          <div>
+            <p class="sidebar-section-title px-3 mb-1.5 font-label text-label text-on-surface-muted uppercase tracking-wider">Operativa y gestión</p>
+            <ul class="flex flex-col gap-0.5">
+              <!-- Elemento activo: fondo azul suave + barra de 3px a la izquierda -->
+              <li>
+                <a href="#dashboard" aria-current="page" class="sidebar-item relative flex items-center gap-2.5 px-3 py-2 rounded-control bg-primary-soft text-on-primary-soft font-medium">
+                  <span class="absolute left-0 top-1.5 bottom-1.5 rounded-r-sm bg-primary" style="width: 3px;" aria-hidden="true"></span>
+                  <span class="material-symbols-rounded text-[20px] shrink-0" aria-hidden="true">dashboard</span>
+                  <span class="sidebar-label font-body text-body-semibold truncate">Dashboard</span>
+                </a>
+              </li>
+
+              <!-- Grupo plegable: Servicios -->
+              <li>
+                <button type="button" data-group-toggle="grp-servicios" aria-expanded="true" class="sidebar-item w-full flex items-center justify-between gap-2 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                  <span class="flex items-center gap-2.5 min-w-0">
+                    <span class="material-symbols-rounded text-[20px] text-on-surface-muted shrink-0" aria-hidden="true">medical_services</span>
+                    <span class="sidebar-label font-body text-body-medium truncate">Servicios</span>
+                  </span>
+                  <span class="sidebar-chevron material-symbols-rounded text-[18px] text-on-surface-muted shrink-0" aria-hidden="true">expand_more</span>
+                </button>
+                <ul id="grp-servicios" class="sidebar-sublist pl-9 pr-2 py-1 flex flex-col gap-0.5">
+                  <li><a href="#programados" class="block px-2.5 py-1.5 rounded-sm font-body text-table-cell text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">Programados</a></li>
+                  <li><a href="#urgentes" class="block px-2.5 py-1.5 rounded-sm font-body text-table-cell text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">Urgencias y traslados</a></li>
+                </ul>
+              </li>
+
+              <li>
+                <a href="#trafico-diario" class="sidebar-item flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-rounded text-[20px] text-on-surface-muted shrink-0" aria-hidden="true">alt_route</span>
+                  <span class="sidebar-label font-body text-body-medium truncate">Tráfico diario</span>
+                </a>
+              </li>
+
+              <!-- Grupo plegable: Flota -->
+              <li>
+                <button type="button" data-group-toggle="grp-flota" aria-expanded="false" class="sidebar-item w-full flex items-center justify-between gap-2 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                  <span class="flex items-center gap-2.5 min-w-0">
+                    <span class="material-symbols-rounded text-[20px] text-on-surface-muted shrink-0" aria-hidden="true">airport_shuttle</span>
+                    <span class="sidebar-label font-body text-body-medium truncate">Flota</span>
+                  </span>
+                  <span class="sidebar-chevron material-symbols-rounded text-[18px] text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+                </button>
+                <ul id="grp-flota" class="sidebar-sublist hidden pl-9 pr-2 py-1 flex flex-col gap-0.5">
+                  <li><a href="#unidades" class="block px-2.5 py-1.5 rounded-sm font-body text-table-cell text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">Ambulancias</a></li>
+                  <li><a href="#documentacion" class="block px-2.5 py-1.5 rounded-sm font-body text-table-cell text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">ITV y seguros</a></li>
+                </ul>
+              </li>
+
+              <li>
+                <a href="#taller" class="sidebar-item flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-rounded text-[20px] text-on-surface-muted shrink-0" aria-hidden="true">build</span>
+                  <span class="sidebar-label font-body text-body-medium truncate">Taller</span>
+                </a>
+              </li>
+
+              <li>
+                <a href="#personal" class="sidebar-item flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-rounded text-[20px] text-on-surface-muted shrink-0" aria-hidden="true">badge</span>
+                  <span class="sidebar-label font-body text-body-medium truncate">Personal</span>
+                </a>
+              </li>
+
+              <li>
+                <a href="#cuadrante" class="sidebar-item flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-rounded text-[20px] text-on-surface-muted shrink-0" aria-hidden="true">calendar_month</span>
+                  <span class="sidebar-label font-body text-body-medium truncate">Cuadrante y turnos</span>
+                </a>
+              </li>
+
+              <li>
+                <a href="#almacen" class="sidebar-item flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-rounded text-[20px] text-on-surface-muted shrink-0" aria-hidden="true">inventory_2</span>
+                  <span class="sidebar-label font-body text-body-medium truncate">Almacén</span>
+                </a>
+              </li>
+
+              <li>
+                <a href="#vestuario" class="sidebar-item flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-rounded text-[20px] text-on-surface-muted shrink-0" aria-hidden="true">checkroom</span>
+                  <span class="sidebar-label font-body text-body-medium truncate">Vestuario</span>
+                </a>
+              </li>
+
+              <li>
+                <a href="#informes" class="sidebar-item flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-rounded text-[20px] text-on-surface-muted shrink-0" aria-hidden="true">analytics</span>
+                  <span class="sidebar-label font-body text-body-medium truncate">Informes</span>
+                </a>
+              </li>
+
+              <li>
+                <a href="#maestras" class="sidebar-item flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-rounded text-[20px] text-on-surface-muted shrink-0" aria-hidden="true">table_chart</span>
+                  <span class="sidebar-label font-body text-body-medium truncate">Tablas maestras</span>
+                </a>
+              </li>
+
+              <li>
+                <a href="#admin" class="sidebar-item flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-rounded text-[20px] text-on-surface-muted shrink-0" aria-hidden="true">settings</span>
+                  <span class="sidebar-label font-body text-body-medium truncate">Administración</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Pie de barra lateral -->
+      <div class="p-md border-t border-outline">
+        <div class="sidebar-item flex items-center gap-2.5 text-on-surface-muted">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span class="sidebar-label font-label text-label">Centro de control activo</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- COLUMNA PRINCIPAL -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- BARRA SUPERIOR DE 64px -->
+      <header class="h-topbar-h bg-surface border-b border-outline px-lg flex items-center justify-between gap-lg shrink-0">
+        <!-- Migas de pan -->
+        <nav aria-label="Migas de pan" class="flex items-center gap-2 shrink-0">
+          <a href="#inicio" class="font-body text-table-cell text-on-surface-muted hover:text-on-surface">Inicio</a>
+          <span class="material-symbols-rounded text-[16px] text-on-surface-muted" aria-hidden="true">chevron_right</span>
+          <span class="font-body text-table-cell font-semibold text-on-surface">Dashboard</span>
+        </nav>
+
+        <!-- Búsqueda global centrada (atajo ⌘K) -->
+        <div class="flex-1 max-w-md mx-auto">
+          <!-- COMPONENT: input-field-search -->
+          <div data-component-id="input-field-search" data-component-type="input-field" data-component-variant="search" class="relative flex items-center">
+            <span class="material-symbols-rounded text-[18px] text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input id="global-search" type="search" aria-label="Búsqueda global" placeholder="Buscar servicio, matrícula, DNI o paciente…" class="w-full h-control-h pl-9 pr-14 rounded-control bg-surface-subtle border border-outline font-body text-body text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change">
+            <kbd class="absolute right-2.5 px-1.5 py-0.5 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted pointer-events-none" data-design-text-token="mono-sm">⌘K</kbd>
+          </div>
+        </div>
+
+        <!-- Alertas de caducidad, notificaciones y avatar de usuario -->
+        <div class="flex items-center gap-3 shrink-0">
+          <button type="button" aria-label="Alertas de caducidad: 3 pendientes" class="relative w-10 h-10 inline-flex items-center justify-center rounded-control border border-outline bg-surface text-on-surface hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-rounded text-[20px] text-warning" aria-hidden="true">event_upcoming</span>
+            <!-- COMPONENT: badge-numeric-warning -->
+            <span data-component-id="badge-numeric-warning" data-component-type="badge" data-component-variant="warning" aria-hidden="true" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-warning text-on-primary">
+              <span class="font-label text-label tabular-nums" data-design-text-token="label">3</span>
+            </span>
+          </button>
+
+          <button type="button" aria-label="Notificaciones: 4 sin leer" class="relative w-10 h-10 inline-flex items-center justify-center rounded-control border border-outline bg-surface text-on-surface hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-rounded text-[20px] text-on-surface-muted" aria-hidden="true">notifications</span>
+            <!-- COMPONENT: badge-numeric -->
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-emergency text-on-primary">
+              <span class="font-label text-label tabular-nums" data-design-text-token="label">4</span>
+            </span>
+          </button>
+
+          <div class="h-6 w-px bg-outline mx-1" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary-soft text-on-primary-soft font-body text-table-cell font-semibold">
+              CM
+            </span>
+            <div class="flex flex-col leading-tight">
+              <span class="font-body text-table-cell font-semibold text-on-surface">CARLOS MENDOZA RUIZ</span>
+              <span class="font-label text-label text-on-surface-muted">Coordinador de tráfico</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTENIDO PRINCIPAL (margen 24px, rejilla 8px) -->
+      <main class="flex-1 p-page-margin flex flex-col gap-lg">
+
+        <!-- Cabecera de página -->
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div>
+            <h1 class="font-title text-page-title text-on-surface">Panel de control operativo</h1>
+            <p class="font-body text-body text-on-surface-muted mt-0.5 tabular-nums">
+              Martes, 8 de diciembre de 2026 · 148 servicios registrados hoy en Andalucía Sur
+            </p>
+          </div>
+          <div class="flex items-center gap-sm">
+            <!-- COMPONENT: button-outline-with-icon -->
+            <button data-component-id="button-outline-with-icon" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-sm h-control-h px-md rounded-control bg-surface border border-outline text-on-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-rounded text-[18px] text-on-surface-muted" aria-hidden="true">download</span>
+              <span class="font-body text-body-medium" data-design-text-token="body-medium">Exportar</span>
+            </button>
+
+            <!-- COMPONENT: button-with-icon -->
+            <button id="open-new-service-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-sm h-control-h px-md rounded-control bg-primary text-on-primary hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 transition-opacity duration-state-change ease-state-change">
+              <span class="material-symbols-rounded text-[18px]" aria-hidden="true">add</span>
+              <span class="font-body text-body-medium" data-design-text-token="body-medium">Nuevo servicio</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- FILA DE 4 KPI -->
+        <section aria-label="Indicadores clave de hoy" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-md items-stretch">
+          <!-- KPI 1: Servicios de hoy -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-outline rounded-card p-lg card-elevated flex flex-col justify-between gap-md">
+            <header class="flex items-start justify-between gap-sm">
+              <div>
+                <p class="font-label text-label text-on-surface-muted" data-design-text-token="label">Servicios de hoy</p>
+                <h2 class="font-kpi text-kpi-value text-on-surface tabular-nums mt-1" data-design-text-token="kpi-value">148</h2>
+              </div>
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-control bg-primary-soft text-primary shrink-0">
+                <span class="material-symbols-rounded text-[20px]" aria-hidden="true">medical_services</span>
+              </span>
+            </header>
+            <div class="flex flex-wrap items-center gap-sm">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-soft text-success font-label text-label tabular-nums" data-design-text-token="label">+12% vs ayer</span>
+              <span class="font-body text-table-cell text-on-surface-muted tabular-nums" data-design-text-token="table-cell">112 prog. · 36 urg.</span>
+            </div>
+          </article>
+
+          <!-- KPI 2: En curso -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-outline rounded-card p-lg card-elevated flex flex-col justify-between gap-md">
+            <header class="flex items-start justify-between gap-sm">
+              <div>
+                <p class="font-label text-label text-on-surface-muted" data-design-text-token="label">En curso ahora</p>
+                <h2 class="font-kpi text-kpi-value text-on-surface tabular-nums mt-1" data-design-text-token="kpi-value">27</h2>
+              </div>
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-control bg-info-soft text-info shrink-0">
+                <span class="material-symbols-rounded text-[20px]" aria-hidden="true">local_shipping</span>
+              </span>
+            </header>
+            <div class="flex flex-wrap items-center gap-sm">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-info-soft text-info font-label text-label tabular-nums" data-design-text-token="label">19 en ruta</span>
+              <span class="font-body text-table-cell text-on-surface-muted tabular-nums" data-design-text-token="table-cell">8 en destino</span>
+            </div>
+          </article>
+
+          <!-- KPI 3: Ambulancias disponibles/total -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-outline rounded-card p-lg card-elevated flex flex-col justify-between gap-md">
+            <header class="flex items-start justify-between gap-sm">
+              <div>
+                <p class="font-label text-label text-on-surface-muted" data-design-text-token="label">Flota disponible</p>
+                <h2 class="font-kpi text-kpi-value text-on-surface tabular-nums mt-1" data-design-text-token="kpi-value">14 / 32</h2>
+              </div>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-control bg-secondary-soft text-secondary shrink-0">
+                <span class="material-symbols-rounded text-[20px]" aria-hidden="true">airport_shuttle</span>
+              </span>
+            </header>
+            <div class="flex flex-wrap items-center gap-sm">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-soft text-success font-label text-label tabular-nums" data-design-text-token="label">43,8% libre</span>
+              <span class="font-body text-table-cell text-on-surface-muted tabular-nums" data-design-text-token="table-cell">3 en taller · 1 baja</span>
+            </div>
+          </article>
+
+          <!-- KPI 4: Incidencias abiertas -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-outline rounded-card p-lg card-elevated flex flex-col justify-between gap-md">
+            <header class="flex items-start justify-between gap-sm">
+              <div>
+                <p class="font-label text-label text-on-surface-muted" data-design-text-token="label">Incidencias activas</p>
+                <h2 class="font-kpi text-kpi-value text-on-surface tabular-nums mt-1" data-design-text-token="kpi-value">4</h2>
+              </div>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-control bg-error-soft text-error shrink-0">
+                <span class="material-symbols-rounded text-[20px]" aria-hidden="true">report_problem</span>
+              </span>
+            </header>
+            <div class="flex flex-wrap items-center gap-sm">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-error-soft text-error font-label text-label tabular-nums" data-design-text-token="label">1 prioridad alta</span>
+              <span class="font-body text-table-cell text-on-surface-muted tabular-nums" data-design-text-token="table-cell">2 medias · 1 baja</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- REJILLA PRINCIPAL 12 COLUMNAS -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-lg items-start">
+
+          <!-- COLUMNA IZQUIERDA (8 columnas): Gráfico por hora + Próximos servicios -->
+          <div class="xl:col-span-8 flex flex-col gap-lg">
+
+            <!-- Gráfico de servicios por hora del día -->
+            <section class="bg-surface border border-outline rounded-card p-lg card-elevated">
+              <div class="flex flex-wrap items-center justify-between gap-sm mb-md">
+                <div>
+                  <h2 class="font-title text-section-title text-on-surface">Servicios por hora del día</h2>
+                  <p class="font-body text-table-cell text-on-surface-muted">Distribución horaria de traslados programados y urgentes (06:00–22:00)</p>
+                </div>
+                <div class="flex items-center gap-md">
+                  <span class="inline-flex items-center gap-1.5 font-label text-label text-on-surface">
+                    <span class="w-2.5 h-2.5 rounded-sm bg-primary" aria-hidden="true"></span>
+                    Programados
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 font-label text-label text-on-surface">
+                    <span class="w-2.5 h-2.5 rounded-sm bg-secondary" aria-hidden="true"></span>
+                    Urgentes
+                  </span>
+                </div>
+              </div>
+
+              <!-- Gráfico de barras limpio en rejilla -->
+              <div class="pt-sm">
+                <div class="grid grid-cols-9 gap-sm items-end h-44 border-b border-outline pb-2">
+                  <!-- 06:00 -->
+                  <div class="flex flex-col items-center justify-end h-full gap-1">
+                    <span class="font-label text-label text-on-surface-muted tabular-nums">6</span>
+                    <div class="w-full max-w-[36px] flex flex-col justify-end gap-0.5 h-32">
+                      <div class="w-full bg-secondary rounded-t-sm h-[12%]" title="Urgentes: 2"></div>
+                      <div class="w-full bg-primary rounded-b-sm h-[24%]" title="Programados: 4"></div>
+                    </div>
+                  </div>
+                  <!-- 08:00 (hora punta diálisis) -->
+                  <div class="flex flex-col items-center justify-end h-full gap-1">
+                    <span class="font-label text-label text-on-surface-muted tabular-nums">24</span>
+                    <div class="w-full max-w-[36px] flex flex-col justify-end gap-0.5 h-32">
+                      <div class="w-full bg-secondary rounded-t-sm h-[18%]" title="Urgentes: 4"></div>
+                      <div class="w-full bg-primary rounded-b-sm h-[72%]" title="Programados: 20"></div>
+                    </div>
+                  </div>
+                  <!-- 10:00 -->
+                  <div class="flex flex-col items-center justify-end h-full gap-1">
+                    <span class="font-label text-label text-on-surface-muted tabular-nums">21</span>
+                    <div class="w-full max-w-[36px] flex flex-col justify-end gap-0.5 h-32">
+                      <div class="w-full bg-secondary rounded-t-sm h-[22%]" title="Urgentes: 5"></div>
+                      <div class="w-full bg-primary rounded-b-sm h-[60%]" title="Programados: 16"></div>
+                    </div>
+                  </div>
+                  <!-- 12:00 (hora actual destacada) -->
+                  <div class="flex flex-col items-center justify-end h-full gap-1">
+                    <span class="font-label text-label font-semibold text-primary tabular-nums">26</span>
+                    <div class="w-full max-w-[36px] flex flex-col justify-end gap-0.5 h-32">
+                      <div class="w-full bg-secondary rounded-t-sm h-[26%]" title="Urgentes: 7"></div>
+                      <div class="w-full bg-primary rounded-b-sm h-[72%]" title="Programados: 19"></div>
+                    </div>
+                  </div>
+                  <!-- 14:00 -->
+                  <div class="flex flex-col items-center justify-end h-full gap-1">
+                    <span class="font-label text-label text-on-surface-muted tabular-nums">19</span>
+                    <div class="w-full max-w-[36px] flex flex-col justify-end gap-0.5 h-32">
+                      <div class="w-full bg-secondary rounded-t-sm h-[16%]" title="Urgentes: 4"></div>
+                      <div class="w-full bg-primary rounded-b-sm h-[56%]" title="Programados: 15"></div>
+                    </div>
+                  </div>
+                  <!-- 16:00 -->
+                  <div class="flex flex-col items-center justify-end h-full gap-1">
+                    <span class="font-label text-label text-on-surface-muted tabular-nums">18</span>
+                    <div class="w-full max-w-[36px] flex flex-col justify-end gap-0.5 h-32">
+                      <div class="w-full bg-secondary rounded-t-sm h-[20%]" title="Urgentes: 5"></div>
+                      <div class="w-full bg-primary rounded-b-sm h-[48%]" title="Programados: 13"></div>
+                    </div>
+                  </div>
+                  <!-- 18:00 -->
+                  <div class="flex flex-col items-center justify-end h-full gap-1">
+                    <span class="font-label text-label text-on-surface-muted tabular-nums">16</span>
+                    <div class="w-full max-w-[36px] flex flex-col justify-end gap-0.5 h-32">
+                      <div class="w-full bg-secondary rounded-t-sm h-[18%]" title="Urgentes: 4"></div>
+                      <div class="w-full bg-primary rounded-b-sm h-[44%]" title="Programados: 12"></div>
+                    </div>
+                  </div>
+                  <!-- 20:00 -->
+                  <div class="flex flex-col items-center justify-end h-full gap-1">
+                    <span class="font-label text-label text-on-surface-muted tabular-nums">11</span>
+                    <div class="w-full max-w-[36px] flex flex-col justify-end gap-0.5 h-32">
+                      <div class="w-full bg-secondary rounded-t-sm h-[14%]" title="Urgentes: 3"></div>
+                      <div class="w-full bg-primary rounded-b-sm h-[30%]" title="Programados: 8"></div>
+                    </div>
+                  </div>
+                  <!-- 22:00 -->
+                  <div class="flex flex-col items-center justify-end h-full gap-1">
+                    <span class="font-label text-label text-on-surface-muted tabular-nums">7</span>
+                    <div class="w-full max-w-[36px] flex flex-col justify-end gap-0.5 h-32">
+                      <div class="w-full bg-secondary rounded-t-sm h-[10%]" title="Urgentes: 2"></div>
+                      <div class="w-full bg-primary rounded-b-sm h-[20%]" title="Programados: 5"></div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Etiquetas eje X -->
+                <div class="grid grid-cols-9 gap-sm pt-2 text-center">
+                  <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">06:00</span>
+                  <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">08:00</span>
+                  <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">10:00</span>
+                  <span class="font-mono text-mono-sm font-semibold text-primary tabular-nums">12:00</span>
+                  <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">14:00</span>
+                  <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">16:00</span>
+                  <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">18:00</span>
+                  <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">20:00</span>
+                  <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">22:00</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Próximos servicios de la siguiente hora -->
+            <section class="bg-surface border border-outline rounded-card card-elevated overflow-hidden">
+              <div class="p-lg border-b border-outline flex flex-wrap items-center justify-between gap-sm">
+                <div>
+                  <h2 class="font-title text-section-title text-on-surface">Próximos servicios (siguiente hora)</h2>
+                  <p class="font-body text-table-cell text-on-surface-muted tabular-nums">Salidas programadas entre 12:15 y 13:15 · 6 traslados</p>
+                </div>
+                <a href="#trafico-diario" class="inline-flex items-center gap-1 font-body text-body-medium text-primary hover:underline">
+                  <span>Ver tráfico completo</span>
+                  <span class="material-symbols-rounded text-[16px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+
+              <!-- COMPONENT: table-interactive -->
+              <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-surface-subtle border-b border-outline">
+                    <tr>
+                      <th scope="col" aria-sort="ascending" class="px-md py-3 font-label text-table-header text-on-surface uppercase tracking-wider">
+                        <span class="inline-flex items-center gap-1" data-design-text-token="table-header">
+                          Hora
+                          <span class="material-symbols-rounded text-[14px]" aria-hidden="true">arrow_upward</span>
+                        </span>
+                      </th>
+                      <th scope="col" aria-sort="none" class="px-md py-3 font-label text-table-header text-on-surface uppercase tracking-wider">
+                        <span data-design-text-token="table-header">Código / Unidad</span>
+                      </th>
+                      <th scope="col" aria-sort="none" class="px-md py-3 font-label text-table-header text-on-surface uppercase tracking-wider">
+                        <span data-design-text-token="table-header">Paciente</span>
+                      </th>
+                      <th scope="col" aria-sort="none" class="px-md py-3 font-label text-table-header text-on-surface uppercase tracking-wider">
+                        <span data-design-text-token="table-header">Origen → Destino</span>
+                      </th>
+                      <th scope="col" aria-sort="none" class="px-md py-3 font-label text-table-header text-on-surface uppercase tracking-wider">
+                        <span data-design-text-token="table-header">Tipo</span>
+                      </th>
+                      <th scope="col" aria-sort="none" class="px-md py-3 font-label text-table-header text-on-surface uppercase tracking-wider">
+                        <span data-design-text-token="table-header">Estado</span>
+                      </th>
+                      <th scope="col" class="px-md py-3 text-right font-label text-table-header text-on-surface uppercase tracking-wider">
+                        <span data-design-text-token="table-header">Acciones</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-outline">
+                    <tr class="h-12 hover:bg-surface-page transition-colors duration-state-change ease-state-change">
+                      <td class="px-md font-table text-table-cell text-on-surface font-semibold tabular-nums">12:20</td>
+                      <td class="px-md">
+                        <div class="font-mono text-mono-code text-on-surface">SRV-4821</div>
+                        <div class="font-mono text-mono-sm text-on-surface-muted">1234-ABC</div>
+                      </td>
+                      <td class="px-md">
+                        <div class="font-table text-table-cell font-medium text-on-surface">MARÍA DEL CARMEN LÓPEZ</div>
+                        <div class="font-mono text-mono-sm text-on-surface-muted">28491032-H</div>
+                      </td>
+                      <td class="px-md font-table text-table-cell text-on-surface">
+                        <div>Dos Hermanas</div>
+                        <div class="text-on-surface-muted">H. U. Virgen del Rocío</div>
+                      </td>
+                      <td class="px-md font-table text-table-cell text-on-surface">Diálisis</td>
+                      <td class="px-md">
+                        <span class="inline-flex items-center gap-1.5 w-fit px-2.5 py-0.5 rounded-full bg-info-soft text-info">
+                          <span class="w-1.5 h-1.5 rounded-full bg-info" aria-hidden="true"></span>
+                          <span class="font-label text-label whitespace-nowrap" data-design-text-token="label">En camino</span>
+                        </span>
+                      </td>
+                      <td class="px-md text-right">
+                        <div class="inline-flex items-center justify-end gap-1">
+                          <button type="button" aria-label="Ver servicio SRV-4821" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-info hover:bg-info-soft">
+                            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">visibility</span>
+                          </button>
+                          <button type="button" aria-label="Editar servicio SRV-4821" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-secondary hover:bg-secondary-soft">
+                            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">edit</span>
+                          </button>
+                          <button type="button" aria-label="Eliminar servicio SRV-4821" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-error hover:bg-error-soft">
+                            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">delete</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+
+                    <tr class="h-12 hover:bg-surface-page transition-colors duration-state-change ease-state-change">
+                      <td class="px-md font-table text-table-cell text-on-surface font-semibold tabular-nums">12:30</td>
+                      <td class="px-md">
+                        <div class="font-mono text-mono-code text-on-surface">SRV-4822</div>
+                        <div class="font-mono text-mono-sm text-on-surface-muted">5892-LMP</div>
+                      </td>
+                      <td class="px-md">
+                        <div class="font-table text-table-cell font-medium text-on-surface">ANTONIO MORALES VEGA</div>
+                        <div class="font-mono text-mono-sm text-on-surface-muted">44102983-K</div>
+                      </td>
+                      <td class="px-md font-table text-table-cell text-on-surface">
+                        <div>H. U. Virgen Macarena</div>
+                        <div class="text-on-surface-muted">Alcalá de Guadaíra</div>
+                      </td>
+                      <td class="px-md font-table text-table-cell text-on-surface">Alta hospitalaria</td>
+                      <td class="px-md">
+                        <span class="inline-flex items-center gap-1.5 w-fit px-2.5 py-0.5 rounded-full bg-success-soft text-success">
+                          <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                          <span class="font-label text-label whitespace-nowrap" data-design-text-token="label">Asignado</span>
+                        </span>
+                      </td>
+                      <td class="px-md text-right">
+                        <div class="inline-flex items-center justify-end gap-1">
+                          <button type="button" aria-label="Ver servicio SRV-4822" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-info hover:bg-info-soft">
+                            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">visibility</span>
+                          </button>
+                          <button type="button" aria-label="Editar servicio SRV-4822" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-secondary hover:bg-secondary-soft">
+                            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">edit</span>
+                          </button>
+                          <button type="button" aria-label="Eliminar servicio SRV-4822" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-error hover:bg-error-soft">
+                            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">delete</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+
+                    <tr class="h-12 hover:bg-surface-page transition-colors duration-state-change ease-state-change">
+                      <td class="px-md font-table text-table-cell text-on-surface font-semibold tabular-nums">12:45</td>
+                      <td class="px-md">
+                        <div class="font-mono text-mono-code text-on-surface">SRV-4823</div>
+                        <div class="font-mono text-mono-sm text-on-surface-muted">3301-KTR</div>
+                      </td>
+                      <td class="px-md">
+                        <div class="font-table text-table-cell font-medium text-on-surface">JOSEFA RUIZ GARCÍA</div>
+                        <div class="font-mono text-mono-sm text-on-surface-muted">30918274-M</div>
+                      </td>
+                      <td class="px-md font-table text-table-cell text-on-surface">
+                        <div>Utrera</div>
+                        <div class="text-on-surface-muted">H. U. Virgen de Valme</div>
+                      </td>
+                      <td class="px-md font-table text-table-cell text-on-surface">Rehabilitación</td>
+                      <td class="px-md">
+                        <span class="inline-flex items-center gap-1.5 w-fit px-2.5 py-0.5 rounded-full bg-surface-page border border-outline text-inactive">
+                          <span class="w-1.5 h-1.5 rounded-full bg-inactive" aria-hidden="true"></span>
+                          <span class="font-label text-label whitespace-nowrap" data-design-text-token="label">Programado</span>
+                        </span>
+                      </td>
+                      <td class="px-md text-right">
+                        <div class="inline-flex items-center justify-end gap-1">
+                          <button type="button" aria-label="Ver servicio SRV-4823" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-info hover:bg-info-soft">
+                            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">visibility</span>
+                          </button>
+                          <button type="button" aria-label="Editar servicio SRV-4823" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-secondary hover:bg-secondary-soft">
+                            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">edit</span>
+                          </button>
+                          <button type="button" aria-label="Eliminar servicio SRV-4823" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-error hover:bg-error-soft">
+                            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">delete</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+
+                    <tr class="h-12 hover:bg-surface-page transition-colors duration-state-change ease-state-change">
+                      <td class="px-md font-table text-table-cell text-on-surface font-semibold tabular-nums">12:55</td>
+                      <td class="px-md">
+                        <div class="font-mono text-mono-code text-on-surface">SRV-4824</div>
+                        <div class="font-mono text-mono-sm text-on-surface-muted">Sin asignar</div>
+                      </td>
+                      <td class="px-md">
+                        <div class="font-table text-table-cell font-medium text-on-surface">FRANCISCO JAVIER SÁNCHEZ</div>
+                        <div class="font-mono text-mono-sm text-on-surface-muted">75391820-P</div>
+                      </td>
+                      <td class="px-md font-table text-table-cell text-on-surface">
+                        <div>Mairena del Aljarafe</div>
+                        <div class="text-on-surface-muted">H. Clínico San Carlos</div>
+                      </td>
+                      <td class="px-md font-table text-table-cell text-on-surface">Consulta externa</td>
+                      <td class="px-md">
+                        <span class="inline-flex items-center gap-1.5 w-fit px-2.5 py-0.5 rounded-full bg-warning-soft text-warning">
+                          <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                          <span class="font-label text-label whitespace-nowrap" data-design-text-token="label">Pendiente unidad</span>
+                        </span>
+                      </td>
+                      <td class="px-md text-right">
+                        <div class="inline-flex items-center justify-end gap-1">
+                          <button type="button" aria-label="Ver servicio SRV-4824" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-info hover:bg-info-soft">
+                            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">visibility</span>
+                          </button>
+                          <button type="button" aria-label="Editar servicio SRV-4824" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-secondary hover:bg-secondary-soft">
+                            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">edit</span>
+                          </button>
+                          <button type="button" aria-label="Eliminar servicio SRV-4824" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-error hover:bg-error-soft">
+                            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">delete</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+
+                    <tr class="h-12 hover:bg-surface-page transition-colors duration-state-change ease-state-change">
+                      <td class="px-md font-table text-table-cell text-on-surface font-semibold tabular-nums">13:10</td>
+                      <td class="px-md">
+                        <div class="font-mono text-mono-code text-on-surface">SRV-4825</div>
+                        <div class="font-mono text-mono-sm text-on-surface-muted">2108-MDF</div>
+                      </td>
+                      <td class="px-md">
+                        <div class="font-table text-table-cell font-medium text-on-surface">DOLORES JIMÉNEZ ORTIZ</div>
+                        <div class="font-mono text-mono-sm text-on-surface-muted">28901234-T</div>
+                      </td>
+                      <td class="px-md font-table text-table-cell text-on-surface">
+                        <div>Écija</div>
+                        <div class="text-on-surface-muted">H. U. Reina Sofía</div>
+                      </td>
+                      <td class="px-md font-table text-table-cell text-on-surface">Diálisis</td>
+                      <td class="px-md">
+                        <span class="inline-flex items-center gap-1.5 w-fit px-2.5 py-0.5 rounded-full bg-success-soft text-success">
+                          <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                          <span class="font-label text-label whitespace-nowrap" data-design-text-token="label">Asignado</span>
+                        </span>
+                      </td>
+                      <td class="px-md text-right">
+                        <div class="inline-flex items-center justify-end gap-1">
+                          <button type="button" aria-label="Ver servicio SRV-4825" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-info hover:bg-info-soft">
+                            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">visibility</span>
+                          </button>
+                          <button type="button" aria-label="Editar servicio SRV-4825" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-secondary hover:bg-secondary-soft">
+                            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">edit</span>
+                          </button>
+                          <button type="button" aria-label="Eliminar servicio SRV-4825" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-error hover:bg-error-soft">
+                            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">delete</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+          </div>
+
+          <!-- COLUMNA DERECHA (4 columnas): Flota en tiempo real + Alertas caducidad + Cobertura cuadrante -->
+          <div class="xl:col-span-4 flex flex-col gap-lg">
+
+            <!-- Estado de la flota en tiempo real -->
+            <section class="bg-surface border border-outline rounded-card p-lg card-elevated">
+              <div class="flex items-center justify-between gap-sm mb-md">
+                <div>
+                  <h2 class="font-title text-section-title text-on-surface">Estado de la flota</h2>
+                  <p class="font-body text-table-cell text-on-surface-muted tabular-nums">32 unidades en tiempo real</p>
+                </div>
+                <a href="#flota" class="font-body text-table-cell font-medium text-primary hover:underline">Ver todas</a>
+              </div>
+
+              <ul class="divide-y divide-outline">
+                <li class="py-2.5 flex items-center justify-between gap-sm">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-mono-code text-on-surface">1234-ABC</span>
+                      <span class="font-label text-label text-on-surface-muted">SVB</span>
+                    </div>
+                    <p class="font-body text-table-cell text-on-surface-muted truncate">JAVIER MORENO DÍAZ</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 w-fit px-2.5 py-0.5 rounded-full bg-info-soft text-info shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-info" aria-hidden="true"></span>
+                    <span class="font-label text-label whitespace-nowrap" data-design-text-token="label">En servicio</span>
+                  </span>
+                </li>
+
+                <li class="py-2.5 flex items-center justify-between gap-sm">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-mono-code text-on-surface">5892-LMP</span>
+                      <span class="font-label text-label text-on-surface-muted">Colectivo</span>
+                    </div>
+                    <p class="font-body text-table-cell text-on-surface-muted truncate">ELENA NAVARRO GIL</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 w-fit px-2.5 py-0.5 rounded-full bg-success-soft text-success shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                    <span class="font-label text-label whitespace-nowrap" data-design-text-token="label">Disponible</span>
+                  </span>
+                </li>
+
+                <li class="py-2.5 flex items-center justify-between gap-sm">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-mono-code text-on-surface">7740-JVN</span>
+                      <span class="font-label text-label text-on-surface-muted">SVA</span>
+                    </div>
+                    <p class="font-body text-table-cell text-on-surface-muted truncate">RAÚL CASTILLO PÉREZ</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 w-fit px-2.5 py-0.5 rounded-full bg-warning-soft text-warning shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                    <span class="font-label text-label whitespace-nowrap" data-design-text-token="label">Taller</span>
+                  </span>
+                </li>
+
+                <li class="py-2.5 flex items-center justify-between gap-sm">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-mono-code text-on-surface">9014-HXZ</span>
+                      <span class="font-label text-label text-on-surface-muted">SVB</span>
+                    </div>
+                    <p class="font-body text-table-cell text-on-surface-muted truncate">Sin dotación asignada</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 w-fit px-2.5 py-0.5 rounded-full bg-error-soft text-error shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-error" aria-hidden="true"></span>
+                    <span class="font-label text-label whitespace-nowrap" data-design-text-token="label">Fuera de servicio</span>
+                  </span>
+                </li>
+
+                <li class="pt-2.5 flex items-center justify-between gap-sm">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-mono-code text-on-surface">2108-MDF</span>
+                      <span class="font-label text-label text-on-surface-muted">SVB</span>
+                    </div>
+                    <p class="font-body text-table-cell text-on-surface-muted truncate">LAURA ROMERO CANO</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 w-fit px-2.5 py-0.5 rounded-full bg-success-soft text-success shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                    <span class="font-label text-label whitespace-nowrap" data-design-text-token="label">Disponible</span>
+                  </span>
+                </li>
+              </ul>
+            </section>
+
+            <!-- Alertas de caducidad con semáforo -->
+            <section class="bg-surface border border-outline rounded-card p-lg card-elevated">
+              <div class="flex items-center justify-between gap-sm mb-md">
+                <div>
+                  <h2 class="font-title text-section-title text-on-surface">Alertas de caducidad</h2>
+                  <p class="font-body text-table-cell text-on-surface-muted">ITV, seguros, carnés y material</p>
+                </div>
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-control bg-warning-soft text-warning">
+                  <span class="material-symbols-rounded text-[18px]" aria-hidden="true">verified_user</span>
+                </span>
+              </div>
+
+              <ul class="flex flex-col gap-2.5">
+                <li class="p-3 rounded-control bg-error-soft border border-outline flex items-center justify-between gap-sm">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emergency shrink-0" aria-label="Crítico"></span>
+                    <div>
+                      <p class="font-body text-table-cell font-semibold text-on-surface">ITV unidad <span class="font-mono text-mono-sm">9014-HXZ</span></p>
+                      <p class="font-label text-label text-on-surface-muted">Revisión periódica obligatoria</p>
+                    </div>
+                  </div>
+                  <span class="font-label text-label font-semibold text-error whitespace-nowrap tabular-nums">En 2 días</span>
+                </li>
+
+                <li class="p-3 rounded-control bg-warning-soft border border-outline flex items-center justify-between gap-sm">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-warning shrink-0" aria-label="Aviso"></span>
+                    <div>
+                      <p class="font-body text-table-cell font-semibold text-on-surface">Carné C1 · MANUEL TORRES</p>
+                      <p class="font-label text-label text-on-surface-muted">Renovación DGT pendiente</p>
+                    </div>
+                  </div>
+                  <span class="font-label text-label font-semibold text-warning whitespace-nowrap tabular-nums">En 9 días</span>
+                </li>
+
+                <li class="p-3 rounded-control bg-warning-soft border border-outline flex items-center justify-between gap-sm">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-warning shrink-0" aria-label="Aviso"></span>
+                    <div>
+                      <p class="font-body text-table-cell font-semibold text-on-surface">Seguro <span class="font-mono text-mono-sm">3301-KTR</span></p>
+                      <p class="font-label text-label text-on-surface-muted">Cobertura sanitaria flota</p>
+                    </div>
+                  </div>
+                  <span class="font-label text-label font-semibold text-warning whitespace-nowrap tabular-nums">En 14 días</span>
+                </li>
+
+                <li class="p-3 rounded-control bg-success-soft border border-outline flex items-center justify-between gap-sm">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-success shrink-0" aria-label="En plazo"></span>
+                    <div>
+                      <p class="font-body text-table-cell font-semibold text-on-surface">Material DESA · Lote #A-19</p>
+                      <p class="font-label text-label text-on-surface-muted">Electrodos y oxígeno portátil</p>
+                    </div>
+                  </div>
+                  <span class="font-label text-label font-semibold text-success whitespace-nowrap tabular-nums">En 28 días</span>
+                </li>
+              </ul>
+            </section>
+
+            <!-- Cobertura del cuadrante de hoy por franja -->
+            <section class="bg-surface border border-outline rounded-card p-lg card-elevated">
+              <div class="flex items-center justify-between gap-sm mb-md">
+                <div>
+                  <h2 class="font-title text-section-title text-on-surface">Cuadrante de hoy</h2>
+                  <p class="font-body text-table-cell text-on-surface-muted">Cobertura por franja horaria</p>
+                </div>
+                <a href="#cuadrante" class="font-body text-table-cell font-medium text-primary hover:underline shrink-0">Ajustar</a>
+              </div>
+
+              <div class="flex flex-col gap-md">
+                <!-- Mañana -->
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-body text-table-cell font-medium text-on-surface">Mañana (07:00–15:00)</span>
+                    <span class="font-mono text-mono-sm text-success tabular-nums">18 / 18 · 100%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-success rounded-full w-full"></div>
+                  </div>
+                </div>
+
+                <!-- Tarde -->
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-body text-table-cell font-medium text-on-surface">Tarde (15:00–23:00)</span>
+                    <span class="font-mono text-mono-sm text-primary tabular-nums">14 / 16 · 87,5%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-primary rounded-full w-[87.5%]"></div>
+                  </div>
+                </div>
+
+                <!-- Noche -->
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-body text-table-cell font-medium text-on-surface">Noche (23:00–07:00)</span>
+                    <span class="font-mono text-mono-sm text-warning tabular-nums">8 / 10 · 80%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-warning rounded-full w-[80%]"></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- DIÁLOGO MODAL: NUEVO SERVICIO (640–880px, dos columnas, oculto por defecto) -->
+  <div id="new-service-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="hidden fixed inset-0 z-50 bg-on-surface/40 flex items-center justify-center p-lg">
+    <div class="w-full max-w-2xl bg-surface border border-outline rounded-card shadow-[0_2px_8px_rgba(17,24,39,0.04)] overflow-hidden">
+      <div class="px-lg py-md border-b border-outline flex items-center justify-between">
+        <div>
+          <h2 id="modal-title" class="font-title text-section-title text-on-surface">Nuevo servicio sanitario</h2>
+          <p class="font-body text-table-cell text-on-surface-muted">Registra un traslado programado o urgente en el tráfico diario</p>
+        </div>
+        <button id="close-modal-btn" type="button" aria-label="Cerrar diálogo" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-on-surface-muted hover:bg-surface-subtle">
+          <span class="material-symbols-rounded text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form id="new-service-form" class="p-lg grid grid-cols-1 md:grid-cols-2 gap-md">
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label text-on-surface">Paciente (en mayúsculas)</span>
+          <input type="text" placeholder="EJ. LUCÍA FERNÁNDEZ PÉREZ" class="h-control-h px-3 rounded-control bg-surface border border-outline font-body text-body text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label text-on-surface">DNI / NIE</span>
+          <input type="text" placeholder="12345678-Z" class="h-control-h px-3 rounded-control bg-surface border border-outline font-mono text-mono-code text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label text-on-surface">Origen</span>
+          <input type="text" placeholder="Localidad o domicilio" class="h-control-h px-3 rounded-control bg-surface border border-outline font-body text-body text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label text-on-surface">Hospital / Destino</span>
+          <input type="text" placeholder="Hospital Universitario Virgen del Rocío" class="h-control-h px-3 rounded-control bg-surface border border-outline font-body text-body text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label text-on-surface">Tipo de servicio</span>
+          <select class="h-control-h px-3 rounded-control bg-surface border border-outline font-body text-body text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <option>Diálisis</option>
+            <option>Rehabilitación</option>
+            <option>Alta hospitalaria</option>
+            <option>Consulta externa</option>
+            <option>Urgencia</option>
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label text-on-surface">Hora programada</span>
+          <input type="time" value="13:30" class="h-control-h px-3 rounded-control bg-surface border border-outline font-mono text-mono-code text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+        </label>
+
+        <div class="md:col-span-2 pt-md border-t border-outline flex items-center justify-end gap-sm">
+          <button id="cancel-modal-btn" type="button" class="inline-flex items-center justify-center h-control-h px-md rounded-control bg-surface border border-outline text-on-surface hover:bg-surface-subtle font-body text-body-medium">
+            Cancelar
+          </button>
+          <button type="submit" class="inline-flex items-center justify-center h-control-h px-md rounded-control bg-primary text-on-primary hover:opacity-95 font-body text-body-medium">
+            Guardar servicio
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('sidebar');
+      var toggleBtn = document.getElementById('toggle-sidebar-btn');
+      var toggleIcon = document.getElementById('toggle-sidebar-icon');
+      if (toggleBtn && sidebar) {
+        toggleBtn.addEventListener('click', function () {
+          var collapsed = sidebar.classList.toggle('is-collapsed');
+          if (toggleIcon) {
+            toggleIcon.textContent = collapsed ? 'dock_to_left' : 'dock_to_right';
+          }
+        });
+      }
+
+      document.querySelectorAll('[data-group-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('data-group-toggle');
+          var target = document.getElementById(targetId);
+          if (!target) return;
+          var isHidden = target.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', String(!isHidden));
+          var chevron = btn.querySelector('.sidebar-chevron');
+          if (chevron) chevron.textContent = isHidden ? 'chevron_right' : 'expand_more';
+        });
+      });
+
+      var modal = document.getElementById('new-service-modal');
+      var openBtn = document.getElementById('open-new-service-btn');
+      var closeBtn = document.getElementById('close-modal-btn');
+      var cancelBtn = document.getElementById('cancel-modal-btn');
+      var form = document.getElementById('new-service-form');
+
+      function closeModal() {
+        if (modal) modal.classList.add('hidden');
+      }
+      if (openBtn && modal) {
+        openBtn.addEventListener('click', function () {
+          modal.classList.remove('hidden');
+        });
+      }
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          closeModal();
+        });
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          var search = document.getElementById('global-search');
+          if (search) search.focus();
+        } else if (e.key === 'Escape') {
+          closeModal();
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

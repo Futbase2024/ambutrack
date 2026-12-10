@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
@@ -30,6 +31,8 @@ class AppTheme {
   static ThemeData get lightTheme {
     return ThemeData.from(
       colorScheme: lightColorScheme,
+      // Inter en toda la interfaz (sistema de diseño Stitch)
+      textTheme: GoogleFonts.interTextTheme(),
     ).copyWith(
       // Configuraciones adicionales específicas para ambulancias
       scaffoldBackgroundColor: AppColors.backgroundLight,

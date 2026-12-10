@@ -21,7 +21,7 @@ Future<void> mostrarTipoAusenciaDiasForm(BuildContext context, {required TipoAus
   );
 }
 
-/// Edita `tipos_ausencia.dias_anuales` (vacío = sin límite)
+/// Edita `tipos_ausencia.dias_anuales` (vacío = sin límite) y `computo_dias`
 class TipoAusenciaDiasFormDialog extends StatefulWidget {
   const TipoAusenciaDiasFormDialog({required this.tipo, super.key});
 
@@ -34,7 +34,13 @@ class TipoAusenciaDiasFormDialog extends StatefulWidget {
 class _TipoAusenciaDiasFormDialogState extends State<TipoAusenciaDiasFormDialog> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _dias = TextEditingController(text: widget.tipo.diasAnuales?.toString());
+  late ComputoDias _computo = widget.tipo.computoDias;
   bool _isSaving = false;
+
+  static const List<GestionOption<ComputoDias>> _opcionesComputo = <GestionOption<ComputoDias>>[
+    GestionOption<ComputoDias>(ComputoDias.laborables, 'Laborables (L-V sin festivos)'),
+    GestionOption<ComputoDias>(ComputoDias.naturales, 'Naturales (días seguidos)'),
+  ];
 
   @override
   void dispose() {
@@ -56,7 +62,7 @@ class _TipoAusenciaDiasFormDialogState extends State<TipoAusenciaDiasFormDialog>
         icon: Icons.edit,
       ),
     );
-    context.read<TiposAusenciaDiasCubit>().guardarDias(widget.tipo, int.tryParse(_dias.text.trim()));
+    context.read<TiposAusenciaDiasCubit>().guardarDias(widget.tipo, int.tryParse(_dias.text.trim()), _computo);
   }
 
   void _onState(BuildContext context, TiposAusenciaDiasState state) {
@@ -120,8 +126,36 @@ class _TipoAusenciaDiasFormDialogState extends State<TipoAusenciaDiasFormDialog>
                 validator: _validar,
               ),
             ),
+            GestionFormRow(
+              label: 'Cómputo',
+              child: GestionDropdownField<ComputoDias>(
+                value: _computo,
+                options: _opcionesComputo,
+                enabled: !_isSaving,
+                onChanged: (ComputoDias? c) => setState(() => _computo = c ?? ComputoDias.laborables),
+              ),
+            ),
+            const _AyudaComputo(),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Explicación de laborables / naturales bajo el formulario
+class _AyudaComputo extends StatelessWidget {
+  const _AyudaComputo();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.only(top: 8),
+      child: Text(
+        'Laborables: solo cuentan de lunes a viernes sin festivos de la empresa. '
+        'Naturales: cuentan todos los días seguidos (15 días = del 1 al 15). '
+        'Al cambiarlo se recalculan las solicitudes y saldos de este motivo.',
+        style: TextStyle(fontSize: 11.5, color: AppColors.gray500, height: 1.4),
       ),
     );
   }

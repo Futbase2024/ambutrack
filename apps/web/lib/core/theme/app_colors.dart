@@ -38,17 +38,72 @@ class AppColors {
 
   // === COLORES DE ESTADO ===
 
-  /// Color de éxito - Verde
-  static const Color success = Color(0xFF10B981);
+  /// Color de éxito - Verde (sistema de diseño Stitch)
+  static const Color success = Color(0xFF0B835C);
 
-  /// Color de advertencia - Amarillo/Naranja
-  static const Color warning = Color(0xFFF59E0B);
+  /// Color de advertencia - Ámbar oscuro (sistema de diseño Stitch)
+  static const Color warning = Color(0xFFA06707);
 
-  /// Color de error - Rojo
-  static const Color error = Color(0xFFEF4444);
+  /// Color de error - Rojo (sistema de diseño Stitch)
+  static const Color error = Color(0xFFD23C3C);
 
-  /// Color informativo - Azul
-  static const Color info = Color(0xFF3B82F6);
+  /// Color informativo - Azul (sistema de diseño Stitch)
+  static const Color info = Color(0xFF3370D5);
+
+  // === FONDOS SUAVES (badges en píldora, iconos de KPI) ===
+
+  /// Fondo suave del primario
+  static const Color primarySoft = Color(0xFFEFEFFF);
+
+  /// Fondo suave del secundario
+  static const Color secondarySoft = Color(0xFFECFDF5);
+
+  /// Fondo suave de éxito
+  static const Color successSoft = Color(0xFFF4FBF8);
+
+  /// Fondo suave de advertencia
+  static const Color warningSoft = Color(0xFFFEF9F0);
+
+  /// Fondo suave de error
+  static const Color errorSoft = Color(0xFFFFF9F9);
+
+  /// Fondo suave informativo
+  static const Color infoSoft = Color(0xFFF8FBFF);
+
+  /// Fondo suave de emergencia
+  static const Color emergencySoft = Color(0xFFFEE2E2);
+
+  // === SUPERFICIES DEL SISTEMA DE DISEÑO ===
+
+  /// Azul de la banda UE de las matrículas
+  static const Color placaUeAzul = Color(0xFF003399);
+
+  /// Amarillo de las estrellas de la banda UE
+  static const Color placaUeEstrellas = Color(0xFFFFCC00);
+
+  /// Fondo de página (gris pizarra muy claro)
+  static const Color surfacePage = Color(0xFFF8FAFC);
+
+  /// Superficie sutil: cabeceras de tabla, hover, agrupaciones
+  static const Color surfaceSubtle = Color(0xFFF1F5F9);
+
+  /// Borde estándar de 1 px
+  static const Color outline = Color(0xFFE5E7EB);
+
+  /// Borde reforzado (inputs)
+  static const Color outlineStrong = Color(0xFFD1D5DB);
+
+  /// Texto principal
+  static const Color onSurface = Color(0xFF111827);
+
+  /// Texto secundario
+  static const Color onSurfaceMuted = Color(0xFF6B7280);
+
+  /// Elementos deshabilitados
+  static const Color disabled = Color(0xFF9CA3AF);
+
+  /// Sombra casi imperceptible de tarjetas (0 2px 8px rgba(17,24,39,0.04))
+  static const Color cardShadow = Color(0x0A111827);
 
   // === COLORES ESPECÍFICOS DE AMBULANCIAS ===
 

@@ -100,12 +100,12 @@ class _AppShellState extends State<AppShell> {
               onSearch: _openPalette,
               onMenu: wide ? null : () => _scaffoldKey.currentState?.openDrawer(),
             ),
-            Expanded(child: ColoredBox(color: AppColors.backgroundLight, child: widget.child)),
+            Expanded(child: ColoredBox(color: AppColors.surfacePage, child: widget.child)),
           ],
         );
         return Scaffold(
           key: _scaffoldKey,
-          backgroundColor: AppColors.backgroundLight,
+          backgroundColor: AppColors.surfacePage,
           drawer: wide
               ? null
               : Drawer(

@@ -1,0 +1,298 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Incidencias de servicio — AmbuTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#1E40AF',
+        'secondary': '#059669',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'success-soft': '#F4FBF8',
+        'warning': '#A06707',
+        'warning-soft': '#FEF9F0',
+        'error': '#D23C3C',
+        'error-soft': '#FFF9F9',
+        'info': '#3370D5',
+        'info-soft': '#F8FBFF',
+        'emergency': '#DC2626',
+        'emergency-soft': '#FEE2E2',
+        'priority-high': '#EA580C',
+        'priority-medium': '#D97706',
+        'priority-low': '#059669',
+        'inactive': '#6B7280',
+        'surface-page': '#F8FAFC',
+        'surface': '#FFFFFF',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'surface-subtle': '#F1F5F9',
+        'surface-erp-bar': '#F9FAFB',
+        'surface-erp-header': '#F0F2F5',
+        'surface-erp-hover': '#F3F4F6',
+        'surface-erp-selected': '#F0F4FF',
+        'outline': '#E5E7EB',
+        'outline-strong': '#D1D5DB',
+        'on-surface-header': '#333333',
+        'on-surface-status': '#4B5563',
+        'disabled': '#9CA3AF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'control': '10px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'page-margin': '24px',
+        'control-h': '40px',
+        'sidebar-w': '264px',
+        'sidebar-collapsed-w': '72px',
+        'topbar-h': '64px',
+      },
+      fontFamily: {
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'table': ['"Inter"', 'sans-serif'],
+        'erp': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'kpi-value': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'section-title': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-semibold': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-medium': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'body': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'table-cell': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'erp-status': ['12.5px', { lineHeight: '16px', fontWeight: '500' }],
+        'table-header': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'erp-header': ['11.5px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'erp-section': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-code': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .erp-grid td, .erp-grid th { border-right: 0.5px solid #E5E7EB; border-bottom: 0.5px solid #E5E7EB; }
+    .erp-grid .pinned-col { border-right: 1px solid #D1D5DB; }
+    .erp-grid th, .erp-grid td { white-space: nowrap; }
+    .erp-scroll { overflow: scroll; scrollbar-gutter: stable; }
+    .erp-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+    .erp-scroll::-webkit-scrollbar-track { background: #F1F5F9; border-left: 1px solid #E5E7EB; border-top: 1px solid #E5E7EB; }
+    .erp-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 5px; border: 2px solid #F1F5F9; }
+    .erp-scroll::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-sidebar-w shrink-0 min-h-[1024px] bg-surface border-r border-outline flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="h-topbar-h px-md border-b border-outline flex items-center justify-between gap-sm">
+          <a href="#dashboard" class="flex items-center gap-2.5 min-w-0">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-control bg-primary text-on-primary shrink-0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 14V7C3 5.89543 3.89543 5 5 5H14C15.1046 5 16 5.89543 16 7V14H3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M16 9H19.2C19.86 9 20.46 9.37 20.76 9.96L21.8 12.04C21.93 12.3 22 12.59 22 12.88V15C22 15.55 21.55 16 21 16H16V9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M9.5 7.5V11.5M7.5 9.5H11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><circle cx="7" cy="17" r="2" fill="currentColor"></circle><circle cx="18" cy="17" r="2" fill="currentColor"></circle></svg></span>
+            <div class="flex flex-col min-w-0"><span class="font-title text-body-semibold text-on-surface leading-tight">AmbuTrack</span><span class="font-label text-label text-on-surface-muted leading-tight">Gestión Sanitaria</span></div>
+          </a>
+          <button type="button" aria-label="Plegar menú lateral" class="w-8 h-8 inline-flex items-center justify-center rounded-control text-on-surface-muted hover:bg-surface-subtle"><span class="material-symbols-rounded text-[20px]">dock_to_right</span></button>
+        </div>
+        <div class="p-md border-b border-outline">
+          <button type="button" class="w-full h-control-h px-3 rounded-control bg-surface-page border border-outline flex items-center justify-between gap-sm"><span class="flex items-center gap-sm min-w-0"><span class="material-symbols-rounded text-[18px] text-primary shrink-0">domain</span><span class="font-body text-table-cell font-medium text-on-surface truncate">Ambulancias Andalucía Sur</span></span><span class="material-symbols-rounded text-[18px] text-on-surface-muted">unfold_more</span></button>
+        </div>
+        <nav aria-label="Navegación principal" class="p-3 flex flex-col gap-md">
+          <div>
+            <p class="px-3 mb-1.5 font-label text-label text-on-surface-muted uppercase tracking-wider">Operativa y gestión</p>
+            <ul class="flex flex-col gap-0.5">
+              <li><a href="#dashboard" class="flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle"><span class="material-symbols-rounded text-[20px] text-on-surface-muted">dashboard</span><span class="font-body text-body-medium">Dashboard</span></a></li>
+              <li><a href="#servicios" class="flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle"><span class="material-symbols-rounded text-[20px] text-on-surface-muted">medical_services</span><span class="font-body text-body-medium">Servicios</span></a></li>
+              <li><a href="#trafico-diario" class="flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle"><span class="material-symbols-rounded text-[20px] text-on-surface-muted">alt_route</span><span class="font-body text-body-medium">Tráfico diario</span></a></li>
+              <li><a href="#incidencias" aria-current="page" class="relative flex items-center gap-2.5 px-3 py-2 rounded-control bg-primary-soft text-on-primary-soft font-medium"><span class="absolute left-0 top-1.5 bottom-1.5 rounded-r-sm bg-primary" style="width: 3px;" aria-hidden="true"></span><span class="material-symbols-rounded text-[20px]">report_problem</span><span class="font-body text-body-semibold">Incidencias</span></a></li>
+              <li><a href="#flota" class="flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle"><span class="material-symbols-rounded text-[20px] text-on-surface-muted">airport_shuttle</span><span class="font-body text-body-medium">Flota</span></a></li>
+              <li><a href="#taller" class="flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle"><span class="material-symbols-rounded text-[20px] text-on-surface-muted">build</span><span class="font-body text-body-medium">Taller</span></a></li>
+              <li><a href="#informes" class="flex items-center gap-2.5 px-3 py-2 rounded-control text-on-surface hover:bg-surface-subtle"><span class="material-symbols-rounded text-[20px] text-on-surface-muted">analytics</span><span class="font-body text-body-medium">Informes</span></a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="p-md border-t border-outline"><div class="flex items-center gap-2.5 text-on-surface-muted"><span class="w-2 h-2 rounded-full bg-success"></span><span class="font-label text-label">Centro de control activo</span></div></div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-topbar-h bg-surface border-b border-outline px-lg flex items-center justify-between gap-lg shrink-0">
+        <nav aria-label="Migas de pan" class="flex items-center gap-2 shrink-0"><a href="#inicio" class="font-body text-table-cell text-on-surface-muted">Inicio</a><span class="material-symbols-rounded text-[16px] text-on-surface-muted">chevron_right</span><span class="font-body text-table-cell font-semibold text-on-surface">Incidencias de servicio</span></nav>
+        <div class="flex-1 max-w-md mx-auto"><div class="relative flex items-center"><span class="material-symbols-rounded text-[18px] text-on-surface-muted absolute left-3">search</span><input type="search" aria-label="Búsqueda global" placeholder="Buscar código, conductor o motivo…" class="w-full h-control-h pl-9 pr-14 rounded-control bg-surface-subtle border border-outline font-body text-body"><kbd class="absolute right-2.5 px-1.5 py-0.5 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted">⌘K</kbd></div></div>
+        <div class="flex items-center gap-3 shrink-0">
+          <button type="button" aria-label="Alertas de caducidad" class="relative w-10 h-10 inline-flex items-center justify-center rounded-control border border-outline bg-surface"><span class="material-symbols-rounded text-[20px] text-warning">event_upcoming</span><span data-component-id="badge-numeric-warning" data-component-type="badge" data-component-variant="warning" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-warning text-on-primary"><span class="font-label text-label tabular-nums">3</span></span></button>
+          <button type="button" aria-label="Notificaciones" class="relative w-10 h-10 inline-flex items-center justify-center rounded-control border border-outline bg-surface"><span class="material-symbols-rounded text-[20px] text-on-surface-muted">notifications</span><span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-emergency text-on-primary"><span class="font-label text-label tabular-nums">4</span></span></button>
+          <div class="h-6 w-px bg-outline mx-1"></div>
+          <div class="flex items-center gap-2.5"><span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary-soft text-on-primary-soft font-body text-table-cell font-semibold">CM</span><div class="flex flex-col leading-tight"><span class="font-body text-table-cell font-semibold text-on-surface">CARLOS MENDOZA RUIZ</span><span class="font-label text-label text-on-surface-muted">Coordinador de tráfico</span></div></div>
+        </div>
+      </header>
+
+      <main class="flex-1 flex flex-col min-w-0 bg-surface">
+        <!-- 1. BARRA DE HERRAMIENTAS (46px) -->
+        <div class="h-[46px] bg-surface border-b border-outline px-md flex items-center justify-between gap-md shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="flex items-center gap-2 shrink-0"><span class="material-symbols-rounded text-[18px] text-primary">report_problem</span><h1 class="font-body text-body font-bold text-on-surface">Incidencias de servicio</h1></div>
+            <div class="h-[22px] w-px bg-outline"></div>
+            <div class="flex items-center gap-1">
+              <button type="button" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-sm bg-primary text-on-primary font-body text-table-cell font-medium"><span class="material-symbols-rounded text-[16px]">add</span>Nueva</button>
+              <button type="button" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-sm text-on-surface hover:bg-surface-erp-hover font-body text-table-cell font-medium"><span class="material-symbols-rounded text-[16px] text-on-surface-muted">edit</span>Editar</button>
+              <button type="button" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-sm text-on-surface hover:bg-surface-erp-hover font-body text-table-cell font-medium"><span class="material-symbols-rounded text-[16px] text-error">delete</span>Eliminar</button>
+            </div>
+            <div class="h-[22px] w-px bg-outline"></div>
+            <div class="flex items-center gap-1">
+              <button type="button" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-sm text-on-surface hover:bg-surface-erp-hover font-body text-table-cell font-medium"><span class="material-symbols-rounded text-[16px] text-on-surface-muted">refresh</span>Actualizar</button>
+              <button type="button" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-sm text-on-surface hover:bg-surface-erp-hover font-body text-table-cell font-medium"><span class="material-symbols-rounded text-[16px] text-on-surface-muted">download</span>Exportar</button>
+            </div>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer shrink-0"><input type="checkbox" class="w-4 h-4 rounded-sm border-outline-strong text-primary"><span class="font-body text-table-cell font-medium text-on-surface">Modo edición</span></label>
+        </div>
+
+        <!-- 2. BARRA DE FILTROS (46px) -->
+        <div class="h-[46px] bg-surface-erp-bar border-b border-outline px-md flex items-center gap-sm shrink-0">
+          <div class="relative flex items-center w-[280px] shrink-0"><span class="material-symbols-rounded text-[16px] text-on-surface-muted absolute left-2.5">search</span><input type="search" aria-label="Buscar incidencia" placeholder="Buscar servicio, conductor o tipo…" class="w-full h-8 pl-8 pr-2.5 rounded-sm bg-surface border border-outline-strong font-body text-table-cell"></div>
+          <div class="h-8 px-2.5 rounded-sm bg-surface border border-outline-strong inline-flex items-center gap-1.5"><span class="text-table-cell text-on-surface-muted">Estado:</span><select aria-label="Estado" class="border-0 bg-transparent p-0 pr-5 font-body text-table-cell font-medium focus:ring-0"><option>Todos</option><option>Pendiente</option><option>Aceptada</option><option>Rechazada</option></select></div>
+          <div class="h-8 px-2.5 rounded-sm bg-surface border border-outline-strong inline-flex items-center gap-1.5"><span class="text-table-cell text-on-surface-muted">Tipo:</span><select aria-label="Tipo" class="border-0 bg-transparent p-0 pr-5 font-body text-table-cell font-medium focus:ring-0"><option>Todos</option><option>Paciente ausente</option><option>Retraso tráfico</option><option>Avería en ruta</option></select></div>
+          <button type="button" class="inline-flex items-center gap-1 h-8 px-2 text-on-surface-muted hover:text-on-surface font-body text-table-cell"><span class="material-symbols-rounded text-[16px]">filter_alt_off</span>Limpiar</button>
+        </div>
+
+        <!-- 3. ZONA CENTRAL -->
+        <div class="flex-1 flex min-h-0 overflow-hidden">
+          <div class="erp-scroll flex-1 min-w-0 min-h-[380px] max-h-[calc(1024px-192px)] bg-surface" data-stitch-vh="max-h-[calc(1024px-192px)]===max-h-[calc(100vh-192px)]">
+            <table class="erp-grid min-w-max w-full text-left border-collapse">
+              <thead class="sticky top-0 z-10">
+                <tr class="h-[34px] bg-surface-erp-header">
+                  <th class="w-11 px-2 text-center font-body text-erp-header text-on-surface-header uppercase">#</th>
+                  <th class="pinned-col px-2.5 font-body text-erp-header text-on-surface-header uppercase">Fecha y hora</th>
+                  <th class="px-2.5 font-body text-erp-header text-on-surface-header uppercase">Servicio</th>
+                  <th class="px-2.5 font-body text-erp-header text-on-surface-header uppercase">Conductor</th>
+                  <th class="px-2.5 font-body text-erp-header text-on-surface-header uppercase">Tipo de incidencia</th>
+                  <th class="px-2.5 font-body text-erp-header text-on-surface-header uppercase">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="h-8 bg-surface-erp-selected hover:bg-surface-erp-hover">
+                  <td class="relative px-2 text-center font-mono text-mono-sm text-on-surface-status"><span class="absolute left-0 top-0 bottom-0 bg-primary" style="width: 3px;"></span>1</td>
+                  <td class="pinned-col px-2.5 font-mono text-mono-code tabular-nums">08/12/2026 11:42</td>
+                  <td class="px-2.5 font-mono text-mono-code">SRV-4819</td>
+                  <td class="px-2.5 font-table text-table-cell font-medium">MORENO GÓMEZ, JAVIER</td>
+                  <td class="px-2.5 font-table text-table-cell">Paciente ausente en domicilio</td>
+                  <td class="px-2.5"><span class="inline-flex items-center gap-1.5 font-erp text-erp-status"><span class="w-2 h-2 rounded-full bg-warning"></span>Pendiente</span></td>
+                </tr>
+                <tr class="h-8 bg-surface hover:bg-surface-erp-hover">
+                  <td class="relative px-2 text-center font-mono text-mono-sm text-on-surface-muted"><span class="absolute left-0 top-0 bottom-0 bg-emergency" style="width: 3px;"></span>2</td>
+                  <td class="pinned-col px-2.5 font-mono text-mono-code tabular-nums">08/12/2026 10:15</td>
+                  <td class="px-2.5 font-mono text-mono-code">SRV-4804</td>
+                  <td class="px-2.5 font-table text-table-cell font-medium">RUIZ CASTRO, MIGUEL ÁNGEL</td>
+                  <td class="px-2.5 font-table text-table-cell">Avería mecánica en ruta</td>
+                  <td class="px-2.5"><span class="inline-flex items-center gap-1.5 font-erp text-erp-status"><span class="w-2 h-2 rounded-full bg-warning"></span>Pendiente</span></td>
+                </tr>
+                <tr class="h-8 bg-surface-erp-bar hover:bg-surface-erp-hover">
+                  <td class="px-2 text-center font-mono text-mono-sm text-on-surface-muted">3</td>
+                  <td class="pinned-col px-2.5 font-mono text-mono-code tabular-nums">08/12/2026 09:05</td>
+                  <td class="px-2.5 font-mono text-mono-code">SRV-4792</td>
+                  <td class="px-2.5 font-table text-table-cell font-medium">FERNÁNDEZ ORTEGA, LUCÍA</td>
+                  <td class="px-2.5 font-table text-table-cell">Demora en alta hospitalaria (+35 min)</td>
+                  <td class="px-2.5"><span class="inline-flex items-center gap-1.5 font-erp text-erp-status"><span class="w-2 h-2 rounded-full bg-success"></span>Aceptada</span></td>
+                </tr>
+                <tr class="h-8 bg-surface hover:bg-surface-erp-hover">
+                  <td class="px-2 text-center font-mono text-mono-sm text-on-surface-muted">4</td>
+                  <td class="pinned-col px-2.5 font-mono text-mono-code tabular-nums">07/12/2026 18:30</td>
+                  <td class="px-2.5 font-mono text-mono-code">SRV-4761</td>
+                  <td class="px-2.5 font-table text-table-cell font-medium">ROMERO CASTILLO, MARTA</td>
+                  <td class="px-2.5 font-table text-table-cell">Cambio de modalidad a camilla</td>
+                  <td class="px-2.5"><span class="inline-flex items-center gap-1.5 font-erp text-erp-status"><span class="w-2 h-2 rounded-full bg-error"></span>Rechazada</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <aside aria-label="Detalle de incidencia" class="hidden lg:flex w-[360px] shrink-0 bg-surface border-l border-outline-strong flex-col justify-between">
+            <div>
+              <div class="bg-surface-erp-bar border-b border-outline px-md py-3 flex items-start justify-between gap-sm">
+                <div>
+                  <h2 class="font-body text-body font-bold text-on-surface">SRV-4819 · Paciente ausente</h2>
+                  <p class="mt-0.5 inline-flex items-center gap-2 font-erp text-erp-status"><span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-warning"></span>Pendiente de decisión</span></p>
+                </div>
+                <button type="button" aria-label="Ocultar ficha" class="text-on-surface-muted px-1">»</button>
+              </div>
+              <div class="p-md flex flex-col gap-3">
+                <p class="font-body text-erp-section text-on-surface-muted uppercase">── DATOS DEL PARTE ──</p>
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-baseline gap-2"><span class="w-[110px] shrink-0 text-table-cell text-on-surface-muted">Conductor</span><span class="text-table-cell font-medium">MORENO GÓMEZ, JAVIER</span></div>
+                  <div class="flex items-baseline gap-2"><span class="w-[110px] shrink-0 text-table-cell text-on-surface-muted">Unidad</span><span class="font-mono text-mono-code">1234-ABC (SVB)</span></div>
+                  <div class="flex items-baseline gap-2"><span class="w-[110px] shrink-0 text-table-cell text-on-surface-muted">Hora aviso</span><span class="font-mono text-mono-code tabular-nums">08/12/2026 11:42</span></div>
+                </div>
+                <p class="font-body text-erp-section text-on-surface-muted uppercase mt-2">── MENSAJE DEL CONDUCTOR ──</p>
+                <div class="p-3 rounded-sm bg-surface-erp-bar border border-outline text-table-cell text-on-surface leading-relaxed">
+                  &#34;Llegamos a la dirección a las 11:25. Tras 15 minutos de espera y dos llamadas al teléfono de contacto sin respuesta, el familiar confirma por teléfono que el paciente acudió por sus propios medios.&#34;
+                </div>
+              </div>
+            </div>
+            <div class="p-md border-t border-outline bg-surface-erp-bar flex justify-end gap-sm">
+              <button type="button" class="h-8 px-3 rounded-sm border border-outline-strong bg-surface text-error text-table-cell font-medium">Rechazar</button>
+              <button type="button" class="h-8 px-3 rounded-sm bg-primary text-on-primary text-table-cell font-medium">Aceptar y anular</button>
+            </div>
+          </aside>
+        </div>
+
+        <!-- 4. BARRA DE ESTADO (34px) -->
+        <footer class="h-[34px] bg-surface-erp-bar border-t border-outline px-md flex items-center justify-between gap-md shrink-0 font-body text-label text-on-surface-status tabular-nums">
+          <span>38 incidencias · 1 seleccionada · 2 pendientes de revisión</span>
+          <div class="flex items-center gap-md">
+            <span>Filas: 25</span>
+            <span>1–25 de 38</span>
+            <div class="inline-flex items-center gap-1">
+              <button type="button" aria-label="Primera" class="w-[26px] h-[26px] inline-flex items-center justify-center rounded-sm border border-outline-strong bg-surface"><span class="material-symbols-rounded text-[15px]">first_page</span></button>
+              <button type="button" aria-label="Anterior" class="w-[26px] h-[26px] inline-flex items-center justify-center rounded-sm border border-outline-strong bg-surface"><span class="material-symbols-rounded text-[15px]">chevron_left</span></button>
+              <span class="px-1.5">1 / 2</span>
+              <button type="button" aria-label="Siguiente" class="w-[26px] h-[26px] inline-flex items-center justify-center rounded-sm border border-outline-strong bg-surface"><span class="material-symbols-rounded text-[15px]">chevron_right</span></button>
+              <button type="button" aria-label="Última" class="w-[26px] h-[26px] inline-flex items-center justify-center rounded-sm border border-outline-strong bg-surface"><span class="material-symbols-rounded text-[15px]">last_page</span></button>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

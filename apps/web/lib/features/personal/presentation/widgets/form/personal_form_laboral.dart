@@ -6,7 +6,7 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/form/person
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_fields.dart';
 import 'package:flutter/material.dart';
 
-/// Secciones "Datos laborales" y "Acceso" del formulario de Personal
+/// Sección "Datos laborales" del formulario de Personal
 class PersonalFormLaboral extends StatelessWidget {
   const PersonalFormLaboral({required this.data, required this.onChanged, super.key});
 
@@ -94,28 +94,6 @@ class PersonalFormLaboral extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ],
-        ),
-        const GestionFormSection(title: 'Acceso'),
-        GestionFormColumns(
-          children: <Widget>[
-            GestionFormRow(
-              label: 'Usuario',
-              child: GestionTextField(controller: data.usuario, hint: 'Nombre de usuario'),
-            ),
-            const SizedBox.shrink(),
-          ],
-        ),
-        GestionFormColumns(
-          children: <Widget>[
-            GestionFormRow(
-              label: 'Contraseña web',
-              child: PersonalPasswordField(controller: data.pwdWeb),
-            ),
-            GestionFormRow(
-              label: 'Contraseña',
-              child: PersonalPasswordField(controller: data.pwd),
             ),
           ],
         ),

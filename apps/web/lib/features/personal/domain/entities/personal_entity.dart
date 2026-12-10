@@ -17,9 +17,7 @@ class PersonalEntity extends Equatable {
     this.fechaInicio,
     this.fechaNacimiento,
     this.empresa,
-    this.pwdWeb,
     this.email,
-    this.pwd,
     this.dataAnti,
     this.tesSiNo,
     this.usuario,
@@ -65,9 +63,7 @@ class PersonalEntity extends Equatable {
             ? DateTime.parse(map['fecha_nacimiento'].toString())
             : null,
         empresa: map['empresa']?.toString(),
-        pwdWeb: map['pwd_web']?.toString(),
         email: map['email']?.toString(),
-        pwd: map['pwd']?.toString(),
         dataAnti: map['data_anti'] != null
             ? DateTime.parse(map['data_anti'].toString())
             : null,
@@ -121,9 +117,7 @@ class PersonalEntity extends Equatable {
   final DateTime? fechaInicio;
   final DateTime? fechaNacimiento;
   final String? empresa;
-  final String? pwdWeb;
   final String? email;
-  final String? pwd;
   final DateTime? dataAnti;
   final bool? tesSiNo;
   final String? usuario;
@@ -164,9 +158,7 @@ class PersonalEntity extends Equatable {
       'movil': movil,
       'fecha_inicio': fechaInicio?.toIso8601String().split('T')[0],
       'fecha_nacimiento': fechaNacimiento?.toIso8601String().split('T')[0],
-      'pwd_web': pwdWeb,
       'email': email,
-      'pwd': pwd,
       'data_anti': dataAnti?.toIso8601String().split('T')[0],
       'tes_si_no': tesSiNo,
       'usuario': usuario,
@@ -213,9 +205,7 @@ class PersonalEntity extends Equatable {
         fechaInicio,
         fechaNacimiento,
         empresa,
-        pwdWeb,
         email,
-        pwd,
         dataAnti,
         tesSiNo,
         usuario,

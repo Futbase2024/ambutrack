@@ -82,14 +82,14 @@ import 'package:ambutrack_web/features/almacen/presentation/bloc/stock/stock_blo
     as _i976;
 import 'package:ambutrack_web/features/ausencias/data/repositories/ausencia_repository_impl.dart'
     as _i847;
+import 'package:ambutrack_web/features/ausencias/data/repositories/cupos_ausencia_repository_impl.dart'
+    as _i1035;
 import 'package:ambutrack_web/features/ausencias/data/repositories/tipo_ausencia_repository_impl.dart'
     as _i31;
-import 'package:ambutrack_web/features/ausencias/data/repositories/cupos_ausencia_repository_impl.dart'
-    as _i9003;
-import 'package:ambutrack_web/features/ausencias/domain/repositories/cupos_ausencia_repository.dart'
-    as _i9004;
 import 'package:ambutrack_web/features/ausencias/domain/repositories/ausencia_repository.dart'
     as _i829;
+import 'package:ambutrack_web/features/ausencias/domain/repositories/cupos_ausencia_repository.dart'
+    as _i281;
 import 'package:ambutrack_web/features/ausencias/domain/repositories/tipo_ausencia_repository.dart'
     as _i682;
 import 'package:ambutrack_web/features/ausencias/presentation/bloc/ausencias_bloc.dart'
@@ -158,6 +158,8 @@ import 'package:ambutrack_web/features/home/domain/repositories/tecnicos_en_turn
     as _i556;
 import 'package:ambutrack_web/features/home/presentation/bloc/home_bloc.dart'
     as _i848;
+import 'package:ambutrack_web/features/home/presentation/bloc/panel_operativo/panel_operativo_cubit.dart'
+    as _i675;
 import 'package:ambutrack_web/features/home/presentation/bloc/tecnicos_en_turno/tecnicos_en_turno_bloc.dart'
     as _i948;
 import 'package:ambutrack_web/features/incidencias/data/repositories/incidencia_repository_impl.dart'
@@ -403,7 +405,7 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_orden_b
 import 'package:ambutrack_web/features/taller/presentation/bloc/taller_bloc.dart'
     as _i206;
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/rutas_bloc.dart'
-    as _i281;
+    as _i282;
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_bloc.dart'
     as _i136;
 import 'package:ambutrack_web/features/turnos/data/repositories/intercambio_repository_impl.dart'
@@ -411,7 +413,7 @@ import 'package:ambutrack_web/features/turnos/data/repositories/intercambio_repo
 import 'package:ambutrack_web/features/turnos/data/repositories/plantilla_turno_repository_impl.dart'
     as _i60;
 import 'package:ambutrack_web/features/turnos/data/repositories/preferencias_turno_repository_impl.dart'
-    as _i9001;
+    as _i781;
 import 'package:ambutrack_web/features/turnos/data/repositories/turnos_repository_impl.dart'
     as _i212;
 import 'package:ambutrack_web/features/turnos/data/services/disponibilidad_service_impl.dart'
@@ -425,7 +427,7 @@ import 'package:ambutrack_web/features/turnos/domain/repositories/intercambio_re
 import 'package:ambutrack_web/features/turnos/domain/repositories/plantilla_turno_repository.dart'
     as _i961;
 import 'package:ambutrack_web/features/turnos/domain/repositories/preferencias_turno_repository.dart'
-    as _i9002;
+    as _i519;
 import 'package:ambutrack_web/features/turnos/domain/repositories/turnos_repository.dart'
     as _i393;
 import 'package:ambutrack_web/features/turnos/domain/services/disponibilidad_service.dart'
@@ -589,6 +591,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i157.AuditLogRepository>(
       () => _i955.AuditLogRepositoryImpl(),
     );
+    gh.lazySingleton<_i519.PreferenciasTurnoRepository>(
+      () => _i781.PreferenciasTurnoRepositoryImpl(),
+    );
     gh.lazySingleton<_i388.MenuRepository>(() => _i216.MenuRepositoryImpl());
     gh.lazySingleton<_i172.ExcepcionFestivoRepository>(
       () => _i492.ExcepcionFestivoRepositoryImpl(),
@@ -687,6 +692,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i931.FacultativoRepository>(
       () => _i42.FacultativoRepositoryImpl(),
     );
+    gh.lazySingleton<_i281.CuposAusenciaRepository>(
+      () => _i1035.CuposAusenciaRepositoryImpl(),
+    );
     gh.lazySingleton<_i611.EmpresasTenantRepository>(
       () => _i109.EmpresasTenantRepositoryImpl(),
     );
@@ -695,9 +703,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i393.TurnosRepository>(
       () => _i212.TurnosRepositoryImpl(),
-    );
-    gh.lazySingleton<_i9002.PreferenciasTurnoRepository>(
-      () => _i9001.PreferenciasTurnoRepositoryImpl(),
     );
     gh.lazySingleton<_i1023.EspecialidadRepository>(
       () => _i53.EspecialidadRepositoryImpl(),
@@ -800,9 +805,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i682.TipoAusenciaRepository>(
       () => _i31.TipoAusenciaRepositoryImpl(),
     );
-    gh.lazySingleton<_i9004.CuposAusenciaRepository>(
-      () => _i9003.CuposAusenciaRepositoryImpl(),
-    );
     gh.factory<_i391.EquipamientoPersonalBloc>(
       () => _i391.EquipamientoPersonalBloc(
         gh<_i154.EquipamientoPersonalRepository>(),
@@ -875,8 +877,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i455.TipoTrasladoBloc>(
       () => _i455.TipoTrasladoBloc(gh<_i529.TipoTrasladoRepository>()),
     );
-    gh.factory<_i281.RutasBloc>(
-      () => _i281.RutasBloc(
+    gh.factory<_i282.RutasBloc>(
+      () => _i282.RutasBloc(
         trasladoDataSource: gh<_i1033.TrasladoDataSource>(),
         personalDataSource: gh<_i1033.TPersonalDataSource>(),
         vehiculoDataSource: gh<_i1033.VehiculoDataSource>(),
@@ -965,18 +967,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i940.CentroHospitalarioRepository>(),
       ),
     );
+    gh.factory<_i728.AusenciasBloc>(
+      () => _i728.AusenciasBloc(
+        gh<_i829.AusenciaRepository>(),
+        gh<_i682.TipoAusenciaRepository>(),
+      ),
+    );
     gh.factory<_i987.GeneracionAutomaticaBloc>(
       () => _i987.GeneracionAutomaticaBloc(
         gh<_i870.GeneracionAutomaticaService>(),
         gh<_i393.TurnosRepository>(),
         gh<_i373.PersonalRepository>(),
-        gh<_i9002.PreferenciasTurnoRepository>(),
-      ),
-    );
-    gh.factory<_i728.AusenciasBloc>(
-      () => _i728.AusenciasBloc(
-        gh<_i829.AusenciaRepository>(),
-        gh<_i682.TipoAusenciaRepository>(),
+        gh<_i519.PreferenciasTurnoRepository>(),
       ),
     );
     gh.factory<_i796.EspecialidadBloc>(
@@ -1007,6 +1009,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i941.EvaluacionDesempenoBloc>(
       () => _i941.EvaluacionDesempenoBloc(
         gh<_i242.EvaluacionDesempenoRepository>(),
+      ),
+    );
+    gh.factory<_i675.PanelOperativoCubit>(
+      () => _i675.PanelOperativoCubit(
+        gh<_i660.TrasladoRepository>(),
+        gh<_i146.VehiculoRepository>(),
+        gh<_i393.TurnosRepository>(),
+        gh<_i5.DotacionesRepository>(),
+        gh<_i961.PlantillaTurnoRepository>(),
+        gh<_i172.ExcepcionFestivoRepository>(),
+        gh<_i28.IncidenciaRepository>(),
       ),
     );
     gh.factory<_i533.ProveedoresBloc>(

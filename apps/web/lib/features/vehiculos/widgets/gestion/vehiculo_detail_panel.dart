@@ -1,4 +1,5 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/historial/registro_historial_tab.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/export/vehiculo_qr_print.dart';
@@ -16,6 +17,7 @@ class VehiculoDetailPanel extends StatelessWidget {
     required this.onDelete,
     required this.onStock,
     required this.onExport,
+    required this.onOpenFicha,
     super.key,
   });
 
@@ -24,6 +26,9 @@ class VehiculoDetailPanel extends StatelessWidget {
   final VoidCallback onDelete;
   final VoidCallback onStock;
   final VoidCallback onExport;
+
+  /// Abre la ficha completa del vehículo en su propia pantalla
+  final VoidCallback onOpenFicha;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +54,16 @@ class VehiculoDetailPanel extends StatelessWidget {
         ),
         GestionDetailTab(label: 'Cambios', child: RegistroHistorialTab(tabla: 'tvehiculos', registroId: v.id)),
       ],
+      primaryAction: FilledButton.icon(
+        onPressed: onOpenFicha,
+        icon: const Icon(Icons.open_in_full_rounded, size: 16),
+        label: const Text('Abrir ficha completa'),
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          minimumSize: const Size(0, 36),
+          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
+      ),
       actions: <Widget>[
         FlotaPanelButton.edit(onPressed: onEdit),
         FlotaPanelButton(icon: Icons.file_download_outlined, label: 'Exportar ficha', onPressed: onExport),
