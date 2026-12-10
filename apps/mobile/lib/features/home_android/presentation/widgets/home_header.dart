@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/modo/selector_modo.dart';
 import '../../../notificaciones/presentation/bloc/notificaciones_bloc.dart';
 import '../../../notificaciones/presentation/bloc/notificaciones_state.dart';
 import '../models/home_datos_turno.dart';
@@ -54,7 +55,11 @@ class HomeHeader extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    _TurnoChip(turno: turno),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[_TurnoChip(turno: turno), const SelectorModoChip()],
+                    ),
                   ],
                 ),
               ),

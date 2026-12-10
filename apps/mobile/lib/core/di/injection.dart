@@ -6,6 +6,8 @@ import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/bloc/auth_state.dart';
+import '../../features/jefe_mantenimiento/di/jefe_mantenimiento_di.dart';
+import '../../features/jefe_personal/di/jefe_personal_di.dart';
 import '../../features/registro_horario/data/repositories/registro_horario_repository_impl.dart';
 import '../../features/registro_horario/domain/repositories/registro_horario_repository.dart';
 import '../../features/registro_horario/data/repositories/turno_actual_repository_impl.dart';
@@ -368,6 +370,10 @@ Future<void> configureDependencies() async {
       localNotificationsService: getIt<LocalNotificationsService>(),
     ),
   );
+
+  // ===== MODOS DE JEFATURA (multirol) =====
+  registrarJefePersonal(getIt);
+  registrarJefeMantenimiento(getIt);
 
   // Los repositorios con cola offline registran su procesador al crearse:
   // se crean ya para poder enviar lo pendiente desde el arranque

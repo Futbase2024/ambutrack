@@ -1,7 +1,5 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/auth/enums/app_module.dart';
-import 'package:ambutrack_web/core/auth/enums/user_role.dart';
-import 'package:ambutrack_web/core/auth/permissions/crud_permissions.dart';
 import 'package:ambutrack_web/core/auth/services/role_service.dart';
 import 'package:ambutrack_web/features/turnos/domain/repositories/preferencias_turno_repository.dart';
 import 'package:equatable/equatable.dart';
@@ -62,12 +60,12 @@ class PreferenciaTurnoCubit extends Cubit<PreferenciaTurnoState> {
 
   Future<void> cargar() async {
     try {
-      final UserRole rol = await _roleService.getCurrentUserRole();
+      final bool puedeEditar = await _roleService.canUpdate(AppModule.personal);
       final PreferenciaTurnoEntity? pref = await _repository.getByPersonal(personalId);
       emit(PreferenciaTurnoState(
         cargando: false,
         preferencia: pref,
-        puedeEditar: CrudPermissions.canUpdate(rol, AppModule.personal),
+        puedeEditar: puedeEditar,
       ));
     } catch (e) {
       debugPrint('❌ PreferenciaTurnoCubit: error al cargar: $e');

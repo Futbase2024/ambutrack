@@ -1,6 +1,4 @@
 import 'package:ambutrack_web/core/auth/enums/app_module.dart';
-import 'package:ambutrack_web/core/auth/enums/user_role.dart';
-import 'package:ambutrack_web/core/auth/permissions/crud_permissions.dart';
 import 'package:ambutrack_web/core/auth/services/role_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -296,8 +294,7 @@ class ServiciosBloc extends Bloc<ServiciosEvent, ServiciosState> {
 
     try {
       // ✅ VALIDAR PERMISOS: Admin, Jefe Tráfico, Coordinador, Conductor, Sanitario
-      final UserRole role = await _roleService.getCurrentUserRole();
-      if (!CrudPermissions.canUpdate(role, AppModule.servicios)) {
+      if (!await _roleService.canUpdate(AppModule.servicios)) {
         debugPrint('🚫 ServiciosBloc: Usuario sin permisos para actualizar servicios');
         emit(const ServiciosState.error(
           message: 'No tienes permisos para actualizar servicios.\n'
@@ -352,8 +349,7 @@ class ServiciosBloc extends Bloc<ServiciosEvent, ServiciosState> {
 
     try {
       // ✅ VALIDAR PERMISOS: Solo Admin y Jefe Tráfico pueden eliminar servicios
-      final UserRole role = await _roleService.getCurrentUserRole();
-      if (!CrudPermissions.canDelete(role, AppModule.servicios)) {
+      if (!await _roleService.canDelete(AppModule.servicios)) {
         debugPrint('🚫 ServiciosBloc: Usuario sin permisos para eliminar servicios');
         emit(const ServiciosState.error(
           message: 'No tienes permisos para eliminar servicios.\n'

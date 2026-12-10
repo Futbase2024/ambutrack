@@ -204,7 +204,11 @@ class _UsuarioFormDialogState extends State<UsuarioFormDialog> {
     if (_data.rol == null || _data.rol!.isEmpty) {
       return;
     }
-    final List<String> roles = <String>[_data.rol!];
+    // Principal primero; los adicionales solo los envía el admin
+    final List<String> roles = <String>[
+      _data.rol!,
+      if (_puedeElegirEmpresa) ..._data.rolesAdicionales.where((String r) => r != _data.rol),
+    ];
 
     setState(() => _isSaving = true);
     _showSavingOverlay();
@@ -270,6 +274,7 @@ class _UsuarioFormDialogState extends State<UsuarioFormDialog> {
               empresas: _empresas,
               isLoadingRoles: _isLoadingRoles,
               puedeElegirEmpresa: _puedeElegirEmpresa,
+              puedeAsignarRolesAdicionales: _puedeElegirEmpresa,
               onGeneratePassword: _generatePassword,
               onChanged: () => setState(() {}),
             ),

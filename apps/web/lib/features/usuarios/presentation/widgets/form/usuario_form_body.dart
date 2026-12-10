@@ -3,6 +3,7 @@ import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/usuarios/presentation/widgets/form/password_form_field.dart';
 import 'package:ambutrack_web/features/usuarios/presentation/widgets/form/tipo_clave_selector.dart';
 import 'package:ambutrack_web/features/usuarios/presentation/widgets/form/usuario_form_data.dart';
+import 'package:ambutrack_web/features/usuarios/presentation/widgets/form/usuario_roles_adicionales_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -15,6 +16,7 @@ class UsuarioFormBody extends StatelessWidget {
     required this.empresas,
     required this.isLoadingRoles,
     required this.puedeElegirEmpresa,
+    required this.puedeAsignarRolesAdicionales,
     required this.onGeneratePassword,
     required this.onChanged,
     super.key,
@@ -28,6 +30,9 @@ class UsuarioFormBody extends StatelessWidget {
 
   /// false = jefe de personal: el usuario queda en su empresa (lo fija el servidor)
   final bool puedeElegirEmpresa;
+
+  /// Solo el admin asigna roles adicionales (multirol)
+  final bool puedeAsignarRolesAdicionales;
   final VoidCallback onGeneratePassword;
 
   /// Notifica cambios para que el diálogo se reconstruya
@@ -152,6 +157,15 @@ class UsuarioFormBody extends StatelessWidget {
             ),
           ],
         ),
+        if (puedeAsignarRolesAdicionales && !isLoadingRoles)
+          GestionFormRow(
+            label: 'Roles adicionales',
+            child: UsuarioRolesAdicionalesField(
+              data: data,
+              roles: roles.map((Map<String, dynamic> r) => r['nombre'] as String).toList(),
+              onChanged: onChanged,
+            ),
+          ),
         GestionFormColumns(
           children: <Widget>[
             GestionFormRow(
@@ -194,6 +208,7 @@ class _RolField extends StatelessWidget {
         .toList();
     void onSelect(String? v) {
       data.rol = v;
+      data.rolesAdicionales.remove(v);
       onChanged();
     }
 

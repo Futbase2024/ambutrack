@@ -1,7 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/auth/enums/app_module.dart';
 import 'package:ambutrack_web/core/auth/enums/user_role.dart';
-import 'package:ambutrack_web/core/auth/permissions/crud_permissions.dart';
 import 'package:ambutrack_web/core/auth/permissions/gestion_usuarios_permissions.dart';
 import 'package:ambutrack_web/core/auth/services/role_service.dart';
 import 'package:flutter/foundation.dart';
@@ -47,8 +46,8 @@ class UsuariosBloc extends Bloc<UsuariosEvent, UsuariosState> {
       debugPrint('📋 UsuariosBloc: Cargando lista de usuarios');
       emit(const UsuariosLoading());
 
-      final List<UserEntity> usuarios = await _repository.getAll();
-      final UserRole rolActual = await _roleService.getCurrentUserRole();
+      final UserRole rolActual = _roleService.getRolGestionUsuariosSync();
+      final List<UserEntity> usuarios = await _conRolesAdicionales(await _repository.getAll(), rolActual);
 
       debugPrint('✅ UsuariosBloc: ${usuarios.length} usuarios cargados');
       emit(UsuariosLoaded(usuarios, rolActual: rolActual));
@@ -65,7 +64,7 @@ class UsuariosBloc extends Bloc<UsuariosEvent, UsuariosState> {
   ) async {
     try {
       // ✅ VALIDAR PERMISOS: Admin o Jefe de Personal
-      final UserRole role = await _roleService.getCurrentUserRole();
+      final UserRole role = _roleService.getRolGestionUsuariosSync();
       if (!GestionUsuariosPermissions.puedeCrear(role)) {
         debugPrint('🚫 UsuariosBloc: Usuario sin permisos para crear usuarios');
         emit(const UsuariosError(
@@ -79,6 +78,7 @@ class UsuariosBloc extends Bloc<UsuariosEvent, UsuariosState> {
       emit(const UsuariosCreating());
 
       final UserEntity usuario = await _repository.create(event.usuario, event.password);
+      await _guardarRolesAdicionales(usuario.id, event.usuario.roles);
 
       debugPrint('✅ UsuariosBloc: Usuario creado con ID: ${usuario.uid}');
       emit(UsuariosCreated(usuario));
@@ -101,8 +101,7 @@ class UsuariosBloc extends Bloc<UsuariosEvent, UsuariosState> {
   ) async {
     try {
       // ✅ VALIDAR PERMISOS: Admin o Jefe de Personal
-      final UserRole role = await _roleService.getCurrentUserRole();
-      if (!CrudPermissions.canUpdate(role, AppModule.usuariosRoles)) {
+      if (!await _roleService.canUpdate(AppModule.usuariosRoles)) {
         debugPrint('🚫 UsuariosBloc: Usuario sin permisos para actualizar usuarios');
         emit(const UsuariosError(
           'No tienes permisos para actualizar usuarios.\n'
@@ -115,6 +114,7 @@ class UsuariosBloc extends Bloc<UsuariosEvent, UsuariosState> {
       emit(const UsuariosUpdating());
 
       final UserEntity usuario = await _repository.update(event.usuario);
+      await _guardarRolesAdicionales(usuario.id, event.usuario.roles);
 
       debugPrint('✅ UsuariosBloc: Usuario actualizado');
       emit(UsuariosUpdated(usuario));
@@ -130,6 +130,29 @@ class UsuariosBloc extends Bloc<UsuariosEvent, UsuariosState> {
     }
   }
 
+  /// Añade a cada usuario sus roles adicionales (solo el admin los gestiona y los ve todos)
+  Future<List<UserEntity>> _conRolesAdicionales(List<UserEntity> usuarios, UserRole rolActual) async {
+    if (rolActual != UserRole.admin) {
+      return usuarios;
+    }
+    final Map<String, List<String>> extras = await _repository.getRolesAdicionales();
+    return usuarios.map((UserEntity u) {
+      final List<String>? adicionales = extras[u.id];
+      if (adicionales == null || adicionales.isEmpty) {
+        return u;
+      }
+      return u.copyWith(roles: <String>{...u.roles, ...adicionales}.toList());
+    }).toList();
+  }
+
+  /// Persiste los roles adicionales ([roles] sin el principal) si quien edita es admin
+  Future<void> _guardarRolesAdicionales(String usuarioId, List<String> roles) async {
+    if (_roleService.getRolGestionUsuariosSync() != UserRole.admin) {
+      return;
+    }
+    await _repository.guardarRolesAdicionales(usuarioId, roles.skip(1).toList());
+  }
+
   /// Handler: Eliminar usuario
   Future<void> _onDeleteRequested(
     UsuariosDeleteRequested event,
@@ -137,7 +160,7 @@ class UsuariosBloc extends Bloc<UsuariosEvent, UsuariosState> {
   ) async {
     try {
       // ✅ VALIDAR PERMISOS: Solo Admin elimina
-      final UserRole role = await _roleService.getCurrentUserRole();
+      final UserRole role = _roleService.getRolGestionUsuariosSync();
       if (!GestionUsuariosPermissions.puedeEliminar(role)) {
         debugPrint('🚫 UsuariosBloc: Usuario sin permisos para eliminar usuarios');
         emit(const UsuariosError(
@@ -173,8 +196,7 @@ class UsuariosBloc extends Bloc<UsuariosEvent, UsuariosState> {
   ) async {
     try {
       // ✅ VALIDAR PERMISOS: Admin o Jefe de Personal
-      final UserRole role = await _roleService.getCurrentUserRole();
-      if (!CrudPermissions.canUpdate(role, AppModule.usuariosRoles)) {
+      if (!await _roleService.canUpdate(AppModule.usuariosRoles)) {
         debugPrint('🚫 UsuariosBloc: Usuario sin permisos para resetear contraseñas');
         emit(const UsuariosError(
           'No tienes permisos para resetear contraseñas.\n'
@@ -209,8 +231,7 @@ class UsuariosBloc extends Bloc<UsuariosEvent, UsuariosState> {
   ) async {
     try {
       // ✅ VALIDAR PERMISOS: Admin o Jefe de Personal
-      final UserRole role = await _roleService.getCurrentUserRole();
-      if (!CrudPermissions.canUpdate(role, AppModule.usuariosRoles)) {
+      if (!await _roleService.canUpdate(AppModule.usuariosRoles)) {
         debugPrint('🚫 UsuariosBloc: Usuario sin permisos para cambiar estado de usuarios');
         emit(const UsuariosError(
           'No tienes permisos para cambiar el estado de usuarios.\n'

@@ -215,6 +215,15 @@ class AuthRepositoryImpl implements AuthRepository {
         }
       }
 
+      // Query 3: Roles efectivos (principal + adicionales) del usuario autenticado
+      if (userId == _supabase.auth.currentUser?.id) {
+        try {
+          response['roles_efectivos'] = await _supabase.rpc<dynamic>('fn_mis_roles');
+        } catch (e) {
+          debugPrint('⚠️ AuthRepository: No se pudieron obtener los roles adicionales: $e');
+        }
+      }
+
       return response;
     } catch (e) {
       debugPrint('❌ AuthRepository: Error al obtener datos de usuario: $e');

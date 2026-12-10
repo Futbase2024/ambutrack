@@ -29,8 +29,7 @@ mixin EquipamientoViewActions<T extends StatefulWidget> on State<T> {
   late final bool puedeGestionar = _calcularPermiso();
 
   bool _calcularPermiso() {
-    final UserRole rol = getIt<RoleService>().getCurrentUserRoleSync();
-    return rol == UserRole.admin || rol == UserRole.jefeMantenimiento;
+    return getIt<RoleService>().tieneAlgunRol(const <UserRole>[UserRole.admin, UserRole.jefeMantenimiento]);
   }
 
   EquipamientoVehiculoBloc get _bloc => context.read<EquipamientoVehiculoBloc>();

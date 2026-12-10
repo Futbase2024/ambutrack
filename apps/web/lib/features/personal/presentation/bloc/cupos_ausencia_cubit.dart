@@ -1,7 +1,5 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/auth/enums/app_module.dart';
-import 'package:ambutrack_web/core/auth/enums/user_role.dart';
-import 'package:ambutrack_web/core/auth/permissions/crud_permissions.dart';
 import 'package:ambutrack_web/core/auth/services/role_service.dart';
 import 'package:ambutrack_web/features/ausencias/domain/repositories/cupos_ausencia_repository.dart';
 import 'package:ambutrack_web/features/ausencias/domain/repositories/tipo_ausencia_repository.dart';
@@ -79,9 +77,9 @@ class CuposAusenciaCubit extends Cubit<CuposAusenciaState> {
 
   Future<void> iniciar() async {
     try {
-      final UserRole rol = await _roleService.getCurrentUserRole();
+      final bool puedeEditar = await _roleService.canUpdate(AppModule.personal);
       final List<TipoAusenciaEntity> tipos = await _tipos.getAll();
-      emit(state.copyWith(tipos: tipos, puedeEditar: CrudPermissions.canUpdate(rol, AppModule.personal)));
+      emit(state.copyWith(tipos: tipos, puedeEditar: puedeEditar));
     } catch (e) {
       debugPrint('❌ CuposAusenciaCubit: error al iniciar: $e');
     }

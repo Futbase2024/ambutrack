@@ -105,6 +105,11 @@ class _UsuarioGeneralTab extends StatelessWidget {
         ),
         const GestionDetailSection(title: 'Acceso'),
         GestionDetailField(label: 'Rol', child: UsuarioRolDot(rol: u.rol)),
+        if (u.roles.length > 1)
+          GestionDetailField(
+            label: 'Roles adicionales',
+            value: u.roles.skip(1).map(usuarioRolNombre).join(', '),
+          ),
         GestionDetailField(label: 'Estado', child: UsuarioEstadoDot(activo: usuarioActivo(u))),
         GestionDetailField(label: 'Email verificado', value: u.isEmailVerified ? 'Sí' : 'No'),
         const GestionDetailSection(title: 'Organización'),

@@ -26,9 +26,9 @@ class ShellDestino {
 
 /// Construye la navegación del shell a partir del MenuRepository (respeta permisos por rol)
 class ShellNavigation {
-  ShellNavigation(UserRole role)
+  ShellNavigation(List<UserRole> roles)
       : _items = getIt<MenuRepository>()
-            .getMainMenuItemsForRole(role)
+            .getMainMenuItemsForRoles(roles)
             .where((MenuItem i) => i.key != 'configuracion' && i.key != 'usuario')
             .toList();
 

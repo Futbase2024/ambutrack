@@ -59,8 +59,15 @@ class _AppShellState extends State<AppShell> {
 
   ShellNavigation _navigation(BuildContext context) {
     final AuthState auth = context.read<AuthBloc>().state;
-    final UserRole role = auth is AuthAuthenticated ? UserRole.fromString(auth.user.rol) : UserRole.operador;
-    return ShellNavigation(role);
+    if (auth is! AuthAuthenticated) {
+      return ShellNavigation(const <UserRole>[UserRole.operador]);
+    }
+    final List<UserRole> roles = <String?>[auth.user.rol, ...auth.user.roles]
+        .whereType<String>()
+        .map(UserRole.fromString)
+        .toSet()
+        .toList();
+    return ShellNavigation(roles);
   }
 
   void _go(String route) {

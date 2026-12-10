@@ -38,7 +38,7 @@ class AuditoriaBloc extends Bloc<AuditoriaEvent, AuditoriaState> {
   Future<void> _cargar(Emitter<AuditoriaState> emit, AuditoriaFiltros filtros) async {
     emit(state.copyWith(status: AuditoriaStatus.loading, filtros: filtros, errorMessage: () => null));
     try {
-      final bool esAdmin = _roleService.getCurrentUserRoleSync().isAdmin;
+      final bool esAdmin = _roleService.isAdminSync();
       final List<Object?> results = await Future.wait<Object?>(<Future<Object?>>[
         _buscar(filtros, 0),
         _contar(filtros),

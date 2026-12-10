@@ -13,10 +13,12 @@ import '../../domain/repositories/usuarios_repository.dart';
 class UsuariosRepositoryImpl implements UsuariosRepository {
   UsuariosRepositoryImpl()
       : _dataSource = UsuarioDataSourceFactory.createSupabase(),
-        _cuentas = CuentasUsuarioDataSourceFactory.createSupabase();
+        _cuentas = CuentasUsuarioDataSourceFactory.createSupabase(),
+        _roles = UsuarioRolesDataSourceFactory.createSupabase();
 
   final UsuarioDataSource _dataSource;
   final CuentasUsuarioDataSource _cuentas;
+  final UsuarioRolesDataSource _roles;
 
   @override
   Future<List<UserEntity>> getAll() async {
@@ -78,5 +80,17 @@ class UsuariosRepositoryImpl implements UsuariosRepository {
   Future<List<UserEntity>> searchByEmailOrDni(String query) async {
     debugPrint('📦 UsuariosRepository: Buscando usuarios por: $query');
     return _dataSource.searchByEmailOrDni(query);
+  }
+
+  @override
+  Future<Map<String, List<String>>> getRolesAdicionales() async {
+    debugPrint('📦 UsuariosRepository: Obteniendo roles adicionales');
+    return _roles.getAdicionalesPorUsuario();
+  }
+
+  @override
+  Future<List<String>> guardarRolesAdicionales(String usuarioId, List<String> roles) async {
+    debugPrint('📦 UsuariosRepository: Guardando roles adicionales de $usuarioId: $roles');
+    return _roles.guardarAdicionales(usuarioId, roles);
   }
 }

@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/auth/enums/app_module.dart';
-import 'package:ambutrack_web/core/auth/enums/user_role.dart';
-import 'package:ambutrack_web/core/auth/permissions/crud_permissions.dart';
 import 'package:ambutrack_web/core/auth/services/role_service.dart';
 import 'package:ambutrack_web/features/vehiculos/domain/repositories/vehiculo_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_event.dart';
@@ -167,8 +165,7 @@ class VehiculosBloc extends Bloc<VehiculosEvent, VehiculosState> {
   ) async {
     try {
       // ✅ VALIDAR PERMISOS: Admin, Jefe Tráfico, Gestor, Técnico
-      final UserRole role = await _roleService.getCurrentUserRole();
-      if (!CrudPermissions.canUpdate(role, AppModule.vehiculos)) {
+      if (!await _roleService.canUpdate(AppModule.vehiculos)) {
         debugPrint('🚫 VehiculosBloc: Usuario sin permisos para actualizar vehículos');
         emit(const VehiculosError(
           message: 'No tienes permisos para actualizar vehículos.\n'
@@ -200,8 +197,7 @@ class VehiculosBloc extends Bloc<VehiculosEvent, VehiculosState> {
   ) async {
     try {
       // ✅ VALIDAR PERMISOS: Solo Admin puede eliminar vehículos
-      final UserRole role = await _roleService.getCurrentUserRole();
-      if (!CrudPermissions.canDelete(role, AppModule.vehiculos)) {
+      if (!await _roleService.canDelete(AppModule.vehiculos)) {
         debugPrint('🚫 VehiculosBloc: Usuario sin permisos para eliminar vehículos');
         emit(const VehiculosError(
           message: 'No tienes permisos para eliminar vehículos.\n'
@@ -232,8 +228,7 @@ class VehiculosBloc extends Bloc<VehiculosEvent, VehiculosState> {
     Emitter<VehiculosState> emit,
   ) async {
     try {
-      final UserRole role = await _roleService.getCurrentUserRole();
-      if (!CrudPermissions.canUpdate(role, AppModule.vehiculos)) {
+      if (!await _roleService.canUpdate(AppModule.vehiculos)) {
         emit(const VehiculosError(message: 'No tienes permisos para actualizar vehículos.'));
         return;
       }
@@ -252,8 +247,7 @@ class VehiculosBloc extends Bloc<VehiculosEvent, VehiculosState> {
     Emitter<VehiculosState> emit,
   ) async {
     try {
-      final UserRole role = await _roleService.getCurrentUserRole();
-      if (!CrudPermissions.canUpdate(role, AppModule.vehiculos)) {
+      if (!await _roleService.canUpdate(AppModule.vehiculos)) {
         emit(const VehiculosError(message: 'No tienes permisos para actualizar vehículos.'));
         return;
       }

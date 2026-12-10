@@ -361,6 +361,8 @@ export 'src/datasources/almacen/producto_contract.dart';
 export 'src/datasources/almacen/producto_factory.dart';
 export 'src/datasources/almacen/stock_contract.dart' hide StockDataSource;
 export 'src/datasources/almacen/stock_factory.dart' hide StockDataSourceFactory;
+// Stock de almacén con nombre propio (modo Jefe de Mantenimiento móvil)
+export 'src/datasources/almacen/stock_almacen_alias.dart';
 export 'src/datasources/almacen/movimiento_stock_contract.dart';
 export 'src/datasources/almacen/movimiento_stock_factory.dart';
 export 'src/datasources/almacen/mantenimiento_electromedicina_contract.dart';
@@ -493,6 +495,19 @@ export 'src/datasources/alertas_mantenimiento/alertas_mantenimiento_contract.dar
 export 'src/datasources/alertas_mantenimiento/alertas_mantenimiento_factory.dart'
     show AlertasMantenimientoDataSourceFactory;
 export 'src/datasources/alertas_mantenimiento/entities/alerta_mantenimiento_entity.dart';
+
+// ✅ USUARIOS - Roles adicionales (multirol)
+export 'src/datasources/usuario_roles/usuario_roles_contract.dart';
+export 'src/datasources/usuario_roles/usuario_roles_factory.dart' show UsuarioRolesDataSourceFactory;
+
+// ✅ MÓVIL - Modo Jefe de Personal (multirol)
+export 'src/datasources/jefatura_personal/entities/cuadrante_jefatura_entity.dart';
+export 'src/datasources/jefatura_personal/entities/fichaje_jefatura_entity.dart';
+export 'src/datasources/jefatura_personal/entities/personal_estado_entity.dart';
+export 'src/datasources/jefatura_personal/entities/resumen_jefe_personal_entity.dart';
+export 'src/datasources/jefatura_personal/entities/solicitud_personal_entity.dart';
+export 'src/datasources/jefatura_personal/jefatura_personal_contract.dart';
+export 'src/datasources/jefatura_personal/jefatura_personal_factory.dart' show JefaturaPersonalDataSourceFactory;
 
 // ✅ TABLAS MAESTRAS - Protocolos y Normativas
 export 'src/datasources/protocolos_normativas/entities/protocolo_normativa_entity.dart';

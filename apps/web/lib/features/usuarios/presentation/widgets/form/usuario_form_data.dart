@@ -13,6 +13,7 @@ class UsuarioFormData {
         telefono = TextEditingController(text: original?.phoneNumber ?? ''),
         password = TextEditingController(),
         rol = original?.rol,
+        rolesAdicionales = <String>{...?original?.roles.skip(1)},
         empresaId = original?.empresaId,
         activo = original?.activo ?? true;
 
@@ -24,6 +25,9 @@ class UsuarioFormData {
   final TextEditingController password;
 
   String? rol;
+
+  /// Roles extra además del principal (multirol, solo los asigna el admin)
+  final Set<String> rolesAdicionales;
   String? empresaId;
   bool activo;
   bool passwordVisible = false;

@@ -66,4 +66,10 @@ abstract class UsuariosRepository {
   ///
   /// [query] - Texto a buscar en email o DNI
   Future<List<UserEntity>> searchByEmailOrDni(String query);
+
+  /// Roles adicionales (multirol) de los usuarios visibles: `{usuarioId: [rol, ...]}`
+  Future<Map<String, List<String>>> getRolesAdicionales();
+
+  /// Sustituye los roles adicionales de un usuario (solo admin). Devuelve sus roles efectivos.
+  Future<List<String>> guardarRolesAdicionales(String usuarioId, List<String> roles);
 }

@@ -206,6 +206,12 @@ class MenuRepositoryImpl implements MenuRepository {
           route: '/personal/documentacion',
         ),
         MenuItem(
+          key: 'personal_planificacion_ausencias',
+          label: 'Planificación de ausencias',
+          icon: Icons.view_timeline_outlined,
+          route: '/personal/ausencias/planificacion',
+        ),
+        MenuItem(
           key: 'personal_ausencias',
           label: 'Ausencias',
           icon: Icons.event_busy,
@@ -582,8 +588,8 @@ class MenuRepositoryImpl implements MenuRepository {
   }
 
   @override
-  List<MenuItem> getMainMenuItemsForRole(UserRole role) {
-    return MenuFilter.filterForRole(_mainMenuItems, role);
+  List<MenuItem> getMainMenuItemsForRoles(List<UserRole> roles) {
+    return MenuFilter.filterForRoles(_mainMenuItems, roles);
   }
 
   @override

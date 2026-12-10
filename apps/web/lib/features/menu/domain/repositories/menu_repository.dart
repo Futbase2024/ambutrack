@@ -6,8 +6,8 @@ abstract class MenuRepository {
   /// Obtiene todos los items del menú principal
   List<MenuItem> getMainMenuItems();
 
-  /// Obtiene los items del menú principal filtrados por rol
-  List<MenuItem> getMainMenuItemsForRole(UserRole role);
+  /// Obtiene los items del menú principal filtrados por roles (unión de permisos)
+  List<MenuItem> getMainMenuItemsForRoles(List<UserRole> roles);
 
   /// Obtiene un item específico por su key
   MenuItem? getMenuItemByKey(String key);

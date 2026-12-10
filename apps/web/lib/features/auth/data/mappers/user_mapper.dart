@@ -62,9 +62,20 @@ class UserMapper {
       empresaId: usuarioData['empresa_id'] as String?,
       empresaNombre: empresaNombre,
       rol: usuarioData['rol'] as String?,
+      roles: _roles(usuarioData),
       activo: usuarioData['activo'] as bool? ?? true,
       dni: usuarioData['dni'] as String?,
     );
+  }
+
+  /// Rol principal primero y después los adicionales (`roles_efectivos` viene de `fn_mis_roles`)
+  static List<String> _roles(Map<String, dynamic> usuarioData) {
+    final String? principal = usuarioData['rol'] as String?;
+    final Object? efectivos = usuarioData['roles_efectivos'];
+    return <String>{
+      if (principal != null && principal.isNotEmpty) principal,
+      if (efectivos is List) ...efectivos.whereType<String>(),
+    }.toList();
   }
 
   /// Convierte un UserEntity a Map para Supabase

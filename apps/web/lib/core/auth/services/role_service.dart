@@ -1,6 +1,8 @@
 import 'package:ambutrack_web/core/auth/enums/app_module.dart';
 import 'package:ambutrack_web/core/auth/enums/user_role.dart';
+import 'package:ambutrack_web/core/auth/permissions/crud_permissions.dart';
 import 'package:ambutrack_web/core/auth/permissions/role_permissions.dart';
+import 'package:ambutrack_web/features/auth/domain/entities/user_entity.dart';
 import 'package:ambutrack_web/features/auth/domain/repositories/auth_repository.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/personal_repository.dart';
@@ -64,7 +66,9 @@ class RoleService {
     }
   }
 
-  /// Obtiene el rol del usuario autenticado actual
+  /// Obtiene el rol PRINCIPAL del usuario autenticado (`usuarios.rol`).
+  ///
+  /// Para permisos usar [getCurrentUserRoles] / [canCreate] / [hasAccessToRoute], que suman todos sus roles.
   Future<UserRole> getCurrentUserRole() async {
     // ✅ CORREGIDO: Obtener rol desde tabla usuarios (AuthService)
     // NO desde tabla personal (que es solo para empleados)
@@ -92,59 +96,90 @@ class RoleService {
     return UserRole.fromString(rolString);
   }
 
-  /// Verifica si el usuario actual tiene acceso a un módulo
+  /// Roles efectivos del usuario actual (principal primero + adicionales de `usuario_roles`)
+  ///
+  /// Los permisos de la interfaz son la UNIÓN de todos ellos.
+  List<UserRole> getCurrentUserRolesSync() {
+    final UserEntity? user = _authRepository.currentUser;
+    final List<String> codigos = <String>[
+      if (user?.rol != null && user!.rol!.isNotEmpty) user.rol!,
+      ...?user?.roles,
+    ];
+    if (codigos.isEmpty) {
+      return const <UserRole>[UserRole.operador];
+    }
+    return codigos.map(UserRole.fromString).toSet().toList();
+  }
+
+  /// Versión asíncrona de [getCurrentUserRolesSync]
+  Future<List<UserRole>> getCurrentUserRoles() async => getCurrentUserRolesSync();
+
+  /// true si el usuario actual tiene alguno de [roles]
+  bool tieneAlgunRol(Iterable<UserRole> roles) => getCurrentUserRolesSync().any(roles.contains);
+
+  /// Rol con el que se gestionan cuentas de usuario: el de más alcance que tenga
+  UserRole getRolGestionUsuariosSync() {
+    final List<UserRole> roles = getCurrentUserRolesSync();
+    if (roles.contains(UserRole.admin)) {
+      return UserRole.admin;
+    }
+    if (roles.contains(UserRole.jefePersonal)) {
+      return UserRole.jefePersonal;
+    }
+    return roles.first;
+  }
+
+  /// Verifica si el usuario actual tiene acceso a un módulo (con cualquiera de sus roles)
   Future<bool> hasAccessToModule(AppModule module) async {
-    final UserRole role = await getCurrentUserRole();
-    final bool hasAccess = RolePermissions.hasAccessToModule(role, module);
-
-    debugPrint(
-      '🔐 RoleService: ¿Acceso a ${module.label}? $hasAccess (Rol: ${role.label})',
-    );
-
+    final List<UserRole> roles = await getCurrentUserRoles();
+    final bool hasAccess = roles.any((UserRole r) => RolePermissions.hasAccessToModule(r, module));
+    debugPrint('🔐 RoleService: ¿Acceso a ${module.label}? $hasAccess (Roles: ${_labels(roles)})');
     return hasAccess;
   }
 
-  /// Verifica si el usuario actual tiene acceso a una ruta
+  /// Verifica si el usuario actual tiene acceso a una ruta (con cualquiera de sus roles)
   Future<bool> hasAccessToRoute(String route) async {
-    final UserRole role = await getCurrentUserRole();
-    final bool hasAccess = RolePermissions.hasAccessToRoute(role, route);
-
-    debugPrint(
-      '🔐 RoleService: ¿Acceso a ruta $route? $hasAccess (Rol: ${role.label})',
-    );
-
+    final List<UserRole> roles = await getCurrentUserRoles();
+    final bool hasAccess = roles.any((UserRole r) => RolePermissions.hasAccessToRoute(r, route));
+    debugPrint('🔐 RoleService: ¿Acceso a ruta $route? $hasAccess (Roles: ${_labels(roles)})');
     return hasAccess;
   }
 
-  /// Obtiene los módulos permitidos para el usuario actual
+  /// Módulos permitidos para el usuario actual (unión de todos sus roles)
   Future<List<AppModule>> getAllowedModules() async {
-    final UserRole role = await getCurrentUserRole();
-    final List<AppModule> modules = RolePermissions.getModulesForRole(role);
-
-    debugPrint(
-      '🔐 RoleService: Módulos permitidos para ${role.label}: ${modules.length}',
-    );
-
+    final List<UserRole> roles = await getCurrentUserRoles();
+    final List<AppModule> modules = <AppModule>{
+      for (final UserRole r in roles) ...RolePermissions.getModulesForRole(r),
+    }.toList();
+    debugPrint('🔐 RoleService: Módulos permitidos para ${_labels(roles)}: ${modules.length}');
     return modules;
   }
 
-  /// Verifica si el usuario actual es administrador
-  Future<bool> isAdmin() async {
-    final UserRole role = await getCurrentUserRole();
-    return role.isAdmin;
-  }
+  /// Puede crear en [module] con alguno de sus roles
+  Future<bool> canCreate(AppModule module) async =>
+      (await getCurrentUserRoles()).any((UserRole r) => CrudPermissions.canCreate(r, module));
 
-  /// Verifica si el usuario actual es gestor (admin, jefe_personal, jefe_trafico)
-  Future<bool> isManager() async {
-    final UserRole role = await getCurrentUserRole();
-    return role.isManager;
-  }
+  /// Puede editar en [module] con alguno de sus roles
+  Future<bool> canUpdate(AppModule module) async =>
+      (await getCurrentUserRoles()).any((UserRole r) => CrudPermissions.canUpdate(r, module));
+
+  /// Puede borrar en [module] con alguno de sus roles
+  Future<bool> canDelete(AppModule module) async =>
+      (await getCurrentUserRoles()).any((UserRole r) => CrudPermissions.canDelete(r, module));
+
+  /// Verifica si el usuario actual es administrador (por cualquiera de sus roles)
+  Future<bool> isAdmin() async => tieneAlgunRol(const <UserRole>[UserRole.admin]);
+
+  /// Versión síncrona de [isAdmin]
+  bool isAdminSync() => tieneAlgunRol(const <UserRole>[UserRole.admin]);
+
+  /// Verifica si el usuario actual es gestor (admin o algún jefe)
+  Future<bool> isManager() async => (await getCurrentUserRoles()).any((UserRole r) => r.isManager);
 
   /// Verifica si el usuario actual es operativo (conductor, sanitario)
-  Future<bool> isOperative() async {
-    final UserRole role = await getCurrentUserRole();
-    return role.isOperative;
-  }
+  Future<bool> isOperative() async => (await getCurrentUserRoles()).any((UserRole r) => r.isOperative);
+
+  static String _labels(List<UserRole> roles) => roles.map((UserRole r) => r.label).join(' + ');
 
   /// Limpia el cache
   void clearCache() {

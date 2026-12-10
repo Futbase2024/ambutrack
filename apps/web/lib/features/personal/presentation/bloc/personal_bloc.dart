@@ -1,6 +1,4 @@
 import 'package:ambutrack_web/core/auth/enums/app_module.dart';
-import 'package:ambutrack_web/core/auth/enums/user_role.dart';
-import 'package:ambutrack_web/core/auth/permissions/crud_permissions.dart';
 import 'package:ambutrack_web/core/auth/services/role_service.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/personal_repository.dart';
@@ -84,8 +82,7 @@ class PersonalBloc extends Bloc<PersonalEvent, PersonalState> {
   ) async {
     try {
       // ✅ VALIDAR PERMISOS: Solo Admin y Jefe Personal pueden crear
-      final UserRole role = await _roleService.getCurrentUserRole();
-      if (!CrudPermissions.canCreate(role, AppModule.personal)) {
+      if (!await _roleService.canCreate(AppModule.personal)) {
         debugPrint('🚫 PersonalBloc: Usuario sin permisos para crear personal');
         emit(const PersonalError(
           message: 'No tienes permisos para crear personal.\n'
@@ -127,8 +124,7 @@ class PersonalBloc extends Bloc<PersonalEvent, PersonalState> {
   ) async {
     try {
       // ✅ VALIDAR PERMISOS: Admin, Jefe Personal, Conductor/Sanitario (sus datos)
-      final UserRole role = await _roleService.getCurrentUserRole();
-      if (!CrudPermissions.canUpdate(role, AppModule.personal)) {
+      if (!await _roleService.canUpdate(AppModule.personal)) {
         debugPrint('🚫 PersonalBloc: Usuario sin permisos para actualizar personal');
         emit(const PersonalError(
           message: 'No tienes permisos para actualizar personal.\n'
@@ -173,8 +169,7 @@ class PersonalBloc extends Bloc<PersonalEvent, PersonalState> {
 
     try {
       // ✅ VALIDAR PERMISOS: Solo Admin puede eliminar personal
-      final UserRole role = await _roleService.getCurrentUserRole();
-      if (!CrudPermissions.canDelete(role, AppModule.personal)) {
+      if (!await _roleService.canDelete(AppModule.personal)) {
         debugPrint('🚫 PersonalBloc: Usuario sin permisos para eliminar personal');
         emit(const PersonalError(
           message: 'No tienes permisos para eliminar personal.\n'

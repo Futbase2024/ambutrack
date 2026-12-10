@@ -1,0 +1,43 @@
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../features/jefe_mantenimiento/routes/jefe_mantenimiento_routes.dart';
+import '../../../features/jefe_personal/routes/jefe_personal_routes.dart';
+import '../../utils/modo_app.dart';
+import '../../widgets/layouts/jefatura_shell.dart';
+
+/// Raíces de pestaña de todos los modos de jefatura
+const List<String> rutasPestanasJefatura = <String>[
+  ...rutasPestanasJefePersonal,
+  ...rutasPestanasJefeMantenimiento,
+];
+
+/// Shell del modo Jefe de Personal (`/jefe-personal/...`)
+StatefulShellRoute jefePersonalShellRoute(GlobalKey<NavigatorState> rootKey) {
+  return StatefulShellRoute.indexedStack(
+    builder: (BuildContext context, GoRouterState state, StatefulNavigationShell shell) {
+      return JefaturaShell(navigationShell: shell, items: pestanasJefePersonal);
+    },
+    branches: jefePersonalBranches(rootKey),
+  );
+}
+
+/// Shell del modo Jefe de Mantenimiento (`/jefe-mantenimiento/...`)
+StatefulShellRoute jefeMantenimientoShellRoute(GlobalKey<NavigatorState> rootKey) {
+  return StatefulShellRoute.indexedStack(
+    builder: (BuildContext context, GoRouterState state, StatefulNavigationShell shell) {
+      return JefaturaShell(navigationShell: shell, items: pestanasJefeMantenimiento);
+    },
+    branches: jefeMantenimientoBranches(rootKey),
+  );
+}
+
+/// Redirección a "Mi turno" si [ruta] es de un modo al que [roles] no dan acceso
+String? redireccionModo(String ruta, Iterable<String> roles) {
+  final ModoApp modo = ModoApp.deRuta(ruta);
+  if (modo.permitidoPara(roles)) {
+    return null;
+  }
+  debugPrint('🔒 [Router] Sin rol para el modo ${modo.name}: redirigiendo a /');
+  return ModoApp.operativo.ruta;
+}

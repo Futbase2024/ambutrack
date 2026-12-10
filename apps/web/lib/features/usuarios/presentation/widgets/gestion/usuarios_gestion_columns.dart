@@ -134,10 +134,20 @@ final List<GestionColumn<UserEntity>> usuariosGestionColumns = <GestionColumn<Us
   ),
   GestionColumn<UserEntity>(
     label: 'Rol',
-    filterValue: (UserEntity u) => u.rol == null ? '' : usuarioRolNombre(u.rol!),
+    filterValue: (UserEntity u) => u.roles.map(usuarioRolNombre).join(' '),
     width: 170,
     sortValue: (UserEntity u) => u.rol == null ? '' : usuarioRolNombre(u.rol!),
-    cell: (UserEntity u) => UsuarioRolDot(rol: u.rol),
+    cell: (UserEntity u) => u.roles.length > 1
+        ? Tooltip(
+            message: u.roles.map(usuarioRolNombre).join(' + '),
+            child: Row(
+              children: <Widget>[
+                Flexible(child: UsuarioRolDot(rol: u.rol)),
+                Text(' +${u.roles.length - 1}', style: const TextStyle(fontSize: 12, color: AppColors.gray500)),
+              ],
+            ),
+          )
+        : UsuarioRolDot(rol: u.rol),
   ),
   GestionColumn<UserEntity>(
     label: 'Empresa',
@@ -168,7 +178,7 @@ List<UserEntity> filtrarUsuarios(
         (u.displayName?.toLowerCase().contains(q) ?? false) ||
         u.email.toLowerCase().contains(q) ||
         (u.dni?.toLowerCase().contains(q) ?? false);
-    final bool matchesRol = rol == null || u.rol?.toLowerCase() == rol;
+    final bool matchesRol = rol == null || u.roles.any((String r) => r.toLowerCase() == rol);
     final bool matchesEstado = estado == UsuarioEstadoFiltro.todos ||
         (estado == UsuarioEstadoFiltro.activos ? usuarioActivo(u) : !usuarioActivo(u));
     return matchesSearch && matchesRol && matchesEstado;

@@ -146,13 +146,27 @@ class SupabaseAuthDataSource implements AuthDataSource {
     } catch (_) {
       perfil = null;
     }
-    return _mapSupabaseUserToEntity(user, perfil);
+    return _mapSupabaseUserToEntity(user, perfil, await _rolesAdicionales());
   }
 
-  /// Convierte un User de Supabase a UserEntity
-  UserEntity _mapSupabaseUserToEntity(User user, Map<String, dynamic>? perfil) {
+  /// Roles efectivos (principal + adicionales) vía RPC `fn_mis_roles`; vacío si falla
+  Future<List<String>> _rolesAdicionales() async {
+    try {
+      final dynamic data = await _client.rpc<dynamic>('fn_mis_roles');
+      return data is List ? data.whereType<String>().toList() : const <String>[];
+    } catch (_) {
+      return const <String>[];
+    }
+  }
+
+  /// Convierte un User de Supabase a UserEntity.
+  ///
+  /// `roles` lleva primero el rol principal (`usuarios.rol`) y después los adicionales,
+  /// para que `UserEntity.rol` siga devolviendo el principal.
+  UserEntity _mapSupabaseUserToEntity(User user, Map<String, dynamic>? perfil, List<String> adicionales) {
     final metadata = user.userMetadata ?? <String, dynamic>{};
     final String? rol = _texto(perfil?['rol']);
+    final List<String> roles = <String>{if (rol != null) rol, ...adicionales}.toList();
 
     return UserEntity(
       id: user.id,
@@ -164,7 +178,7 @@ class SupabaseAuthDataSource implements AuthDataSource {
       createdAt: DateTime.parse(user.createdAt),
       updatedAt: DateTime.now(),
       metadata: metadata.isNotEmpty ? metadata : null,
-      roles: rol != null ? <String>[rol] : const <String>[],
+      roles: roles,
       isActive: true,
     );
   }

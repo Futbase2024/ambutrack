@@ -14,6 +14,7 @@ class UserEntity extends Equatable {
     this.empresaId,
     this.empresaNombre,
     this.rol,
+    this.roles = const <String>[],
     this.activo,
     this.dni,
   });
@@ -33,8 +34,11 @@ class UserEntity extends Equatable {
   /// Nombre de la empresa a la que pertenece el usuario
   final String? empresaNombre;
 
-  /// Rol del usuario (admin, coordinador, conductor, sanitario, usuario)
+  /// Rol principal del usuario (`usuarios.rol`)
   final String? rol;
+
+  /// Roles efectivos: principal + adicionales (`usuario_roles`). Vacío si no se han cargado.
+  final List<String> roles;
 
   /// Indica si el usuario está activo
   final bool? activo;
@@ -55,6 +59,7 @@ class UserEntity extends Equatable {
         empresaId,
         empresaNombre,
         rol,
+        roles,
         activo,
         dni,
       ];

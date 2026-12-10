@@ -46,6 +46,8 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(de
 /// 5. /partes-diarios - Parte diario: resumen de la jornada (protegida)
 /// 6. /incidencias - Redirige a /vehiculo/reportar-incidencia
 /// 7. /notificaciones y /vestuario (protegidas)
+/// 8. Modos de jefatura (multirol), cada uno con su barra inferior:
+///    /jefe-personal/... y /jefe-mantenimiento/... (solo con el rol)
 ///
 /// Las rutas de cada feature viven en `routes/`.
 GoRouter createAppRouter(AuthBloc authBloc) {
@@ -55,6 +57,8 @@ GoRouter createAppRouter(AuthBloc authBloc) {
     routes: <RouteBase>[
       loginRoute(),
       appShellRoute(_rootNavigatorKey),
+      jefePersonalShellRoute(_rootNavigatorKey),
+      jefeMantenimientoShellRoute(_rootNavigatorKey),
       registroHorarioRoute(),
       checklistAmbulanciaRoute(),
       partesDiariosRoute(),
@@ -95,6 +99,14 @@ String? _authRedirect(AuthBloc authBloc, GoRouterState state) {
   if (!isAuthenticated && !isLoginRoute) {
     debugPrint('🔒 [Router] Ruta protegida, redirigiendo a /login');
     return '/login';
+  }
+
+  // Modos de jefatura: solo con el rol correspondiente (multirol)
+  if (authState is AuthAuthenticated) {
+    final String? sinRol = redireccionModo(state.matchedLocation, authState.user.roles);
+    if (sinRol != null) {
+      return sinRol;
+    }
   }
 
   // Si está autenticado y está en login, ir al home (solo primera vez)
