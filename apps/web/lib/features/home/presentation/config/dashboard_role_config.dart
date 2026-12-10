@@ -65,6 +65,9 @@ class DashboardRoleConfig {
     // ===== JEFE DE MANTENIMIENTO =====
     UserRole.jefeMantenimiento: _jefeMantenimientoCards,
 
+    // ===== RESPONSABLE DE FARMACIA Y MATERIAL =====
+    UserRole.responsableFarmacia: _responsableFarmaciaCards,
+
     // ===== TÉCNICO =====
     UserRole.tecnico: _tecnicoCards,
 
@@ -318,7 +321,7 @@ class DashboardRoleConfig {
     ),
   ];
 
-  // ─── Cards: Jefe de Mantenimiento (6 cards) ───────────────────────
+  // ─── Cards: Jefe de Mantenimiento (5 cards) ───────────────────────
 
   static const List<DashboardCardConfig> _jefeMantenimientoCards =
       <DashboardCardConfig>[
@@ -361,12 +364,25 @@ class DashboardRoleConfig {
       accentColor: AppColors.error,
       route: '/taller/alertas-mantenimiento',
     ),
+  ];
+
+  // ─── Cards: Responsable de Farmacia y Material (2 cards) ──────────
+
+  static const List<DashboardCardConfig> _responsableFarmaciaCards =
+      <DashboardCardConfig>[
     DashboardCardConfig(
       cardType: DashboardCardType.almacen,
       title: 'Almacén',
       icon: Icons.warehouse_outlined,
-      accentColor: Color(0xFF7C3AED),
+      accentColor: AppColors.formacion,
       route: '/almacen/dashboard',
+    ),
+    DashboardCardConfig(
+      cardType: DashboardCardType.vehiculos,
+      title: 'Vehículos',
+      icon: Icons.local_shipping_outlined,
+      accentColor: AppColors.secondary,
+      route: '/vehiculos',
     ),
   ];
 

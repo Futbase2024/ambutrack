@@ -5,7 +5,8 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion
 
 /// Evalúa qué conductores de turno encajan mejor con unos traslados.
 ///
-/// - No apto: el paciente necesita camilla y el vehículo no la lleva
+/// - No apto: el paciente necesita camilla y el vehículo no la lleva, o el
+///   vehículo tiene la ITS caducada/desfavorable (salvo admin, que lo ve con aviso)
 /// - Con avisos: fuera de su turno o se solapa con otro traslado suyo
 /// - A favor: ya lleva la ida/vuelta del paciente, acaba el traslado anterior
 ///   en la localidad de recogida, poca carga ese día
@@ -16,6 +17,8 @@ class EvaluadorCandidatos {
     String Function(TrasladoEntity t)? localidadOrigen,
     String Function(TrasladoEntity t)? localidadDestino,
     this.duracionPorDefecto = const Duration(minutes: 45),
+    this.vehiculosBloqueadosIts = const <String>{},
+    this.puedeForzarIts = false,
   }) : _locOrigen = localidadOrigen ?? _sinLocalidad,
        _locDestino = localidadDestino ?? _sinLocalidad,
        _idsObjetivo = <String>{for (final TrasladoEntity t in objetivos) t.id};
@@ -27,6 +30,12 @@ class EvaluadorCandidatos {
   final List<TrasladoEntity> traslados;
 
   final Duration duracionPorDefecto;
+
+  /// Vehículos con la ITS caducada o desfavorable (no asignables)
+  final Set<String> vehiculosBloqueadosIts;
+
+  /// Administración puede forzar la asignación de un vehículo con la ITS bloqueante
+  final bool puedeForzarIts;
   final String Function(TrasladoEntity t) _locOrigen;
   final String Function(TrasladoEntity t) _locDestino;
   final Set<String> _idsObjetivo;
@@ -84,6 +93,7 @@ class EvaluadorCandidatos {
       aFavor: <String>[...c.aFavor, if (c.aFavor.isEmpty) 'Mejor hueco disponible'],
       avisos: c.avisos,
       esActual: c.esActual,
+      forzarIts: c.forzarIts,
     );
   }
 
@@ -103,7 +113,7 @@ class EvaluadorCandidatos {
 
   CandidatoEvaluado _evaluarRecurso(RecursoTurno r) {
     final List<TrasladoEntity> asignados = _asignadosDe(r.idConductor);
-    final List<String> avisos = <String>[..._avisosTurno(r), ..._avisosSolape(asignados)];
+    final List<String> avisos = <String>[..._avisosTurno(r), ..._avisosSolape(asignados), ..._avisosIts(r)];
     final List<String> aFavor = <String>[];
     int puntos = 0;
 
@@ -124,7 +134,7 @@ class EvaluadorCandidatos {
     }
     puntos -= asignados.length * 5;
 
-    final String? bloqueo = _requiereCamilla && r.sinCamilla ? 'El vehículo ${r.matricula} no lleva camilla' : null;
+    final String? bloqueo = _bloqueo(r);
     return CandidatoEvaluado(
       recurso: r,
       nivel: _nivel(bloqueo: bloqueo, avisos: avisos, destaca: pareja != null || continuidad != null),
@@ -133,9 +143,28 @@ class EvaluadorCandidatos {
       aFavor: aFavor,
       avisos: avisos,
       bloqueo: bloqueo,
+      forzarIts: _itsBloqueada(r) && puedeForzarIts,
       esActual: objetivos.isNotEmpty && objetivos.every((TrasladoEntity t) => t.idConductor == r.idConductor),
     );
   }
+
+  bool _itsBloqueada(RecursoTurno r) => vehiculosBloqueadosIts.contains(r.idVehiculo);
+
+  static String _textoIts(RecursoTurno r) =>
+      'No asignable (ITS): el vehículo ${r.matricula} tiene la ITS caducada o desfavorable';
+
+  /// Motivo que impide asignar (vehículo sin camilla, ITS bloqueante) o null
+  String? _bloqueo(RecursoTurno r) {
+    if (_requiereCamilla && r.sinCamilla) {
+      return 'El vehículo ${r.matricula} no lleva camilla';
+    }
+    return _itsBloqueada(r) && !puedeForzarIts ? _textoIts(r) : null;
+  }
+
+  /// Administración ve la ITS bloqueante como aviso (puede forzar la asignación)
+  List<String> _avisosIts(RecursoTurno r) => _itsBloqueada(r) && puedeForzarIts
+      ? <String>['${_textoIts(r)} (administración puede forzarlo)']
+      : const <String>[];
 
   static NivelCandidato _nivel({required String? bloqueo, required List<String> avisos, required bool destaca}) {
     if (bloqueo != null) {

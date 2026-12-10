@@ -203,6 +203,34 @@ void main() {
         expect(CrudPermissions.canUpdate(role, AppModule.servicios), false);
         expect(CrudPermissions.canDelete(role, AppModule.servicios), false);
       });
+
+      test('registra y edita ITS pero no la borra', () {
+        expect(CrudPermissions.canCreate(role, AppModule.its), true);
+        expect(CrudPermissions.canRead(role, AppModule.its), true);
+        expect(CrudPermissions.canUpdate(role, AppModule.its), true);
+        expect(CrudPermissions.canDelete(role, AppModule.its), false);
+      });
+    });
+
+    group('Responsable de Farmacia y Material', () {
+      const UserRole role = UserRole.responsableFarmacia;
+
+      test('NO tiene acceso a Personal ni a Servicios', () {
+        for (final AppModule m in <AppModule>[AppModule.personal, AppModule.servicios]) {
+          expect(CrudPermissions.getPermissions(role, m).hasNoPermissions, true, reason: '$m');
+        }
+      });
+
+      test('solo consulta Vehículos', () {
+        expect(CrudPermissions.getPermissions(role, AppModule.vehiculos).isReadOnly, true);
+      });
+
+      test('registra y edita ITS pero no la borra (solo admin)', () {
+        expect(CrudPermissions.canCreate(role, AppModule.its), true);
+        expect(CrudPermissions.canRead(role, AppModule.its), true);
+        expect(CrudPermissions.canUpdate(role, AppModule.its), true);
+        expect(CrudPermissions.canDelete(role, AppModule.its), false);
+      });
     });
 
     group('Técnico', () {

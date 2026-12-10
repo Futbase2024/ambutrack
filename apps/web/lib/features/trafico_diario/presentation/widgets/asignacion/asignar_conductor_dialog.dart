@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
@@ -10,6 +11,7 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/asign
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/asignacion/asignar_conductor_pie.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/asignacion/asignar_conductor_tabla.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
+import 'package:ambutrack_web/features/vehiculos/its/presentation/utils/its_asignacion_guard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -31,6 +33,8 @@ class AsignarConductorDialog extends StatefulWidget {
     required this.traslados,
     required this.recursos,
     required this.valores,
+    this.vehiculosBloqueadosIts = const <String>{},
+    this.puedeForzarIts = false,
     super.key,
   });
 
@@ -39,18 +43,32 @@ class AsignarConductorDialog extends StatefulWidget {
   final List<RecursoTurno> recursos;
   final PlanificarTrasladoValores valores;
 
+  /// Vehículos con la ITS caducada o desfavorable ("No asignable (ITS)")
+  final Set<String> vehiculosBloqueadosIts;
+
+  /// Administración puede forzarlos (con confirmación)
+  final bool puedeForzarIts;
+
   static Future<AsignacionElegida?> show({
     required BuildContext context,
     required List<TrasladoEntity> objetivos,
     required List<TrasladoEntity> traslados,
     required List<RecursoTurno> recursos,
     required PlanificarTrasladoValores valores,
+    Set<String> vehiculosBloqueadosIts = const <String>{},
+    bool puedeForzarIts = false,
   }) {
     return showDialog<AsignacionElegida>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) =>
-          AsignarConductorDialog(objetivos: objetivos, traslados: traslados, recursos: recursos, valores: valores),
+      builder: (BuildContext context) => AsignarConductorDialog(
+        objetivos: objetivos,
+        traslados: traslados,
+        recursos: recursos,
+        valores: valores,
+        vehiculosBloqueadosIts: vehiculosBloqueadosIts,
+        puedeForzarIts: puedeForzarIts,
+      ),
     );
   }
 
@@ -79,6 +97,8 @@ class _AsignarConductorDialogState extends State<AsignarConductorDialog> {
       traslados: widget.traslados,
       localidadOrigen: widget.valores.localidadOrigen,
       localidadDestino: widget.valores.localidadDestino,
+      vehiculosBloqueadosIts: widget.vehiculosBloqueadosIts,
+      puedeForzarIts: widget.puedeForzarIts,
     );
     _evaluacion = _evaluador.evaluar(widget.recursos);
     _seleccionado = _navegables.where((CandidatoEvaluado c) => !c.esActual).firstOrNull?.idConductor;
@@ -157,6 +177,28 @@ class _AsignarConductorDialogState extends State<AsignarConductorDialog> {
     if (_cerrado || c == null || !c.seleccionable) {
       return;
     }
+    if (c.forzarIts) {
+      unawaited(_confirmarItsYAsignar(c));
+      return;
+    }
+    _cerrar(c);
+  }
+
+  /// Vehículo con la ITS bloqueante: administración confirma antes de forzar
+  Future<void> _confirmarItsYAsignar(CandidatoEvaluado c) async {
+    _cerrado = true;
+    final bool ok = await ItsAsignacionGuard.confirmarForzado(context, matricula: c.recurso.matricula);
+    if (!mounted) {
+      return;
+    }
+    if (ok) {
+      _cerrar(c);
+    } else {
+      _cerrado = false;
+    }
+  }
+
+  void _cerrar(CandidatoEvaluado c) {
     _cerrado = true;
     final TrasladoEntity? pareja = _evaluacion.parejaSugerida;
     Navigator.of(context).pop(

@@ -76,8 +76,7 @@ class CrudPermissions {
   // PERMISOS: CREATE
   // ==========================================
 
-  static final Map<UserRole, Map<AppModule, bool>> _createPermissions =
-      <UserRole, Map<AppModule, bool>>{
+  static final Map<UserRole, Map<AppModule, bool>> _createPermissions = <UserRole, Map<AppModule, bool>>{
     UserRole.admin: <AppModule, bool>{
       // Admin puede crear en todos los módulos
       AppModule.personal: true,
@@ -127,7 +126,11 @@ class CrudPermissions {
       AppModule.personal: false,
       AppModule.vehiculos: true,
       AppModule.servicios: false,
+      AppModule.its: true,
     },
+
+    // Responsable de farmacia: solo ITS (lo no listado es false)
+    UserRole.responsableFarmacia: <AppModule, bool>{AppModule.its: true},
 
     UserRole.tecnico: <AppModule, bool>{
       AppModule.personal: false,
@@ -146,8 +149,7 @@ class CrudPermissions {
   // PERMISOS: READ
   // ==========================================
 
-  static final Map<UserRole, Map<AppModule, bool>> _readPermissions =
-      <UserRole, Map<AppModule, bool>>{
+  static final Map<UserRole, Map<AppModule, bool>> _readPermissions = <UserRole, Map<AppModule, bool>>{
     UserRole.admin: <AppModule, bool>{
       AppModule.personal: true,
       AppModule.vehiculos: true,
@@ -202,7 +204,11 @@ class CrudPermissions {
       AppModule.vehiculos: true,
       AppModule.servicios: false,
       AppModule.usuariosRoles: false,
+      AppModule.its: true,
     },
+
+    // Consulta de vehículos (dotación e ITS)
+    UserRole.responsableFarmacia: <AppModule, bool>{AppModule.vehiculos: true, AppModule.its: true},
 
     UserRole.tecnico: <AppModule, bool>{
       AppModule.personal: false,
@@ -223,8 +229,7 @@ class CrudPermissions {
   // PERMISOS: UPDATE
   // ==========================================
 
-  static final Map<UserRole, Map<AppModule, bool>> _updatePermissions =
-      <UserRole, Map<AppModule, bool>>{
+  static final Map<UserRole, Map<AppModule, bool>> _updatePermissions = <UserRole, Map<AppModule, bool>>{
     UserRole.admin: <AppModule, bool>{
       AppModule.personal: true,
       AppModule.vehiculos: true,
@@ -279,7 +284,11 @@ class CrudPermissions {
       AppModule.vehiculos: true, // Estado/mantenimiento
       AppModule.servicios: false,
       AppModule.usuariosRoles: false,
+      AppModule.its: true,
     },
+
+    // El intervalo de ITS se edita desde el módulo ITS
+    UserRole.responsableFarmacia: <AppModule, bool>{AppModule.its: true},
 
     UserRole.tecnico: <AppModule, bool>{
       AppModule.personal: false,
@@ -300,8 +309,7 @@ class CrudPermissions {
   // PERMISOS: DELETE
   // ==========================================
 
-  static final Map<UserRole, Map<AppModule, bool>> _deletePermissions =
-      <UserRole, Map<AppModule, bool>>{
+  static final Map<UserRole, Map<AppModule, bool>> _deletePermissions = <UserRole, Map<AppModule, bool>>{
     UserRole.admin: <AppModule, bool>{
       AppModule.personal: true,
       AppModule.vehiculos: true,
@@ -329,6 +337,7 @@ class CrudPermissions {
     UserRole.conductor: <AppModule, bool>{},
     UserRole.sanitario: <AppModule, bool>{},
     UserRole.jefeMantenimiento: <AppModule, bool>{},
+    UserRole.responsableFarmacia: <AppModule, bool>{}, // ITS: borrar solo admin
     UserRole.tecnico: <AppModule, bool>{},
     UserRole.operador: <AppModule, bool>{},
   };
@@ -356,8 +365,7 @@ class CrudPermissionsModel {
   final bool canDelete;
 
   /// Verifica si no tiene ningún permiso
-  bool get hasNoPermissions =>
-      !canCreate && !canRead && !canUpdate && !canDelete;
+  bool get hasNoPermissions => !canCreate && !canRead && !canUpdate && !canDelete;
 
   /// Verifica si tiene todos los permisos
   bool get hasAllPermissions => canCreate && canRead && canUpdate && canDelete;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
@@ -11,6 +13,8 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/cance
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/historial_estados_dialog.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/modificar_hora_dialog.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
+import 'package:ambutrack_web/features/vehiculos/its/presentation/utils/its_asignacion_guard.dart';
+import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/its_presentacion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -75,11 +79,33 @@ class PlanificarAcciones {
 
   static String _plural(int n) => n == 1 ? '1 traslado' : '$n traslados';
 
-  /// Asigna [ids] a [recurso] (deshacible)
-  void asignar(List<String> ids, ConductorConVehiculo recurso) {
+  /// Asigna [ids] a [recurso] (deshacible).
+  ///
+  /// Si el vehículo tiene la ITS bloqueante se avisa (o se pide confirmación a
+  /// administración) antes de asignar; [itsVerificada] evita repetir la comprobación.
+  void asignar(List<String> ids, ConductorConVehiculo recurso, {bool itsVerificada = false}) {
     if (ids.isEmpty) {
       return;
     }
+    if (itsVerificada) {
+      _ejecutarAsignacion(ids, recurso);
+    } else {
+      unawaited(_comprobarItsYAsignar(ids, recurso));
+    }
+  }
+
+  Future<void> _comprobarItsYAsignar(List<String> ids, ConductorConVehiculo recurso) async {
+    final bool ok = await ItsAsignacionGuard.permitirAsignar(
+      context,
+      vehiculoId: recurso.idVehiculo,
+      matricula: recurso.matriculaVehiculo,
+    );
+    if (ok && context.mounted) {
+      _ejecutarAsignacion(ids, recurso);
+    }
+  }
+
+  void _ejecutarAsignacion(List<String> ids, ConductorConVehiculo recurso) {
     final List<TrasladoEntity> antes = <TrasladoEntity>[for (final String id in ids) ?_traslado(id)];
     _bloc.add(
       TraficoDiarioEvent.asignarConductorMasivoRequested(
@@ -162,15 +188,21 @@ class PlanificarAcciones {
     if (objetivos.isEmpty) {
       return;
     }
+    final Set<String> bloqueadosIts = await ItsAsignacionGuard.vehiculosBloqueados();
+    if (!context.mounted) {
+      return;
+    }
     final AsignacionElegida? elegida = await AsignarConductorDialog.show(
       context: context,
       objetivos: objetivos,
       traslados: traslados,
       recursos: recursos,
       valores: valores,
+      vehiculosBloqueadosIts: bloqueadosIts,
+      puedeForzarIts: ItsPresentacion.esAdmin(),
     );
     if (elegida != null && context.mounted) {
-      asignar(elegida.ids, elegida.recurso.conductorConVehiculo);
+      asignar(elegida.ids, elegida.recurso.conductorConVehiculo, itsVerificada: true);
     }
   }
 

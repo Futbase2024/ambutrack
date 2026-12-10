@@ -226,6 +226,8 @@ class _RolBadge extends StatelessWidget {
         return 'Jefe de Personal';
       case 'jefe_mantenimiento':
         return 'Jefe de Mantenimiento';
+      case 'responsable_farmacia':
+        return 'Responsable de Farmacia y Material';
       default:
         // Capitalizar primera letra y reemplazar guiones bajos por espacios
         return role.replaceAll('_', ' ').split(' ')

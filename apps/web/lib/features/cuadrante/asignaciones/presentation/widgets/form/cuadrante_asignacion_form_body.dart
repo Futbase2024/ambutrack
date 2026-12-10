@@ -3,6 +3,7 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/cuadrante/asignaciones/presentation/widgets/form/cuadrante_asignacion_form_data.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
+import 'package:ambutrack_web/features/vehiculos/its/presentation/utils/its_asignacion_guard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -14,6 +15,7 @@ class CuadranteAsignacionFormBody extends StatelessWidget {
     required this.personalList,
     required this.vehiculosList,
     required this.dotacionesList,
+    this.vehiculosBloqueadosIts = const <String>{},
     required this.mensajeConflicto,
     required this.onChanged,
     required this.onVerificarConflictos,
@@ -24,6 +26,9 @@ class CuadranteAsignacionFormBody extends StatelessWidget {
   final bool isLoading;
   final List<PersonalEntity> personalList;
   final List<VehiculoEntity> vehiculosList;
+
+  /// Vehículos con la ITS caducada o desfavorable (se marcan como no asignables)
+  final Set<String> vehiculosBloqueadosIts;
   final List<DotacionEntity> dotacionesList;
 
   /// Mensaje de conflicto (null si no hay)
@@ -133,8 +138,13 @@ class CuadranteAsignacionFormBody extends StatelessWidget {
             hint: 'Selecciona vehículo (opcional)',
             options: vehiculosList
                 .map(
-                  (VehiculoEntity v) =>
-                      GestionOption<VehiculoEntity>(v, '${v.matricula} - ${v.marca} ${v.modelo}'),
+                  (VehiculoEntity v) => vehiculosBloqueadosIts.contains(v.id)
+                      ? GestionOption<VehiculoEntity>(
+                          v,
+                          '${v.matricula} - ${v.marca} ${v.modelo} · ${ItsAsignacionGuard.etiquetaNoAsignable}',
+                          color: AppColors.error,
+                        )
+                      : GestionOption<VehiculoEntity>(v, '${v.matricula} - ${v.marca} ${v.modelo}'),
                 )
                 .toList(),
             onChanged: (VehiculoEntity? v) {

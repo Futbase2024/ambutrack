@@ -2,6 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/historial/registro_historial_tab.dart';
+import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/vehiculo_its_tab.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/export/vehiculo_qr_print.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_equipamiento_tab.dart';
@@ -46,6 +47,7 @@ class VehiculoDetailPanel extends StatelessWidget {
       tabs: <GestionDetailTab>[
         GestionDetailTab(label: 'General', child: _VehiculoGeneralTab(vehiculo: v)),
         GestionDetailTab(label: 'ITV', child: VehiculoItvTab(vehiculoId: v.id)),
+        GestionDetailTab(label: 'ITS', child: VehiculoItsTab(vehiculoId: v.id)),
         GestionDetailTab(label: 'Documentos', child: VehiculoDocumentosTab(vehiculoId: v.id)),
         GestionDetailTab(label: 'Reparaciones', child: VehiculoReparacionesTab(vehiculoId: v.id)),
         GestionDetailTab(

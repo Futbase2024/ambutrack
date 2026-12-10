@@ -1,6 +1,6 @@
 /// Roles de usuario en AmbuTrack
 ///
-/// Define los 10 roles disponibles en el sistema.
+/// Define los 11 roles disponibles en el sistema.
 /// Debe coincidir con la tabla 'roles' de la base de datos.
 /// Cada rol tiene permisos específicos para acceder a módulos de la aplicación.
 enum UserRole {
@@ -41,6 +41,14 @@ enum UserRole {
   /// - Módulos: vehiculos, mantenimiento, itv, talleres, repuestos
   jefeMantenimiento('jefe_mantenimiento', 'Jefe de Mantenimiento', 'Gestión de flota y mantenimiento'),
 
+  /// Almacén sanitario: stock, lotes, caducidades, electromedicina, dotación de vehículos e ITS
+  /// - Módulos: almacén, stock/equipamiento, plantillas de equipamiento, its
+  responsableFarmacia(
+    'responsable_farmacia',
+    'Responsable de Farmacia y Material',
+    'Almacén sanitario, dotación de vehículos e ITS',
+  ),
+
   /// Solo lectura
   /// - Módulos: Consulta sin modificación
   operador('operador', 'Operador', 'Solo lectura');
@@ -71,12 +79,14 @@ enum UserRole {
   /// Verifica si el rol es de administración
   bool get isAdmin => this == UserRole.admin;
 
-  /// Verifica si el rol es de gestión (admin, jefe_personal, jefe_trafico, jefe_mantenimiento)
+  /// Verifica si el rol es de gestión
+  /// (admin, jefe_personal, jefe_trafico, jefe_mantenimiento, responsable_farmacia)
   bool get isManager =>
       this == UserRole.admin ||
       this == UserRole.jefePersonal ||
       this == UserRole.jefeTrafic ||
-      this == UserRole.jefeMantenimiento;
+      this == UserRole.jefeMantenimiento ||
+      this == UserRole.responsableFarmacia;
 
   /// Verifica si el rol es operativo (conductor, sanitario)
   bool get isOperative => this == UserRole.conductor || this == UserRole.sanitario;

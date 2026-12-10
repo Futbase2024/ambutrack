@@ -17,6 +17,7 @@ import 'package:ambutrack_web/features/cuadrante/dotaciones/domain/repositories/
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/personal_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/domain/repositories/vehiculo_repository.dart';
+import 'package:ambutrack_web/features/vehiculos/its/presentation/utils/its_asignacion_guard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -54,12 +55,11 @@ class _CuadranteAsignacionFormDialogState extends State<CuadranteAsignacionFormD
   bool _isLoading = true;
   bool _isSaving = false;
 
-  // Listas de datos
   List<PersonalEntity> _personalList = <PersonalEntity>[];
   List<VehiculoEntity> _vehiculosList = <VehiculoEntity>[];
   List<DotacionEntity> _dotacionesList = <DotacionEntity>[];
+  Set<String> _bloqueadosIts = const <String>{}; // Vehículos con ITS caducada/desfavorable
 
-  // Conflictos detectados
   bool _tieneConflictosPersonal = false;
   bool _tieneConflictosVehiculo = false;
   String _mensajeConflicto = '';
@@ -85,6 +85,7 @@ class _CuadranteAsignacionFormDialogState extends State<CuadranteAsignacionFormD
         getIt<PersonalRepository>().getAll(),
         getIt<VehiculoRepository>().getAll(),
         getIt<DotacionesRepository>().getAll(),
+        ItsAsignacionGuard.vehiculosBloqueados(),
       ]);
       if (!mounted) {
         return;
@@ -98,6 +99,7 @@ class _CuadranteAsignacionFormDialogState extends State<CuadranteAsignacionFormD
         _personalList = personal;
         _vehiculosList = vehiculos;
         _dotacionesList = dotaciones;
+        _bloqueadosIts = r[3] as Set<String>;
         _preseleccionar();
         _isLoading = false;
       });
@@ -190,6 +192,10 @@ class _CuadranteAsignacionFormDialogState extends State<CuadranteAsignacionFormD
       return;
     }
 
+    if (!forzar && (!await _itsPermite() || !mounted)) {
+      return;
+    }
+
     // Advertir si hay conflictos
     if (!forzar && (_tieneConflictosPersonal || _tieneConflictosVehiculo)) {
       await _mostrarAdvertenciaConflicto();
@@ -199,7 +205,6 @@ class _CuadranteAsignacionFormDialogState extends State<CuadranteAsignacionFormD
     final CuadranteAsignacionEntity asignacion = _buildEntity();
     debugPrint('💾 CuadranteAsignacionFormDialog: guardando asignación ${asignacion.id}');
 
-    // Mostrar loading overlay
     setState(() => _isSaving = true);
     unawaited(
       showDialog<void>(
@@ -213,12 +218,20 @@ class _CuadranteAsignacionFormDialogState extends State<CuadranteAsignacionFormD
       ),
     );
 
-    // Disparar evento de crear/actualizar
     context.read<CuadranteAsignacionesBloc>().add(
           _isEditing
               ? CuadranteAsignacionesUpdateRequested(asignacion)
               : CuadranteAsignacionesCreateRequested(asignacion),
         );
+  }
+
+  /// ITS caducada/desfavorable: no asignable (admin confirma para forzar)
+  Future<bool> _itsPermite() async {
+    final VehiculoEntity? v = _data.vehiculo;
+    if (v == null || !_bloqueadosIts.contains(v.id)) {
+      return true;
+    }
+    return ItsAsignacionGuard.permitirAsignar(context, vehiculoId: v.id, matricula: v.matricula);
   }
 
   CuadranteAsignacionEntity _buildEntity() {
@@ -271,7 +284,6 @@ class _CuadranteAsignacionFormDialogState extends State<CuadranteAsignacionFormD
       }
     }
 
-    // Manejar operaciones CRUD
     if (state is CuadranteAsignacionesLoaded) {
       CrudOperationHandler.handleSuccess(
         context: context,
@@ -289,7 +301,6 @@ class _CuadranteAsignacionFormDialogState extends State<CuadranteAsignacionFormD
       );
     }
 
-    // Manejar conflictos detectados
     if (state is CuadranteAsignacionesConflictDetected) {
       setState(() {
         if (state.tipoConflicto == 'personal') {
@@ -325,6 +336,7 @@ class _CuadranteAsignacionFormDialogState extends State<CuadranteAsignacionFormD
             isLoading: _isLoading,
             personalList: _personalList,
             vehiculosList: _vehiculosList,
+            vehiculosBloqueadosIts: _bloqueadosIts,
             dotacionesList: _dotacionesList,
             mensajeConflicto:
                 (_tieneConflictosPersonal || _tieneConflictosVehiculo) ? _mensajeConflicto : null,

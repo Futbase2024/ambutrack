@@ -64,6 +64,9 @@ enum AppModule {
   /// ITV y revisiones
   itv('itv', 'ITV', '/flota/itv-revisiones'),
 
+  /// Inspección Técnico-Sanitaria (ITS)
+  its('its', 'ITS', '/flota/its'),
+
   /// Documentación de vehículos
   documentacionVehiculos('documentacion_vehiculos', 'Documentación', '/flota/documentacion'),
 

@@ -24,6 +24,7 @@ class CandidatoEvaluado {
     this.avisos = const <String>[],
     this.bloqueo,
     this.esActual = false,
+    this.forzarIts = false,
   });
 
   final RecursoTurno recurso;
@@ -46,6 +47,9 @@ class CandidatoEvaluado {
 
   /// Ya tiene asignados todos los traslados
   final bool esActual;
+
+  /// El vehículo tiene la ITS bloqueante y solo se asigna si administración lo confirma
+  final bool forzarIts;
 
   bool get seleccionable => bloqueo == null;
 

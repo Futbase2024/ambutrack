@@ -25,11 +25,11 @@ mixin EquipamientoViewActions<T extends StatefulWidget> on State<T> {
   /// Operación lanzada desde la vista (no desde un formulario) pendiente de resultado
   bool _pendiente = false;
 
-  /// Admin y jefe de mantenimiento pueden excluir items y gestionar extras
+  /// Admin y responsable de farmacia pueden excluir items y gestionar extras
   late final bool puedeGestionar = _calcularPermiso();
 
   bool _calcularPermiso() {
-    return getIt<RoleService>().tieneAlgunRol(const <UserRole>[UserRole.admin, UserRole.jefeMantenimiento]);
+    return getIt<RoleService>().tieneAlgunRol(const <UserRole>[UserRole.admin, UserRole.responsableFarmacia]);
   }
 
   EquipamientoVehiculoBloc get _bloc => context.read<EquipamientoVehiculoBloc>();

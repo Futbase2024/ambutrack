@@ -6,26 +6,17 @@ void main() {
   group('RolePermissions.hasAccessToRoute', () {
     group('Dashboard (/) - Caso especial', () {
       test('Admin tiene acceso a /', () {
-        expect(
-          RolePermissions.hasAccessToRoute(UserRole.admin, '/'),
-          isTrue,
-        );
+        expect(RolePermissions.hasAccessToRoute(UserRole.admin, '/'), isTrue);
       });
 
       test('Jefe Personal tiene acceso a /', () {
-        expect(
-          RolePermissions.hasAccessToRoute(UserRole.jefePersonal, '/'),
-          isTrue,
-        );
+        expect(RolePermissions.hasAccessToRoute(UserRole.jefePersonal, '/'), isTrue);
       });
 
       test('Dashboard NO permite acceso a rutas administrativas', () {
         // Conductor tiene Dashboard pero ningún módulo de administración
         expect(
-          RolePermissions.hasAccessToRoute(
-            UserRole.conductor,
-            '/administracion/usuarios-roles',
-          ),
+          RolePermissions.hasAccessToRoute(UserRole.conductor, '/administracion/usuarios-roles'),
           isFalse,
           reason: 'Dashboard (/) solo debe coincidir exactamente con /',
         );
@@ -52,10 +43,7 @@ void main() {
 
     group('Rutas de Personal', () {
       test('Jefe Personal tiene acceso a /personal', () {
-        expect(
-          RolePermissions.hasAccessToRoute(UserRole.jefePersonal, '/personal'),
-          isTrue,
-        );
+        expect(RolePermissions.hasAccessToRoute(UserRole.jefePersonal, '/personal'), isTrue);
       });
 
       test('Jefe Personal tiene acceso a submódulos de personal', () {
@@ -80,20 +68,14 @@ void main() {
 
       test('NO permite acceso a rutas con prefijo similar', () {
         expect(
-          RolePermissions.hasAccessToRoute(
-            UserRole.jefePersonal,
-            '/personalx',
-          ),
+          RolePermissions.hasAccessToRoute(UserRole.jefePersonal, '/personalx'),
           isFalse,
           reason: '/personalx no es un segmento completo de /personal',
         );
       });
 
       test('Conductor NO tiene acceso a /personal', () {
-        expect(
-          RolePermissions.hasAccessToRoute(UserRole.conductor, '/personal'),
-          isFalse,
-        );
+        expect(RolePermissions.hasAccessToRoute(UserRole.conductor, '/personal'), isFalse);
       });
     });
 
@@ -134,50 +116,26 @@ void main() {
       });
 
       test('Jefe Personal NO tiene acceso a contratos', () {
-        expect(
-          RolePermissions.hasAccessToRoute(
-            UserRole.jefePersonal,
-            '/administracion/contratos',
-          ),
-          isFalse,
-        );
+        expect(RolePermissions.hasAccessToRoute(UserRole.jefePersonal, '/administracion/contratos'), isFalse);
       });
 
       test('Jefe de Tráfico tiene acceso a usuarios-roles', () {
-        expect(
-          RolePermissions.hasAccessToRoute(
-            UserRole.jefeTrafic,
-            '/administracion/usuarios-roles',
-          ),
-          isTrue,
-        );
+        expect(RolePermissions.hasAccessToRoute(UserRole.jefeTrafic, '/administracion/usuarios-roles'), isTrue);
       });
     });
 
     group('Segmentos de ruta completos', () {
       test('Coincidencia exacta funciona', () {
-        expect(
-          RolePermissions.hasAccessToRoute(UserRole.jefePersonal, '/personal'),
-          isTrue,
-        );
+        expect(RolePermissions.hasAccessToRoute(UserRole.jefePersonal, '/personal'), isTrue);
       });
 
       test('Submódulo con / funciona', () {
-        expect(
-          RolePermissions.hasAccessToRoute(
-            UserRole.jefePersonal,
-            '/personal/formacion',
-          ),
-          isTrue,
-        );
+        expect(RolePermissions.hasAccessToRoute(UserRole.jefePersonal, '/personal/formacion'), isTrue);
       });
 
       test('Prefijo sin / se rechaza', () {
         expect(
-          RolePermissions.hasAccessToRoute(
-            UserRole.jefePersonal,
-            '/personalxxx',
-          ),
+          RolePermissions.hasAccessToRoute(UserRole.jefePersonal, '/personalxxx'),
           isFalse,
           reason: 'No es un segmento completo',
         );
@@ -194,10 +152,7 @@ void main() {
       });
 
       test('Root (/) no se normaliza', () {
-        expect(
-          RolePermissions.hasAccessToRoute(UserRole.jefePersonal, '/'),
-          isTrue,
-        );
+        expect(RolePermissions.hasAccessToRoute(UserRole.jefePersonal, '/'), isTrue);
       });
     });
 
@@ -228,12 +183,7 @@ void main() {
 
     group('Roles operativos (conductor/sanitario)', () {
       test('Conductor solo tiene acceso a sus rutas', () {
-        final List<String> allowedRoutes = <String>[
-          '/',
-          '/mis-turnos',
-          '/mis-servicios',
-          '/mis-ausencias',
-        ];
+        final List<String> allowedRoutes = <String>['/', '/mis-turnos', '/mis-servicios', '/mis-ausencias'];
 
         for (final String route in allowedRoutes) {
           expect(
@@ -263,25 +213,19 @@ void main() {
     });
 
     group('Regresión - Bug crítico de permisos', () {
-      test(
-        'CRÍTICO: Dashboard (/) no debe permitir acceso a /administracion/*',
-        () {
-          // Este es el bug que se descubrió: Dashboard (/) permitía acceso a TODO
-          // porque todas las rutas empiezan con /
+      test('CRÍTICO: Dashboard (/) no debe permitir acceso a /administracion/*', () {
+        // Este es el bug que se descubrió: Dashboard (/) permitía acceso a TODO
+        // porque todas las rutas empiezan con /
 
-          // Se usa un rol con Dashboard pero sin módulos de administración
-          for (final UserRole role in <UserRole>[UserRole.conductor, UserRole.sanitario]) {
-            expect(
-              RolePermissions.hasAccessToRoute(
-                role,
-                '/administracion/usuarios-roles',
-              ),
-              isFalse,
-              reason: 'Este era el bug crítico: Dashboard permitía bypass de permisos',
-            );
-          }
-        },
-      );
+        // Se usa un rol con Dashboard pero sin módulos de administración
+        for (final UserRole role in <UserRole>[UserRole.conductor, UserRole.sanitario]) {
+          expect(
+            RolePermissions.hasAccessToRoute(role, '/administracion/usuarios-roles'),
+            isFalse,
+            reason: 'Este era el bug crítico: Dashboard permitía bypass de permisos',
+          );
+        }
+      });
 
       test('Jefes y coordinador SÍ pueden gestionar usuarios', () {
         final List<UserRole> rolesWithUserManagement = <UserRole>[
@@ -300,30 +244,25 @@ void main() {
         }
       });
 
-      test(
-        'CRÍTICO: Usuarios sin privilegios no pueden acceder a gestión de usuarios',
-        () {
-          final List<UserRole> rolesWithoutUserManagement = <UserRole>[
-            UserRole.administrativo,
-            UserRole.conductor,
-            UserRole.sanitario,
-            UserRole.jefeMantenimiento,
-            UserRole.tecnico,
-            UserRole.operador,
-          ];
+      test('CRÍTICO: Usuarios sin privilegios no pueden acceder a gestión de usuarios', () {
+        final List<UserRole> rolesWithoutUserManagement = <UserRole>[
+          UserRole.administrativo,
+          UserRole.conductor,
+          UserRole.sanitario,
+          UserRole.jefeMantenimiento,
+          UserRole.responsableFarmacia,
+          UserRole.tecnico,
+          UserRole.operador,
+        ];
 
-          for (final UserRole role in rolesWithoutUserManagement) {
-            expect(
-              RolePermissions.hasAccessToRoute(
-                role,
-                '/administracion/usuarios-roles',
-              ),
-              isFalse,
-              reason: '$role NO debe poder gestionar usuarios',
-            );
-          }
-        },
-      );
+        for (final UserRole role in rolesWithoutUserManagement) {
+          expect(
+            RolePermissions.hasAccessToRoute(role, '/administracion/usuarios-roles'),
+            isFalse,
+            reason: '$role NO debe poder gestionar usuarios',
+          );
+        }
+      });
     });
   });
 }

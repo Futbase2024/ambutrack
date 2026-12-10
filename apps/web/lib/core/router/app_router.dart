@@ -93,6 +93,7 @@ import 'package:ambutrack_web/features/vehiculos/documentacion/presentation/page
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/pages/ficha_vehiculo_page.dart';
 import 'package:ambutrack_web/features/vehiculos/geolocalizacion_page.dart';
 import 'package:ambutrack_web/features/vehiculos/historial_averias_page.dart';
+import 'package:ambutrack_web/features/vehiculos/its/presentation/pages/its_page.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/pages/stock_equipamiento_page.dart';
 import 'package:ambutrack_web/features/vehiculos/vehiculo_stock_page.dart';
 import 'package:ambutrack_web/features/vehiculos/vehiculos_page.dart';
@@ -729,6 +730,16 @@ final GoRouter appRouter = GoRouter(
           _buildPageWithTransition(
         key: state.pageKey,
         child: const ItvRevisionesPage(),
+      ),
+        ),
+        // ITS (Inspección Técnico-Sanitaria)
+        GoRoute(
+          path: '/flota/its',
+          name: 'flota_its',
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+          _buildPageWithTransition(
+        key: state.pageKey,
+        child: const ItsPage(),
       ),
         ),
         // Documentación

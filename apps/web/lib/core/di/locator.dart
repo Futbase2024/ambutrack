@@ -2,6 +2,11 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.config.dart';
 import 'package:ambutrack_web/features/almacen/data/repositories/reposicion_repository_impl.dart';
 import 'package:ambutrack_web/features/almacen/domain/repositories/reposicion_repository.dart';
+import 'package:ambutrack_web/features/vehiculos/its/data/repositories/its_repository_impl.dart';
+import 'package:ambutrack_web/features/vehiculos/its/domain/repositories/its_repository.dart';
+import 'package:ambutrack_web/features/vehiculos/its/presentation/cubit/its_edicion_cubit.dart';
+import 'package:ambutrack_web/features/vehiculos/its/presentation/cubit/its_flota_cubit.dart';
+import 'package:ambutrack_web/features/vehiculos/its/presentation/cubit/its_historial_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -68,4 +73,19 @@ Future<void> initializeDependencies() async {
   if (!getIt.isRegistered<ReposicionRepository>()) {
     getIt.registerLazySingleton<ReposicionRepository>(ReposicionRepositoryImpl.new);
   }
+  _registrarIts();
+}
+
+/// Módulo ITS (Inspección Técnico-Sanitaria): repositorio y cubits
+void _registrarIts() {
+  if (getIt.isRegistered<ItsRepository>()) {
+    return;
+  }
+  getIt
+    ..registerLazySingleton<ItsRepository>(ItsRepositoryImpl.new)
+    ..registerFactory<ItsFlotaCubit>(() => ItsFlotaCubit(getIt<ItsRepository>()))
+    ..registerFactory<ItsEdicionCubit>(() => ItsEdicionCubit(getIt<ItsRepository>()))
+    ..registerFactoryParam<ItsHistorialCubit, String, void>(
+      (String vehiculoId, void _) => ItsHistorialCubit(getIt<ItsRepository>(), vehiculoId),
+    );
 }

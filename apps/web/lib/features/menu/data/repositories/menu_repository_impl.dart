@@ -344,6 +344,12 @@ class MenuRepositoryImpl implements MenuRepository {
           route: '/flota/itv-revisiones',
         ),
         MenuItem(
+          key: 'flota_its',
+          label: 'ITS (Inspección Técnico-Sanitaria)',
+          icon: Icons.health_and_safety,
+          route: '/flota/its',
+        ),
+        MenuItem(
           key: 'flota_documentacion',
           label: 'Documentación (seguros, licencias)',
           icon: Icons.article,

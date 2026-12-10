@@ -284,7 +284,7 @@ class RolePermissions {
     ],
 
     // ===== GESTOR DE FLOTA / JEFE DE MANTENIMIENTO =====
-    // Gestión de flota, taller, almacén, vehículos, informes flota
+    // Mecánica: vehículos, ITV, ITS, taller, informes flota (el almacén sanitario es de farmacia)
     UserRole.jefeMantenimiento: <AppModule>[
       AppModule.dashboard,
       AppModule.miPerfil,
@@ -292,10 +292,10 @@ class RolePermissions {
       AppModule.vehiculos,
       AppModule.mantenimiento,
       AppModule.itv,
+      AppModule.its,
       AppModule.documentacionVehiculos,
       AppModule.consumoKm,
       AppModule.historialAverias,
-      AppModule.stockEquipamiento,
       AppModule.estadisticasFlota,
       // Taller
       AppModule.talleres,
@@ -304,12 +304,6 @@ class RolePermissions {
       AppModule.controlRepuestos,
       AppModule.alertasMantenimiento,
       AppModule.proveedores,
-      // Almacén
-      AppModule.almacenDashboard,
-      AppModule.almacenMovimientos,
-      AppModule.almacenSolicitudes,
-      AppModule.almacenProveedores,
-      AppModule.almacenProductos,
       // Tablas (referencia)
       AppModule.centrosHospitalarios,
       AppModule.motivosTraslado,
@@ -318,12 +312,29 @@ class RolePermissions {
       AppModule.localidades,
       AppModule.provincias,
       AppModule.tiposVehiculo,
-      AppModule.plantillasEquipamiento,
       AppModule.facultativos,
       AppModule.tiposPaciente,
       AppModule.protocolos,
       AppModule.categoriasVehiculos,
       AppModule.especialidades,
+    ],
+
+    // ===== RESPONSABLE DE FARMACIA Y MATERIAL =====
+    // Almacén sanitario, dotación de vehículos (stock/plantillas) e ITS
+    UserRole.responsableFarmacia: <AppModule>[
+      AppModule.dashboard,
+      AppModule.miPerfil,
+      // Vehículos (consulta) y su dotación
+      AppModule.vehiculos,
+      AppModule.its,
+      AppModule.stockEquipamiento,
+      AppModule.plantillasEquipamiento,
+      // Almacén
+      AppModule.almacenDashboard,
+      AppModule.almacenMovimientos,
+      AppModule.almacenSolicitudes,
+      AppModule.almacenProveedores,
+      AppModule.almacenProductos,
     ],
 
     // ===== TÉCNICO =====
