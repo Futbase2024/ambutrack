@@ -54,7 +54,6 @@ class _FilaSolicitud extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SolicitudReposicionEntity s = solicitud;
-    final bool procesando = context.select((RfSolicitudesCubit c) => c.state.procesando);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
@@ -79,25 +78,37 @@ class _FilaSolicitud extends StatelessWidget {
             Text(s.solicitanteNombre!, style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted)),
           if (s.observaciones != null)
             Text('"${s.observaciones}"', style: AppTextStyles.caption.copyWith(color: AppColors.onSurface)),
-          if (s.pendiente)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: <Widget>[
-                TextButton(
-                  onPressed: procesando ? null : () => _rechazar(context),
-                  child: Text('Rechazar', style: AppTextStyles.body.copyWith(color: AppColors.error)),
-                ),
-                const SizedBox(width: 8),
-                FilledButton.icon(
-                  onPressed: procesando ? null : () => mostrarServirSheet(context, s),
-                  icon: const Icon(Icons.local_shipping_outlined),
-                  label: const Text('Servir'),
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-                ),
-              ],
-            ),
+          if (s.pendiente) _AccionesSolicitud(solicitud: s),
         ],
       ),
+    );
+  }
+}
+
+/// Rechazar / Servir de una solicitud pendiente
+class _AccionesSolicitud extends StatelessWidget {
+  const _AccionesSolicitud({required this.solicitud});
+
+  final SolicitudReposicionEntity solicitud;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool procesando = context.select((RfSolicitudesCubit c) => c.state.procesando);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: <Widget>[
+        TextButton(
+          onPressed: procesando ? null : () => _rechazar(context),
+          child: Text('Rechazar', style: AppTextStyles.body.copyWith(color: AppColors.error)),
+        ),
+        const SizedBox(width: 8),
+        FilledButton.icon(
+          onPressed: procesando ? null : () => mostrarServirSheet(context, solicitud),
+          icon: const Icon(Icons.local_shipping_outlined),
+          label: const Text('Servir'),
+          style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+        ),
+      ],
     );
   }
 

@@ -1,11 +1,16 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/dialogs/dialogs.dart';
 import '../cubit/its_vehiculo_cubit.dart';
 
-/// Foto del certificado de la ITS (cámara o galería). Si ya hay uno guardado, se indica y se puede sustituir
+/// Origen del certificado que elige el usuario
+enum _OrigenCertificado { camara, galeria, pdf }
+
+/// Certificado de la ITS: foto (cámara o galería) o PDF. Si ya hay uno guardado, se indica y se puede sustituir
 class ItsCertificadoSelector extends StatelessWidget {
   const ItsCertificadoSelector({
     super.key,
@@ -23,7 +28,7 @@ class ItsCertificadoSelector extends StatelessWidget {
   final bool enabled;
 
   Future<void> _elegir(BuildContext context) async {
-    final ImageSource? origen = await showModalBottomSheet<ImageSource>(
+    final _OrigenCertificado? origen = await showModalBottomSheet<_OrigenCertificado>(
       context: context,
       useRootNavigator: true,
       backgroundColor: AppColors.surfaceCard,
@@ -34,14 +39,43 @@ class ItsCertificadoSelector extends StatelessWidget {
       return;
     }
     try {
-      final XFile? archivo = await ImagePicker().pickImage(source: origen, maxWidth: 2400, imageQuality: 80);
-      if (archivo == null) {
-        return;
+      final ItsAdjunto? elegido = origen == _OrigenCertificado.pdf ? await _elegirPdf() : await _elegirFoto(origen);
+      if (elegido != null) {
+        onChanged(elegido);
       }
-      onChanged(ItsAdjunto(bytes: await archivo.readAsBytes(), nombre: archivo.name));
     } catch (e) {
-      debugPrint('❌ [ItsCertificadoSelector] No se pudo leer la imagen: $e');
+      debugPrint('❌ [ItsCertificadoSelector] No se pudo leer el certificado: $e');
+      if (context.mounted) {
+        await showProfessionalResultDialog(
+          context,
+          title: 'No se ha podido adjuntar',
+          message: 'No se ha podido leer el certificado elegido. Inténtalo de nuevo.',
+          icon: Icons.error_outline,
+          iconColor: AppColors.error,
+        );
+      }
     }
+  }
+
+  Future<ItsAdjunto?> _elegirFoto(_OrigenCertificado origen) async {
+    final ImageSource fuente = origen == _OrigenCertificado.camara ? ImageSource.camera : ImageSource.gallery;
+    final XFile? archivo = await ImagePicker().pickImage(source: fuente, maxWidth: 2400, imageQuality: 80);
+    if (archivo == null) {
+      return null;
+    }
+    return ItsAdjunto(bytes: await archivo.readAsBytes(), nombre: archivo.name);
+  }
+
+  Future<ItsAdjunto?> _elegirPdf() async {
+    final PlatformFile? archivo = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: const <String>['pdf'],
+    );
+    if (archivo == null) {
+      return null;
+    }
+    final String nombre = archivo.name.toLowerCase().endsWith('.pdf') ? archivo.name : '${archivo.name}.pdf';
+    return ItsAdjunto(bytes: await archivo.readAsBytes(), nombre: nombre);
   }
 
   @override
@@ -50,7 +84,7 @@ class ItsCertificadoSelector extends StatelessWidget {
     final bool hay = a != null || tieneGuardado;
     final String texto = a != null
         ? a.nombre
-        : (tieneGuardado ? 'Certificado guardado · tocar para sustituir' : 'Adjuntar foto del certificado');
+        : (tieneGuardado ? 'Certificado guardado · tocar para sustituir' : 'Adjuntar certificado (foto o PDF)');
     return Material(
       color: hay ? AppColors.secondarySoft : AppColors.surfaceSubtle,
       borderRadius: BorderRadius.circular(12),
@@ -73,7 +107,7 @@ class ItsCertificadoSelector extends StatelessWidget {
               if (a != null)
                 IconButton(
                   onPressed: enabled ? () => onChanged(null) : null,
-                  tooltip: 'Quitar foto',
+                  tooltip: 'Quitar certificado',
                   icon: const Icon(Icons.close_rounded, color: AppColors.onSurfaceMuted),
                 )
               else
@@ -86,7 +120,7 @@ class ItsCertificadoSelector extends StatelessWidget {
   }
 }
 
-/// Hoja para elegir cámara o galería
+/// Hoja para elegir cámara, galería o PDF
 class _OrigenSheet extends StatelessWidget {
   const _OrigenSheet();
 
@@ -102,12 +136,17 @@ class _OrigenSheet extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.photo_camera_outlined, color: AppColors.primary),
               title: const Text('Hacer foto'),
-              onTap: () => Navigator.of(context).pop(ImageSource.camera),
+              onTap: () => Navigator.of(context).pop(_OrigenCertificado.camara),
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined, color: AppColors.primary),
               title: const Text('Elegir de la galería'),
-              onTap: () => Navigator.of(context).pop(ImageSource.gallery),
+              onTap: () => Navigator.of(context).pop(_OrigenCertificado.galeria),
+            ),
+            ListTile(
+              leading: const Icon(Icons.picture_as_pdf_outlined, color: AppColors.primary),
+              title: const Text('Elegir un PDF'),
+              onTap: () => Navigator.of(context).pop(_OrigenCertificado.pdf),
             ),
           ],
         ),

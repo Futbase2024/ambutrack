@@ -7,7 +7,7 @@ import '../../../../core/utils/error_mapper.dart';
 import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
 import '../../domain/repositories/its_repository.dart';
 
-/// Certificado elegido en el formulario (foto)
+/// Certificado elegido en el formulario (foto o PDF)
 class ItsAdjunto extends Equatable {
   const ItsAdjunto({required this.bytes, required this.nombre});
 

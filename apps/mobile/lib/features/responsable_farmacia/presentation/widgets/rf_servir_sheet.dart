@@ -1,6 +1,5 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
@@ -8,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/dialogs/dialogs.dart';
 import '../cubit/rf_solicitudes_cubit.dart';
+import 'rf_hoja_comunes.dart';
 
 final DateFormat _fecha = DateFormat('dd/MM/yyyy');
 
@@ -107,10 +107,11 @@ class _ServirSheetState extends State<_ServirSheet> {
     if (error == null) {
       navigator.pop();
     }
+    final String destino = widget.solicitud.matricula ?? 'el vehículo';
     await showProfessionalResultDialog(
       navigator.context,
       title: error == null ? 'Solicitud servida' : 'No se ha podido servir',
-      message: error ?? 'Material enviado a ${widget.solicitud.matricula ?? 'el vehículo'}. Se ha avisado al técnico.',
+      message: error ?? 'Material enviado a $destino. Se ha avisado al técnico.',
       icon: error == null ? Icons.check_circle_outline : Icons.error_outline,
       iconColor: error == null ? AppColors.success : AppColors.error,
     );
@@ -119,100 +120,92 @@ class _ServirSheetState extends State<_ServirSheet> {
   @override
   Widget build(BuildContext context) {
     final bool procesando = context.select((RfSolicitudesCubit c) => c.state.procesando);
-    final List<LoteAlmacenEntity>? lotes = _lotes;
     final SolicitudReposicionEntity s = widget.solicitud;
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Text('Servir solicitud', style: AppTextStyles.title.copyWith(color: AppColors.onSurface)),
-              Text(
-                '${(s.productoNombre ?? 'Material').toUpperCase()} · ${s.matricula ?? ''} · ${s.cantidad} uds',
-                style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted),
-              ),
-              const SizedBox(height: 12),
-              if (lotes == null)
-                const Center(
-                  child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()),
-                )
-              else if (lotes.isEmpty)
-                Text(
-                  'No hay stock vigente de este material en el almacén.',
-                  style: AppTextStyles.body.copyWith(color: AppColors.error),
-                )
-              else
-                _SelectorLote(
-                  lotes: lotes,
-                  elegido: _elegido,
-                  onElegir: (LoteAlmacenEntity l) => setState(() => _elegido = l),
-                ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _cantidad,
-                enabled: !procesando,
-                keyboardType: TextInputType.number,
-                inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: 'Unidades',
-                  helperText: _elegido == null ? null : 'Disponibles en el lote: ${_elegido!.disponible}',
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-              if (!_fefo) ...<Widget>[
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _motivo,
-                  enabled: !procesando,
-                  onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    labelText: 'Motivo para no usar el lote que antes caduca',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-              ],
-              if (_hayCaducado)
-                CheckboxListTile(
-                  value: _retirarCaducado,
-                  onChanged: procesando ? null : (bool? v) => setState(() => _retirarCaducado = v ?? true),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    'Retirar el lote caducado ${s.loteVehiculo ?? ''} '
-                    '(${_fecha.format(s.loteFechaCaducidad!)})',
-                    style: AppTextStyles.body,
-                  ),
-                  subtitle: const Text('Se da de baja como caducado al servir'),
-                ),
-              const SizedBox(height: 16),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: procesando ? null : () => Navigator.of(context).pop(),
-                      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                      child: const Text('Cancelar'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: procesando || !_valido ? null : _servir,
-                      icon: const Icon(Icons.local_shipping_outlined),
-                      label: const Text('Servir'),
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size(0, 48)),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+    return RfHojaContenedor(
+      scroll: true,
+      children: <Widget>[
+        RfHojaCabecera(
+          titulo: 'Servir solicitud',
+          subtitulo: '${(s.productoNombre ?? 'Material').toUpperCase()} · ${s.matricula ?? ''} · ${s.cantidad} uds',
         ),
+        const SizedBox(height: 12),
+        _LotesAlmacen(
+          lotes: _lotes,
+          elegido: _elegido,
+          onElegir: (LoteAlmacenEntity l) => setState(() => _elegido = l),
+        ),
+        const SizedBox(height: 12),
+        RfCantidadField(
+          controller: _cantidad,
+          enabled: !procesando,
+          label: 'Unidades',
+          helperText: _elegido == null ? null : 'Disponibles en el lote: ${_elegido!.disponible}',
+          onChanged: (_) => setState(() {}),
+        ),
+        if (!_fefo) ...<Widget>[
+          const SizedBox(height: 12),
+          RfMotivoNoFefoField(controller: _motivo, enabled: !procesando, onChanged: (_) => setState(() {})),
+        ],
+        if (_hayCaducado)
+          _RetirarCaducadoCheck(
+            solicitud: s,
+            value: _retirarCaducado,
+            onChanged: procesando ? null : (bool? v) => setState(() => _retirarCaducado = v ?? true),
+          ),
+        const SizedBox(height: 16),
+        RfHojaBotones(ocupado: procesando, etiqueta: 'Servir', altoMinimo: 48, onConfirmar: _valido ? _servir : null),
+      ],
+    );
+  }
+}
+
+/// Lotes vigentes del almacén: cargando, sin stock o selector
+class _LotesAlmacen extends StatelessWidget {
+  const _LotesAlmacen({required this.lotes, required this.elegido, required this.onElegir});
+
+  /// null mientras se cargan
+  final List<LoteAlmacenEntity>? lotes;
+  final LoteAlmacenEntity? elegido;
+  final ValueChanged<LoteAlmacenEntity> onElegir;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<LoteAlmacenEntity>? l = lotes;
+    if (l == null) {
+      return const Center(
+        child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()),
+      );
+    }
+    if (l.isEmpty) {
+      return Text(
+        'No hay stock vigente de este material en el almacén.',
+        style: AppTextStyles.body.copyWith(color: AppColors.error),
+      );
+    }
+    return _SelectorLote(lotes: l, elegido: elegido, onElegir: onElegir);
+  }
+}
+
+/// Casilla para dar de baja el lote caducado del vehículo al servir
+class _RetirarCaducadoCheck extends StatelessWidget {
+  const _RetirarCaducadoCheck({required this.solicitud, required this.value, required this.onChanged});
+
+  final SolicitudReposicionEntity solicitud;
+  final bool value;
+  final ValueChanged<bool?>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return CheckboxListTile(
+      value: value,
+      onChanged: onChanged,
+      contentPadding: EdgeInsets.zero,
+      title: Text(
+        'Retirar el lote caducado ${solicitud.loteVehiculo ?? ''} '
+        '(${_fecha.format(solicitud.loteFechaCaducidad!)})',
+        style: AppTextStyles.body,
       ),
+      subtitle: const Text('Se da de baja como caducado al servir'),
     );
   }
 }

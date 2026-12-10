@@ -56,6 +56,7 @@ class _Contenido extends StatelessWidget {
   final ItsVehiculoState state;
 
   @override
+  @override
   Widget build(BuildContext context) {
     final ItsVehiculoCubit cubit = context.read<ItsVehiculoCubit>();
     return RefreshIndicator(
@@ -67,34 +68,61 @@ class _Contenido extends StatelessWidget {
         children: <Widget>[
           ItsEstadoActualSeccion(estado: state.estado, intervaloMeses: state.intervaloMeses),
           const SizedBox(height: 16),
-          FilledButton.icon(
+          _BotonRegistrar(
             onPressed: state.guardando ? null : () => mostrarItsFormSheet(context, vehiculoId: vehiculoId),
-            icon: const Icon(Icons.add),
-            label: const Text('Registrar ITS'),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
           ),
           const SizedBox(height: 16),
-          JefaturaSeccion(
-            titulo: 'Historial de inspecciones',
-            icono: Icons.history_rounded,
-            child: state.historial.isEmpty
-                ? const JefaturaVacio('Este vehículo no tiene inspecciones registradas.')
-                : Column(
-                    children: <Widget>[
-                      for (final VehiculoItsEntity its in state.historial)
-                        ItsHistorialTile(
-                          its: its,
-                          onEditar: () => mostrarItsFormSheet(context, vehiculoId: vehiculoId, its: its),
-                        ),
-                    ],
-                  ),
-          ),
+          _HistorialSeccion(vehiculoId: vehiculoId, historial: state.historial),
         ],
       ),
+    );
+  }
+}
+
+/// Botón principal para dar de alta una nueva ITS
+class _BotonRegistrar extends StatelessWidget {
+  const _BotonRegistrar({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return FilledButton.icon(
+      onPressed: onPressed,
+      icon: const Icon(Icons.add),
+      label: const Text('Registrar ITS'),
+      style: FilledButton.styleFrom(
+        backgroundColor: AppColors.primary,
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+  }
+}
+
+/// Historial de inspecciones del vehículo (editable desde cada fila)
+class _HistorialSeccion extends StatelessWidget {
+  const _HistorialSeccion({required this.vehiculoId, required this.historial});
+
+  final String vehiculoId;
+  final List<VehiculoItsEntity> historial;
+
+  @override
+  Widget build(BuildContext context) {
+    return JefaturaSeccion(
+      titulo: 'Historial de inspecciones',
+      icono: Icons.history_rounded,
+      child: historial.isEmpty
+          ? const JefaturaVacio('Este vehículo no tiene inspecciones registradas.')
+          : Column(
+              children: <Widget>[
+                for (final VehiculoItsEntity its in historial)
+                  ItsHistorialTile(
+                    its: its,
+                    onEditar: () => mostrarItsFormSheet(context, vehiculoId: vehiculoId, its: its),
+                  ),
+              ],
+            ),
     );
   }
 }

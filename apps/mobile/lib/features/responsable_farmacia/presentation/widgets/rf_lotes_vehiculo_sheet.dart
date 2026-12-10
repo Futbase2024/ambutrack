@@ -56,17 +56,7 @@ class _LotesSheet extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Text(
-                  (linea.productoNombre ?? 'Material').toUpperCase(),
-                  style: AppTextStyles.title.copyWith(color: AppColors.onSurface),
-                ),
-                Text(
-                  fefo == null
-                      ? 'Sin stock vigente en el almacén'
-                      : 'Almacén: ${fefo.disponible} uds del lote ${fefo.lote ?? 'sin lote'} '
-                            '(${_caducidad(fefo.fechaCaducidad)})',
-                  style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted),
-                ),
+                _CabeceraLotes(linea: linea, fefo: fefo),
                 const SizedBox(height: 12),
                 if (state.cargando || state.procesando)
                   const Center(
@@ -158,6 +148,35 @@ class _LotesSheet extends StatelessWidget {
       icono: Icons.delete_outline,
     );
     return motivo == null ? 'cancelado' : cubit.baja(lote: lote, motivo: motivo);
+  }
+}
+
+/// Material de la línea y lote del almacén que antes caduca
+class _CabeceraLotes extends StatelessWidget {
+  const _CabeceraLotes({required this.linea, required this.fefo});
+
+  final StockVehiculoEntity linea;
+  final LoteAlmacenEntity? fefo;
+
+  @override
+  Widget build(BuildContext context) {
+    final LoteAlmacenEntity? f = fefo;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          (linea.productoNombre ?? 'Material').toUpperCase(),
+          style: AppTextStyles.title.copyWith(color: AppColors.onSurface),
+        ),
+        Text(
+          f == null
+              ? 'Sin stock vigente en el almacén'
+              : 'Almacén: ${f.disponible} uds del lote ${f.lote ?? 'sin lote'} '
+                    '(${_caducidad(f.fechaCaducidad)})',
+          style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted),
+        ),
+      ],
+    );
   }
 }
 

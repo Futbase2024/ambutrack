@@ -69,7 +69,7 @@ class ItsCamposInspeccion extends StatelessWidget {
   }
 }
 
-/// Bloque del certificado: entidad, número, deficiencias, observaciones y foto
+/// Bloque del certificado: entidad, número, deficiencias, observaciones y certificado (foto o PDF)
 class ItsCamposCertificado extends StatelessWidget {
   const ItsCamposCertificado({
     super.key,

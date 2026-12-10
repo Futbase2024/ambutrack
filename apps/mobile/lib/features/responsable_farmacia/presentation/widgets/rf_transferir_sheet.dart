@@ -1,14 +1,13 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/dialogs/dialogs.dart';
 import '../../../../core/widgets/jefatura/jefatura_formato.dart';
 import '../cubit/rf_almacen_cubit.dart';
 import '../utils/rf_linea_stock.dart';
+import 'rf_hoja_comunes.dart';
 
 /// Hoja "Transferir a vehículo": elige vehículo y cantidad del lote
 Future<void> mostrarTransferirSheet(BuildContext context, RfLineaStock linea) {
@@ -84,83 +83,106 @@ class _TransferirSheetState extends State<_TransferirSheet> {
   Widget build(BuildContext context) {
     final RfAlmacenState state = context.watch<RfAlmacenCubit>().state;
     final bool fefo = state.esFefo(widget.linea);
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text('Transferir a vehículo', style: AppTextStyles.title.copyWith(color: AppColors.onSurface)),
-            const SizedBox(height: 4),
-            Text(
-              '${widget.linea.producto}${widget.linea.stock.tieneLote ? ' · Lote ${widget.linea.stock.lote}' : ''}'
-              ' · Disponible: $_maximo',
-              style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<VehiculoEntity>(
-              initialValue: _vehiculo,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Vehículo', border: OutlineInputBorder()),
-              items: <DropdownMenuItem<VehiculoEntity>>[
-                for (final VehiculoEntity v in state.vehiculos)
-                  DropdownMenuItem<VehiculoEntity>(value: v, child: Text(etiquetaVehiculo(v))),
-              ],
-              onChanged: state.transfiriendo ? null : (VehiculoEntity? v) => setState(() => _vehiculo = v),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _cantidad,
-              enabled: !state.transfiriendo,
-              keyboardType: TextInputType.number,
-              inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-              textInputAction: TextInputAction.done,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                labelText: 'Cantidad',
-                helperText: 'Máximo $_maximo',
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            if (!fefo) ...<Widget>[
-              const SizedBox(height: 12),
-              TextField(
-                controller: _motivo,
-                enabled: !state.transfiriendo,
-                textInputAction: TextInputAction.done,
-                onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  labelText: 'Motivo para no usar el lote que antes caduca',
-                  helperText: 'Hay otro lote de este material que caduca antes',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ],
-            const SizedBox(height: 20),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: state.transfiriendo ? null : () => Navigator.of(context).pop(),
-                    child: const Text('Cancelar'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: state.transfiriendo || !_valido(fefo) ? null : _transferir,
-                    icon: const Icon(Icons.local_shipping_outlined),
-                    label: const Text('Transferir'),
-                    style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-                  ),
-                ),
-              ],
-            ),
-          ],
+    final RfLineaStock linea = widget.linea;
+    return RfHojaContenedor(
+      children: <Widget>[
+        RfHojaCabecera(
+          titulo: 'Transferir a vehículo',
+          subtitulo:
+              '${linea.producto}${linea.stock.tieneLote ? ' · Lote ${linea.stock.lote}' : ''} · Disponible: $_maximo',
+          separacion: 4,
         ),
-      ),
+        const SizedBox(height: 16),
+        _VehiculoDropdown(
+          vehiculos: state.vehiculos,
+          elegido: _vehiculo,
+          onChanged: state.transfiriendo ? null : (VehiculoEntity? v) => setState(() => _vehiculo = v),
+        ),
+        const SizedBox(height: 12),
+        _CantidadYMotivo(
+          cantidad: _cantidad,
+          motivo: _motivo,
+          maximo: _maximo,
+          fefo: fefo,
+          enabled: !state.transfiriendo,
+          onChanged: () => setState(() {}),
+        ),
+        const SizedBox(height: 20),
+        RfHojaBotones(
+          ocupado: state.transfiriendo,
+          etiqueta: 'Transferir',
+          onConfirmar: _valido(fefo) ? _transferir : null,
+        ),
+      ],
+    );
+  }
+}
+
+/// Cantidad a transferir y, si el lote no es el FEFO, motivo obligatorio
+class _CantidadYMotivo extends StatelessWidget {
+  const _CantidadYMotivo({
+    required this.cantidad,
+    required this.motivo,
+    required this.maximo,
+    required this.fefo,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final TextEditingController cantidad;
+  final TextEditingController motivo;
+  final int maximo;
+  final bool fefo;
+  final bool enabled;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        RfCantidadField(
+          controller: cantidad,
+          enabled: enabled,
+          label: 'Cantidad',
+          helperText: 'Máximo $maximo',
+          textInputAction: TextInputAction.done,
+          onChanged: (_) => onChanged(),
+        ),
+        if (!fefo) ...<Widget>[
+          const SizedBox(height: 12),
+          RfMotivoNoFefoField(
+            controller: motivo,
+            enabled: enabled,
+            helperText: 'Hay otro lote de este material que caduca antes',
+            textInputAction: TextInputAction.done,
+            onChanged: (_) => onChanged(),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Selector del vehículo destino
+class _VehiculoDropdown extends StatelessWidget {
+  const _VehiculoDropdown({required this.vehiculos, required this.elegido, required this.onChanged});
+
+  final List<VehiculoEntity> vehiculos;
+  final VehiculoEntity? elegido;
+  final ValueChanged<VehiculoEntity?>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<VehiculoEntity>(
+      initialValue: elegido,
+      isExpanded: true,
+      decoration: const InputDecoration(labelText: 'Vehículo', border: OutlineInputBorder()),
+      items: <DropdownMenuItem<VehiculoEntity>>[
+        for (final VehiculoEntity v in vehiculos)
+          DropdownMenuItem<VehiculoEntity>(value: v, child: Text(etiquetaVehiculo(v))),
+      ],
+      onChanged: onChanged,
     );
   }
 }
