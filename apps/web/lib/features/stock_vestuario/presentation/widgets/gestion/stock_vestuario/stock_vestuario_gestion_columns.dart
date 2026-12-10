@@ -1,5 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/orden_tallas.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:flutter/material.dart';
 
@@ -103,7 +104,7 @@ final List<GestionColumn<StockVestuarioEntity>> stockVestuarioColumns =
   GestionColumn<StockVestuarioEntity>(
     label: 'Talla',
     width: 80,
-    sortValue: (StockVestuarioEntity s) => s.talla.toLowerCase(),
+    sortValue: (StockVestuarioEntity s) => claveOrdenTalla(s.talla),
     filterValue: (StockVestuarioEntity s) => s.talla,
     cell: (StockVestuarioEntity s) => StockCellText(GestionFormatters.texto(s.talla)),
   ),

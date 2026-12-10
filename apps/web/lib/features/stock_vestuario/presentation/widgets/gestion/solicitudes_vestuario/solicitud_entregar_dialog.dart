@@ -1,5 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/orden_tallas.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/gestion/solicitudes_vestuario/solicitud_vestuario_dialogs.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/gestion/solicitudes_vestuario/solicitudes_vestuario_columns.dart';
@@ -20,7 +21,7 @@ class EntregaSolicitudVestuario {
 List<StockVestuarioEntity> stockDePrenda(List<StockVestuarioEntity> stock, String prenda) {
   final String p = prenda.trim().toLowerCase();
   return stock.where((StockVestuarioEntity s) => s.activo && s.prenda.trim().toLowerCase() == p).toList()
-    ..sort((StockVestuarioEntity a, StockVestuarioEntity b) => a.talla.compareTo(b.talla));
+    ..sort((StockVestuarioEntity a, StockVestuarioEntity b) => compararTallas(a.talla, b.talla));
 }
 
 /// Pide la fila de stock y el destino de la prenda antigua. Null si se cancela.

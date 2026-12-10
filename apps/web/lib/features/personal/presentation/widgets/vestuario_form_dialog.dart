@@ -1,5 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/orden_tallas.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
@@ -115,7 +116,7 @@ class _VestuarioFormDialogState extends State<VestuarioFormDialog> {
         .toList();
 
     setState(() {
-      _tallasDisponibles = stockPrenda.map((StockVestuarioEntity e) => e.talla).toList()..sort();
+      _tallasDisponibles = stockPrenda.map((StockVestuarioEntity e) => e.talla).toList()..sort(compararTallas);
       if (_tallaSeleccionada != null && _tallasDisponibles.contains(_tallaSeleccionada)) {
         _actualizarStockSeleccionado(_prendaSeleccionada!, _tallaSeleccionada!);
       }

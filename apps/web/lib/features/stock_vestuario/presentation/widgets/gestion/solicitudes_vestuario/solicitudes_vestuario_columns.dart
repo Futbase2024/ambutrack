@@ -1,5 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/orden_tallas.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -141,7 +142,7 @@ final List<GestionColumn<SolicitudVestuarioEntity>> solicitudesVestuarioColumns 
     label: 'Talla',
     width: 80,
     filterValue: (SolicitudVestuarioEntity s) => s.talla ?? '',
-    sortValue: (SolicitudVestuarioEntity s) => s.talla ?? '',
+    sortValue: (SolicitudVestuarioEntity s) => claveOrdenTalla(s.talla ?? ''),
     cell: (SolicitudVestuarioEntity s) => SolicitudCellText(GestionFormatters.texto(s.talla)),
   ),
   GestionColumn<SolicitudVestuarioEntity>(
