@@ -41,19 +41,22 @@
   - Navegación de los avisos `reposicion_solicitada` e ITS.
   - `flutter analyze` 0 issues y 131 tests.
 
-### Pendiente
+### Pendientes resueltos (10/12/2026, segunda tanda)
 
-1. Tráfico web: `TraficoDiarioBloc._onAsignarConductorMasivoRequested` se traga los errores. Si el trigger ITS
-   rechaza una asignación por la fecha del traslado, el usuario no lo ve. Arreglarlo exige cambiar el estado
-   freezed y ejecutar build_runner. Ya existen `ItsAsignacionGuard.esErrorIts` y `mostrarErrorIts`.
-2. La comprobación previa en la UI usa el estado de hoy, no el de la fecha del traslado. El trigger sí usa la
-   fecha.
-3. Faltan tarjetas ITS y de solicitudes en el dashboard web: no existen esos `DashboardCardType`.
-4. La pestaña ITS falta en la ficha completa del vehículo web (`features/vehiculos/ficha/`).
-5. Móvil: el certificado ITS solo admite foto. No hay `file_picker`, así que no se puede subir un PDF.
-6. Métodos `build` de más de 40 líneas en los sheets movidos (`rf_servir_sheet`, `rf_transferir_sheet`…).
-7. USR-2: cuando exista la persona definitiva, darle el rol principal y quitar el rol extra al JM.
-8. Rareza previa: `crear_notificacion_gestores_flota` se puede llamar desde la app (authenticated).
+1. ✅ Tráfico web: el estado `loaded` lleva `errorAccion`. El bloc lo rellena cuando falla una asignación (sin
+   perder la rejilla) y `TraficoErrorAccionListener` muestra el diálogo (el de ITS si es el trigger).
+   build_runner solo sobre `trafico_diario_state.freezed.dart`. Test: `trafico_diario_error_accion_test.dart`.
+2. ✅ La UI comprueba la ITS con la fecha del traslado o de la asignación del cuadrante
+   (`ItsEstadoVehiculoEntity.bloqueaEn`, misma regla que `fn_vehiculo_its_bloqueado`).
+3. ✅ Dashboard web: tarjetas ITS y Solicitudes (`DashboardFlotaCards`, `FlotaMaterialCubit`); admin las ve en
+   `FlotaMaterialCard` del panel operativo.
+4. ✅ Pestaña ITS en la ficha completa del vehículo (`ficha_tab_its.dart`).
+5. ✅ Móvil: certificado ITS como foto o PDF (`file_picker` ^13.6.1).
+6. ✅ Métodos de más de 40 líneas divididos en `responsable_farmacia/` e `its/` (`rf_hoja_comunes.dart`).
+7. ⏳ USR-2: pendiente de saber quién es la persona definitiva.
+8. ✅ `crear_notificacion_gestores_flota` ya no se puede llamar desde la app
+   (`20261211103000_revocar_notificacion_gestores_flota.sql`). Queda igual `crear_notificacion_jefes_personal`,
+   que la app sí usa.
 
 ## 0. Resumen
 

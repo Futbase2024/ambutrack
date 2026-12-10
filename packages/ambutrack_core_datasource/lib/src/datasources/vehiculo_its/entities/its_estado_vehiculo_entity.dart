@@ -67,6 +67,22 @@ class ItsEstadoVehiculoEntity extends Equatable {
 
   String get marcaModelo => <String?>[marca, modelo].whereType<String>().join(' ').trim();
 
+  /// true si la ITS impide asignar el vehículo el día [fecha].
+  ///
+  /// Misma regla que `fn_vehiculo_its_bloqueado` en la BD: la última ITS es
+  /// desfavorable o vence antes de [fecha]. Sin ITS no se bloquea.
+  bool bloqueaEn(DateTime fecha) {
+    if (resultado == ItsResultado.desfavorable) {
+      return true;
+    }
+    final DateTime? vence = fechaVencimiento;
+    if (vence == null) {
+      return false;
+    }
+    final DateTime dia = DateTime(fecha.year, fecha.month, fecha.day);
+    return DateTime(vence.year, vence.month, vence.day).isBefore(dia);
+  }
+
   @override
   List<Object?> get props => <Object?>[
     vehiculoId,
