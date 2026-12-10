@@ -22,7 +22,7 @@ const double _kAnchoDosColumnas = 1200;
 
 /// Panel de control operativo (dashboard de los roles que gestionan servicios)
 class PanelOperativoView extends StatelessWidget {
-  const PanelOperativoView({required this.onActualizar, this.avisos, super.key});
+  const PanelOperativoView({required this.onActualizar, this.avisos, this.extra, super.key});
 
   /// Recarga también los datos del dashboard general (popups, KPI por rol)
   final VoidCallback onActualizar;
@@ -30,20 +30,24 @@ class PanelOperativoView extends StatelessWidget {
   /// Widget invisible que gestiona los popups de agenda y mantenimiento
   final Widget? avisos;
 
+  /// Tarjeta adicional de la columna derecha (p. ej. ITS y solicitudes según el rol)
+  final Widget? extra;
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider<PanelOperativoCubit>(
       create: (BuildContext _) => getIt<PanelOperativoCubit>()..cargar(),
-      child: _PanelContenido(onActualizar: onActualizar, avisos: avisos),
+      child: _PanelContenido(onActualizar: onActualizar, avisos: avisos, extra: extra),
     );
   }
 }
 
 class _PanelContenido extends StatelessWidget {
-  const _PanelContenido({required this.onActualizar, this.avisos});
+  const _PanelContenido({required this.onActualizar, this.avisos, this.extra});
 
   final VoidCallback onActualizar;
   final Widget? avisos;
+  final Widget? extra;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +80,7 @@ class _PanelContenido extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
                     if (datos != null)
-                      _PanelCuerpo(datos: datos)
+                      _PanelCuerpo(datos: datos, extra: extra)
                     else if (state.status == PanelOperativoStatus.error)
                       _PanelError(mensaje: state.error ?? '', onReintentar: actualizar)
                     else
@@ -96,9 +100,10 @@ class _PanelContenido extends StatelessWidget {
 }
 
 class _PanelCuerpo extends StatelessWidget {
-  const _PanelCuerpo({required this.datos});
+  const _PanelCuerpo({required this.datos, this.extra});
 
   final PanelOperativoDatos datos;
+  final Widget? extra;
 
   @override
   Widget build(BuildContext context) {
@@ -109,6 +114,7 @@ class _PanelCuerpo extends StatelessWidget {
     final List<Widget> derecha = <Widget>[
       EstadoFlotaCard(flota: datos.flota),
       const AlertasCaducidadCard(),
+      if (extra != null) extra!,
       CoberturaCuadranteCard(cobertura: datos.cobertura),
     ];
     return Column(

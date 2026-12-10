@@ -20,6 +20,7 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_servicios_contenido.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/servicios_header.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/trafico_error_accion_listener.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -196,7 +197,7 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
   /// Traslados del día seleccionado y relación traslado → servicio
   List<TrasladoEntity> _trasladosDelDia(TraficoDiarioState state, List<ServicioEntity> servicios) {
     final List<TrasladoEntity> todos = state.maybeWhen(
-      loaded: (List<TrasladoEntity> t, String q, String? e, String? c, bool r, bool g, DateTime? h) => t,
+      loaded: (List<TrasladoEntity> t, String q, String? e, String? c, bool r, bool g, DateTime? h, String? ea) => t,
       orElse: () => const <TrasladoEntity>[],
     );
     final Map<String, ServicioEntity> porId = <String, ServicioEntity>{
@@ -225,7 +226,8 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
           builder: (BuildContext context, TraficoDiarioState state) {
             final List<TrasladoEntity> traslados = _trasladosDelDia(state, _servicios(serviciosState));
             final DateTime? generadosHasta = state.maybeWhen(
-              loaded: (List<TrasladoEntity> t, String q, String? e, String? c, bool r, bool g, DateTime? h) => h,
+              loaded: (List<TrasladoEntity> t, String q, String? e, String? c, bool r, bool g, DateTime? h, String? x) =>
+                  h,
               orElse: () => null,
             );
             final PlanificacionAnalisis analisis = PlanificacionAnalisis(
@@ -248,7 +250,8 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
               onSelectionChanged: _setSeleccion,
               onDeshacer: _registrarDeshacer,
             );
-            return CallbackShortcuts(
+            return TraficoErrorAccionListener(
+              child: CallbackShortcuts(
               bindings: <ShortcutActivator, VoidCallback>{
                 const SingleActivator(LogicalKeyboardKey.keyZ, control: true): () => _deshacer?.deshacer(),
                 const SingleActivator(LogicalKeyboardKey.keyZ, meta: true): () => _deshacer?.deshacer(),
@@ -300,6 +303,7 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
                     onEditarServicio: (ServicioEntity s) => _editarServicio(context, s),
                   ),
                 ),
+              ),
               ),
             );
           },

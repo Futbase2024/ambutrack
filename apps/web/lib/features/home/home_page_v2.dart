@@ -10,6 +10,7 @@ import 'package:ambutrack_web/features/home/presentation/bloc/home_state.dart';
 import 'package:ambutrack_web/features/home/presentation/config/dashboard_card_config.dart';
 import 'package:ambutrack_web/features/home/presentation/config/dashboard_role_config.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/inicio/inicio_layout.dart';
+import 'package:ambutrack_web/features/home/presentation/widgets/panel/flota_material_card.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/panel/panel_operativo_view.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/role_dashboard_charts.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/role_stats_section.dart';
@@ -59,6 +60,7 @@ class _PanelOperativo extends StatelessWidget {
   Widget build(BuildContext context) {
     return PanelOperativoView(
       onActualizar: () => context.read<HomeBloc>().add(const HomeRefreshed()),
+      extra: FlotaMaterialCard(role: role),
       avisos: BlocBuilder<HomeBloc, HomeState>(
         buildWhen: (HomeState a, HomeState b) => a.runtimeType != b.runtimeType,
         builder: (BuildContext context, HomeState state) =>

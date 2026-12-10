@@ -1,6 +1,7 @@
 import 'package:ambutrack_web/core/auth/enums/user_role.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/home/presentation/config/dashboard_card_config.dart';
+import 'package:ambutrack_web/features/home/presentation/config/dashboard_flota_cards.dart';
 import 'package:flutter/material.dart';
 
 /// Configuración estática de cards y charts por rol.
@@ -63,10 +64,10 @@ class DashboardRoleConfig {
     UserRole.sanitario: _selfServiceCards,
 
     // ===== JEFE DE MANTENIMIENTO =====
-    UserRole.jefeMantenimiento: _jefeMantenimientoCards,
+    UserRole.jefeMantenimiento: DashboardFlotaCards.jefeMantenimiento,
 
     // ===== RESPONSABLE DE FARMACIA Y MATERIAL =====
-    UserRole.responsableFarmacia: _responsableFarmaciaCards,
+    UserRole.responsableFarmacia: DashboardFlotaCards.responsableFarmacia,
 
     // ===== TÉCNICO =====
     UserRole.tecnico: _tecnicoCards,
@@ -103,7 +104,7 @@ class DashboardRoleConfig {
     hasDetalles: true,
   );
 
-  // ─── Cards: Admin (6 cards) ───────────────────────────────────────
+  // ─── Cards: Admin (8 cards) ───────────────────────────────────────
 
   static const List<DashboardCardConfig> _adminCards = <DashboardCardConfig>[
     DashboardCardConfig(
@@ -147,6 +148,8 @@ class DashboardRoleConfig {
       route: '/administracion/incidencias',
       addRoute: '/administracion/incidencias',
     ),
+    DashboardFlotaCards.its,
+    DashboardFlotaCards.solicitudesReposicion,
   ];
 
   // ─── Cards: Jefe de Personal (5 cards) ────────────────────────────
@@ -318,71 +321,6 @@ class DashboardRoleConfig {
       subtitle: 'activas',
       route: '/personal/ausencias',
       isSelfService: true,
-    ),
-  ];
-
-  // ─── Cards: Jefe de Mantenimiento (5 cards) ───────────────────────
-
-  static const List<DashboardCardConfig> _jefeMantenimientoCards =
-      <DashboardCardConfig>[
-    DashboardCardConfig(
-      cardType: DashboardCardType.vehiculos,
-      title: 'Vehículos',
-      icon: Icons.local_shipping_outlined,
-      accentColor: AppColors.secondary,
-      route: '/vehiculos',
-    ),
-    DashboardCardConfig(
-      cardType: DashboardCardType.mantenimiento,
-      title: 'Mantenimiento',
-      icon: Icons.build_outlined,
-      accentColor: AppColors.warning,
-      hasDetalles: true,
-      route: '/flota/mantenimiento-preventivo',
-      addRoute: '/flota/mantenimiento-preventivo',
-    ),
-    DashboardCardConfig(
-      cardType: DashboardCardType.itvPendientes,
-      title: 'ITV',
-      icon: Icons.assignment_outlined,
-      accentColor: AppColors.error,
-      subtitle: 'próximas',
-      route: '/flota/itv-revisiones',
-    ),
-    DashboardCardConfig(
-      cardType: DashboardCardType.ordenesAbiertas,
-      title: 'Órdenes',
-      icon: Icons.receipt_long_outlined,
-      accentColor: AppColors.info,
-      subtitle: 'abiertas',
-      route: '/taller/ordenes-reparacion',
-    ),
-    DashboardCardConfig(
-      cardType: DashboardCardType.alertasTaller,
-      title: 'Alertas',
-      icon: Icons.notifications_active_outlined,
-      accentColor: AppColors.error,
-      route: '/taller/alertas-mantenimiento',
-    ),
-  ];
-
-  // ─── Cards: Responsable de Farmacia y Material (2 cards) ──────────
-
-  static const List<DashboardCardConfig> _responsableFarmaciaCards =
-      <DashboardCardConfig>[
-    DashboardCardConfig(
-      cardType: DashboardCardType.almacen,
-      title: 'Almacén',
-      icon: Icons.warehouse_outlined,
-      accentColor: AppColors.formacion,
-      route: '/almacen/dashboard',
-    ),
-    DashboardCardConfig(
-      cardType: DashboardCardType.vehiculos,
-      title: 'Vehículos',
-      icon: Icons.local_shipping_outlined,
-      accentColor: AppColors.secondary,
-      route: '/vehiculos',
     ),
   ];
 

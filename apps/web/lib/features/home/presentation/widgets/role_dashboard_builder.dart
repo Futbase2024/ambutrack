@@ -1,5 +1,6 @@
 import 'package:ambutrack_web/core/auth/enums/user_role.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/features/home/presentation/bloc/flota_material/flota_material_state.dart';
 import 'package:ambutrack_web/features/home/presentation/bloc/home_state.dart';
 import 'package:ambutrack_web/features/home/presentation/bloc/tecnicos_en_turno/tecnicos_en_turno_state.dart';
 import 'package:ambutrack_web/features/home/presentation/config/dashboard_card_config.dart';
@@ -20,6 +21,7 @@ class RoleDashboardBuilder extends StatelessWidget {
     required this.homeState,
     required this.pendientesHoy,
     this.tecnicosState = const TecnicosEnTurnoInitial(),
+    this.flotaMaterialState = const FlotaMaterialState(),
     super.key,
   });
 
@@ -34,6 +36,9 @@ class RoleDashboardBuilder extends StatelessWidget {
 
   /// Estado del indicador de técnicos en turno (viene del TecnicosEnTurnoBloc).
   final TecnicosEnTurnoState tecnicosState;
+
+  /// ITS de la flota y solicitudes de reposición (viene del FlotaMaterialCubit).
+  final FlotaMaterialState flotaMaterialState;
 
   @override
   Widget build(BuildContext context) {
@@ -170,6 +175,15 @@ class RoleDashboardBuilder extends StatelessWidget {
       case DashboardCardType.almacen:
         return CardData(value: s.stockBajo.toString());
 
+      case DashboardCardType.its:
+        return _itsCardData();
+
+      case DashboardCardType.solicitudesReposicion:
+        final FlotaMaterialState f = flotaMaterialState;
+        return CardData(
+          value: f.errorSolicitudes ? '—' : (f.solicitudesPendientes?.toString() ?? '…'),
+        );
+
       case DashboardCardType.operaciones:
         return CardData(value: s.serviciosEnProceso.toString());
 
@@ -194,6 +208,23 @@ class RoleDashboardBuilder extends StatelessWidget {
       detalles: <StatCardDetalle>[
         StatCardDetalle(label: 'Sin fichar', count: t.sinFichar.length, color: AppColors.error),
         StatCardDetalle(label: 'Por llegar', count: t.porLlegar.length, color: AppColors.gray400),
+      ],
+    );
+  }
+
+  CardData _itsCardData() {
+    final FlotaMaterialState f = flotaMaterialState;
+    final ItsResumenDashboard? its = f.its;
+    if (its == null) {
+      return CardData(value: f.errorIts ? '—' : '…');
+    }
+    return CardData(
+      value: its.urgentes.toString(),
+      detalles: <StatCardDetalle>[
+        StatCardDetalle(label: 'Caducadas', count: its.caducadas, color: AppColors.error),
+        StatCardDetalle(label: '≤ 7 días', count: its.criticas, color: AppColors.warning),
+        StatCardDetalle(label: '≤ 30 días', count: its.proximas, color: AppColors.info),
+        StatCardDetalle(label: 'Sin ITS', count: its.sinIts, color: AppColors.gray400),
       ],
     );
   }

@@ -8,6 +8,8 @@ import 'package:ambutrack_web/features/agenda_pendientes/presentation/widgets/ag
 import 'package:ambutrack_web/features/auth/data/mappers/user_mapper.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_state.dart' as app_auth;
+import 'package:ambutrack_web/features/home/presentation/bloc/flota_material/flota_material_cubit.dart';
+import 'package:ambutrack_web/features/home/presentation/bloc/flota_material/flota_material_state.dart';
 import 'package:ambutrack_web/features/home/presentation/bloc/home_bloc.dart';
 import 'package:ambutrack_web/features/home/presentation/bloc/home_state.dart';
 import 'package:ambutrack_web/features/home/presentation/bloc/tecnicos_en_turno/tecnicos_en_turno_bloc.dart';
@@ -39,8 +41,19 @@ class RoleStatsSection extends StatelessWidget {
     final bool verTecnicos = !soloAvisos &&
         DashboardRoleConfig.cardsForRole(role)
         .any((DashboardCardConfig c) => c.cardType == DashboardCardType.tecnicosEnTurno);
+    final Set<DashboardCardType> tipos = soloAvisos
+        ? const <DashboardCardType>{}
+        : DashboardRoleConfig.cardsForRole(role).map((DashboardCardConfig c) => c.cardType).toSet();
     return MultiBlocProvider(
       providers: <BlocProvider<dynamic>>[
+        // ITS y solicitudes de reposición: solo si el rol tiene esas cards
+        BlocProvider<FlotaMaterialCubit>(
+          create: (BuildContext _) => getIt<FlotaMaterialCubit>()
+            ..cargar(
+              its: tipos.contains(DashboardCardType.its),
+              solicitudes: tipos.contains(DashboardCardType.solicitudesReposicion),
+            ),
+        ),
         BlocProvider<AgendaPendienteBloc>(
           create: (BuildContext context) => getIt<AgendaPendienteBloc>()
             ..add(AgendaPendienteLoadHoyRequested(
@@ -112,6 +125,7 @@ class _RoleStatsWithPopupsState extends State<_RoleStatsWithPopups> {
         if (context.read<TecnicosEnTurnoBloc>().state is! TecnicosEnTurnoInitial) {
           context.read<TecnicosEnTurnoBloc>().add(const TecnicosEnTurnoRefreshed());
         }
+        _recargarFlotaMaterial(context);
       },
       child: BlocBuilder<HomeBloc, HomeState>(
         builder: (BuildContext context, HomeState state) {
@@ -132,12 +146,24 @@ class _RoleStatsWithPopupsState extends State<_RoleStatsWithPopups> {
                 homeState: state,
                 pendientesHoy: pendientesHoy,
                 tecnicosState: tecnicosState,
+                flotaMaterialState: context.watch<FlotaMaterialCubit>().state,
               );
             },
           );
         },
       ),
     );
+  }
+
+  /// Recarga ITS / solicitudes al pulsar "Actualizar" (solo las que ya se cargaron)
+  void _recargarFlotaMaterial(BuildContext context) {
+    final FlotaMaterialCubit cubit = context.read<FlotaMaterialCubit>();
+    final FlotaMaterialState f = cubit.state;
+    final bool its = f.its != null || f.errorIts;
+    final bool solicitudes = f.solicitudesPendientes != null || f.errorSolicitudes;
+    if (its || solicitudes) {
+      cubit.cargar(its: its, solicitudes: solicitudes);
+    }
   }
 
   /// Listener de mantenimientos próximos (solo si el rol tiene la card).

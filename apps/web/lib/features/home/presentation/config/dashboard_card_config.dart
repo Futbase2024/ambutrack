@@ -43,6 +43,13 @@ enum DashboardCardType {
   alertasTaller,
   almacen,
 
+  // Cards flota sanitaria / material
+  /// Vehículos con ITS caducada, crítica, próxima o sin registrar
+  its,
+
+  /// Solicitudes de reposición de material pendientes de servir
+  solicitudesReposicion,
+
   // Cards operaciones
   operaciones,
 

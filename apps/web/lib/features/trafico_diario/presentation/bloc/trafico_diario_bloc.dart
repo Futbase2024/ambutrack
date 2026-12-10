@@ -153,6 +153,7 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
         bool isRefreshing,
         bool isGenerating,
         DateTime? trasladosGeneradosHasta,
+        String? errorAccion,
       ) =>
           TraficoDiarioState.loaded(
             traslados: traslados ?? previos,
@@ -186,6 +187,7 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
         bool isRefreshing,
         bool isGenerating,
         DateTime? trasladosGeneradosHasta,
+        String? errorAccion,
       ) {
         // Establecer isGenerating en true
         emit(
@@ -244,6 +246,7 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
           bool isRefreshing,
           bool isGenerating,
           DateTime? trasladosGeneradosHasta,
+          String? errorAccion,
         ) {
           emit(
             TraficoDiarioState.loaded(
@@ -273,6 +276,7 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
           bool isRefreshing,
           bool isGenerating,
           DateTime? trasladosGeneradosHasta,
+          String? errorAccion,
         ) {
           emit(
             TraficoDiarioState.loaded(
@@ -322,6 +326,7 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
           bool isRefreshing,
           bool isGenerating,
         DateTime? trasladosGeneradosHasta,
+        String? errorAccion,
         ) {
           // Actualizar el traslado en la lista con la entidad actualizada
           final List<TrasladoEntity> trasladosActualizados = traslados.map((TrasladoEntity t) {
@@ -345,7 +350,7 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
       );
     } catch (e) {
       debugPrint('❌ TraficoDiarioBloc: Error al asignar conductor, vehículo y matrícula: $e');
-      emit(TraficoDiarioState.error(message: e.toString()));
+      _emitirErrorAccion(emit, 'No se pudo asignar el traslado.\n\n$e');
     }
   }
 
@@ -374,6 +379,7 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
         bool isRefreshing,
         bool isGenerating,
         DateTime? trasladosGeneradosHasta,
+        String? errorAccion,
       ) {
         trasladosActuales = List<TrasladoEntity>.from(traslados);
         searchQuery = sq;
@@ -410,7 +416,7 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
         debugPrint('  ✅ Traslado $idTraslado asignado correctamente');
       } catch (e) {
         debugPrint('  ❌ Error asignando traslado $idTraslado: $e');
-        errores.add('Traslado $idTraslado: $e');
+        errores.add(e.toString());
       }
     }
 
@@ -436,14 +442,47 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
       );
     }
 
-    // Si hubo errores, loguearlos pero no emitir estado de error
-    // ya que algunos traslados sí se asignaron correctamente
+    // Si hubo errores se avisa sin perder la rejilla (los que se asignaron ya están en el estado)
     if (errores.isNotEmpty) {
       debugPrint('⚠️ TraficoDiarioBloc: Hubo ${errores.length} errores durante la asignación masiva');
-      for (final String error in errores) {
-        debugPrint('  - $error');
-      }
+      final String detalle = errores.toSet().join('\n');
+      final String resumen = idTraslados.length == 1
+          ? 'No se pudo asignar el traslado.'
+          : 'No se pudieron asignar ${errores.length} de ${idTraslados.length} traslados.';
+      _emitirErrorAccion(emit, '$resumen\n\n$detalle');
     }
+  }
+
+  /// Avisa del error de una acción manteniendo los traslados cargados
+  void _emitirErrorAccion(Emitter<TraficoDiarioState> emit, String mensaje) {
+    state.maybeWhen(
+      loaded: (
+        List<TrasladoEntity> traslados,
+        String searchQuery,
+        String? estadoFilter,
+        String? centroFilter,
+        bool isRefreshing,
+        bool isGenerating,
+        DateTime? trasladosGeneradosHasta,
+        String? errorAccion,
+      ) {
+        TraficoDiarioState conError(String? error) => TraficoDiarioState.loaded(
+              traslados: traslados,
+              searchQuery: searchQuery,
+              estadoFilter: estadoFilter,
+              centroFilter: centroFilter,
+              isGenerating: isGenerating,
+              trasladosGeneradosHasta: trasladosGeneradosHasta,
+              errorAccion: error,
+            );
+        // Limpia antes el aviso anterior para que un error repetido se notifique de nuevo
+        if (errorAccion != null) {
+          emit(conError(null));
+        }
+        emit(conError(mensaje));
+      },
+      orElse: () => emit(TraficoDiarioState.error(message: mensaje)),
+    );
   }
 
   Future<void> _onFilterByEstadoChanged(
@@ -461,6 +500,7 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
         bool isRefreshing,
         bool isGenerating,
         DateTime? trasladosGeneradosHasta,
+        String? errorAccion,
       ) {
         emit(
           TraficoDiarioState.loaded(
@@ -490,6 +530,7 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
         bool isRefreshing,
         bool isGenerating,
         DateTime? trasladosGeneradosHasta,
+        String? errorAccion,
       ) {
         emit(
           TraficoDiarioState.loaded(
@@ -519,6 +560,7 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
         bool isRefreshing,
         bool isGenerating,
         DateTime? trasladosGeneradosHasta,
+        String? errorAccion,
       ) {
         emit(
           TraficoDiarioState.loaded(
@@ -558,6 +600,7 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
           bool isRefreshing,
           bool isGenerating,
         DateTime? trasladosGeneradosHasta,
+        String? errorAccion,
         ) {
           // Actualizar el traslado en la lista con la entidad actualizada
           final List<TrasladoEntity> trasladosActualizados = traslados.map((TrasladoEntity t) {
@@ -603,23 +646,51 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
         bool isRefreshing,
         bool isGenerating,
         DateTime? trasladosGeneradosHasta,
+        String? errorAccion,
       ) =>
           List<TrasladoEntity>.from(traslados),
       orElse: () => <TrasladoEntity>[],
     );
 
     final String searchQueryCapturado = state.maybeWhen(
-      loaded: (List<TrasladoEntity> traslados, String searchQuery, String? estadoFilter, String? centroFilter, bool isRefreshing, bool isGenerating, DateTime? trasladosGeneradosHasta) => searchQuery,
+      loaded: (
+        List<TrasladoEntity> traslados,
+        String searchQuery,
+        String? estadoFilter,
+        String? centroFilter,
+        bool isRefreshing,
+        bool isGenerating,
+        DateTime? trasladosGeneradosHasta,
+        String? errorAccion,
+      ) => searchQuery,
       orElse: () => '',
     );
 
     final String? estadoFilterCapturado = state.maybeWhen(
-      loaded: (List<TrasladoEntity> traslados, String searchQuery, String? estadoFilter, String? centroFilter, bool isRefreshing, bool isGenerating, DateTime? trasladosGeneradosHasta) => estadoFilter,
+      loaded: (
+        List<TrasladoEntity> traslados,
+        String searchQuery,
+        String? estadoFilter,
+        String? centroFilter,
+        bool isRefreshing,
+        bool isGenerating,
+        DateTime? trasladosGeneradosHasta,
+        String? errorAccion,
+      ) => estadoFilter,
       orElse: () => null,
     );
 
     final String? centroFilterCapturado = state.maybeWhen(
-      loaded: (List<TrasladoEntity> traslados, String searchQuery, String? estadoFilter, String? centroFilter, bool isRefreshing, bool isGenerating, DateTime? trasladosGeneradosHasta) => centroFilter,
+      loaded: (
+        List<TrasladoEntity> traslados,
+        String searchQuery,
+        String? estadoFilter,
+        String? centroFilter,
+        bool isRefreshing,
+        bool isGenerating,
+        DateTime? trasladosGeneradosHasta,
+        String? errorAccion,
+      ) => centroFilter,
       orElse: () => null,
     );
 
@@ -709,6 +780,7 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
           bool isRefreshing,
           bool isGenerating,
         DateTime? trasladosGeneradosHasta,
+        String? errorAccion,
         ) {
           final List<TrasladoEntity> trasladosActualizados = traslados.map((TrasladoEntity t) {
             if (t.id == idTraslado) {
@@ -764,6 +836,7 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
           bool isRefreshing,
           bool isGenerating,
         DateTime? trasladosGeneradosHasta,
+        String? errorAccion,
         ) {
           final List<TrasladoEntity> trasladosActualizados = traslados.map((TrasladoEntity t) {
             if (t.id == idTraslado) {
@@ -814,6 +887,7 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
         bool isRefreshing,
         bool isGenerating,
         DateTime? trasladosGeneradosHasta,
+        String? errorAccion,
       ) {
         // Verificar si el traslado existe en la lista actual
         final int index = traslados.indexWhere((TrasladoEntity t) => t.id == traslado.id);

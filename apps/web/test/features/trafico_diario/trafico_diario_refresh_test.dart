@@ -26,12 +26,12 @@ class _RepoFalso extends Fake implements TrasladoRepository {
 }
 
 List<TrasladoEntity> _traslados(TraficoDiarioState s) => s.maybeWhen(
-  loaded: (List<TrasladoEntity> t, String q, String? e, String? c, bool r, bool g, DateTime? h) => t,
+  loaded: (List<TrasladoEntity> t, String q, String? e, String? c, bool r, bool g, DateTime? h, String? ea) => t,
   orElse: () => const <TrasladoEntity>[],
 );
 
 String? _estadoFilter(TraficoDiarioState s) => s.maybeWhen(
-  loaded: (List<TrasladoEntity> t, String q, String? e, String? c, bool r, bool g, DateTime? h) => e,
+  loaded: (List<TrasladoEntity> t, String q, String? e, String? c, bool r, bool g, DateTime? h, String? ea) => e,
   orElse: () => null,
 );
 

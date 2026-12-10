@@ -22,40 +22,51 @@ class ItsAsignacionGuard {
   static const String etiquetaNoAsignable = 'No asignable (ITS)';
 
   static const Duration _vigenciaCache = Duration(minutes: 2);
-  static Set<String>? _cache;
+  static List<ItsEstadoVehiculoEntity>? _cache;
   static DateTime? _cacheEn;
 
   /// Olvida la caché (tras registrar o borrar una ITS)
   static void invalidar() => _cache = null;
 
-  /// Ids de los vehículos con la ITS bloqueante (vacío si no se puede consultar)
-  static Future<Set<String>> vehiculosBloqueados() async {
+  /// Estado ITS de la flota (cacheado unos minutos; vacío si no se puede consultar)
+  static Future<List<ItsEstadoVehiculoEntity>> _flota() async {
     final DateTime ahora = DateTime.now();
-    final Set<String>? cache = _cache;
+    final List<ItsEstadoVehiculoEntity>? cache = _cache;
     final DateTime? cacheEn = _cacheEn;
     if (cache != null && cacheEn != null && ahora.difference(cacheEn) < _vigenciaCache) {
       return cache;
     }
     try {
       final List<ItsEstadoVehiculoEntity> flota = await getIt<ItsRepository>().getEstadoFlota();
-      final Set<String> ids = <String>{
-        for (final ItsEstadoVehiculoEntity e in flota)
-          if (e.estado.bloqueaAsignacion) e.vehiculoId,
-      };
-      _cache = ids;
+      _cache = flota;
       _cacheEn = ahora;
-      return ids;
+      return flota;
     } catch (e) {
       // Si no se puede consultar, no se bloquea en la interfaz: la BD sigue protegiendo
       debugPrint('⚠️ ItsAsignacionGuard: no se pudo consultar la ITS de la flota: $e');
-      return const <String>{};
+      return const <ItsEstadoVehiculoEntity>[];
     }
+  }
+
+  /// Ids de los vehículos que no se pueden asignar en alguna de [fechas]
+  /// (hoy si no se indica ninguna). Misma regla que el trigger de la BD.
+  static Future<Set<String>> vehiculosBloqueados({Iterable<DateTime?> fechas = const <DateTime?>[]}) async {
+    final List<ItsEstadoVehiculoEntity> flota = await _flota();
+    final List<DateTime> dias = <DateTime>[for (final DateTime? f in fechas) ?f];
+    if (dias.isEmpty) {
+      dias.add(DateTime.now());
+    }
+    return <String>{
+      for (final ItsEstadoVehiculoEntity e in flota)
+        if (dias.any(e.bloqueaEn)) e.vehiculoId,
+    };
   }
 
   /// true si [error] es el rechazo del trigger de ITS
   static bool esErrorIts(Object? error) => error.toString().contains(_marcaErrorTrigger);
 
-  /// Comprueba la ITS de [vehiculoId]. Devuelve true si se puede seguir con la asignación.
+  /// Comprueba la ITS de [vehiculoId] para [fechas] (hoy si no se indican).
+  /// Devuelve true si se puede seguir con la asignación.
   ///
   /// - Sin bloqueo: true.
   /// - Bloqueado y no admin: aviso de error y false.
@@ -64,8 +75,9 @@ class ItsAsignacionGuard {
     BuildContext context, {
     required String vehiculoId,
     required String matricula,
+    Iterable<DateTime?> fechas = const <DateTime?>[],
   }) async {
-    final Set<String> bloqueados = await vehiculosBloqueados();
+    final Set<String> bloqueados = await vehiculosBloqueados(fechas: fechas);
     if (!context.mounted) {
       return false;
     }

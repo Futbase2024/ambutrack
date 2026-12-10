@@ -100,7 +100,7 @@ class _JornadaConductorDialogState extends State<JornadaConductorDialog> {
 
   List<TrasladoEntity> _delDia(TraficoDiarioState state) {
     final List<TrasladoEntity> todos = state.maybeWhen(
-      loaded: (List<TrasladoEntity> t, String q, String? e, String? c, bool r, bool g, DateTime? h) => t,
+      loaded: (List<TrasladoEntity> t, String q, String? e, String? c, bool r, bool g, DateTime? h, String? ea) => t,
       orElse: () => const <TrasladoEntity>[],
     );
     final DateTime d = widget.dia;

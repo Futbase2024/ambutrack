@@ -60,7 +60,10 @@ class CuadranteAsignacionFormBody extends StatelessWidget {
                     required: true,
                     firstDate: DateTime(2024),
                     lastDate: DateTime(2030),
-                    onChanged: (DateTime? v) => _set(() => data.fecha = v ?? data.fecha),
+                    onChanged: (DateTime? v) {
+                      _set(() => data.fecha = v ?? data.fecha);
+                      onVerificarConflictos();
+                    },
                   ),
                 ),
                 GestionFormRow(

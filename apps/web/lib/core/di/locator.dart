@@ -2,6 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.config.dart';
 import 'package:ambutrack_web/features/almacen/data/repositories/reposicion_repository_impl.dart';
 import 'package:ambutrack_web/features/almacen/domain/repositories/reposicion_repository.dart';
+import 'package:ambutrack_web/features/home/presentation/bloc/flota_material/flota_material_cubit.dart';
 import 'package:ambutrack_web/features/vehiculos/its/data/repositories/its_repository_impl.dart';
 import 'package:ambutrack_web/features/vehiculos/its/domain/repositories/its_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/cubit/its_edicion_cubit.dart';
@@ -74,6 +75,12 @@ Future<void> initializeDependencies() async {
     getIt.registerLazySingleton<ReposicionRepository>(ReposicionRepositoryImpl.new);
   }
   _registrarIts();
+  if (!getIt.isRegistered<FlotaMaterialCubit>()) {
+    // Dashboard: tarjetas de ITS y solicitudes de reposición
+    getIt.registerFactory<FlotaMaterialCubit>(
+      () => FlotaMaterialCubit(getIt<ItsRepository>(), getIt<ReposicionRepository>()),
+    );
+  }
 }
 
 /// Módulo ITS (Inspección Técnico-Sanitaria): repositorio y cubits

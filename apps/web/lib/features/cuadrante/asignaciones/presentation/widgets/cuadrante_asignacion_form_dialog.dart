@@ -85,7 +85,7 @@ class _CuadranteAsignacionFormDialogState extends State<CuadranteAsignacionFormD
         getIt<PersonalRepository>().getAll(),
         getIt<VehiculoRepository>().getAll(),
         getIt<DotacionesRepository>().getAll(),
-        ItsAsignacionGuard.vehiculosBloqueados(),
+        ItsAsignacionGuard.vehiculosBloqueados(fechas: <DateTime>[_data.fecha]),
       ]);
       if (!mounted) {
         return;
@@ -149,8 +149,9 @@ class _CuadranteAsignacionFormDialogState extends State<CuadranteAsignacionFormD
       CuadranteAsignacionFormData.validarHora(_data.horaInicio.text) == null &&
       CuadranteAsignacionFormData.validarHora(_data.horaFin.text) == null;
 
-  /// Verifica conflictos de asignación
+  /// Verifica conflictos de asignación (y la ITS de los vehículos para la fecha elegida)
   void _verificarConflictos() {
+    unawaited(_refrescarIts());
     if (_data.personal == null) {
       return;
     }
@@ -225,13 +226,26 @@ class _CuadranteAsignacionFormDialogState extends State<CuadranteAsignacionFormD
         );
   }
 
-  /// ITS caducada/desfavorable: no asignable (admin confirma para forzar)
+  /// Recalcula los vehículos no asignables por ITS para la fecha del formulario
+  Future<void> _refrescarIts() async {
+    final Set<String> bloqueados = await ItsAsignacionGuard.vehiculosBloqueados(fechas: <DateTime>[_data.fecha]);
+    if (mounted) {
+      setState(() => _bloqueadosIts = bloqueados);
+    }
+  }
+
+  /// ITS caducada/desfavorable en la fecha de la asignación: no asignable (admin confirma para forzar)
   Future<bool> _itsPermite() async {
     final VehiculoEntity? v = _data.vehiculo;
-    if (v == null || !_bloqueadosIts.contains(v.id)) {
+    if (v == null) {
       return true;
     }
-    return ItsAsignacionGuard.permitirAsignar(context, vehiculoId: v.id, matricula: v.matricula);
+    return ItsAsignacionGuard.permitirAsignar(
+      context,
+      vehiculoId: v.id,
+      matricula: v.matricula,
+      fechas: <DateTime>[_data.fecha],
+    );
   }
 
   CuadranteAsignacionEntity _buildEntity() {

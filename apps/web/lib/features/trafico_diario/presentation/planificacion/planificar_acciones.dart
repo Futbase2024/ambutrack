@@ -99,6 +99,7 @@ class PlanificarAcciones {
       context,
       vehiculoId: recurso.idVehiculo,
       matricula: recurso.matriculaVehiculo,
+      fechas: <DateTime?>[for (final String id in ids) _traslado(id)?.fecha],
     );
     if (ok && context.mounted) {
       _ejecutarAsignacion(ids, recurso);
@@ -188,7 +189,9 @@ class PlanificarAcciones {
     if (objetivos.isEmpty) {
       return;
     }
-    final Set<String> bloqueadosIts = await ItsAsignacionGuard.vehiculosBloqueados();
+    final Set<String> bloqueadosIts = await ItsAsignacionGuard.vehiculosBloqueados(
+      fechas: <DateTime?>[for (final TrasladoEntity t in objetivos) t.fecha],
+    );
     if (!context.mounted) {
       return;
     }

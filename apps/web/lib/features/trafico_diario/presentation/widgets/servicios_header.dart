@@ -56,6 +56,7 @@ class ServiciosHeader extends StatelessWidget {
               bool isRefreshing,
               bool isGenerating,
               DateTime? trasladosGeneradosHasta,
+              String? errorAccion,
             ) => (isGenerating, isRefreshing),
         orElse: () => (false, false),
       ),

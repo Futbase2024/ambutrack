@@ -10,6 +10,7 @@ import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/tabs
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/tabs/ficha_tab_consumo.dart';
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/tabs/ficha_tab_documentacion.dart';
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/tabs/ficha_tab_general.dart';
+import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/tabs/ficha_tab_its.dart';
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/tabs/ficha_tab_mantenimiento.dart';
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/tabs/ficha_tab_registros.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_bloc.dart';
@@ -195,6 +196,8 @@ class _FichaTabContenido extends StatelessWidget {
         return FichaTabGeneral(vehiculo: vehiculo);
       case FichaTab.documentacion:
         return FichaTabDocumentacion(vehiculoId: vehiculo.id);
+      case FichaTab.its:
+        return FichaTabIts(vehiculoId: vehiculo.id);
       case FichaTab.mantenimiento:
         return FichaTabMantenimiento(vehiculoId: vehiculo.id, mantenimientos: state.mantenimientos);
       case FichaTab.averias:

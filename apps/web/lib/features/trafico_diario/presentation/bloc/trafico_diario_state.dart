@@ -21,6 +21,10 @@ sealed class TraficoDiarioState with _$TraficoDiarioState {
     @Default(false) bool isRefreshing,
     @Default(false) bool isGenerating,
     DateTime? trasladosGeneradosHasta,
+
+    /// Error de la última acción (asignar, etc.) para avisar sin perder la rejilla.
+    /// Se limpia al emitir el siguiente estado.
+    String? errorAccion,
   }) = _Loaded;
 
   /// Error al cargar traslados

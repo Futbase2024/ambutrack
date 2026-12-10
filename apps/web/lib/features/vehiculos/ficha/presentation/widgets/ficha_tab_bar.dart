@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 enum FichaTab {
   general('General'),
   documentacion('Documentación'),
+  its('ITS'),
   mantenimiento('Mantenimiento'),
   averias('Averías'),
   consumo('Consumo y Km'),
