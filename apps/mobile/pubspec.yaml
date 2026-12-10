@@ -1,7 +1,7 @@
 name: ambutrack_mobile
 description: AmbuTrack Mobile - App Android/iOS para personal de campo
 publish_to: 'none'
-version: 1.0.0+3
+version: 1.0.0+5
 
 environment:
   sdk: ^3.9.2

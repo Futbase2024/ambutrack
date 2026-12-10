@@ -154,7 +154,7 @@ class _VersionApp extends StatelessWidget {
       builder: (BuildContext context, AsyncSnapshot<PackageInfo> snapshot) {
         final PackageInfo? info = snapshot.data;
         return Text(
-          info == null ? '' : 'AmbuTrack v${info.version}',
+          info == null ? '' : 'AmbuTrack v${info.version} (${info.buildNumber})',
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 12,
