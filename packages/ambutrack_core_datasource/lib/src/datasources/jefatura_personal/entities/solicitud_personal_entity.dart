@@ -49,6 +49,9 @@ class SolicitudPersonalEntity extends Equatable {
     this.esPropia = false,
     this.solicitadaAt,
     this.resueltaAt,
+    this.saldoDisponible,
+    this.avisoCobertura,
+    this.documentoRef,
   });
 
   final TipoSolicitudPersonal tipo;
@@ -73,6 +76,15 @@ class SolicitudPersonalEntity extends Equatable {
   final bool esPropia;
   final DateTime? solicitadaAt;
   final DateTime? resueltaAt;
+
+  /// Días que le quedan del motivo en el año (null = sin cupo)
+  final int? saldoDisponible;
+
+  /// "Deja 1 hueco el 23/12 turno noche" (solo pendientes)
+  final String? avisoCobertura;
+
+  /// Ruta o URL del justificante en Storage
+  final String? documentoRef;
 
   @override
   List<Object?> get props => <Object?>[tipo, id, estado, resueltaAt, esPropia];

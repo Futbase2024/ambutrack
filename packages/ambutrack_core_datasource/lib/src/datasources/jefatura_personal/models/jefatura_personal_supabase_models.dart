@@ -1,3 +1,4 @@
+import '../entities/correccion_fichaje_entity.dart';
 import '../entities/cuadrante_jefatura_entity.dart';
 import '../entities/fichaje_jefatura_entity.dart';
 import '../entities/personal_estado_entity.dart';
@@ -58,6 +59,9 @@ class SolicitudPersonalSupabaseModel {
       esPropia: j.booleano('es_propia'),
       solicitadaAt: j.fecha('solicitada_at'),
       resueltaAt: j.fecha('resuelta_at'),
+      saldoDisponible: j.enteroONulo('saldo_disponible'),
+      avisoCobertura: j.textoONulo('aviso_cobertura'),
+      documentoRef: j.textoONulo('documento_ref'),
     );
   }
 }
@@ -82,6 +86,7 @@ class PersonalEstadoSupabaseModel {
       estado: EstadoPersonalHoy.desde(j.textoONulo('estado')),
       detalle: j.textoONulo('detalle'),
       esPropio: j.booleano('es_propio'),
+      base: j.textoONulo('base'),
     );
   }
 }
@@ -126,10 +131,23 @@ class CoberturaFranjaSupabaseModel {
       franja: FranjaTurno.desde(j.textoONulo('franja')),
       requerido: j.entero('requerido'),
       cubierto: j.entero('cubierto'),
+      horaInicio: j.textoONulo('hora_inicio'),
+      horaFin: j.textoONulo('hora_fin'),
+      huecosDetalle: j.lista('huecos_detalle').map((Map<String, dynamic> h) {
+        final _Json hj = _Json(h);
+        return HuecoDotacionEntity(
+          dotacionId: hj.textoONulo('dotacion_id'),
+          dotacion: hj.textoONulo('dotacion'),
+          base: hj.textoONulo('base'),
+          faltan: hj.entero('faltan'),
+        );
+      }).toList(),
       turnos: j.lista('turnos').map((Map<String, dynamic> t) {
         final _Json tj = _Json(t);
         return TurnoCuadranteEntity(
           nombre: tj.texto('nombre'),
+          personalId: tj.textoONulo('personal_id'),
+          base: tj.textoONulo('base'),
           categoria: tj.textoONulo('categoria'),
           horaInicio: tj.textoONulo('hora_inicio'),
           horaFin: tj.textoONulo('hora_fin'),
@@ -193,11 +211,78 @@ class ResumenJefePersonalSupabaseModel {
       fichados: j.entero('fichados'),
       ausentes: j.entero('ausentes'),
       huecos: j.entero('huecos'),
-      cobertura: j.lista('cobertura').map((Map<String, dynamic> c) => CoberturaFranjaSupabaseModel(c).toEntity()).toList(),
-      fichajes: j.lista('fichajes').map((Map<String, dynamic> f) => FichajeJefaturaSupabaseModel(f).toEntity()).toList(),
+      cobertura:
+          j.lista('cobertura').map((Map<String, dynamic> c) => CoberturaFranjaSupabaseModel(c).toEntity()).toList(),
+      fichajes:
+          j.lista('fichajes').map((Map<String, dynamic> f) => FichajeJefaturaSupabaseModel(f).toEntity()).toList(),
       solicitudes:
           j.lista('solicitudes').map((Map<String, dynamic> s) => SolicitudPersonalSupabaseModel(s).toEntity()).toList(),
       documentos: j.lista('documentos').map(documentoCaducidadDesdeJson).toList(),
+    );
+  }
+}
+
+/// Modelo de un día de `fn_jp_cuadrante_semana`
+class CoberturaDiaSupabaseModel {
+  const CoberturaDiaSupabaseModel(this.json);
+
+  factory CoberturaDiaSupabaseModel.fromJson(Map<String, dynamic> json) => CoberturaDiaSupabaseModel(json);
+
+  final Map<String, dynamic> json;
+
+  CoberturaDiaEntity toEntity() {
+    final _Json j = _Json(json);
+    return CoberturaDiaEntity(
+      fecha: j.fecha('fecha') ?? DateTime.now(),
+      franjas: j.lista('franjas').map((Map<String, dynamic> f) => CoberturaFranjaSupabaseModel(f).toEntity()).toList()
+        ..sort((CoberturaFranjaEntity a, CoberturaFranjaEntity b) => a.franja.index.compareTo(b.franja.index)),
+    );
+  }
+}
+
+/// Modelo de `fn_jp_candidatos_hueco`
+class CandidatoHuecoSupabaseModel {
+  const CandidatoHuecoSupabaseModel(this.json);
+
+  factory CandidatoHuecoSupabaseModel.fromJson(Map<String, dynamic> json) => CandidatoHuecoSupabaseModel(json);
+
+  final Map<String, dynamic> json;
+
+  CandidatoHuecoEntity toEntity() {
+    final _Json j = _Json(json);
+    return CandidatoHuecoEntity(
+      personalId: j.texto('personal_id'),
+      nombre: j.texto('nombre'),
+      categoria: j.textoONulo('categoria'),
+      base: j.textoONulo('base'),
+      idoneidad: j.entero('idoneidad'),
+      descansoOk: j.booleano('descanso_ok'),
+      mismaBase: j.booleano('misma_base'),
+      turnosSemana: j.entero('turnos_semana'),
+    );
+  }
+}
+
+/// Modelo de `fn_jp_fichajes_corregidos`
+class CorreccionFichajeSupabaseModel {
+  const CorreccionFichajeSupabaseModel(this.json);
+
+  factory CorreccionFichajeSupabaseModel.fromJson(Map<String, dynamic> json) => CorreccionFichajeSupabaseModel(json);
+
+  final Map<String, dynamic> json;
+
+  CorreccionFichajeEntity toEntity() {
+    final _Json j = _Json(json);
+    return CorreccionFichajeEntity(
+      id: j.texto('id'),
+      personalNombre: j.textoONulo('personal_nombre'),
+      entradaAnterior: j.fecha('entrada_anterior'),
+      salidaAnterior: j.fecha('salida_anterior'),
+      entradaNueva: j.fecha('entrada_nueva') ?? DateTime.now(),
+      salidaNueva: j.fecha('salida_nueva') ?? DateTime.now(),
+      motivo: j.texto('motivo'),
+      corregidoPorNombre: j.textoONulo('corregido_por_nombre'),
+      creadaAt: j.fecha('created_at') ?? DateTime.now(),
     );
   }
 }

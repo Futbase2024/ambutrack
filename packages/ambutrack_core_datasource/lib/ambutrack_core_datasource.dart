@@ -501,6 +501,13 @@ export 'src/datasources/usuario_roles/usuario_roles_contract.dart';
 export 'src/datasources/usuario_roles/usuario_roles_factory.dart' show UsuarioRolesDataSourceFactory;
 
 // ✅ MÓVIL - Modo Jefe de Personal (multirol)
+export 'src/datasources/jefatura_mantenimiento/entities/cambio_estado_incidencia_entity.dart';
+export 'src/datasources/jefatura_mantenimiento/entities/cita_mantenimiento_entity.dart';
+export 'src/datasources/jefatura_mantenimiento/entities/movimiento_almacen_entity.dart';
+export 'src/datasources/jefatura_mantenimiento/jefatura_mantenimiento_contract.dart';
+export 'src/datasources/jefatura_mantenimiento/jefatura_mantenimiento_factory.dart'
+    show JefaturaMantenimientoDataSourceFactory;
+export 'src/datasources/jefatura_personal/entities/correccion_fichaje_entity.dart';
 export 'src/datasources/jefatura_personal/entities/cuadrante_jefatura_entity.dart';
 export 'src/datasources/jefatura_personal/entities/fichaje_jefatura_entity.dart';
 export 'src/datasources/jefatura_personal/entities/personal_estado_entity.dart';

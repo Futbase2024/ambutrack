@@ -67,5 +67,6 @@ class ResumenJefePersonalEntity extends Equatable {
   final List<DocumentoPersonalCaducidadEntity> documentos;
 
   @override
-  List<Object?> get props => <Object?>[pendientes, fichados, ausentes, huecos, cobertura, fichajes, solicitudes, documentos];
+  List<Object?> get props =>
+      <Object?>[pendientes, fichados, ausentes, huecos, cobertura, fichajes, solicitudes, documentos];
 }

@@ -15,6 +15,7 @@ class TipoAusenciaSupabaseModel {
     required this.requiereDocumento,
     required this.color,
     this.diasAnuales,
+    this.computoDias = 'laborables',
     required this.activo,
     required this.createdAt,
     required this.updatedAt,
@@ -30,6 +31,8 @@ class TipoAusenciaSupabaseModel {
   final String color;
   @JsonKey(name: 'dias_anuales')
   final int? diasAnuales;
+  @JsonKey(name: 'computo_dias')
+  final String computoDias;
   final bool activo;
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
@@ -37,8 +40,7 @@ class TipoAusenciaSupabaseModel {
   final DateTime updatedAt;
 
   /// Deserialización desde JSON
-  factory TipoAusenciaSupabaseModel.fromJson(Map<String, dynamic> json) =>
-      _$TipoAusenciaSupabaseModelFromJson(json);
+  factory TipoAusenciaSupabaseModel.fromJson(Map<String, dynamic> json) => _$TipoAusenciaSupabaseModelFromJson(json);
 
   /// Serialización a JSON
   Map<String, dynamic> toJson() => _$TipoAusenciaSupabaseModelToJson(this);
@@ -53,6 +55,7 @@ class TipoAusenciaSupabaseModel {
       requiereDocumento: requiereDocumento,
       color: color,
       diasAnuales: diasAnuales,
+      computoDias: ComputoDias.fromValor(computoDias),
       activo: activo,
       createdAt: createdAt,
       updatedAt: updatedAt,
@@ -69,6 +72,7 @@ class TipoAusenciaSupabaseModel {
       requiereDocumento: entity.requiereDocumento,
       color: entity.color,
       diasAnuales: entity.diasAnuales,
+      computoDias: entity.computoDias.valor,
       activo: entity.activo,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,

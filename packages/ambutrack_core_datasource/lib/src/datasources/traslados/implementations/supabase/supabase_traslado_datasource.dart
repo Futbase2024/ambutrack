@@ -1412,7 +1412,10 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
   /// La RLS de `traslados_eventos` sí deja leer el evento al conductor anterior
   /// y al nuevo, por lo que la desasignación llega al instante.
   @override
-  Stream<TrasladoEventoEntity> streamEventosConductor([String? idConductor]) {
+  Stream<TrasladoEventoEntity> streamEventosConductor(
+    String? idConductor, {
+    void Function(bool conectado, Object? error)? onEstadoCanal,
+  }) {
     final String? miId = idConductor ?? _supabase.auth.currentUser?.id;
     if (miId == null) {
       debugPrint('⚠️ [TrasladosDataSource] Sin ID de conductor: stream de eventos vacío');
@@ -1421,10 +1424,13 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
 
     final RealtimeChannel channel =
         _supabase.channel('traslados_eventos_${miId}_${DateTime.now().microsecondsSinceEpoch}');
+    // Al cerrar el canal a propósito llega un `closed`: no debe contarse como caída
+    bool cerradoAdrede = false;
     late final StreamController<TrasladoEventoEntity> controller;
     controller = StreamController<TrasladoEventoEntity>(
       onCancel: () async {
         debugPrint('🔌 [TrasladosDataSource] Cerrando stream de eventos');
+        cerradoAdrede = true;
         await _supabase.removeChannel(channel);
         await controller.close();
       },
@@ -1444,7 +1450,17 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
         )
         .subscribe((RealtimeSubscribeStatus status, Object? error) {
           debugPrint('📡 [TrasladosDataSource] Canal de eventos → $status${error != null ? ' ($error)' : ''}');
-          if (error != null && !controller.isClosed) controller.addError(error);
+          if (cerradoAdrede) return;
+          if (onEstadoCanal != null) {
+            // Supabase reintenta solo: cuando vuelve a `subscribed` el aviso se quita
+            if (status == RealtimeSubscribeStatus.subscribed) {
+              onEstadoCanal(true, null);
+            } else {
+              onEstadoCanal(false, error ?? (status == RealtimeSubscribeStatus.timedOut ? 'Timeout' : null));
+            }
+          } else if (error != null && !controller.isClosed) {
+            controller.addError(error);
+          }
         });
 
     return controller.stream;

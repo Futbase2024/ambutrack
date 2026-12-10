@@ -1,3 +1,4 @@
+import '../../tipos_ausencia/entities/tipo_ausencia_entity.dart';
 import '../entities/cupo_ausencia_personal_entity.dart';
 import '../entities/saldo_ausencia_entity.dart';
 
@@ -21,6 +22,7 @@ class SaldoAusenciaSupabaseModel {
       diasPendientes: _entero('dias_pendientes'),
       diasDisponibles: _entero('dias_disponibles'),
       ajustado: _json['ajustado'] as bool? ?? false,
+      computoDias: ComputoDias.fromValor(_json['computo_dias'] as String?),
     );
   }
 }

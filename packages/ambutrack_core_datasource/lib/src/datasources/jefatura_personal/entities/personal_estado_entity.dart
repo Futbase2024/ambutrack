@@ -28,6 +28,7 @@ class PersonalEstadoEntity extends Equatable {
     this.email,
     this.detalle,
     this.esPropio = false,
+    this.base,
   });
 
   final String personalId;
@@ -41,6 +42,9 @@ class PersonalEstadoEntity extends Equatable {
   /// Matrícula si está en turno; motivo si está ausente
   final String? detalle;
   final bool esPropio;
+
+  /// Base asignada al trabajador
+  final String? base;
 
   String get nombreCompleto => <String?>[nombre, apellidos].whereType<String>().join(' ').trim();
 

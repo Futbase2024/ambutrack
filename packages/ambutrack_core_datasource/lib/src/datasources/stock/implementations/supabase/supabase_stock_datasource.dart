@@ -518,9 +518,11 @@ class SupabaseStockDataSource implements StockDataSource {
     int limit = 50,
   }) async {
     try {
+      // Solo movimientos de vehículo: la entidad exige `vehiculoId`
       var query = _supabase
           .from('movimientos_stock')
-          .select('*, productos(nombre), tvehiculos(matricula)');
+          .select(MovimientoStockSupabaseModel.selectConRelaciones)
+          .not('vehiculo_id', 'is', null);
 
       if (vehiculoId != null) {
         query = query.eq('vehiculo_id', vehiculoId);
@@ -540,7 +542,7 @@ class SupabaseStockDataSource implements StockDataSource {
 
       return (response)
           .map(
-            (json) => MovimientoStockSupabaseModel.fromJson(
+            (json) => MovimientoStockSupabaseModel.fromFila(
               json,
             ).toEntity(),
           )

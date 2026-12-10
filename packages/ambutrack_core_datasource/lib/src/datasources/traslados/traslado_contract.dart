@@ -177,7 +177,12 @@ abstract class TrasladoDataSource {
   ///
   /// [idConductor] ID del conductor cuyo stream se quiere escuchar.
   /// Si es null, usa el ID del usuario autenticado actual.
-  Stream<TrasladoEventoEntity> streamEventosConductor([String? idConductor]);
+  /// [onEstadoCanal] informa del estado real del canal Realtime
+  /// (`conectado: true` al suscribirse, `false` con o sin error al caer).
+  Stream<TrasladoEventoEntity> streamEventosConductor(
+    String? idConductor, {
+    void Function(bool conectado, Object? error)? onEstadoCanal,
+  });
 
   /// Libera los canales de Realtime
   Future<void> disposeRealtimeChannels();
