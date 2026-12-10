@@ -22,9 +22,10 @@ import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestio
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestion_bulk_bar.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestion_columns.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestion_edicion.dart';
+import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_marcados_bar.dart';
+import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_navegacion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 /// Pantalla de vehículos con layout de programa de gestión:
 /// barra de herramientas + filtros + rejilla + ficha lateral + barra de estado
@@ -156,22 +157,6 @@ class _VehiculoGestionViewState extends State<VehiculoGestionView> with Vehiculo
     );
   }
 
-  /// Abre la ficha completa del vehículo (también con doble clic en la fila)
-  void _openFicha(VehiculoEntity vehiculo) {
-    context.goNamed(
-      'flota_ficha_vehiculo',
-      pathParameters: <String, String>{'vehiculoId': vehiculo.id},
-    );
-  }
-
-  /// Abre la pantalla de stock del vehículo (antigua acción "Ver" de la tabla)
-  void _openStock(VehiculoEntity vehiculo) {
-    context.goNamed(
-      'flota_stock_vehiculo',
-      pathParameters: <String, String>{'vehiculoId': vehiculo.id},
-    );
-  }
-
   /// Descripción de los filtros activos para la cabecera de los informes
   String get _filtrosTexto {
     final List<String> partes = <String>[
@@ -187,6 +172,7 @@ class _VehiculoGestionViewState extends State<VehiculoGestionView> with Vehiculo
     return showVehiculoExportDialog(
       context,
       vehiculos: _visibles,
+      marcados: marcadosVisibles,
       seleccionado: _selected,
       filtros: _filtrosTexto,
       alcance: alcance,
@@ -265,7 +251,7 @@ class _VehiculoGestionViewState extends State<VehiculoGestionView> with Vehiculo
             onDelete: () => _confirmDelete(selected!),
             onRefresh: _refresh,
             onExport: visibles.isEmpty && selected == null ? null : _openExport,
-            onStock: () => _openStock(selected!),
+            onStock: () => abrirStockVehiculo(context, selected!),
             onQr: () => imprimirQrVehiculo(selected!),
             editing: editando,
             onToggleEditing: toggleEdicion,
@@ -293,6 +279,12 @@ class _VehiculoGestionViewState extends State<VehiculoGestionView> with Vehiculo
                   onCarros: cambiarCarrosEnBloque,
                   onSoporte: (bool v) => cambiarSoporteEnBloque(valor: v),
                   onClear: () => setState(() => marcados = <String>{}),
+                )
+              else if (marcadosVisibles.isNotEmpty)
+                VehiculoMarcadosBar(
+                  count: marcadosVisibles.length,
+                  onExport: _openExport,
+                  onClear: () => setState(() => marcados = <String>{}),
                 ),
             ],
           ),
@@ -310,12 +302,12 @@ class _VehiculoGestionViewState extends State<VehiculoGestionView> with Vehiculo
               onFiltersChanged: _onColumnFiltersChanged,
               filterSource: _base,
               editing: editando,
-              checkedIds: editando ? marcados : null,
+              checkedIds: marcados,
               onCheckedChanged: (Set<String> ids) => setState(() => marcados = ids),
               rowId: (VehiculoEntity v) => v.id,
               selectedId: _selectedId,
               onSelect: (VehiculoEntity v) => setState(() => _selectedId = v.id),
-              onActivate: _openFicha,
+              onActivate: (VehiculoEntity v) => abrirFichaVehiculo(context, v),
               sort: _sort,
               onSort: (GestionSort s) => setState(() => _sort = s),
               firstRowNumber: _page * _pageSize + 1,
@@ -328,9 +320,9 @@ class _VehiculoGestionViewState extends State<VehiculoGestionView> with Vehiculo
             vehiculo: selected,
             onEdit: () => _openForm(selected),
             onDelete: () => _confirmDelete(selected!),
-            onStock: () => _openStock(selected!),
+            onStock: () => abrirStockVehiculo(context, selected!),
             onExport: () => _openExport(alcance: VehiculoExportAlcance.ficha),
-            onOpenFicha: () => _openFicha(selected!),
+            onOpenFicha: () => abrirFichaVehiculo(context, selected!),
           ),
           statusBar: GestionStatusBar(
             items: resumenVehiculos(_vehiculos ?? <VehiculoEntity>[], visibles.length),

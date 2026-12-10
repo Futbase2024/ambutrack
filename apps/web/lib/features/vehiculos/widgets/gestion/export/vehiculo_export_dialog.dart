@@ -23,6 +23,7 @@ Future<void> showVehiculoExportDialog(
   BuildContext context, {
   required List<VehiculoEntity> vehiculos,
   required VehiculoEntity? seleccionado,
+  List<VehiculoEntity> marcados = const <VehiculoEntity>[],
   required String filtros,
   VehiculoExportAlcance? alcance,
 }) {
@@ -35,6 +36,7 @@ Future<void> showVehiculoExportDialog(
     barrierDismissible: false,
     builder: (BuildContext _) => VehiculoExportDialog(
       vehiculos: vehiculos,
+      marcados: marcados,
       seleccionado: seleccionado,
       filtros: filtros,
       loader: loader,
@@ -48,6 +50,7 @@ Future<void> showVehiculoExportDialog(
 class VehiculoExportDialog extends StatefulWidget {
   const VehiculoExportDialog({
     required this.vehiculos,
+    required this.marcados,
     required this.seleccionado,
     required this.filtros,
     required this.loader,
@@ -57,6 +60,9 @@ class VehiculoExportDialog extends StatefulWidget {
   });
 
   final List<VehiculoEntity> vehiculos;
+
+  /// Vehículos marcados con la casilla (en el orden de la rejilla)
+  final List<VehiculoEntity> marcados;
   final VehiculoEntity? seleccionado;
   final String filtros;
   final VehiculoFichaLoader loader;
@@ -88,6 +94,16 @@ class _VehiculoExportDialogState extends State<VehiculoExportDialog> {
   /// El listado sale en horizontal por defecto; la ficha, en vertical
   late bool _horizontal = widget.alcanceInicial == VehiculoExportAlcance.listado;
   VehiculoExportFormato _formato = VehiculoExportFormato.pdfImprimir;
+
+  /// Exportar solo los vehículos marcados (por defecto, si hay alguno)
+  late bool _soloMarcados = widget.marcados.isNotEmpty;
+
+  List<VehiculoEntity> get _vehiculos => _soloMarcados ? widget.marcados : widget.vehiculos;
+
+  String get _filtros {
+    final int n = widget.marcados.length;
+    return _soloMarcados ? 'Selección: $n ${n == 1 ? 'vehículo marcado' : 'vehículos marcados'}' : widget.filtros;
+  }
   bool _exportando = false;
   double? _progreso;
 
@@ -147,8 +163,8 @@ class _VehiculoExportDialogState extends State<VehiculoExportDialog> {
       case VehiculoExportAlcance.listado:
         return <GestionReport>[
           VehiculoReports.listado(
-            widget.vehiculos,
-            filtros: widget.filtros,
+            _vehiculos,
+            filtros: _filtros,
             todosLosDatos: excel,
             columnas: _columnasElegidas,
           ),
@@ -158,15 +174,15 @@ class _VehiculoExportDialogState extends State<VehiculoExportDialog> {
         return <GestionReport>[VehiculoReports.ficha(datos.first)];
       case VehiculoExportAlcance.completo:
         final List<VehiculoFichaData> datos = await widget.loader.cargar(
-          widget.vehiculos,
+          _vehiculos,
           onProgress: (double p) => mounted ? setState(() => _progreso = p) : null,
         );
         return excel
-            ? <GestionReport>[VehiculoReports.completoExcel(datos, filtros: widget.filtros)]
+            ? <GestionReport>[VehiculoReports.completoExcel(datos, filtros: _filtros)]
             : datos.map(VehiculoReports.ficha).toList();
       case VehiculoExportAlcance.kilometraje:
         return <GestionReport>[
-          VehiculoReportKm.resumen(widget.vehiculos, filtros: widget.filtros, columnas: _columnasElegidas),
+          VehiculoReportKm.resumen(_vehiculos, filtros: _filtros, columnas: _columnasElegidas),
         ];
     }
   }
@@ -194,9 +210,13 @@ class _VehiculoExportDialogState extends State<VehiculoExportDialog> {
         VehiculoExportOptions(
           alcance: _alcance,
           formato: _formato,
-          totalVehiculos: widget.vehiculos.length,
+          totalVehiculos: _vehiculos.length,
+          totalRejilla: widget.vehiculos.length,
+          totalMarcados: widget.marcados.length,
+          soloMarcados: _soloMarcados,
+          onSoloMarcados: (bool v) => setState(() => _soloMarcados = v),
           seleccionado: widget.seleccionado,
-          filtros: widget.filtros,
+          filtros: _filtros,
           enabled: !_exportando,
           onAlcance: (VehiculoExportAlcance a) => setState(() {
             _alcance = a;

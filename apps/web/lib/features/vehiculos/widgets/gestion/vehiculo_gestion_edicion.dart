@@ -32,10 +32,8 @@ mixin VehiculoEdicionMixin<W extends StatefulWidget> on State<W> {
   List<VehiculoEntity> get marcadosVisibles =>
       vehiculosVisibles.where((VehiculoEntity v) => marcados.contains(v.id)).toList();
 
-  void toggleEdicion() => setState(() {
-        editando = !editando;
-        marcados = <String>{};
-      });
+  /// Las marcas se conservan: sirven tanto para cambios en bloque como para imprimir
+  void toggleEdicion() => setState(() => editando = !editando);
 
   /// Cambio de una celda (CAP, silla, estado, km, ubicación)
   void guardarCambio(VehiculoEntity actualizado) => unawaited(_guardarCambio(actualizado));

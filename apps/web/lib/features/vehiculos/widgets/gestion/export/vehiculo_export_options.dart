@@ -26,6 +26,10 @@ class VehiculoExportOptions extends StatelessWidget {
     required this.alcance,
     required this.formato,
     required this.totalVehiculos,
+    required this.totalRejilla,
+    required this.totalMarcados,
+    required this.soloMarcados,
+    required this.onSoloMarcados,
     required this.seleccionado,
     required this.filtros,
     required this.enabled,
@@ -42,6 +46,14 @@ class VehiculoExportOptions extends StatelessWidget {
   final VehiculoExportAlcance alcance;
   final VehiculoExportFormato formato;
   final int totalVehiculos;
+
+  /// Vehículos visibles en la rejilla y cuántos de ellos están marcados
+  final int totalRejilla;
+  final int totalMarcados;
+
+  /// Exportar solo los marcados (listado, informe completo y kilometraje)
+  final bool soloMarcados;
+  final ValueChanged<bool> onSoloMarcados;
   final VehiculoEntity? seleccionado;
   final String filtros;
   final bool enabled;
@@ -64,7 +76,34 @@ class VehiculoExportOptions extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        const GestionFormSection(title: 'Contenido', first: true),
+        if (totalMarcados > 0) ...<Widget>[
+          const GestionFormSection(title: 'Vehículos', first: true),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: _OptionCard(
+                  icon: Icons.check_box_outlined,
+                  title: 'Solo los marcados ($totalMarcados)',
+                  subtitle: 'Los elegidos con la casilla',
+                  selected: soloMarcados,
+                  compact: true,
+                  onTap: enabled ? () => onSoloMarcados(true) : null,
+                ),
+              ),
+              Expanded(
+                child: _OptionCard(
+                  icon: Icons.select_all,
+                  title: 'Todos los de la rejilla ($totalRejilla)',
+                  subtitle: 'Con los filtros actuales',
+                  selected: !soloMarcados,
+                  compact: true,
+                  onTap: enabled ? () => onSoloMarcados(false) : null,
+                ),
+              ),
+            ],
+          ),
+        ],
+        GestionFormSection(title: 'Contenido', first: totalMarcados == 0),
         _OptionCard(
           icon: Icons.list_alt,
           title: 'Listado de vehículos ($totalVehiculos)',
