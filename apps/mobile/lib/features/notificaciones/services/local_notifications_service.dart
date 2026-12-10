@@ -17,7 +17,7 @@ class LocalNotificationsService {
   final FlutterLocalNotificationsPlugin _plugin;
 
   /// Callback para manejar la navegación cuando se toca una notificación
-  Function(String notificacionId, NotificacionTipo tipo, String? entidadId)? onNotificationTap;
+  Function(String notificacionId, NotificacionTipo tipo, String? entidadId, String? entidadTipo)? onNotificationTap;
 
   /// Callback para mostrar notificación in-app (cuando la app está en primer plano)
   Function(NotificacionEntity notificacion)? onShowInAppNotification;
@@ -187,6 +187,7 @@ class LocalNotificationsService {
       titulo: notificacion.titulo,
       mensaje: notificacion.mensaje,
       entidadId: notificacion.entidadId,
+      entidadTipo: notificacion.entidadTipo,
       prioridad: notificacion.metadata['prioridad'] as String?,
     );
   }
@@ -198,6 +199,7 @@ class LocalNotificationsService {
     required String titulo,
     required String mensaje,
     String? entidadId,
+    String? entidadTipo,
     String? prioridad,
   }) async {
     // Sonido/vibración/canal según prioridad; el subtítulo mantiene el tipo real
@@ -239,6 +241,7 @@ class LocalNotificationsService {
           'id': id,
           'tipo': tipo.value,
           'entidadId': entidadId,
+          'entidadTipo': entidadTipo,
         }),
       );
 
@@ -258,12 +261,13 @@ class LocalNotificationsService {
         final notificacionId = payload['id'] as String;
         final tipoValue = payload['tipo'] as String;
         final entidadId = payload['entidadId'] as String?;
+        final entidadTipo = payload['entidadTipo'] as String?;
         final tipo = NotificacionTipo.fromString(tipoValue);
 
         debugPrint('📍 [LocalNotifications] Navegando a: $tipoValue (entidad: $entidadId)');
 
         // Llamar al callback si está definido
-        onNotificationTap?.call(notificacionId, tipo, entidadId);
+        onNotificationTap?.call(notificacionId, tipo, entidadId, entidadTipo);
       } catch (e) {
         debugPrint('❌ [LocalNotifications] Error al procesar payload: $e');
       }

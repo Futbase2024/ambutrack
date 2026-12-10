@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../features/jefe_mantenimiento/routes/jefe_mantenimiento_routes.dart';
 import '../../../features/jefe_personal/routes/jefe_personal_routes.dart';
+import '../../../features/responsable_farmacia/routes/responsable_farmacia_routes.dart';
 import '../../utils/modo_app.dart';
 import '../../widgets/layouts/jefatura_shell.dart';
 
@@ -10,6 +11,7 @@ import '../../widgets/layouts/jefatura_shell.dart';
 const List<String> rutasPestanasJefatura = <String>[
   ...rutasPestanasJefePersonal,
   ...rutasPestanasJefeMantenimiento,
+  ...rutasPestanasResponsableFarmacia,
 ];
 
 /// Shell del modo Jefe de Personal (`/jefe-personal/...`)
@@ -29,6 +31,16 @@ StatefulShellRoute jefeMantenimientoShellRoute(GlobalKey<NavigatorState> rootKey
       return JefaturaShell(navigationShell: shell, items: pestanasJefeMantenimiento);
     },
     branches: jefeMantenimientoBranches(rootKey),
+  );
+}
+
+/// Shell del modo Responsable de Farmacia y Material (`/farmacia/...`)
+StatefulShellRoute responsableFarmaciaShellRoute(GlobalKey<NavigatorState> rootKey) {
+  return StatefulShellRoute.indexedStack(
+    builder: (BuildContext context, GoRouterState state, StatefulNavigationShell shell) {
+      return JefaturaShell(navigationShell: shell, items: pestanasResponsableFarmacia);
+    },
+    branches: responsableFarmaciaBranches(rootKey),
   );
 }
 

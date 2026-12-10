@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/dialogs/dialogs.dart';
+import '../../../../core/widgets/jefatura/jefatura_formato.dart';
 import '../cubit/jm_incidencia_detalle_cubit.dart';
 import '../utils/jm_formato.dart';
 import 'jm_estado_sheet.dart';
@@ -198,8 +199,10 @@ class _JmCierreCardState extends State<JmCierreCard> {
     );
   }
 
-  static InputDecoration _decoracion(String etiqueta) =>
-      InputDecoration(labelText: etiqueta, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)));
+  static InputDecoration _decoracion(String etiqueta) => InputDecoration(
+    labelText: etiqueta,
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+  );
 }
 
 class _AvisoPropia extends StatelessWidget {

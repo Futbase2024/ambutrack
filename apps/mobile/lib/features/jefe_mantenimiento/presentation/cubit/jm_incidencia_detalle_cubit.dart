@@ -3,13 +3,13 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
 import '../../domain/repositories/jm_flota_repository.dart';
 import '../../domain/repositories/jm_incidencias_repository.dart';
-import 'jm_inicio_cubit.dart';
 
 class JmIncidenciaDetalleState extends Equatable {
   const JmIncidenciaDetalleState({
-    this.carga = JmCarga.cargando,
+    this.carga = CargaJefatura.cargando,
     this.incidencia,
     this.vehiculo,
     this.fotos = const <String>[],
@@ -18,7 +18,7 @@ class JmIncidenciaDetalleState extends Equatable {
     this.error,
   });
 
-  final JmCarga carga;
+  final CargaJefatura carga;
   final IncidenciaVehiculoEntity? incidencia;
   final VehiculoEntity? vehiculo;
 
@@ -31,7 +31,7 @@ class JmIncidenciaDetalleState extends Equatable {
   final String? error;
 
   JmIncidenciaDetalleState copyWith({
-    JmCarga? carga,
+    CargaJefatura? carga,
     IncidenciaVehiculoEntity? incidencia,
     VehiculoEntity? vehiculo,
     List<String>? fotos,
@@ -65,12 +65,12 @@ class JmIncidenciaDetalleCubit extends Cubit<JmIncidenciaDetalleState> {
     try {
       final IncidenciaVehiculoEntity incidencia = await _incidencias.getById(id);
       final VehiculoEntity? vehiculo = await _flota.getVehiculo(incidencia.vehiculoId);
-      emit(JmIncidenciaDetalleState(carga: JmCarga.listo, incidencia: incidencia, vehiculo: vehiculo));
+      emit(JmIncidenciaDetalleState(carga: CargaJefatura.listo, incidencia: incidencia, vehiculo: vehiculo));
       await _cargarHistorial(id);
       emit(state.copyWith(fotos: await _urlsFotos(incidencia.fotosUrls ?? const <String>[])));
     } catch (e) {
       debugPrint('❌ [JmIncidenciaDetalleCubit] Error al cargar $id: $e');
-      emit(const JmIncidenciaDetalleState(carga: JmCarga.error, error: 'No se ha podido cargar la incidencia.'));
+      emit(const JmIncidenciaDetalleState(carga: CargaJefatura.error, error: 'No se ha podido cargar la incidencia.'));
     }
   }
 

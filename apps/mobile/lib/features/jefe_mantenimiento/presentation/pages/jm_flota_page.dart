@@ -5,13 +5,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/badges/app_badge_estado.dart';
+import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
+import '../../../../core/widgets/jefatura/jefatura_vehiculo_tile.dart';
 import '../../../../core/widgets/layouts/app_cabecera.dart';
 import '../../../../core/widgets/modo/selector_modo.dart';
 import '../../../../core/widgets/states/app_empty_state.dart';
+import '../../../its/presentation/widgets/its_boton_flota.dart';
+import '../../../its/routes/its_routes.dart';
 import '../cubit/jm_flota_cubit.dart';
 import '../widgets/jm_boton_planificar.dart';
-import '../widgets/jm_comunes.dart';
-import '../widgets/jm_tiles.dart';
 
 /// Lista de la flota con buscador
 class JmFlotaPage extends StatelessWidget {
@@ -39,13 +42,17 @@ class _JmFlotaView extends StatelessWidget {
               titulo: 'Flota',
               subtitulo: total == 0 ? null : '$total unidades',
               mostrarAtras: false,
-              acciones: const <Widget>[JmBotonPlanificar(), SelectorModoChip()],
+              acciones: const <Widget>[
+                ItsBotonFlota(rutaIts: rutaItsJefeMantenimiento),
+                JmBotonPlanificar(),
+                SelectorModoChip(),
+              ],
               inferior: _Filtros(onBuscar: cubit.buscar),
             ),
           ),
           Expanded(
             child: BlocBuilder<JmFlotaCubit, JmFlotaState>(
-              builder: (BuildContext context, JmFlotaState state) => JmCargaView(
+              builder: (BuildContext context, JmFlotaState state) => JefaturaCargaView(
                 carga: state.carga,
                 error: state.error,
                 onReintentar: cubit.cargar,
@@ -69,6 +76,10 @@ class _Lista extends StatelessWidget {
   final List<VehiculoEntity> vehiculos;
   final Map<String, int> abiertas;
 
+  static List<AppBadgeEstilo> _avisos(int abiertas) => abiertas == 0
+      ? const <AppBadgeEstilo>[]
+      : <AppBadgeEstilo>[AppBadgeEstilo.aviso('$abiertas incidencia${abiertas == 1 ? '' : 's'}')];
+
   Future<void> _abrir(BuildContext context, String id) async {
     await context.push<void>('/jefe-mantenimiento/flota/$id');
     if (context.mounted) {
@@ -90,10 +101,10 @@ class _Lista extends StatelessWidget {
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
       itemCount: vehiculos.length,
-      separatorBuilder: (_, _) => const JmDivisor(),
-      itemBuilder: (BuildContext context, int i) => JmVehiculoTile(
+      separatorBuilder: (_, _) => const JefaturaDivisor(),
+      itemBuilder: (BuildContext context, int i) => JefaturaVehiculoTile(
         vehiculo: vehiculos[i],
-        abiertas: abiertas[vehiculos[i].id] ?? 0,
+        avisos: _avisos(abiertas[vehiculos[i].id] ?? 0),
         onTap: () => _abrir(context, vehiculos[i].id),
       ),
     );

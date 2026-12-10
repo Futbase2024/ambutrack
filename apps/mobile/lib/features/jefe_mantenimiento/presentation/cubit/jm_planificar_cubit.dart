@@ -3,15 +3,15 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
 import '../../domain/repositories/jm_flota_repository.dart';
 import '../../domain/repositories/jm_planificacion_repository.dart';
-import 'jm_inicio_cubit.dart';
 
 class JmPlanificarState extends Equatable {
   const JmPlanificarState({
     required this.mes,
     required this.dia,
-    this.carga = JmCarga.cargando,
+    this.carga = CargaJefatura.cargando,
     this.citas = const <CitaMantenimientoEntity>[],
     this.vehiculos = const <VehiculoEntity>[],
     this.talleres = const <TallerEntity>[],
@@ -24,7 +24,7 @@ class JmPlanificarState extends Equatable {
 
   /// Día seleccionado en el calendario
   final DateTime dia;
-  final JmCarga carga;
+  final CargaJefatura carga;
 
   /// Citas del mes mostrado
   final List<CitaMantenimientoEntity> citas;
@@ -39,7 +39,7 @@ class JmPlanificarState extends Equatable {
   JmPlanificarState copyWith({
     DateTime? mes,
     DateTime? dia,
-    JmCarga? carga,
+    CargaJefatura? carga,
     List<CitaMantenimientoEntity>? citas,
     List<VehiculoEntity>? vehiculos,
     List<TallerEntity>? talleres,
@@ -90,7 +90,7 @@ class JmPlanificarCubit extends Cubit<JmPlanificarState> {
       await _cargarMes(state.mes);
     } catch (e) {
       debugPrint('❌ [JmPlanificarCubit] Error al cargar: $e');
-      emit(state.copyWith(carga: JmCarga.error, error: 'No se ha podido cargar la planificación.'));
+      emit(state.copyWith(carga: CargaJefatura.error, error: 'No se ha podido cargar la planificación.'));
     }
   }
 
@@ -98,7 +98,7 @@ class JmPlanificarCubit extends Cubit<JmPlanificarState> {
     final DateTime desde = _primerDia(mes);
     final DateTime hasta = DateTime(mes.year, mes.month + 1, 0);
     final List<CitaMantenimientoEntity> citas = await _planificacion.getAgenda(desde: desde, hasta: hasta);
-    emit(state.copyWith(mes: desde, carga: JmCarga.listo, citas: citas));
+    emit(state.copyWith(mes: desde, carga: CargaJefatura.listo, citas: citas));
   }
 
   /// Cambia de mes (+1 / -1) y selecciona su primer día (u hoy si es el mes actual)
@@ -106,12 +106,12 @@ class JmPlanificarCubit extends Cubit<JmPlanificarState> {
     final DateTime mes = DateTime(state.mes.year, state.mes.month + delta);
     final DateTime hoy = _soloDia(DateTime.now());
     final DateTime dia = (hoy.year == mes.year && hoy.month == mes.month) ? hoy : mes;
-    emit(state.copyWith(mes: mes, dia: dia, carga: JmCarga.cargando));
+    emit(state.copyWith(mes: mes, dia: dia, carga: CargaJefatura.cargando));
     try {
       await _cargarMes(mes);
     } catch (e) {
       debugPrint('❌ [JmPlanificarCubit] Error al cargar el mes: $e');
-      emit(state.copyWith(carga: JmCarga.error, error: 'No se ha podido cargar la agenda.'));
+      emit(state.copyWith(carga: CargaJefatura.error, error: 'No se ha podido cargar la agenda.'));
     }
   }
 
@@ -121,7 +121,7 @@ class JmPlanificarCubit extends Cubit<JmPlanificarState> {
       await _cargarMes(state.mes);
     } catch (e) {
       debugPrint('❌ [JmPlanificarCubit] Error al refrescar: $e');
-      emit(state.copyWith(carga: JmCarga.error, error: 'No se ha podido cargar la agenda.'));
+      emit(state.copyWith(carga: CargaJefatura.error, error: 'No se ha podido cargar la agenda.'));
     }
   }
 

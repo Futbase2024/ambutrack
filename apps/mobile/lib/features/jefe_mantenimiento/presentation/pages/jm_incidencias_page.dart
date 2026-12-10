@@ -4,14 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
 import '../../../../core/widgets/layouts/app_cabecera.dart';
 import '../../../../core/widgets/modo/selector_modo.dart';
 import '../../../../core/widgets/states/app_empty_state.dart';
 import '../cubit/jm_incidencias_cubit.dart';
-import '../cubit/jm_inicio_cubit.dart';
 import '../utils/jm_formato.dart';
 import '../utils/jm_resumen_flota.dart';
-import '../widgets/jm_comunes.dart';
 import '../widgets/jm_incidencia_card.dart';
 
 /// Incidencias de vehículo por segmento: Abiertas · En taller · Resueltas
@@ -41,7 +40,7 @@ class _JmIncidenciasView extends StatelessWidget {
             children: <Widget>[
               AppCabecera(
                 titulo: 'Incidencias',
-                subtitulo: state.carga == JmCarga.listo
+                subtitulo: state.carga == CargaJefatura.listo
                     ? '${state.contar(SegmentoIncidencias.abiertas)} abiertas'
                     : null,
                 mostrarAtras: false,
@@ -49,7 +48,7 @@ class _JmIncidenciasView extends StatelessWidget {
                 inferior: _Segmentos(state: state, onElegir: cubit.elegirSegmento),
               ),
               Expanded(
-                child: JmCargaView(
+                child: JefaturaCargaView(
                   carga: state.carga,
                   error: state.error,
                   onReintentar: cubit.cargar,

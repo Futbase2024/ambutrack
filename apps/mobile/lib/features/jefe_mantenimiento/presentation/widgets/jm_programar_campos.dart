@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../utils/jm_formato.dart';
+import '../../../../core/widgets/jefatura/jefatura_formato.dart';
 
 InputDecoration _decoracion(String etiqueta) => InputDecoration(
   labelText: etiqueta,

@@ -4,9 +4,9 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
 import '../../../../core/widgets/tarjetas/app_tarjeta.dart';
 import 'jm_calendario_mes.dart';
-import 'jm_comunes.dart';
 
 /// Citas del día seleccionado
 class JmAgendaDia extends StatelessWidget {
@@ -27,7 +27,7 @@ class JmAgendaDia extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         if (citas.isEmpty)
-          const AppTarjeta(child: JmVacio('No hay mantenimientos ni ITV programados este día.'))
+          const AppTarjeta(child: JefaturaVacio('No hay mantenimientos ni ITV programados este día.'))
         else
           for (final CitaMantenimientoEntity c in citas)
             Padding(

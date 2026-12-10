@@ -1,6 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/widgets/jefatura/jefatura_formato.dart';
 import 'jm_formato.dart';
 
 /// Incidencia con la etiqueta de su vehículo
@@ -16,49 +17,6 @@ class JmIncidenciaConVehiculo extends Equatable {
   List<Object?> get props => <Object?>[incidencia, vehiculo];
 }
 
-/// Línea de stock de almacén con el nombre del producto
-class JmLineaStock extends Equatable {
-  const JmLineaStock({required this.stock, required this.producto});
-
-  final StockEntity stock;
-  final String producto;
-
-  bool get stockBajo => stock.cantidadMinima > 0 && stock.bajoCantidadMinima;
-
-  /// Días hasta caducar (null si no caduca)
-  int? get diasCaducidad {
-    final DateTime? f = stock.fechaCaducidad;
-    if (f == null) {
-      return null;
-    }
-    final DateTime hoy = DateTime.now();
-    return DateTime(f.year, f.month, f.day).difference(DateTime(hoy.year, hoy.month, hoy.day)).inDays;
-  }
-
-  /// Requiere atención: stock bajo o caduca en ≤30 días (o caducado)
-  bool get requiereAtencion => stockBajo || (diasCaducidad != null && diasCaducidad! <= 30);
-
-  @override
-  List<Object?> get props => <Object?>[stock, producto];
-}
-
-/// Une líneas de stock con los nombres de producto (en MAYÚSCULAS)
-List<JmLineaStock> lineasStock(List<StockEntity> stock, List<ProductoEntity> productos) {
-  final Map<String, String> nombres = <String, String>{
-    for (final ProductoEntity p in productos) p.id: p.nombre.toUpperCase(),
-  };
-  return stock
-      .where((StockEntity s) => s.activo)
-      .map((StockEntity s) => JmLineaStock(stock: s, producto: nombres[s.idProducto] ?? 'PRODUCTO'))
-      .toList()
-    ..sort((JmLineaStock a, JmLineaStock b) => a.producto.compareTo(b.producto));
-}
-
-/// Etiqueta de vehículo por ID
-Map<String, String> etiquetasVehiculos(List<VehiculoEntity> vehiculos) => <String, String>{
-  for (final VehiculoEntity v in vehiculos) v.id: etiquetaVehiculo(v),
-};
-
 /// Datos calculados para la pantalla de Inicio del jefe de mantenimiento
 class JmResumenFlota extends Equatable {
   const JmResumenFlota({
@@ -68,14 +26,12 @@ class JmResumenFlota extends Equatable {
     required this.incidenciasAbiertas,
     required this.urgentes,
     required this.vencimientos,
-    required this.material,
   });
 
   factory JmResumenFlota.calcular({
     required List<VehiculoEntity> vehiculos,
     required List<IncidenciaVehiculoEntity> incidencias,
     required List<AlertaMantenimientoEntity> alertas,
-    required List<JmLineaStock> stock,
   }) {
     int contar(bool Function(VehiculoEntity) f) => vehiculos.where(f).length;
     final Map<String, String> etiquetas = etiquetasVehiculos(vehiculos);
@@ -106,7 +62,6 @@ class JmResumenFlota extends Equatable {
           )
           .toList(),
       vencimientos: plazos.take(6).toList(),
-      material: stock.where((JmLineaStock l) => l.requiereAtencion).take(6).toList(),
     );
   }
 
@@ -116,16 +71,7 @@ class JmResumenFlota extends Equatable {
   final int incidenciasAbiertas;
   final List<JmIncidenciaConVehiculo> urgentes;
   final List<AlertaMantenimientoEntity> vencimientos;
-  final List<JmLineaStock> material;
 
   @override
-  List<Object?> get props => <Object?>[
-    operativos,
-    enTaller,
-    deBaja,
-    incidenciasAbiertas,
-    urgentes,
-    vencimientos,
-    material,
-  ];
+  List<Object?> get props => <Object?>[operativos, enTaller, deBaja, incidenciasAbiertas, urgentes, vencimientos];
 }

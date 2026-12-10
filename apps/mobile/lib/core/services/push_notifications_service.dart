@@ -39,8 +39,8 @@ class PushNotificationsService {
   /// Notificación tocada antes de que hubiera sesión (app abierta desde el push)
   RemoteMessage? _pendiente;
 
-  /// Se llama al tocar un push: (id de la notificación, tipo)
-  void Function(String? notificacionId, NotificacionTipo tipo)? onAbrirNotificacion;
+  /// Se llama al tocar un push: (id de la notificación, tipo, tipo de entidad relacionada)
+  void Function(String? notificacionId, NotificacionTipo tipo, String? entidadTipo)? onAbrirNotificacion;
 
   /// Push recibido con la app visible: el diálogo in-app lo pone Realtime, pero si el
   /// canal estaba caído al insertarse la fila se pierde → la app recarga y lo detecta
@@ -188,12 +188,14 @@ class PushNotificationsService {
     }
     final RemoteNotification? n = mensaje.notification;
     final String? entidadId = mensaje.data['entidad_id'] as String?;
+    final String? entidadTipo = mensaje.data['entidad_tipo'] as String?;
     unawaited(_local.mostrarEnSistema(
       id: mensaje.data['notificacion_id'] as String? ?? mensaje.messageId ?? '${DateTime.now().millisecondsSinceEpoch}',
       tipo: NotificacionTipo.fromString(mensaje.data['tipo'] as String? ?? ''),
       titulo: n?.title ?? '',
       mensaje: n?.body ?? '',
       entidadId: entidadId == null || entidadId.isEmpty ? null : entidadId,
+      entidadTipo: entidadTipo == null || entidadTipo.isEmpty ? null : entidadTipo,
       prioridad: mensaje.data['prioridad'] as String?,
     ));
   }
@@ -202,7 +204,12 @@ class PushNotificationsService {
     if (_sesionActiva && onAbrirNotificacion != null) {
       final String? id = mensaje.data['notificacion_id'] as String?;
       final String tipo = mensaje.data['tipo'] as String? ?? '';
-      onAbrirNotificacion!(id, NotificacionTipo.fromString(tipo));
+      final String? entidadTipo = mensaje.data['entidad_tipo'] as String?;
+      onAbrirNotificacion!(
+        id,
+        NotificacionTipo.fromString(tipo),
+        entidadTipo == null || entidadTipo.isEmpty ? null : entidadTipo,
+      );
     } else {
       _pendiente = mensaje;
     }

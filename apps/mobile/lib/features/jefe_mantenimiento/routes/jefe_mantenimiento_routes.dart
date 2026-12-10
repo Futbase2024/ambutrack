@@ -3,8 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/config/routes/route_transitions.dart';
 import '../../../core/widgets/layouts/app_bottom_nav.dart';
+import '../../its/routes/its_routes.dart';
 import '../../perfil/presentation/pages/perfil_page.dart';
-import '../presentation/pages/jm_almacen_page.dart';
 import '../presentation/pages/jm_flota_page.dart';
 import '../presentation/pages/jm_incidencia_detalle_page.dart';
 import '../presentation/pages/jm_incidencias_page.dart';
@@ -21,7 +21,6 @@ const List<AppBottomNavItem> pestanasJefeMantenimiento = <AppBottomNavItem>[
     etiqueta: 'Incidencias',
   ),
   AppBottomNavItem(icon: Icons.airport_shuttle_outlined, iconActivo: Icons.airport_shuttle_rounded, etiqueta: 'Flota'),
-  AppBottomNavItem(icon: Icons.inventory_2_outlined, iconActivo: Icons.inventory_2_rounded, etiqueta: 'Almacén'),
   AppBottomNavItem(icon: Icons.person_outline_rounded, iconActivo: Icons.person_rounded, etiqueta: 'Perfil'),
 ];
 
@@ -33,7 +32,6 @@ const List<String> rutasPestanasJefeMantenimiento = <String>[
   '/jefe-mantenimiento',
   '/jefe-mantenimiento/incidencias',
   '/jefe-mantenimiento/flota',
-  '/jefe-mantenimiento/almacen',
   '/jefe-mantenimiento/perfil',
 ];
 
@@ -72,13 +70,14 @@ List<StatefulShellBranch> jefeMantenimientoBranches(GlobalKey<NavigatorState> ro
           name: 'jm-flota',
           builder: (_) => const JmFlotaPage(),
           routes: <RouteBase>[
-            // Antes de ':id' para que "planificar" no se interprete como ID de vehículo
+            // Antes de ':id' para que "planificar" e "its" no se interpreten como ID de vehículo
             animatedRoute(
               parentNavigatorKey: rootKey,
               path: 'planificar',
               name: 'jm-planificar',
               builder: (_) => const JmPlanificarPage(),
             ),
+            itsRoute(rootKey: rootKey, rutaIts: rutaItsJefeMantenimiento, prefijo: 'jm'),
             animatedRoute(
               parentNavigatorKey: rootKey,
               path: ':id',
@@ -87,11 +86,6 @@ List<StatefulShellBranch> jefeMantenimientoBranches(GlobalKey<NavigatorState> ro
             ),
           ],
         ),
-      ],
-    ),
-    StatefulShellBranch(
-      routes: <RouteBase>[
-        tabRoute(path: '/jefe-mantenimiento/almacen', name: 'jm-almacen', builder: (_) => const JmAlmacenPage()),
       ],
     ),
     StatefulShellBranch(

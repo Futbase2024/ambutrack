@@ -9,10 +9,7 @@ abstract class NotificacionesRepository {
   ///
   /// [limit] - Cantidad máxima de notificaciones a retornar (default: 50)
   /// [soloNoLeidas] - Si es true, solo retorna notificaciones no leídas
-  Future<List<NotificacionEntity>> getNotificaciones({
-    int limit = 50,
-    bool soloNoLeidas = false,
-  });
+  Future<List<NotificacionEntity>> getNotificaciones({int limit = 50, bool soloNoLeidas = false});
 
   /// Obtiene el conteo de notificaciones no leídas del usuario autenticado
   Future<int> getConteoNoLeidas();
@@ -70,7 +67,10 @@ abstract class NotificacionesRepository {
 
   /// Notifica a los gestores de flota sobre incidencias de vehículos
   ///
-  /// Envía notificaciones a usuarios con roles: admin, jefe_mantenimiento
+  /// Envía notificaciones a usuarios con roles: admin, jefe_mantenimiento.
+  /// Las solicitudes de reposición (`reposicion_solicitada`) las envía la BD a admin y
+  /// responsable_farmacia; los avisos de ITS (`alerta` con `entidad_tipo = 'its'`), a admin,
+  /// jefe_mantenimiento y responsable_farmacia.
   ///
   /// [tipo] - Tipo de notificación (ej: 'incidencia_vehiculo_reportada')
   /// [titulo] - Título de la notificación

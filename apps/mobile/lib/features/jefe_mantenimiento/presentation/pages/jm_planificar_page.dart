@@ -3,12 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
 import '../../../../core/widgets/layouts/app_cabecera.dart';
-import '../cubit/jm_inicio_cubit.dart';
 import '../cubit/jm_planificar_cubit.dart';
 import '../widgets/jm_agenda_dia.dart';
 import '../widgets/jm_calendario_mes.dart';
-import '../widgets/jm_comunes.dart';
 import '../widgets/jm_programar_sheet.dart';
 
 /// Planificar mantenimiento: calendario mensual con revisiones e ITV y botón "Programar"
@@ -54,8 +53,10 @@ class _JmPlanificarView extends StatelessWidget {
             child: SafeArea(
               top: false,
               child: BlocBuilder<JmPlanificarCubit, JmPlanificarState>(
-                builder: (BuildContext context, JmPlanificarState state) => JmCargaView(
-                  carga: state.carga == JmCarga.cargando && state.citas.isNotEmpty ? JmCarga.listo : state.carga,
+                builder: (BuildContext context, JmPlanificarState state) => JefaturaCargaView(
+                  carga: state.carga == CargaJefatura.cargando && state.citas.isNotEmpty
+                      ? CargaJefatura.listo
+                      : state.carga,
                   error: state.error,
                   onReintentar: cubit.cargar,
                   child: RefreshIndicator(

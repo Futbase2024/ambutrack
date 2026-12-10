@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import 'jm_comunes.dart';
+import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
 
 /// Elementos que faltaban o estaban dañados en el último checklist
 class JmChecklistFallos extends StatelessWidget {
@@ -17,12 +17,12 @@ class JmChecklistFallos extends StatelessWidget {
     final List<ItemChecklistEntity> fallos = checklist.items
         .where((ItemChecklistEntity i) => i.resultado == ResultadoItem.ausente || i.resultado == ResultadoItem.danado)
         .toList();
-    return JmSeccion(
+    return JefaturaSeccion(
       titulo: 'Fallos del último checklist',
       icono: Icons.fact_check_outlined,
       color: fallos.isEmpty ? AppColors.success : AppColors.error,
       child: fallos.isEmpty
-          ? const JmVacio('Todo correcto en el último checklist.')
+          ? const JefaturaVacio('Todo correcto en el último checklist.')
           : Column(children: <Widget>[for (final ItemChecklistEntity f in fallos) _FilaFallo(item: f)]),
     );
   }
@@ -66,85 +66,6 @@ class _FilaFallo extends StatelessWidget {
   }
 }
 
-/// Resumen de la dotación (sin documentos) y los elementos con problemas
-///
-/// Con [onLinea], cada elemento con aviso abre sus lotes (reponer, devolver, baja).
-class JmEquipamientoSeccion extends StatelessWidget {
-  const JmEquipamientoSeccion({super.key, required this.dotacion, this.onLinea});
-
-  final List<StockVehiculoEntity> dotacion;
-  final ValueChanged<StockVehiculoEntity>? onLinea;
-
-  static const Set<String> _problemas = <String>{'falta', 'caducado', 'proximo'};
-
-  @override
-  Widget build(BuildContext context) {
-    final List<StockVehiculoEntity> equipo = dotacion
-        .where((StockVehiculoEntity l) => !l.esDocumento && !l.excluido)
-        .toList();
-    final List<StockVehiculoEntity> conProblema = equipo
-        .where((StockVehiculoEntity l) => _problemas.contains(l.estadoDotacion))
-        .toList();
-    return JmSeccion(
-      titulo: 'Equipamiento asignado',
-      icono: Icons.medical_services_outlined,
-      child: equipo.isEmpty
-          ? const JmVacio('El vehículo no tiene dotación registrada.')
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  '${equipo.length} elementos · '
-                  '${conProblema.isEmpty ? 'todo en regla' : '${conProblema.length} con avisos'}',
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurfaceMuted),
-                ),
-                const SizedBox(height: 8),
-                for (final StockVehiculoEntity l in conProblema)
-                  _FilaEquipo(linea: l, onTap: onLinea == null ? null : () => onLinea!(l)),
-              ],
-            ),
-    );
-  }
-}
-
-class _FilaEquipo extends StatelessWidget {
-  const _FilaEquipo({required this.linea, this.onTap});
-
-  final StockVehiculoEntity linea;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final String estado = linea.estadoDotacion ?? '';
-    final Color color = estado == 'proximo' ? AppColors.warning : AppColors.error;
-    final String texto = switch (estado) {
-      'falta' => 'Falta',
-      'caducado' => 'Caducado',
-      _ => 'Caduca pronto',
-    };
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: <Widget>[
-            Icon(Icons.circle, size: 8, color: color),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                linea.productoNombre ?? linea.nombreComercial ?? 'Elemento',
-                style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurface),
-              ),
-            ),
-            Text(texto, style: AppTextStyles.caption.copyWith(color: color, fontWeight: FontWeight.w600)),
-            if (onTap != null) const Icon(Icons.chevron_right, size: 20, color: AppColors.onSurfaceMuted),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Mantenimientos completados: qué se hizo, cuándo, con cuántos km y cuánto costó
 class JmHistorialMantenimientoSeccion extends StatelessWidget {
   const JmHistorialMantenimientoSeccion({super.key, required this.mantenimientos});
@@ -155,15 +76,14 @@ class JmHistorialMantenimientoSeccion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return JmSeccion(
+    return JefaturaSeccion(
       titulo: 'Historial de mantenimiento',
       icono: Icons.history_rounded,
       child: mantenimientos.isEmpty
-          ? const JmVacio('Sin mantenimientos registrados.')
+          ? const JefaturaVacio('Sin mantenimientos registrados.')
           : Column(
               children: <Widget>[
-                for (final MantenimientoEntity m in mantenimientos.take(_maximo))
-                  _FilaMantenimiento(mantenimiento: m),
+                for (final MantenimientoEntity m in mantenimientos.take(_maximo)) _FilaMantenimiento(mantenimiento: m),
               ],
             ),
     );

@@ -5,40 +5,10 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/badges/app_badge_estado.dart';
-import 'jm_comunes.dart';
+import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
+import '../../../../core/widgets/jefatura/jefatura_formato.dart';
 
 final DateFormat _fecha = DateFormat('dd/MM/yyyy');
-
-/// "Hoy 06:50", "Ayer 19:40" o "6 dic 07:15"
-String fechaCorta(DateTime f) {
-  final DateTime l = f.toLocal();
-  final DateTime hoy = DateTime.now();
-  final DateTime dia = DateTime(l.year, l.month, l.day);
-  final int dias = DateTime(hoy.year, hoy.month, hoy.day).difference(dia).inDays;
-  final String hora = DateFormat('HH:mm').format(l);
-  return switch (dias) {
-    0 => 'Hoy $hora',
-    1 => 'Ayer $hora',
-    _ => '${DateFormat('d MMM', 'es').format(l)} $hora',
-  };
-}
-
-/// Badge según los días que faltan para una fecha de vencimiento
-AppBadgeEstilo estiloVencimiento(DateTime fecha) {
-  final DateTime hoy = DateTime.now();
-  final int dias = DateTime(
-    fecha.year,
-    fecha.month,
-    fecha.day,
-  ).difference(DateTime(hoy.year, hoy.month, hoy.day)).inDays;
-  if (dias < 0) {
-    return AppBadgeEstilo.error('Vencida');
-  }
-  if (dias <= 30) {
-    return AppBadgeEstilo.aviso(dias == 0 ? 'Hoy' : 'En $dias días');
-  }
-  return AppBadgeEstilo.ok('Al día');
-}
 
 /// Datos generales: tipo, kilometraje, ubicación y último checklist
 class JmVehiculoDatos extends StatelessWidget {
@@ -53,19 +23,19 @@ class JmVehiculoDatos extends StatelessWidget {
     final int? kmProximo = vehiculo.kmProximoMantenimiento;
     final NumberFormat n = NumberFormat.decimalPattern('es');
     final ChecklistVehiculoEntity? c = checklist;
-    return JmSeccion(
+    return JefaturaSeccion(
       titulo: 'Datos',
       icono: Icons.airport_shuttle_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          JmDato(etiqueta: 'Tipo', valor: vehiculo.tipoVehiculo),
-          JmDato(etiqueta: 'Marca y modelo', valor: '${vehiculo.marca} ${vehiculo.modelo}'.trim()),
-          if (km != null) JmDato(etiqueta: 'Kilometraje', valor: '${n.format(km.round())} km'),
-          if (kmProximo != null) JmDato(etiqueta: 'Próx. revisión', valor: '${n.format(kmProximo)} km'),
+          JefaturaDato(etiqueta: 'Tipo', valor: vehiculo.tipoVehiculo),
+          JefaturaDato(etiqueta: 'Marca y modelo', valor: '${vehiculo.marca} ${vehiculo.modelo}'.trim()),
+          if (km != null) JefaturaDato(etiqueta: 'Kilometraje', valor: '${n.format(km.round())} km'),
+          if (kmProximo != null) JefaturaDato(etiqueta: 'Próx. revisión', valor: '${n.format(kmProximo)} km'),
           if ((vehiculo.ubicacionActual ?? '').isNotEmpty)
-            JmDato(etiqueta: 'Ubicación', valor: vehiculo.ubicacionActual!),
-          JmDato(
+            JefaturaDato(etiqueta: 'Ubicación', valor: vehiculo.ubicacionActual!),
+          JefaturaDato(
             etiqueta: 'Último checklist',
             valor: c == null
                 ? 'Sin checklists'
@@ -89,7 +59,7 @@ class JmDocumentacionSeccion extends StatelessWidget {
     final List<StockVehiculoEntity> documentos = dotacion
         .where((StockVehiculoEntity l) => l.esDocumento && !l.excluido && l.fechaCaducidad != null)
         .toList();
-    return JmSeccion(
+    return JefaturaSeccion(
       titulo: 'ITV y documentación',
       icono: Icons.description_outlined,
       child: Column(

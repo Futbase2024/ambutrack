@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/badges/app_badge_estado.dart';
+import '../../../../core/widgets/jefatura/jefatura_formato.dart';
 import '../../../../core/widgets/tarjetas/app_tarjeta.dart';
 import '../utils/jm_formato.dart';
 import '../utils/jm_resumen_flota.dart';
-import 'jm_vehiculo_ficha.dart';
 
 /// Tarjeta de incidencia de la lista: vehículo, quién y cuándo, prioridad/estado y descripción
 class JmIncidenciaCard extends StatelessWidget {

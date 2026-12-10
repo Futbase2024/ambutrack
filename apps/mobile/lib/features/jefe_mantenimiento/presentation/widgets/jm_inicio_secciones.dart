@@ -3,10 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/tarjetas/app_tarjeta.dart';
+import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
 import '../utils/jm_resumen_flota.dart';
-import 'jm_comunes.dart';
 import 'jm_tiles.dart';
 
 /// Indicadores de flota en una fila: operativos, en taller, de baja e incidencias abiertas
@@ -20,19 +18,19 @@ class JmIndicadores extends StatelessWidget {
     return Row(
       children: <Widget>[
         Expanded(
-          child: _Kpi(valor: resumen.operativos, etiqueta: 'Operativos', color: AppColors.success),
+          child: JefaturaKpi(valor: resumen.operativos, etiqueta: 'Operativos', color: AppColors.success),
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: _Kpi(valor: resumen.enTaller, etiqueta: 'En taller', color: AppColors.warning),
+          child: JefaturaKpi(valor: resumen.enTaller, etiqueta: 'En taller', color: AppColors.warning),
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: _Kpi(valor: resumen.deBaja, etiqueta: 'De baja', color: AppColors.error),
+          child: JefaturaKpi(valor: resumen.deBaja, etiqueta: 'De baja', color: AppColors.error),
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: _Kpi(
+          child: JefaturaKpi(
             valor: resumen.incidenciasAbiertas,
             etiqueta: 'Incidencias',
             color: AppColors.primary,
@@ -40,35 +38,6 @@ class JmIndicadores extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _Kpi extends StatelessWidget {
-  const _Kpi({required this.valor, required this.etiqueta, required this.color, this.onTap});
-
-  final int valor;
-  final String etiqueta;
-  final Color color;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppTarjeta(
-      onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-      child: Column(
-        children: <Widget>[
-          Text('$valor', style: AppTextStyles.headline.copyWith(color: color)),
-          const SizedBox(height: 2),
-          Text(
-            etiqueta,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -81,12 +50,12 @@ class JmUrgentesSeccion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return JmSeccion(
+    return JefaturaSeccion(
       titulo: 'Urgente',
       icono: Icons.priority_high_rounded,
       color: AppColors.error,
       child: urgentes.isEmpty
-          ? const JmVacio('No hay incidencias urgentes abiertas.')
+          ? const JefaturaVacio('No hay incidencias urgentes abiertas.')
           : Column(
               children: <Widget>[
                 for (final JmIncidenciaConVehiculo u in urgentes)
@@ -108,34 +77,15 @@ class JmVencimientosSeccion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return JmSeccion(
+    return JefaturaSeccion(
       titulo: 'Próximos vencimientos',
       icono: Icons.event_busy_rounded,
       color: AppColors.warning,
       child: vencimientos.isEmpty
-          ? const JmVacio('Nada vence en los próximos 30 días.')
+          ? const JefaturaVacio('Nada vence en los próximos 30 días.')
           : Column(
               children: <Widget>[for (final AlertaMantenimientoEntity a in vencimientos) JmVencimientoTile(alerta: a)],
             ),
-    );
-  }
-}
-
-/// Material del almacén con stock bajo o a punto de caducar
-class JmMaterialSeccion extends StatelessWidget {
-  const JmMaterialSeccion({super.key, required this.material});
-
-  final List<JmLineaStock> material;
-
-  @override
-  Widget build(BuildContext context) {
-    return JmSeccion(
-      titulo: 'Material',
-      icono: Icons.inventory_2_rounded,
-      accion: TextButton(onPressed: () => context.go('/jefe-mantenimiento/almacen'), child: const Text('Ver almacén')),
-      child: material.isEmpty
-          ? const JmVacio('Sin avisos de stock ni caducidades.')
-          : Column(children: <Widget>[for (final JmLineaStock l in material) JmMaterialTile(linea: l)]),
     );
   }
 }

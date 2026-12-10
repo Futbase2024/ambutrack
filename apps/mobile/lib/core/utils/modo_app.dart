@@ -21,10 +21,17 @@ enum ModoApp {
   ),
   jefeMantenimiento(
     etiqueta: 'Jefe de Mantenimiento',
-    resumen: 'Incidencias, flota, almacén y vencimientos',
+    resumen: 'Incidencias, flota, ITV/ITS y vencimientos',
     icono: Icons.build_circle_rounded,
     ruta: '/jefe-mantenimiento',
     roles: <String>{'admin', 'jefe_mantenimiento'},
+  ),
+  responsableFarmacia(
+    etiqueta: 'Farmacia y Material',
+    resumen: 'Solicitudes, almacén, caducidades e ITS',
+    icono: Icons.medication_rounded,
+    ruta: '/farmacia',
+    roles: <String>{'admin', 'responsable_farmacia'},
   );
 
   const ModoApp({

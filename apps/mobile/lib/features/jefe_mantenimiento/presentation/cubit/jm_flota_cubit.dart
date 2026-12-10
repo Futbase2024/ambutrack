@@ -3,10 +3,11 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
+import '../../../../core/widgets/jefatura/jefatura_formato.dart';
 import '../../domain/repositories/jm_flota_repository.dart';
 import '../../domain/repositories/jm_incidencias_repository.dart';
 import '../utils/jm_formato.dart';
-import 'jm_inicio_cubit.dart';
 
 /// Filtro por estado operativo de la lista de flota
 enum FiltroFlota {
@@ -29,7 +30,7 @@ enum FiltroFlota {
 
 class JmFlotaState extends Equatable {
   const JmFlotaState({
-    this.carga = JmCarga.cargando,
+    this.carga = CargaJefatura.cargando,
     this.vehiculos = const <VehiculoEntity>[],
     this.abiertasPorVehiculo = const <String, int>{},
     this.busqueda = '',
@@ -37,7 +38,7 @@ class JmFlotaState extends Equatable {
     this.error,
   });
 
-  final JmCarga carga;
+  final CargaJefatura carga;
   final List<VehiculoEntity> vehiculos;
 
   /// Incidencias sin resolver por ID de vehículo
@@ -60,7 +61,7 @@ class JmFlotaState extends Equatable {
   }
 
   JmFlotaState copyWith({
-    JmCarga? carga,
+    CargaJefatura? carga,
     List<VehiculoEntity>? vehiculos,
     Map<String, int>? abiertasPorVehiculo,
     String? busqueda,
@@ -100,10 +101,10 @@ class JmFlotaCubit extends Cubit<JmFlotaState> {
       for (final IncidenciaVehiculoEntity i in (r[1] as List<IncidenciaVehiculoEntity>).where(incidenciaAbierta)) {
         abiertas[i.vehiculoId] = (abiertas[i.vehiculoId] ?? 0) + 1;
       }
-      emit(state.copyWith(carga: JmCarga.listo, vehiculos: vehiculos, abiertasPorVehiculo: abiertas));
+      emit(state.copyWith(carga: CargaJefatura.listo, vehiculos: vehiculos, abiertasPorVehiculo: abiertas));
     } catch (e) {
       debugPrint('❌ [JmFlotaCubit] Error al cargar: $e');
-      emit(state.copyWith(carga: JmCarga.error, error: 'No se ha podido cargar la flota.'));
+      emit(state.copyWith(carga: CargaJefatura.error, error: 'No se ha podido cargar la flota.'));
     }
   }
 

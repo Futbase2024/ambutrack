@@ -6,17 +6,18 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/badges/app_badge_estado.dart';
+import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
+import '../../../../core/widgets/jefatura/jefatura_formato.dart';
 import '../../../../core/widgets/layouts/app_cabecera.dart';
+import '../../../its/presentation/widgets/its_ficha_seccion.dart';
+import '../../../its/routes/its_routes.dart';
 import '../cubit/jm_vehiculo_detalle_cubit.dart';
-import '../utils/jm_formato.dart';
 import '../utils/jm_resumen_flota.dart';
-import '../widgets/jm_comunes.dart';
 import '../widgets/jm_ficha_secciones.dart';
-import '../widgets/jm_lotes_vehiculo_sheet.dart';
 import '../widgets/jm_tiles.dart';
 import '../widgets/jm_vehiculo_ficha.dart';
 
-/// Ficha de un vehículo: datos, vencimientos e incidencias
+/// Ficha de un vehículo: datos, ITS, vencimientos e incidencias
 class JmVehiculoDetallePage extends StatelessWidget {
   const JmVehiculoDetallePage({super.key, required this.vehiculoId});
 
@@ -46,7 +47,7 @@ class JmVehiculoDetallePage extends StatelessWidget {
                 Expanded(
                   child: SafeArea(
                     top: false,
-                    child: JmCargaView(
+                    child: JefaturaCargaView(
                       carga: state.carga,
                       error: state.error,
                       onReintentar: () => context.read<JmVehiculoDetalleCubit>().cargar(vehiculoId),
@@ -90,23 +91,16 @@ class _Contenido extends StatelessWidget {
         const SizedBox(height: 16),
         JmDocumentacionSeccion(vehiculo: vehiculo, dotacion: state.dotacion),
         const SizedBox(height: 16),
-        JmEquipamientoSeccion(
-          dotacion: state.dotacion,
-          onLinea: (StockVehiculoEntity linea) => mostrarLotesVehiculoSheet(
-            context,
-            linea,
-            onCambio: () => context.read<JmVehiculoDetalleCubit>().cargar(vehiculo.id),
-          ),
-        ),
+        ItsFichaSeccion(vehiculoId: vehiculo.id, rutaIts: rutaItsJefeMantenimiento),
         const SizedBox(height: 16),
         JmHistorialMantenimientoSeccion(mantenimientos: state.mantenimientos),
         const SizedBox(height: 16),
-        JmSeccion(
+        JefaturaSeccion(
           titulo: 'Vencimientos y avisos',
           icono: Icons.notifications_active_outlined,
           color: AppColors.warning,
           child: state.alertas.isEmpty
-              ? const JmVacio('Sin avisos abiertos.')
+              ? const JefaturaVacio('Sin avisos abiertos.')
               : Column(
                   children: <Widget>[
                     for (final AlertaMantenimientoEntity a in state.alertas) JmVencimientoTile(alerta: a),
@@ -114,11 +108,11 @@ class _Contenido extends StatelessWidget {
                 ),
         ),
         const SizedBox(height: 16),
-        JmSeccion(
+        JefaturaSeccion(
           titulo: 'Incidencias',
           icono: Icons.report_problem_outlined,
           child: state.incidencias.isEmpty
-              ? const JmVacio('Este vehículo no tiene incidencias.')
+              ? const JefaturaVacio('Este vehículo no tiene incidencias.')
               : Column(
                   children: <Widget>[
                     for (final IncidenciaVehiculoEntity i in state.incidencias)

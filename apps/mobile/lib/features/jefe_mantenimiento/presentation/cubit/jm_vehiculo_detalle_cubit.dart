@@ -3,13 +3,13 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
 import '../../domain/repositories/jm_flota_repository.dart';
 import '../../domain/repositories/jm_incidencias_repository.dart';
-import 'jm_inicio_cubit.dart';
 
 class JmVehiculoDetalleState extends Equatable {
   const JmVehiculoDetalleState({
-    this.carga = JmCarga.cargando,
+    this.carga = CargaJefatura.cargando,
     this.vehiculo,
     this.incidencias = const <IncidenciaVehiculoEntity>[],
     this.alertas = const <AlertaMantenimientoEntity>[],
@@ -19,7 +19,7 @@ class JmVehiculoDetalleState extends Equatable {
     this.error,
   });
 
-  final JmCarga carga;
+  final CargaJefatura carga;
   final VehiculoEntity? vehiculo;
   final List<IncidenciaVehiculoEntity> incidencias;
 
@@ -82,7 +82,7 @@ class JmVehiculoDetalleCubit extends Cubit<JmVehiculoDetalleState> {
       ]);
       final VehiculoEntity? vehiculo = r[0] as VehiculoEntity?;
       if (vehiculo == null) {
-        emit(const JmVehiculoDetalleState(carga: JmCarga.error, error: 'El vehículo no existe.'));
+        emit(const JmVehiculoDetalleState(carga: CargaJefatura.error, error: 'El vehículo no existe.'));
         return;
       }
       final List<AlertaMantenimientoEntity> alertas =
@@ -92,7 +92,7 @@ class JmVehiculoDetalleCubit extends Cubit<JmVehiculoDetalleState> {
             ..sort((AlertaMantenimientoEntity a, AlertaMantenimientoEntity b) => a.urgencia.compareTo(b.urgencia));
       emit(
         JmVehiculoDetalleState(
-          carga: JmCarga.listo,
+          carga: CargaJefatura.listo,
           vehiculo: vehiculo,
           incidencias: r[1]! as List<IncidenciaVehiculoEntity>,
           alertas: alertas,
@@ -101,7 +101,7 @@ class JmVehiculoDetalleCubit extends Cubit<JmVehiculoDetalleState> {
       await _cargarExtras(id);
     } catch (e) {
       debugPrint('❌ [JmVehiculoDetalleCubit] Error al cargar $id: $e');
-      emit(const JmVehiculoDetalleState(carga: JmCarga.error, error: 'No se ha podido cargar el vehículo.'));
+      emit(const JmVehiculoDetalleState(carga: CargaJefatura.error, error: 'No se ha podido cargar el vehículo.'));
     }
   }
 

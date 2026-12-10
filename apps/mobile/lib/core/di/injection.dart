@@ -1,19 +1,43 @@
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:get_it/get_it.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 
+import '../../features/alertas_turno/data/repositories/alertas_turno_repository_impl.dart';
+import '../../features/alertas_turno/domain/repositories/alertas_turno_repository.dart';
+import '../../features/alertas_turno/presentation/cubit/alertas_turno_cubit.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/bloc/auth_state.dart';
+import '../../features/caducidades/data/repositories/caducidades_repository_impl.dart';
+import '../../features/caducidades/domain/repositories/caducidades_repository.dart';
+import '../../features/caducidades/presentation/bloc/caducidades_bloc.dart';
+import '../../features/checklist_ambulancia/data/repositories/checklist_repository_impl.dart';
+import '../../features/checklist_ambulancia/domain/repositories/checklist_repository.dart';
+import '../../features/checklist_ambulancia/presentation/bloc/checklist_bloc.dart';
+import '../../features/equipamiento/data/repositories/equipamiento_repository_impl.dart';
+import '../../features/equipamiento/domain/repositories/equipamiento_repository.dart';
+import '../../features/equipamiento/presentation/bloc/equipamiento_bloc.dart';
+import '../../features/its/di/its_di.dart';
 import '../../features/jefe_mantenimiento/di/jefe_mantenimiento_di.dart';
 import '../../features/jefe_personal/di/jefe_personal_di.dart';
+import '../../features/notificaciones/data/repositories/notificaciones_repository_impl.dart';
+import '../../features/notificaciones/domain/repositories/notificaciones_repository.dart';
+import '../../features/notificaciones/presentation/bloc/notificaciones_bloc.dart';
+import '../../features/notificaciones/services/local_notifications_service.dart';
+import '../../features/partes_diarios/data/repositories/parte_diario_pdf_repository_impl.dart';
+import '../../features/partes_diarios/domain/repositories/parte_diario_pdf_repository.dart';
+import '../../features/perfil/data/repositories/ajustes_dispositivo_repository_impl.dart';
+import '../../features/perfil/data/repositories/perfil_repository_impl.dart';
+import '../../features/perfil/domain/repositories/ajustes_dispositivo_repository.dart';
+import '../../features/perfil/domain/repositories/perfil_repository.dart';
 import '../../features/registro_horario/data/repositories/registro_horario_repository_impl.dart';
-import '../../features/registro_horario/domain/repositories/registro_horario_repository.dart';
 import '../../features/registro_horario/data/repositories/turno_actual_repository_impl.dart';
+import '../../features/registro_horario/domain/repositories/registro_horario_repository.dart';
 import '../../features/registro_horario/domain/repositories/turno_actual_repository.dart';
 import '../../features/registro_horario/presentation/bloc/registro_horario_bloc.dart';
 import '../../features/registro_horario/services/avisos_jornada_service.dart';
+import '../../features/responsable_farmacia/di/responsable_farmacia_di.dart';
 import '../../features/servicios/data/repositories/incidencias_servicio_repository_impl.dart';
 import '../../features/servicios/data/repositories/traslado_catalogos_repository_impl.dart';
 import '../../features/servicios/data/repositories/traslados_repository_impl.dart';
@@ -38,43 +62,21 @@ import '../../features/tramites/presentation/bloc/ausencias_bloc.dart';
 import '../../features/tramites/presentation/bloc/vacaciones_bloc.dart';
 import '../../features/tramites/presentation/cubit/anular_tramite_cubit.dart';
 import '../../features/tramites/presentation/cubit/saldos_tramites_cubit.dart';
-import '../../features/vehiculo/data/repositories/incidencias_repository_impl.dart';
-import '../../features/vehiculo/domain/repositories/incidencias_repository.dart';
-import '../../features/vehiculo/presentation/bloc/incidencias/incidencias_bloc.dart';
 import '../../features/vehiculo/data/repositories/checklist_vehiculo_repository_impl.dart';
-import '../../features/vehiculo/domain/repositories/checklist_vehiculo_repository.dart';
+import '../../features/vehiculo/data/repositories/incidencias_repository_impl.dart';
 import '../../features/vehiculo/data/repositories/itv_revisiones_repository_impl.dart';
+import '../../features/vehiculo/domain/repositories/checklist_vehiculo_repository.dart';
+import '../../features/vehiculo/domain/repositories/incidencias_repository.dart';
 import '../../features/vehiculo/domain/repositories/itv_revisiones_repository.dart';
-import '../../features/vehiculo/presentation/bloc/historial/historial_vehiculo_cubit.dart';
 import '../../features/vehiculo/presentation/bloc/checklist/checklist_bloc.dart' as vehiculo_checklist;
+import '../../features/vehiculo/presentation/bloc/historial/historial_vehiculo_cubit.dart';
+import '../../features/vehiculo/presentation/bloc/incidencias/incidencias_bloc.dart';
 import '../../features/vehiculo/presentation/bloc/vehiculo_asignado/vehiculo_asignado_bloc.dart';
-import '../../features/caducidades/data/repositories/caducidades_repository_impl.dart';
-import '../../features/caducidades/domain/repositories/caducidades_repository.dart';
-import '../../features/caducidades/presentation/bloc/caducidades_bloc.dart';
-import '../../features/checklist_ambulancia/data/repositories/checklist_repository_impl.dart';
-import '../../features/checklist_ambulancia/domain/repositories/checklist_repository.dart';
-import '../../features/checklist_ambulancia/presentation/bloc/checklist_bloc.dart';
-import '../../features/equipamiento/data/repositories/equipamiento_repository_impl.dart';
-import '../../features/equipamiento/domain/repositories/equipamiento_repository.dart';
-import '../../features/equipamiento/presentation/bloc/equipamiento_bloc.dart';
-import '../../features/notificaciones/data/repositories/notificaciones_repository_impl.dart';
-import '../../features/notificaciones/domain/repositories/notificaciones_repository.dart';
-import '../../features/notificaciones/presentation/bloc/notificaciones_bloc.dart';
-import '../../features/notificaciones/services/local_notifications_service.dart';
-import '../../features/alertas_turno/data/repositories/alertas_turno_repository_impl.dart';
-import '../../features/alertas_turno/domain/repositories/alertas_turno_repository.dart';
-import '../../features/alertas_turno/presentation/cubit/alertas_turno_cubit.dart';
-import '../../features/perfil/data/repositories/ajustes_dispositivo_repository_impl.dart';
-import '../../features/perfil/domain/repositories/ajustes_dispositivo_repository.dart';
-import '../../features/perfil/data/repositories/perfil_repository_impl.dart';
-import '../../features/perfil/domain/repositories/perfil_repository.dart';
-import '../services/push_notifications_service.dart';
-import '../services/sincronizacion_offline_service.dart';
 import '../services/app_lock_service.dart';
 import '../services/cola_offline_service.dart';
 import '../services/preferencias_dispositivo_service.dart';
-import '../../features/partes_diarios/data/repositories/parte_diario_pdf_repository_impl.dart';
-import '../../features/partes_diarios/domain/repositories/parte_diario_pdf_repository.dart';
+import '../services/push_notifications_service.dart';
+import '../services/sincronizacion_offline_service.dart';
 
 /// Localizador de servicios global usando GetIt
 final GetIt getIt = GetIt.instance;
@@ -309,8 +311,10 @@ Future<void> configureDependencies() async {
   );
 
   // ===== MODOS DE JEFATURA (multirol) =====
+  registrarIts(getIt);
   registrarJefePersonal(getIt);
   registrarJefeMantenimiento(getIt);
+  registrarResponsableFarmacia(getIt);
 
   // Los repositorios con cola offline registran su procesador al crearse:
   // se crean ya para poder enviar lo pendiente desde el arranque

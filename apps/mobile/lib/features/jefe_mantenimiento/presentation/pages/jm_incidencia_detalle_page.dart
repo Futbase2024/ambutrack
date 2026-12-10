@@ -4,13 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
+import '../../../../core/widgets/jefatura/jefatura_formato.dart';
 import '../../../../core/widgets/layouts/app_cabecera.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../notificaciones/presentation/widgets/incidencia/incidencia_datos.dart';
 import '../cubit/jm_incidencia_detalle_cubit.dart';
-import '../utils/jm_formato.dart';
-import '../widgets/jm_comunes.dart';
 import '../widgets/jm_incidencia_fotos.dart';
 import '../widgets/jm_incidencia_gestion.dart';
 import '../widgets/jm_linea_tiempo.dart';
@@ -34,7 +34,7 @@ class JmIncidenciaDetallePage extends StatelessWidget {
               child: SafeArea(
                 top: false,
                 child: BlocBuilder<JmIncidenciaDetalleCubit, JmIncidenciaDetalleState>(
-                  builder: (BuildContext context, JmIncidenciaDetalleState state) => JmCargaView(
+                  builder: (BuildContext context, JmIncidenciaDetalleState state) => JefaturaCargaView(
                     carga: state.carga,
                     error: state.error,
                     onReintentar: () => context.read<JmIncidenciaDetalleCubit>().cargar(incidenciaId),
@@ -78,7 +78,7 @@ class _Contenido extends StatelessWidget {
         IncidenciaDatos(incidencia: i, matricula: v == null ? null : etiquetaVehiculo(v)),
         if (state.fotos.isNotEmpty) ...<Widget>[const SizedBox(height: 8), JmIncidenciaFotos(urls: state.fotos)],
         const SizedBox(height: 16),
-        JmSeccion(
+        JefaturaSeccion(
           titulo: 'Estado actual',
           icono: Icons.timeline_rounded,
           child: Column(
@@ -91,7 +91,7 @@ class _Contenido extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        JmSeccion(
+        JefaturaSeccion(
           titulo: 'Solución aplicada',
           icono: Icons.build_rounded,
           color: AppColors.success,

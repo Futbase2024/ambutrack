@@ -104,10 +104,7 @@ class _Paso extends StatelessWidget {
               Container(
                 width: 28,
                 height: 28,
-                decoration: BoxDecoration(
-                  color: activo ? color : AppColors.surfaceSubtle,
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: activo ? color : AppColors.surfaceSubtle, shape: BoxShape.circle),
                 child: Icon(
                   hecho ? Icons.check_rounded : _icono(paso),
                   size: 16,

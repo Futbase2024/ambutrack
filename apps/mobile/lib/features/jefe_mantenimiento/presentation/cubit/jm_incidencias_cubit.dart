@@ -3,21 +3,22 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
+import '../../../../core/widgets/jefatura/jefatura_formato.dart';
 import '../../domain/repositories/jm_flota_repository.dart';
 import '../../domain/repositories/jm_incidencias_repository.dart';
 import '../utils/jm_formato.dart';
 import '../utils/jm_resumen_flota.dart';
-import 'jm_inicio_cubit.dart';
 
 class JmIncidenciasState extends Equatable {
   const JmIncidenciasState({
-    this.carga = JmCarga.cargando,
+    this.carga = CargaJefatura.cargando,
     this.incidencias = const <JmIncidenciaConVehiculo>[],
     this.segmento = SegmentoIncidencias.abiertas,
     this.error,
   });
 
-  final JmCarga carga;
+  final CargaJefatura carga;
   final List<JmIncidenciaConVehiculo> incidencias;
   final SegmentoIncidencias segmento;
   final String? error;
@@ -40,7 +41,7 @@ class JmIncidenciasState extends Equatable {
       incidencias.where((JmIncidenciaConVehiculo i) => s.estados.contains(i.incidencia.estado)).length;
 
   JmIncidenciasState copyWith({
-    JmCarga? carga,
+    CargaJefatura? carga,
     List<JmIncidenciaConVehiculo>? incidencias,
     SegmentoIncidencias? segmento,
     String? error,
@@ -74,10 +75,10 @@ class JmIncidenciasCubit extends Cubit<JmIncidenciasState> {
                 JmIncidenciaConVehiculo(incidencia: i, vehiculo: etiquetas[i.vehiculoId] ?? 'Vehículo'),
           )
           .toList();
-      emit(state.copyWith(carga: JmCarga.listo, incidencias: lista));
+      emit(state.copyWith(carga: CargaJefatura.listo, incidencias: lista));
     } catch (e) {
       debugPrint('❌ [JmIncidenciasCubit] Error al cargar: $e');
-      emit(state.copyWith(carga: JmCarga.error, error: 'No se han podido cargar las incidencias.'));
+      emit(state.copyWith(carga: CargaJefatura.error, error: 'No se han podido cargar las incidencias.'));
     }
   }
 

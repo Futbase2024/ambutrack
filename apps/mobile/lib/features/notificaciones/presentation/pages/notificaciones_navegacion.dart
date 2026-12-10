@@ -1,10 +1,15 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/dialogs/dialogs.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../its/routes/its_routes.dart';
+import '../../../responsable_farmacia/routes/responsable_farmacia_routes.dart';
 import '../../../tramites/domain/repositories/ausencias_repository.dart';
 import '../../../tramites/domain/repositories/tipos_ausencia_repository.dart';
 import '../../../tramites/domain/repositories/vacaciones_repository.dart';
@@ -69,16 +74,26 @@ void navegarSegunTipoNotificacion(BuildContext context, NotificacionEntity notif
       context.push('/vestuario');
 
     case NotificacionTipo.reposicionSolicitada:
-      context.go('/jefe-mantenimiento/almacen');
+      context.go(rutaSolicitudesFarmacia);
 
     case NotificacionTipo.reposicionResuelta:
       context.push('/vehiculo/caducidades/solicitudes');
+
+    case NotificacionTipo.alerta when notificacion.entidadTipo == entidadTipoIts:
+      debugPrint('📍 [Notificaciones] Navegando a la lista de ITS');
+      context.push(rutaItsPara(_roles(context)));
 
     case NotificacionTipo.alerta:
     case NotificacionTipo.info:
       // Solo marcar como leída, sin navegación adicional
       break;
   }
+}
+
+/// Roles del usuario autenticado (vacío sin sesión)
+List<String> _roles(BuildContext context) {
+  final AuthState auth = context.read<AuthBloc>().state;
+  return auth is AuthAuthenticated ? auth.user.roles : const <String>[];
 }
 
 /// Abre el detalle de la vacación; si no se puede cargar, la lista de trámites
@@ -112,10 +127,7 @@ Future<void> _abrirAusencia(BuildContext context, String? id) async {
     final TipoAusenciaEntity tipo = await getIt<TiposAusenciaRepository>().getById(ausencia.idTipoAusencia);
     if (context.mounted) {
       debugPrint('📍 [Notificaciones] Abriendo ausencia $id');
-      await context.push(
-        '/tramites/ausencia/$id',
-        extra: <String, dynamic>{'ausencia': ausencia, 'tipo': tipo},
-      );
+      await context.push('/tramites/ausencia/$id', extra: <String, dynamic>{'ausencia': ausencia, 'tipo': tipo});
     }
   } catch (e) {
     debugPrint('⚠️ [Notificaciones] No se pudo cargar la ausencia $id: $e');

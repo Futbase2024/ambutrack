@@ -14,15 +14,17 @@ String? rolLabel(String? rol) {
     'enfermero' => 'Enfermero/a',
     'medico' => 'Médico/a',
     'jefe_mantenimiento' => 'Jefe de Mantenimiento',
+    'responsable_farmacia' => 'Responsable de Farmacia y Material',
     'jefe_trafico' => 'Jefe de Tráfico',
     'jefe_personal' => 'Jefe de Personal',
     'coordinador' => 'Coordinador/a',
     'operador' => 'Operador/a',
-    _ => codigo
-        .split('_')
-        .where((String parte) => parte.isNotEmpty)
-        .map((String parte) => '${parte[0].toUpperCase()}${parte.substring(1)}')
-        .join(' '),
+    _ =>
+      codigo
+          .split('_')
+          .where((String parte) => parte.isNotEmpty)
+          .map((String parte) => '${parte[0].toUpperCase()}${parte.substring(1)}')
+          .join(' '),
   };
 }
 
@@ -31,6 +33,7 @@ const Set<String> _rolesSinVehiculo = <String>{
   'admin',
   'administrador',
   'jefe_mantenimiento',
+  'responsable_farmacia',
   'jefe_personal',
   'jefe_trafico',
   'coordinador',
@@ -72,11 +75,6 @@ bool rolFichaSinVehiculo(String? rol, {String? categoria}) {
 }
 
 /// Roles que pueden gestionar incidencias de vehículo (cambiar estado, anotar solución)
-const Set<String> _rolesGestionIncidencias = <String>{
-  'admin',
-  'administrador',
-  'jefe_mantenimiento',
-  'jefe_trafico',
-};
+const Set<String> _rolesGestionIncidencias = <String>{'admin', 'administrador', 'jefe_mantenimiento', 'jefe_trafico'};
 
 bool rolGestionaIncidencias(String? rol) => _rolesGestionIncidencias.contains(rol?.trim().toLowerCase());

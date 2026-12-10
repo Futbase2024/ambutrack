@@ -6,8 +6,8 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/dialogs/dialogs.dart';
+import '../../../../core/widgets/jefatura/jefatura_formato.dart';
 import '../cubit/jm_planificar_cubit.dart';
-import '../utils/jm_formato.dart';
 import 'jm_programar_campos.dart';
 
 /// Hoja "Programar mantenimiento": vehículo, tipo, fecha, franja, taller y aviso a tráfico

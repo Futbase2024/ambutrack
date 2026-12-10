@@ -1,10 +1,10 @@
 import 'dart:async';
 
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 
 import '../core/config/router_config.dart';
 import '../core/config/routes/navegacion.dart';
@@ -22,14 +22,16 @@ import '../features/alertas_turno/presentation/cubit/alertas_turno_cubit.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/auth/presentation/bloc/auth_event.dart';
 import '../features/auth/presentation/bloc/auth_state.dart';
+import '../features/its/routes/its_routes.dart';
 import '../features/notificaciones/presentation/bloc/notificaciones_bloc.dart';
 import '../features/notificaciones/presentation/bloc/notificaciones_event.dart';
 import '../features/notificaciones/presentation/widgets/notificacion_in_app_dialog.dart';
 import '../features/notificaciones/services/local_notifications_service.dart';
-import '../features/servicios/presentation/widgets/dialogs/aviso_traslado_notificacion.dart';
-import '../features/servicios/services/avisos_traslado_en_pantalla.dart';
 import '../features/registro_horario/presentation/bloc/registro_horario_bloc.dart';
 import '../features/registro_horario/services/avisos_jornada_service.dart';
+import '../features/responsable_farmacia/routes/responsable_farmacia_routes.dart';
+import '../features/servicios/presentation/widgets/dialogs/aviso_traslado_notificacion.dart';
+import '../features/servicios/services/avisos_traslado_en_pantalla.dart';
 import 'flavors.dart';
 
 /// Widget principal de AmbuTrack Mobile
@@ -96,13 +98,13 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     _push.onAbrirNotificacion = _abrirNotificacionPush;
     _push.onPushConAppVisible = () => _notificacionesBloc?.add(const NotificacionesEvent.loadRequested());
     // Notificación local tocada (push con la app abierta en Android) → misma pantalla
-    _notificationsService.onNotificationTap = (String id, NotificacionTipo tipo, String? _) {
+    _notificationsService.onNotificationTap = (String id, NotificacionTipo tipo, String? _, String? entidadTipo) {
       // Aviso local de fin/exceso de jornada → Registro horario (no es una notificación de BD)
       if (id == AvisosJornadaService.payloadId) {
         unawaited(_router.push<void>('/registro-horario'));
         return;
       }
-      _abrirNotificacionPush(id, tipo);
+      _abrirNotificacionPush(id, tipo, entidadTipo);
     };
 
     // Escuchar cambios de autenticación para inicializar NotificacionesBloc
@@ -166,11 +168,13 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   }
 
   /// Abre la pantalla del aviso push tocado y lo marca como leído
-  void _abrirNotificacionPush(String? notificacionId, NotificacionTipo tipo) {
+  void _abrirNotificacionPush(String? notificacionId, NotificacionTipo tipo, String? entidadTipo) {
     if (notificacionId != null) {
       _notificacionesBloc?.add(NotificacionesEvent.marcarComoLeida(notificacionId));
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _router.abrirRuta(_rutaNotificacion(tipo)));
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _router.abrirRuta(_rutaNotificacion(tipo, entidadTipo: entidadTipo)),
+    );
   }
 
   /// Bloqueo por inactividad: activo solo con sesión iniciada
@@ -286,7 +290,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
             );
 
             // Navegar según el tipo de notificación
-            final rutaDestino = _rutaNotificacion(notificacion.tipo);
+            final rutaDestino = _rutaNotificacion(notificacion.tipo, entidadTipo: notificacion.entidadTipo);
 
             debugPrint('📍 [App] Ruta destino: $rutaDestino');
 
@@ -314,9 +318,11 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     }
   }
 
-  /// Pantalla a la que lleva el botón "Ver" del diálogo in-app
-  String _rutaNotificacion(NotificacionTipo tipo) {
+  /// Pantalla a la que lleva el botón "Ver" del diálogo in-app (o el toque en el push)
+  String _rutaNotificacion(NotificacionTipo tipo, {String? entidadTipo}) {
     switch (tipo) {
+      case NotificacionTipo.alerta when entidadTipo == entidadTipoIts:
+        return _rutaIts();
       case NotificacionTipo.alertaCaducidad:
         return '/vehiculo/caducidades';
       case NotificacionTipo.inicioTurnoPendiente:
@@ -329,7 +335,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       case NotificacionTipo.vestuarioEntregado:
         return '/vestuario';
       case NotificacionTipo.reposicionSolicitada:
-        return '/jefe-mantenimiento/almacen';
+        return rutaSolicitudesFarmacia;
       case NotificacionTipo.reposicionResuelta:
         return '/vehiculo/caducidades/solicitudes';
       case NotificacionTipo.vacacionSolicitada:
@@ -342,6 +348,13 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       default:
         return '/servicios';
     }
+  }
+
+  /// Lista de ITS del modo en el que está el usuario (o del que le permiten sus roles)
+  String _rutaIts() {
+    final AuthState auth = _authBloc.state;
+    final List<String> roles = auth is AuthAuthenticated ? auth.user.roles : const <String>[];
+    return rutaItsPara(roles, rutaActual: _router.routerDelegate.currentConfiguration.uri.path);
   }
 
   @override
