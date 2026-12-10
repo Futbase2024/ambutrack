@@ -44,6 +44,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<HomeRefreshed>(_onHomeRefreshed);
   }
 
+  /// Panel operativo: solo se cargan los datos de los popups
+  bool _soloAvisos = false;
+
   final NetworkInfo _networkInfo;
   final VehiculoRepository _vehiculoRepository;
   final TrasladoRepository _trasladoRepository;
@@ -62,6 +65,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     HomeStarted event,
     Emitter<HomeState> emit,
   ) async {
+    _soloAvisos = event.soloAvisos;
     emit(const HomeLoading());
     await _loadAllData(emit);
   }
@@ -76,6 +80,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   // ─── Carga centralizada ──────────────────────────────────────────
 
   Future<void> _loadAllData(Emitter<HomeState> emit) async {
+    if (_soloAvisos) {
+      await _loadSoloAvisos(emit);
+      return;
+    }
     try {
       final bool isConnected = await _networkInfo.isConnected;
 
@@ -177,6 +185,37 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     } on Exception catch (e) {
       emit(HomeError(message: e.toString()));
     }
+  }
+
+  /// Panel operativo: los KPI los calcula PanelOperativoCubit; aquí solo
+  /// los mantenimientos próximos/vencidos para el popup (evita duplicar
+  /// vehículos, traslados del día y traslados en curso).
+  Future<void> _loadSoloAvisos(Emitter<HomeState> emit) async {
+    final MantenimientoStats mant = await _cargarMantenimientos();
+    emit(HomeLoaded(
+      isConnected: true,
+      vehiculosDisponibles: const <VehiculoEntity>[],
+      totalVehiculos: 0,
+      vehiculosEnServicio: 0,
+      vehiculosMantenimiento: 0,
+      serviciosActivos: const <TrasladoEntity>[],
+      totalServicios: 0,
+      serviciosProgramadosActivos: 0,
+      serviciosProgramadosCompletados: 0,
+      serviciosUrgenciasActivos: 0,
+      serviciosUrgenciasCompletados: 0,
+      serviciosTotalesDia: 0,
+      serviciosCompletadosDia: 0,
+      serviciosEnProceso: 0,
+      vehiculosUrgenciasDisponibles: 0,
+      vehiculosUrgenciasTotal: 0,
+      vehiculosProgramadosDisponibles: 0,
+      vehiculosProgramadosTotal: 0,
+      mantenimientosProgramados: mant.programados,
+      mantenimientosEnProceso: mant.enProceso,
+      mantenimientosCompletados: mant.completados,
+      mantenimientosProximosOVencidos: mant.proximosOVencidos,
+    ));
   }
 
   // ─── Carga aislada de mantenimientos ─────────────────────────────

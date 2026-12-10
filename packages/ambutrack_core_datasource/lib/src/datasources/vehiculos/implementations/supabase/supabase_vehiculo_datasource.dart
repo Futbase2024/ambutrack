@@ -25,6 +25,9 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
   /// Timestamp de la última actualización del caché (ESTÁTICO)
   static DateTime? _cacheTimestamp;
 
+  /// Carga completa en curso: llamadas simultáneas comparten la misma petición
+  static Future<List<VehiculoEntity>>? _cargaEnCurso;
+
   /// Duración del caché (5 minutos)
   static const Duration _cacheDuration = Duration(minutes: 5);
 
@@ -42,6 +45,7 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
   static void clearCache() {
     _cachedVehiculos = null;
     _cacheTimestamp = null;
+    _cargaEnCurso = null;
     // ignore: avoid_print
     print('📦 SupabaseVehiculoDataSource: 🗑️ Caché limpiado manualmente');
   }
@@ -60,17 +64,49 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
       if (limit == null && offset == null && _isCacheValid) {
         final Duration cacheAge = DateTime.now().difference(_cacheTimestamp!);
         // ignore: avoid_print
-        print('📦 SupabaseVehiculoDataSource: ✅ Usando caché (${_cachedVehiculos!.length} vehículos, edad: ${cacheAge.inSeconds}s)');
+        print(
+            '📦 SupabaseVehiculoDataSource: ✅ Usando caché (${_cachedVehiculos!.length} vehículos, edad: ${cacheAge.inSeconds}s)');
         return _cachedVehiculos!;
       }
 
-      // ignore: avoid_print
-      print('📦 SupabaseVehiculoDataSource: 🔄 Cargando desde Supabase (caché ${_isCacheValid ? "válido pero con paginación" : "inválido o vacío"})...');
+      if (limit == null && offset == null) {
+        final Future<List<VehiculoEntity>>? enCurso = _cargaEnCurso;
+        if (enCurso != null) {
+          // ignore: avoid_print
+          print('📦 SupabaseVehiculoDataSource: ⏳ Reutilizando carga en curso');
+          return await enCurso;
+        }
+        final Future<List<VehiculoEntity>> carga = _cargarDesdeSupabase(startTime: startTime);
+        _cargaEnCurso = carga;
+        try {
+          return await carga;
+        } finally {
+          if (identical(_cargaEnCurso, carga)) {
+            _cargaEnCurso = null;
+          }
+        }
+      }
 
-      // SELECT con todos los campos que mapea VehiculoSupabaseModel (excluye fotos/documentos
-      // y demás columnas pesadas). Si se añade un campo al modelo, AÑADIRLO AQUÍ también,
-      // o el formulario de edición lo sobrescribirá con null al guardar.
-      const String selectFields = '''
+      return await _cargarDesdeSupabase(startTime: startTime, limit: limit, offset: offset);
+    } catch (e) {
+      throw Exception('Error al obtener vehículos: $e');
+    }
+  }
+
+  /// Consulta Supabase y, si no hay paginación, actualiza el caché
+  Future<List<VehiculoEntity>> _cargarDesdeSupabase({
+    required DateTime startTime,
+    int? limit,
+    int? offset,
+  }) async {
+    // ignore: avoid_print
+    print(
+        '📦 SupabaseVehiculoDataSource: 🔄 Cargando desde Supabase (caché ${_isCacheValid ? "válido pero con paginación" : "inválido o vacío"})...');
+
+    // SELECT con todos los campos que mapea VehiculoSupabaseModel (excluye fotos/documentos
+    // y demás columnas pesadas). Si se añade un campo al modelo, AÑADIRLO AQUÍ también,
+    // o el formulario de edición lo sobrescribirá con null al guardar.
+    const String selectFields = '''
         id,
         created_at,
         updated_at,
@@ -109,43 +145,37 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
         updated_by
       ''';
 
-      dynamic query = _supabase.from(_tableName).select(selectFields);
+    dynamic query = _supabase.from(_tableName).select(selectFields);
 
-      if (offset != null) {
-        query = query.range(offset, offset + (limit ?? 100) - 1);
-      } else if (limit != null) {
-        query = query.limit(limit);
-      }
-
-      final dynamic response = await query.order('matricula', ascending: true);
-
-      final List<VehiculoEntity> vehiculos = (response as List)
-          .map((json) => VehiculoSupabaseModel.fromJson(json as Map<String, dynamic>).toEntity())
-          .toList();
-
-      // Solo cachear si no hay paginación
-      if (limit == null && offset == null) {
-        _cachedVehiculos = vehiculos;
-        _cacheTimestamp = DateTime.now();
-        final Duration elapsed = DateTime.now().difference(startTime);
-        // ignore: avoid_print
-        print('📦 SupabaseVehiculoDataSource: ✅ Caché actualizado (${vehiculos.length} vehículos, tiempo: ${elapsed.inMilliseconds}ms)');
-      }
-
-      return vehiculos;
-    } catch (e) {
-      throw Exception('Error al obtener vehículos: $e');
+    if (offset != null) {
+      query = query.range(offset, offset + (limit ?? 100) - 1);
+    } else if (limit != null) {
+      query = query.limit(limit);
     }
+
+    final dynamic response = await query.order('matricula', ascending: true);
+
+    final List<VehiculoEntity> vehiculos = (response as List)
+        .map((json) => VehiculoSupabaseModel.fromJson(json as Map<String, dynamic>).toEntity())
+        .toList();
+
+    // Solo cachear si no hay paginación
+    if (limit == null && offset == null) {
+      _cachedVehiculos = vehiculos;
+      _cacheTimestamp = DateTime.now();
+      final Duration elapsed = DateTime.now().difference(startTime);
+      // ignore: avoid_print
+      print(
+          '📦 SupabaseVehiculoDataSource: ✅ Caché actualizado (${vehiculos.length} vehículos, tiempo: ${elapsed.inMilliseconds}ms)');
+    }
+
+    return vehiculos;
   }
 
   @override
   Future<VehiculoEntity?> getById(String id) async {
     try {
-      final Map<String, dynamic>? response = await _supabase
-          .from(_tableName)
-          .select()
-          .eq('id', id)
-          .maybeSingle();
+      final Map<String, dynamic>? response = await _supabase.from(_tableName).select().eq('id', id).maybeSingle();
 
       if (response == null) {
         return null;
@@ -176,11 +206,7 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
         json.remove('updated_at');
       }
 
-      final Map<String, dynamic> response = await _supabase
-          .from(_tableName)
-          .insert(json)
-          .select()
-          .single();
+      final Map<String, dynamic> response = await _supabase.from(_tableName).insert(json).select().single();
 
       // Invalidar caché después de crear
       SupabaseVehiculoDataSource.clearCache();
@@ -210,12 +236,8 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
         }
       }
 
-      final Map<String, dynamic> response = await _supabase
-          .from(_tableName)
-          .update(json)
-          .eq('id', entity.id)
-          .select()
-          .single();
+      final Map<String, dynamic> response =
+          await _supabase.from(_tableName).update(json).eq('id', entity.id).select().single();
 
       // Invalidar caché después de actualizar
       SupabaseVehiculoDataSource.clearCache();
@@ -229,10 +251,7 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
   @override
   Future<void> delete(String id) async {
     try {
-      await _supabase
-          .from(_tableName)
-          .delete()
-          .eq('id', id);
+      await _supabase.from(_tableName).delete().eq('id', id);
 
       // Invalidar caché después de eliminar
       SupabaseVehiculoDataSource.clearCache();
@@ -249,9 +268,7 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
           .stream(primaryKey: ['id'])
           .order(orderBy ?? 'matricula', ascending: ascending)
           .map((data) {
-            return data
-                .map((json) => VehiculoSupabaseModel.fromJson(json).toEntity())
-                .toList();
+            return data.map((json) => VehiculoSupabaseModel.fromJson(json).toEntity()).toList();
           });
     } catch (e) {
       throw Exception('Error en stream de vehículos: $e');
@@ -261,11 +278,7 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
   @override
   Stream<VehiculoEntity?> watchById(String id) {
     try {
-      return _supabase
-          .from(_tableName)
-          .stream(primaryKey: ['id'])
-          .eq('id', id)
-          .map((data) {
+      return _supabase.from(_tableName).stream(primaryKey: ['id']).eq('id', id).map((data) {
             if (data.isEmpty) {
               return null;
             }
@@ -279,10 +292,7 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
   @override
   Future<int> count() async {
     try {
-      final response = await _supabase
-          .from(_tableName)
-          .select()
-          .count();
+      final response = await _supabase.from(_tableName).select().count();
       return response.count;
     } catch (e) {
       throw Exception('Error al contar vehículos: $e');
@@ -303,14 +313,9 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
     try {
       final models = entities.map((e) => VehiculoSupabaseModel.fromEntity(e).toJson()).toList();
 
-      final List<dynamic> response = await _supabase
-          .from(_tableName)
-          .insert(models)
-          .select();
+      final List<dynamic> response = await _supabase.from(_tableName).insert(models).select();
 
-      return response
-          .map((json) => VehiculoSupabaseModel.fromJson(json as Map<String, dynamic>).toEntity())
-          .toList();
+      return response.map((json) => VehiculoSupabaseModel.fromJson(json as Map<String, dynamic>).toEntity()).toList();
     } catch (e) {
       throw Exception('Error al crear vehículos en lote: $e');
     }
@@ -346,10 +351,7 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
   @override
   Future<void> deleteBatch(List<String> ids) async {
     try {
-      await _supabase
-          .from(_tableName)
-          .delete()
-          .inFilter('id', ids);
+      await _supabase.from(_tableName).delete().inFilter('id', ids);
     } catch (e) {
       throw Exception('Error al eliminar vehículos en lote: $e');
     }
@@ -358,11 +360,7 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
   @override
   Future<bool> exists(String id) async {
     try {
-      final response = await _supabase
-          .from(_tableName)
-          .select('id')
-          .eq('id', id)
-          .maybeSingle();
+      final response = await _supabase.from(_tableName).select('id').eq('id', id).maybeSingle();
       return response != null;
     } catch (e) {
       throw Exception('Error al verificar existencia del vehículo: $e');
@@ -374,15 +372,10 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
   @override
   Future<List<VehiculoEntity>> searchByMatricula(String matricula) async {
     try {
-      final List<dynamic> response = await _supabase
-          .from(_tableName)
-          .select()
-          .ilike('matricula', '%$matricula%')
-          .order('matricula');
+      final List<dynamic> response =
+          await _supabase.from(_tableName).select().ilike('matricula', '%$matricula%').order('matricula');
 
-      return response
-          .map((json) => VehiculoSupabaseModel.fromJson(json as Map<String, dynamic>).toEntity())
-          .toList();
+      return response.map((json) => VehiculoSupabaseModel.fromJson(json as Map<String, dynamic>).toEntity()).toList();
     } catch (e) {
       throw Exception('Error al buscar vehículos por matrícula: $e');
     }
@@ -392,15 +385,10 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
   Future<List<VehiculoEntity>> getByEstado(VehiculoEstado estado) async {
     try {
       final String estadoString = _estadoToString(estado);
-      final List<dynamic> response = await _supabase
-          .from(_tableName)
-          .select()
-          .eq('estado', estadoString)
-          .order('matricula');
+      final List<dynamic> response =
+          await _supabase.from(_tableName).select().eq('estado', estadoString).order('matricula');
 
-      return response
-          .map((json) => VehiculoSupabaseModel.fromJson(json as Map<String, dynamic>).toEntity())
-          .toList();
+      return response.map((json) => VehiculoSupabaseModel.fromJson(json as Map<String, dynamic>).toEntity()).toList();
     } catch (e) {
       throw Exception('Error al obtener vehículos por estado: $e');
     }

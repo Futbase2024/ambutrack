@@ -9,6 +9,8 @@ import '../../entities/producto_entity.dart';
 import '../../entities/revision_mensual_entity.dart';
 import '../../entities/stock_minimo_entity.dart';
 import '../../entities/stock_vehiculo_entity.dart';
+import '../../entities/vehiculo_stock_resumen_entity.dart';
+import '../../../vehiculos/entities/vehiculos_entity.dart';
 import '../../models/alerta_stock_supabase_model.dart';
 import '../../models/categoria_equipamiento_supabase_model.dart';
 import '../../models/item_revision_supabase_model.dart';
@@ -328,6 +330,48 @@ class SupabaseStockDataSource implements StockDataSource {
       debugPrint('📦 StackTrace: $stackTrace');
       rethrow;
     }
+  }
+
+  @override
+  Future<List<VehiculoStockResumenEntity>> getResumenStockVehiculos(
+    List<VehiculoEntity> vehiculos,
+  ) async {
+    final List<dynamic> response =
+        await _supabase.rpc<List<dynamic>>('fn_resumen_stock_vehiculos');
+    final Map<String, Map<String, dynamic>> porVehiculo = <String, Map<String, dynamic>>{
+      for (final dynamic fila in response)
+        (fila as Map<String, dynamic>)['vehiculo_id'] as String: fila,
+    };
+    debugPrint('📦 StockDataSource: resumen de ${porVehiculo.length} vehículos con stock');
+
+    return vehiculos.map((VehiculoEntity v) {
+      final Map<String, dynamic>? r = porVehiculo[v.id];
+      if (r == null) {
+        return VehiculoStockResumenEntity.empty(
+          vehiculoId: v.id,
+          matricula: v.matricula,
+          tipoVehiculo: v.tipoVehiculo,
+          marca: v.marca,
+          modelo: v.modelo,
+          estadoVehiculo: v.estado,
+        );
+      }
+      return VehiculoStockResumenEntity(
+        vehiculoId: v.id,
+        matricula: v.matricula,
+        tipoVehiculo: v.tipoVehiculo,
+        marca: v.marca,
+        modelo: v.modelo,
+        estadoVehiculo: v.estado,
+        totalItems: r['total_items'] as int,
+        itemsOk: r['items_ok'] as int,
+        itemsCaducados: r['items_caducados'] as int,
+        itemsStockBajo: r['items_stock_bajo'] as int,
+        itemsSinStock: r['items_sin_stock'] as int,
+        itemsProximosCaducar: r['items_proximos_caducar'] as int,
+        itemsConAlerta: r['items_con_alerta'] as int,
+      );
+    }).toList();
   }
 
   @override

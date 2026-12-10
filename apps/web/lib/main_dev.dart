@@ -2,7 +2,6 @@ import 'package:ambutrack_web/app/app.dart';
 import 'package:ambutrack_web/app/flavors.dart';
 import 'package:ambutrack_web/core/providers/app_providers.dart';
 import 'package:ambutrack_web/core/supabase/supabase_options.dart';
-import 'package:ambutrack_web/features/personal/data/services/tablas_maestras_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -38,29 +37,8 @@ void main() async {
 
   await initializeDependencies();
 
-  // Pre-cargar tablas maestras en background (no bloquear el inicio)
-  _preloadMasterTables();
+  // Las tablas maestras se cargan bajo demanda (con caché) tras el login:
+  // precargarlas aquí, sin sesión, devolvía vacío por RLS y repetía peticiones.
 
   runApp(const App());
-}
-
-/// Pre-carga las tablas maestras más usadas en background
-/// Esto mejora el rendimiento al abrir páginas que las necesitan
-void _preloadMasterTables() {
-  debugPrint('🚀 Pre-cargando tablas maestras en background...');
-
-  final TablasMaestrasService service = TablasMaestrasService();
-
-  // Cargar en paralelo sin esperar (no bloquear el inicio de la app)
-  Future.wait(<Future<void>>[
-    service.getCategorias().then((_) => debugPrint('✅ Categorías pre-cargadas')),
-    service.getProvincias().then((_) => debugPrint('✅ Provincias pre-cargadas')),
-    service.getPuestos().then((_) => debugPrint('✅ Puestos pre-cargados')),
-    service.getContratos().then((_) => debugPrint('✅ Contratos pre-cargados')),
-    service.getEmpresas().then((_) => debugPrint('✅ Empresas pre-cargadas')),
-  ]).then((_) {
-    debugPrint('🎉 Todas las tablas maestras pre-cargadas');
-  }).catchError((Object error) {
-    debugPrint('⚠️ Error al pre-cargar tablas maestras: $error');
-  });
 }

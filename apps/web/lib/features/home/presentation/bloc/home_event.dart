@@ -9,8 +9,16 @@ abstract class HomeEvent extends Equatable {
 }
 
 /// Evento para inicializar la página Home
+///
+/// Con [soloAvisos] (panel operativo) solo carga lo que necesitan los popups
+/// (mantenimientos); el resto de KPI los calcula el propio panel.
 class HomeStarted extends HomeEvent {
-  const HomeStarted();
+  const HomeStarted({this.soloAvisos = false});
+
+  final bool soloAvisos;
+
+  @override
+  List<Object> get props => <Object>[soloAvisos];
 }
 
 /// Evento para refrescar los datos de la página Home

@@ -30,7 +30,7 @@ class HomePageV2 extends StatelessWidget {
     final bool gestionaServicios = DashboardRoleConfig.cardsForRole(role)
         .any((DashboardCardConfig c) => c.cardType == DashboardCardType.servicios);
     return BlocProvider<HomeBloc>(
-      create: (BuildContext context) => getIt<HomeBloc>()..add(const HomeStarted()),
+      create: (BuildContext context) => getIt<HomeBloc>()..add(HomeStarted(soloAvisos: gestionaServicios)),
       child: SafeArea(
         child: Scaffold(
           backgroundColor: AppColors.surfacePage,

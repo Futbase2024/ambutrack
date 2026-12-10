@@ -494,8 +494,6 @@ import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_blo
     as _i1042;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
-import 'package:internet_connection_checker/internet_connection_checker.dart'
-    as _i973;
 import 'package:supabase_flutter/supabase_flutter.dart' as _i454;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -506,7 +504,6 @@ extension GetItInjectableX on _i174.GetIt {
   }) {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final registerModule = _$RegisterModule();
-    final networkModule = _$NetworkModule();
     gh.lazySingleton<_i454.SupabaseClient>(() => registerModule.supabaseClient);
     gh.lazySingleton<_i1033.ContratoDataSource>(
       () => registerModule.contratoDataSource,
@@ -531,9 +528,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i1033.VehiculoDataSource>(
       () => registerModule.vehiculoDataSource,
-    );
-    gh.lazySingleton<_i973.InternetConnectionChecker>(
-      () => networkModule.connectionChecker,
     );
     gh.lazySingleton<_i496.AuthService>(() => _i496.AuthService());
     gh.lazySingleton<_i1071.GeocodingService>(() => _i1071.GeocodingService());
@@ -796,6 +790,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i242.EvaluacionDesempenoRepository>(
       () => _i574.EvaluacionDesempenoRepositoryImpl(),
     );
+    gh.lazySingleton<_i323.NetworkInfo>(() => _i323.NetworkInfoImpl());
     gh.factory<_i206.TallerBloc>(
       () => _i206.TallerBloc(gh<_i384.TallerRepository>()),
     );
@@ -818,9 +813,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i699.ItvRevisionBloc>(
       () => _i699.ItvRevisionBloc(gh<_i836.ItvRevisionRepository>()),
-    );
-    gh.lazySingleton<_i323.NetworkInfo>(
-      () => _i323.NetworkInfoImpl(gh<_i973.InternetConnectionChecker>()),
     );
     gh.factory<_i833.CertificacionCatalogoBloc>(
       () =>
@@ -1168,5 +1160,3 @@ extension GetItInjectableX on _i174.GetIt {
 }
 
 class _$RegisterModule extends _i963.RegisterModule {}
-
-class _$NetworkModule extends _i323.NetworkModule {}

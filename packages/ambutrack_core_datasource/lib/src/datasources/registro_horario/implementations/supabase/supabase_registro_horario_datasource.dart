@@ -272,34 +272,6 @@ class SupabaseRegistroHorarioDataSource
 
       debugPrint('   Registros encontrados con filtro: ${(response as List).length}');
 
-      if ((response as List).isNotEmpty) {
-        debugPrint('   Muestra de registros (hasta 5):');
-        final int limit = (response as List).length > 5 ? 5 : (response as List).length;
-        for (int i = 0; i < limit; i++) {
-          final json = (response as List)[i];
-          debugPrint('   ${i + 1}. ${json['nombre_personal'] ?? 'SIN NOMBRE'} (${json['tipo']}) - ${json['fecha_hora']}');
-        }
-      } else {
-        debugPrint('   ⚠️  No se encontraron registros con filtro de fecha');
-        debugPrint('   📅 Consultando últimos 10 registros sin filtro para diagnóstico...');
-
-        final allResponse = await _supabase
-            .from(_tableName)
-            .select()
-            .order('fecha_hora', ascending: false)
-            .limit(10);
-
-        if ((allResponse as List).isNotEmpty) {
-          debugPrint('   📊 Total de registros encontrados sin filtro: ${(allResponse as List).length}');
-          debugPrint('   📅 Últimos registros en la tabla:');
-          for (final json in (allResponse as List)) {
-            debugPrint('   - ${json['nombre_personal'] ?? 'SIN NOMBRE'} (${json['tipo']}) - ${json['fecha_hora']}');
-          }
-        } else {
-          debugPrint('   ⚠️  La tabla está completamente vacía');
-        }
-      }
-
       return (response as List)
           .map((json) => RegistroHorarioSupabaseModel.fromJson(json).toEntity())
           .toList();

@@ -101,32 +101,18 @@ class StockEquipamientoBloc
         state as StockEquipamientoLoaded;
 
     try {
-      // Obtener el vehículo
-      final List<VehiculoEntity> vehiculos = await _vehiculoRepository.getAll();
-      final VehiculoEntity? vehiculo = vehiculos
-          .cast<VehiculoEntity?>()
-          .firstWhere(
-            (VehiculoEntity? v) => v?.id == event.vehiculoId,
-            orElse: () => null,
-          );
-
-      if (vehiculo == null) {
-        debugPrint(
-            '⚠️ StockEquipamientoBloc: Vehículo ${event.vehiculoId} no encontrado');
+      final List<VehiculoStockResumenEntity> resumenes = await _cargarResumenesStock();
+      final VehiculoStockResumenEntity? nuevoResumen = resumenes
+          .where((VehiculoStockResumenEntity v) => v.vehiculoId == event.vehiculoId)
+          .firstOrNull;
+      if (nuevoResumen == null) {
+        debugPrint('⚠️ StockEquipamientoBloc: Vehículo ${event.vehiculoId} no encontrado');
         return;
       }
 
-      // Calcular nuevo resumen para este vehículo
-      final VehiculoStockResumenEntity nuevoResumen =
-          await _calcularResumenVehiculo(vehiculo);
-
-      // Actualizar la lista
       final List<VehiculoStockResumenEntity> nuevosVehiculos =
           currentState.vehiculos.map((VehiculoStockResumenEntity v) {
-        if (v.vehiculoId == event.vehiculoId) {
-          return nuevoResumen;
-        }
-        return v;
+        return v.vehiculoId == event.vehiculoId ? nuevoResumen : v;
       }).toList();
 
       emit(StockEquipamientoLoaded(vehiculos: nuevosVehiculos));
@@ -142,14 +128,9 @@ class StockEquipamientoBloc
     final List<VehiculoEntity> vehiculos = await _vehiculoRepository.getAll();
     debugPrint('📦 Encontrados ${vehiculos.length} vehículos');
 
-    // 2. Cargar stock de cada vehículo en paralelo
-    debugPrint('📦 Cargando stock de cada vehículo en paralelo...');
+    // 2. Resumen de stock de toda la flota en una sola llamada (RPC)
     final List<VehiculoStockResumenEntity> resumenes =
-        await Future.wait<VehiculoStockResumenEntity>(
-      vehiculos.map((VehiculoEntity vehiculo) async {
-        return _calcularResumenVehiculo(vehiculo);
-      }),
-    );
+        await _stockDataSource.getResumenStockVehiculos(vehiculos);
 
     // 3. Ordenar por estado (críticos primero, luego atención, luego OK)
     resumenes.sort((VehiculoStockResumenEntity a, VehiculoStockResumenEntity b) {
@@ -163,85 +144,6 @@ class StockEquipamientoBloc
     });
 
     return resumenes;
-  }
-
-  /// Calcula el resumen de stock de un vehículo
-  Future<VehiculoStockResumenEntity> _calcularResumenVehiculo(
-    VehiculoEntity vehiculo,
-  ) async {
-    try {
-      final List<StockVehiculoEntity> stock =
-          await _stockDataSource.getStockVehiculo(vehiculo.id);
-
-      // Calcular estadísticas
-      int itemsOk = 0;
-      int itemsCaducados = 0;
-      int itemsStockBajo = 0;
-      int itemsSinStock = 0;
-      int itemsProximosCaducar = 0;
-      int itemsConAlerta = 0;
-
-      for (final StockVehiculoEntity item in stock) {
-        bool tieneProblemaStock = false;
-        bool tieneProblemasCaducidad = false;
-
-        // Estado de stock
-        if (item.estadoStock == 'sin_stock') {
-          itemsSinStock++;
-          itemsConAlerta++;
-          tieneProblemaStock = true;
-        } else if (item.estadoStock == 'bajo') {
-          itemsStockBajo++;
-          itemsConAlerta++;
-          tieneProblemaStock = true;
-        }
-
-        // Estado de caducidad
-        if (item.estadoCaducidad == 'caducado') {
-          itemsCaducados++;
-          itemsConAlerta++;
-          tieneProblemasCaducidad = true;
-        } else if (item.estadoCaducidad == 'critico' ||
-            item.estadoCaducidad == 'proximo') {
-          itemsProximosCaducar++;
-          itemsConAlerta++;
-          tieneProblemasCaducidad = true;
-        }
-
-        // Contar OK: si no tiene ningún problema de stock ni de caducidad
-        if (!tieneProblemaStock && !tieneProblemasCaducidad) {
-          itemsOk++;
-        }
-      }
-
-      return VehiculoStockResumenEntity(
-        vehiculoId: vehiculo.id,
-        matricula: vehiculo.matricula,
-        tipoVehiculo: vehiculo.tipoVehiculo,
-        marca: vehiculo.marca,
-        modelo: vehiculo.modelo,
-        estadoVehiculo: vehiculo.estado,
-        totalItems: stock.length,
-        itemsOk: itemsOk,
-        itemsCaducados: itemsCaducados,
-        itemsStockBajo: itemsStockBajo,
-        itemsSinStock: itemsSinStock,
-        itemsProximosCaducar: itemsProximosCaducar,
-        itemsConAlerta: itemsConAlerta,
-      );
-    } catch (e) {
-      debugPrint(
-          '⚠️ Error al cargar stock del vehículo ${vehiculo.matricula}: $e');
-      // Retornar resumen vacío en caso de error
-      return VehiculoStockResumenEntity.empty(
-        vehiculoId: vehiculo.id,
-        matricula: vehiculo.matricula,
-        tipoVehiculo: vehiculo.tipoVehiculo,
-        marca: vehiculo.marca,
-        modelo: vehiculo.modelo,
-        estadoVehiculo: vehiculo.estado,
-      );
-    }
   }
 
   /// Obtiene el orden de prioridad de un estado (menor = más prioritario)

@@ -13,7 +13,6 @@ import 'package:ambutrack_web/features/auth/presentation/bloc/auth_event.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_state.dart';
 import 'package:ambutrack_web/features/auth/presentation/widgets/cambio_clave_obligatorio_gate.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/stock_equipamiento/stock_equipamiento_bloc.dart';
-import 'package:ambutrack_web/features/vehiculos/presentation/bloc/stock_equipamiento/stock_equipamiento_event.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -42,14 +41,12 @@ class App extends StatelessWidget {
             },
             child: BlocListener<AuthBloc, AuthState>(
               listener: (BuildContext context, AuthState authState) {
-                // Escuchar cambios de autenticación para cargar alertas críticas y stock
+                // Al autenticarse se cargan las alertas críticas. El stock de la flota
+                // se carga bajo demanda al abrir el panel de notificaciones.
                 if (authState is AuthAuthenticated) {
                   final String usuarioId = authState.user.uid;
                   context.read<AlertasCaducidadBloc>().add(
                     AlertasCaducidadEvent.loadAlertasCriticas(usuarioId: usuarioId),
-                  );
-                  context.read<StockEquipamientoBloc>().add(
-                    const StockEquipamientoLoadRequested(),
                   );
                 }
               },

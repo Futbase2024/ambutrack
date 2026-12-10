@@ -187,8 +187,22 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  /// Carga de perfil en curso por usuario: login, cambio de sesión y refresco
+  /// llegan casi a la vez y comparten la misma petición.
+  final Map<String, Future<Map<String, dynamic>?>> _cargasPerfil = <String, Future<Map<String, dynamic>?>>{};
+
   /// Obtiene datos del usuario desde la tabla usuarios
-  Future<Map<String, dynamic>?> _fetchUsuarioData(String userId) async {
+  Future<Map<String, dynamic>?> _fetchUsuarioData(String userId) {
+    final Future<Map<String, dynamic>?>? enCurso = _cargasPerfil[userId];
+    if (enCurso != null) {
+      return enCurso;
+    }
+    final Future<Map<String, dynamic>?> carga = _consultarUsuarioData(userId);
+    _cargasPerfil[userId] = carga;
+    return carga.whenComplete(() => _cargasPerfil.remove(userId));
+  }
+
+  Future<Map<String, dynamic>?> _consultarUsuarioData(String userId) async {
     try {
       // Query 1: Obtener datos del usuario
       final Map<String, dynamic> response = await _supabase

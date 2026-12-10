@@ -6,6 +6,8 @@ import 'entities/producto_entity.dart';
 import 'entities/revision_mensual_entity.dart';
 import 'entities/stock_minimo_entity.dart';
 import 'entities/stock_vehiculo_entity.dart';
+import 'entities/vehiculo_stock_resumen_entity.dart';
+import '../vehiculos/entities/vehiculos_entity.dart';
 
 /// Contrato para datasource de Stock
 ///
@@ -65,6 +67,12 @@ abstract class StockDataSource {
 
   /// Obtiene el stock de un vehículo (usando vista con estados calculados)
   Future<List<StockVehiculoEntity>> getStockVehiculo(String vehiculoId);
+
+  /// Resumen de stock de todos los [vehiculos] en una sola llamada
+  /// (RPC `fn_resumen_stock_vehiculos`). Los vehículos sin stock salen vacíos.
+  Future<List<VehiculoStockResumenEntity>> getResumenStockVehiculos(
+    List<VehiculoEntity> vehiculos,
+  );
 
   /// Obtiene un item de stock por ID
   Future<StockVehiculoEntity?> getStockById(String id);

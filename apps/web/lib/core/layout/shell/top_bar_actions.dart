@@ -11,6 +11,8 @@ import 'package:ambutrack_web/features/notificaciones/presentation/bloc/notifica
 import 'package:ambutrack_web/features/notificaciones/presentation/bloc/notificacion_state.dart';
 import 'package:ambutrack_web/features/notificaciones/presentation/widgets/notificaciones_panel.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/stock_equipamiento/stock_equipamiento_bloc.dart';
+import 'package:ambutrack_web/features/vehiculos/presentation/bloc/stock_equipamiento/stock_equipamiento_event.dart';
+import 'package:ambutrack_web/features/vehiculos/presentation/bloc/stock_equipamiento/stock_equipamiento_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -130,6 +132,10 @@ class TopBarNotificaciones extends StatelessWidget {
     final Offset pos = box.localToGlobal(Offset.zero);
     final NotificacionBloc notifBloc = context.read<NotificacionBloc>();
     final StockEquipamientoBloc stockBloc = context.read<StockEquipamientoBloc>();
+    // Stock de la flota bajo demanda: solo la primera vez (o tras un error)
+    if (stockBloc.state is StockEquipamientoInitial || stockBloc.state is StockEquipamientoError) {
+      stockBloc.add(const StockEquipamientoLoadRequested());
+    }
     showDialog<void>(
       context: context,
       barrierColor: Colors.transparent,

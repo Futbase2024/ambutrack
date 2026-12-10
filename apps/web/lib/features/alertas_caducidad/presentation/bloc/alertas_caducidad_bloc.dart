@@ -146,18 +146,14 @@ class AlertasCaducidadBloc
     }
 
     _isLoading = true;
-    debugPrint('🔵 BLoC: Antes de emit loading, isDone=${emit.isDone}');
     emit(const AlertasCaducidadState.loading());
-    debugPrint('🔵 BLoC: Después de emit loading, isDone=${emit.isDone}');
 
     try {
       debugPrint('🟡 BLoC: Obteniendo alertas críticas del repositorio...');
-      debugPrint('🟡 BLoC: Antes del await, isDone=${emit.isDone}');
       final List<AlertaCaducidadEntity> alertas = await _repository.getAlertasCriticas(
         usuarioId: usuarioId,
       );
       debugPrint('🟢 BLoC: ${alertas.length} alertas críticas obtenidas del repositorio');
-      debugPrint('🟢 BLoC: Después del await, isDone=${emit.isDone}');
 
       // Emitir estado loaded inmediatamente con resumen por defecto
       // TEMPORAL: Eliminamos el cheque isDone para ver el error real
@@ -169,7 +165,6 @@ class AlertasCaducidadBloc
         total: alertas.length,
       );
 
-      debugPrint('🟢 BLoC: Antes de emit loaded, isDone=${emit.isDone}');
       emit(AlertasCaducidadState.loaded(
         alertas: alertas,
         resumen: resumenPorDefecto,

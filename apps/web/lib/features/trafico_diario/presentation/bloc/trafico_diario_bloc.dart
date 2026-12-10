@@ -98,18 +98,6 @@ class TraficoDiarioBloc extends Bloc<TraficoDiarioEvent, TraficoDiarioState> {
 
       debugPrint('📅 TraficoDiarioBloc: ✅ ${trasladosCargados.length} traslados cargados para fecha ${fecha.toIso8601String().split('T')[0]}');
 
-      // Debug: Mostrar fechas de los primeros 3 traslados para verificar si llegan
-      for (int i = 0; i < trasladosCargados.length && i < 3; i++) {
-        final TrasladoEntity t = trasladosCargados[i];
-        final String estadoLabel = EstadoTraslado.fromValue(t.estado)?.label ?? t.estado ?? 'Desconocido';
-        debugPrint('   📊 Traslado ${i + 1} [${t.codigo ?? 'Sin código'}] estado=$estadoLabel:');
-        debugPrint('      - fechaEnviado: ${t.fechaEnviado}');
-        debugPrint('      - fechaEnOrigen: ${t.fechaEnOrigen}');
-        debugPrint('      - fechaSaliendoOrigen: ${t.fechaSaliendoOrigen}');
-        debugPrint('      - fechaEnDestino: ${t.fechaEnDestino}');
-        debugPrint('      - fechaFinalizado: ${t.fechaFinalizado}');
-      }
-
       emit(TraficoDiarioState.loaded(traslados: trasladosCargados));
 
       // Iniciar suscripción Realtime para recibir actualizaciones de estado/horas desde mobile

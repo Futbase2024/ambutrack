@@ -73,22 +73,8 @@ class NotificacionBloc extends Bloc<NotificacionEvent, NotificacionState> {
       },
     );
 
-    // Cargar datos iniciales
-    try {
-      final List<NotificacionEntity> notificaciones = await _repository.getByUsuario(usuarioId);
-      final int conteo = await _repository.getConteoNoLeidas(usuarioId);
-      if (!emit.isDone) {
-        emit(NotificacionState.loaded(
-          notificaciones: notificaciones,
-          conteoNoLeidas: conteo,
-        ));
-      }
-    } catch (e) {
-      debugPrint('🔔 NotificacionBloc: Error al cargar datos iniciales: $e');
-      if (!emit.isDone) {
-        emit(NotificacionState.error(e.toString()));
-      }
-    }
+    // Los datos iniciales llegan por los propios streams (watch* hace la primera
+    // carga), así que no se repiten aquí getByUsuario/getConteoNoLeidas.
   }
 
   void _onNotificacionesUpdated(List<NotificacionEntity> notificaciones, Emitter<NotificacionState> emit) {
