@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/utils/storage_documento.dart';
 import 'package:ambutrack_web/core/utils/storage_subida.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
@@ -98,11 +99,7 @@ class ArchivoAdjuntoField extends StatelessWidget {
 
   Future<void> _seleccionar(BuildContext context) async {
     try {
-      final FilePickerResult? result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: StorageSubida.extensiones,
-        withData: true, // necesario en web para tener los bytes
-      );
+      final FilePickerResult? result = await SelectorArchivo.elegir(extensiones: StorageSubida.extensiones);
       if (result == null || result.files.isEmpty) {
         return;
       }

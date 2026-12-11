@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ambutrack_web/core/di/locator.dart';
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/utils/storage_documento.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart';
@@ -26,10 +27,8 @@ class HistorialMedicoFormHelpers {
   /// Devuelve null si se cancela o no es válido (mostrando el aviso).
   static Future<PlatformFile?> elegirArchivo(BuildContext context) async {
     try {
-      final FilePickerResult? result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: <String>['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'],
-        withData: true, // Importante para Flutter Web
+      final FilePickerResult? result = await SelectorArchivo.elegir(
+        extensiones: <String>['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'],
       );
       if (result == null || result.files.isEmpty) {
         return null;
@@ -80,11 +79,9 @@ class HistorialMedicoFormHelpers {
     debugPrint('📤 Subiendo archivo a Supabase Storage: $filePath');
 
     // Subir archivo a Supabase Storage bucket 'documentos'
-    final String uploadedPath = await Supabase.instance.client.storage.from('documentos').uploadBinary(
-          filePath,
-          file.bytes!,
-          fileOptions: FileOptions(contentType: mimeType(extension)),
-        );
+    final String uploadedPath = await Supabase.instance.client.storage
+        .from('documentos')
+        .uploadBinary(filePath, file.bytes!, fileOptions: FileOptions(contentType: mimeType(extension)));
 
     debugPrint('✅ Archivo subido exitosamente: $uploadedPath');
 

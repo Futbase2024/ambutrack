@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_sizes.dart';
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
@@ -22,11 +23,7 @@ abstract final class EmpresaLogoArchivo {
 
   /// Abre el selector. Devuelve null si se cancela; lanza [FormatException] si no es válido.
   static Future<LogoSeleccionado?> elegir() async {
-    final FilePickerResult? result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: extensiones,
-      withData: true,
-    );
+    final FilePickerResult? result = await SelectorArchivo.elegir(extensiones: extensiones);
     final PlatformFile? file = (result == null || result.files.isEmpty) ? null : result.files.first;
     if (file == null || file.bytes == null) {
       return null;

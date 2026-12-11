@@ -1,6 +1,7 @@
 import 'dart:js_interop';
 import 'dart:typed_data';
 
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -31,11 +32,7 @@ class AdjuntoSeleccionado {
 /// Abre el selector de archivos (PDF / imagen, máx. 10 MB).
 /// Devuelve null si se cancela o el archivo no es válido (avisando al usuario).
 Future<AdjuntoSeleccionado?> elegirAdjunto(BuildContext context) async {
-  final FilePickerResult? result = await FilePicker.platform.pickFiles(
-    type: FileType.custom,
-    allowedExtensions: _mimeTypes.keys.toList(),
-    withData: true,
-  );
+  final FilePickerResult? result = await SelectorArchivo.elegir(extensiones: _mimeTypes.keys.toList());
   if (result == null || result.files.isEmpty) {
     return null;
   }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/utils/storage_documento.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
@@ -16,11 +17,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 ///
 /// Devuelve la entidad resultante con `Navigator.pop(documento)`.
 class DocumentacionFormDialog extends StatefulWidget {
-  const DocumentacionFormDialog({
-    super.key,
-    this.documento,
-    required this.vehiculoId,
-  });
+  const DocumentacionFormDialog({super.key, this.documento, required this.vehiculoId});
 
   final DocumentacionVehiculoEntity? documento;
   final String vehiculoId;
@@ -151,11 +148,7 @@ class _DocumentacionFormDialogState extends State<DocumentacionFormDialog> {
   /// Seleccionar archivo (imagen o documento)
   Future<void> _seleccionarArchivo(int numero) async {
     try {
-      final FilePickerResult? result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: <String>['jpg', 'jpeg', 'png', 'pdf'],
-        withData: true, // Importante para Flutter Web
-      );
+      final FilePickerResult? result = await SelectorArchivo.elegir(extensiones: <String>['jpg', 'jpeg', 'png', 'pdf']);
 
       if (result != null && result.files.isNotEmpty) {
         final PlatformFile file = result.files.first;
@@ -212,20 +205,12 @@ class _DocumentacionFormDialogState extends State<DocumentacionFormDialog> {
       // Subir archivo a Supabase Storage bucket 'documentos'
       final String uploadedPath = await Supabase.instance.client.storage
           .from('documentos')
-          .uploadBinary(
-            filePath,
-            file.bytes!,
-            fileOptions: FileOptions(
-              contentType: _getMimeType(extension),
-            ),
-          );
+          .uploadBinary(filePath, file.bytes!, fileOptions: FileOptions(contentType: _getMimeType(extension)));
 
       debugPrint('✅ Archivo $numero subido exitosamente: $uploadedPath');
 
       // Obtener URL pública del archivo
-      final String publicUrl = Supabase.instance.client.storage
-          .from('documentos')
-          .getPublicUrl(filePath);
+      final String publicUrl = Supabase.instance.client.storage.from('documentos').getPublicUrl(filePath);
 
       debugPrint('🔗 URL pública: $publicUrl');
 
