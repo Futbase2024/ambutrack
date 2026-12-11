@@ -7,12 +7,16 @@ import '../../entities/pedido_reposicion_entity.dart';
 import '../../entities/solicitud_reposicion_entity.dart';
 import '../../models/reposicion_supabase_models.dart';
 import '../../reposicion_contract.dart';
+import 'supabase_control_material.dart';
 
 /// Implementación Supabase de reposición (tabla `stock_vehiculo_lotes`, `solicitudes_reposicion` y RPC `fn_*`)
-class SupabaseReposicionDataSource implements ReposicionDataSource {
+class SupabaseReposicionDataSource with SupabaseControlMaterial implements ReposicionDataSource {
   SupabaseReposicionDataSource({SupabaseClient? supabase}) : _supabase = supabase ?? Supabase.instance.client;
 
   final SupabaseClient _supabase;
+
+  @override
+  SupabaseClient get clienteMaterial => _supabase;
 
   static String? _dia(DateTime? d) => d == null
       ? null

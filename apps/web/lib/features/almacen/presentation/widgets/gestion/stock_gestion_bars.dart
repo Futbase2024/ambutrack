@@ -21,6 +21,7 @@ class StockGestionToolbar extends StatelessWidget {
     required this.onEdit,
     required this.onTransfer,
     required this.onReponer,
+    required this.onRecepcion,
     required this.onRefresh,
     required this.onPrint,
     required this.onView,
@@ -32,6 +33,7 @@ class StockGestionToolbar extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onTransfer;
   final VoidCallback onReponer;
+  final VoidCallback onRecepcion;
   final VoidCallback onRefresh;
   final VoidCallback? onPrint;
   final VoidCallback onView;
@@ -49,6 +51,12 @@ class StockGestionToolbar extends StatelessWidget {
             tooltip: 'Registrar una entrada de stock',
             primary: true,
             onPressed: onNew,
+          ),
+          GestionToolbarAction(
+            icon: Icons.receipt_long_outlined,
+            label: 'Recepción de compra',
+            tooltip: 'Dar entrada a una compra completa (proveedor, factura y varias líneas)',
+            onPressed: onRecepcion,
           ),
           GestionToolbarAction(
             icon: Icons.edit_outlined,

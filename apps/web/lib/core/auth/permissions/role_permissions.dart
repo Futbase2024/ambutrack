@@ -336,6 +336,7 @@ class RolePermissions {
       AppModule.almacenMovimientos,
       AppModule.almacenSolicitudes,
       AppModule.almacenOxigeno,
+      AppModule.almacenChecklistProductos,
       AppModule.almacenProveedores,
       AppModule.almacenProductos,
     ],

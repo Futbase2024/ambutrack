@@ -2,6 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../features/consumo_material/presentation/pages/consumo_material_page.dart';
 import '../../../features/servicios/presentation/pages/servicios_historico_page.dart';
 import '../../../features/servicios/presentation/pages/servicios_page.dart';
 import '../../../features/servicios/presentation/pages/traslado_detalle_page.dart';
@@ -34,6 +35,22 @@ GoRoute serviciosRoute(GlobalKey<NavigatorState> rootKey) => tabRoute(
               trasladoInicial: extra is TrasladoEntity && extra.id == idTraslado ? extra : null,
             );
           },
+          routes: <RouteBase>[
+            // Material usado en el servicio (llega el traslado como extra)
+            animatedRoute(
+              parentNavigatorKey: rootKey,
+              path: 'material',
+              name: 'traslado-material',
+              builder: (GoRouterState state) {
+                final Object? extra = state.extra;
+                final String? vehiculo = extra is TrasladoEntity ? extra.idVehiculo : null;
+                if (extra is! TrasladoEntity || vehiculo == null) {
+                  return const TrasladoSinVehiculoPage();
+                }
+                return ConsumoMaterialPage(trasladoId: extra.id, vehiculoId: vehiculo, codigo: extra.codigo);
+              },
+            ),
+          ],
         ),
       ],
     );

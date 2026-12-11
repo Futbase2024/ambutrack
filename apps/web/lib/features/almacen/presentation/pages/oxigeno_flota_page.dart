@@ -54,7 +54,7 @@ class _Cabecera extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 'Último nivel que marca la tripulación desde la app móvil. '
-                'Las botellas al 25 % o menos se piden a farmacia automáticamente.',
+                'Las botellas al umbral de la empresa o por debajo se piden a farmacia automáticamente.',
                 style: AppTypography.tableCell.copyWith(color: AppColors.onSurfaceMuted),
               ),
             ],

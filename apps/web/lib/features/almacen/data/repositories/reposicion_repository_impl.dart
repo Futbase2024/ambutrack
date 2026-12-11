@@ -64,4 +64,32 @@ class ReposicionRepositoryImpl implements ReposicionRepository {
     debugPrint('📦 ReposicionRepository: estado de oxígeno de la flota');
     return _dataSource.getEstadoOxigenoFlota();
   }
+
+  @override
+  Future<ResultadoRecepcionCompra> recepcionarCompra({
+    String? proveedorId,
+    String? numeroFactura,
+    DateTime? fechaFactura,
+    required List<LineaRecepcionCompra> lineas,
+    String? observaciones,
+  }) {
+    debugPrint('📦 ReposicionRepository: recepción de compra (${lineas.length} líneas)');
+    return _dataSource.recepcionarCompra(
+      proveedorId: proveedorId,
+      numeroFactura: numeroFactura,
+      fechaFactura: fechaFactura,
+      lineas: lineas,
+      observaciones: observaciones,
+    );
+  }
+
+  @override
+  Future<List<ItemChecklistProductoEntity>> getItemsChecklistProducto() => _dataSource.getItemsChecklistProducto();
+
+  @override
+  Future<void> enlazarItemChecklist({required String itemId, String? productoId}) =>
+      _dataSource.enlazarItemChecklist(itemId: itemId, productoId: productoId);
+
+  @override
+  Future<List<ProductoCatalogoEntity>> getCatalogoProductos() => _dataSource.getCatalogoProductos();
 }

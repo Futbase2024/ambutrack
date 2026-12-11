@@ -24,6 +24,7 @@ enum CausaReposicion {
   falta('falta', 'Falta material'),
   deterioro('deterioro', 'Deteriorado'),
   oxigenoBajo('oxigeno_bajo', 'Oxígeno bajo'),
+  consumo('consumo', 'Consumo en servicio'),
   otro('otro', 'Otro');
 
   const CausaReposicion(this.valor, this.nombre);

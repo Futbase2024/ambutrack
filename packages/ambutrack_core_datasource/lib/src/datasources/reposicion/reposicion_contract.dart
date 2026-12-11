@@ -1,4 +1,5 @@
 import 'entities/botella_oxigeno_entity.dart';
+import 'entities/control_material_entity.dart';
 import 'entities/lote_vehiculo_entity.dart';
 import 'entities/pedido_reposicion_entity.dart';
 import 'entities/solicitud_reposicion_entity.dart';
@@ -113,4 +114,31 @@ abstract class ReposicionDataSource {
     required String vehiculoId,
     required List<LecturaOxigeno> lecturas,
   });
+
+  // --------------------------------------------------------------- Consumo, recepción y checklist (Fase 4)
+  /// Descuenta por FEFO el material usado en un traslado; con [pedirReposicion] crea un pedido con causa `consumo`
+  Future<ResultadoConsumoServicio> consumirMaterialServicio({
+    required String trasladoId,
+    required List<LineaConsumoServicio> lineas,
+    bool pedirReposicion = true,
+    String? observaciones,
+  });
+
+  /// Material ya consumido en el traslado, agregado por producto
+  Future<List<ConsumoMaterialEntity>> getConsumoTraslado(String trasladoId);
+
+  /// Recepción de una compra con varias líneas en el almacén de la empresa (solo farmacia o administración)
+  Future<ResultadoRecepcionCompra> recepcionarCompra({
+    String? proveedorId,
+    String? numeroFactura,
+    DateTime? fechaFactura,
+    required List<LineaRecepcionCompra> lineas,
+    String? observaciones,
+  });
+
+  /// Ítems activos de la plantilla de checklist con su producto enlazado
+  Future<List<ItemChecklistProductoEntity>> getItemsChecklistProducto();
+
+  /// Enlaza (o desenlaza con null) un ítem de checklist con un producto (solo administración)
+  Future<void> enlazarItemChecklist({required String itemId, String? productoId});
 }

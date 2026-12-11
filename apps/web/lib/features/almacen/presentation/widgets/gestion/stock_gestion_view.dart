@@ -10,6 +10,7 @@ import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/alma
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/stock_detail_panel.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/stock_gestion_bars.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/stock_gestion_columns.dart';
+import 'package:ambutrack_web/features/almacen/presentation/widgets/recepcion/recepcion_compra_dialog.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/stock_edit_form_dialog.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/stock_entrada_form_dialog.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/reponer_vehiculo_dialog.dart';
@@ -103,6 +104,12 @@ class _StockGestionViewState extends State<StockGestionView> {
 
   Future<void> _openReponer() => _openDialog(const ReponerVehiculoDialog());
 
+  Future<void> _openRecepcion() async {
+    if (await mostrarRecepcionCompraDialog(context)) {
+      _refresh();
+    }
+  }
+
   Future<void> _openView(StockEntity s, Map<String, ProductoEntity> productos) {
     return showDialog<void>(
       context: context,
@@ -161,6 +168,7 @@ class _StockGestionViewState extends State<StockGestionView> {
             onEdit: () => _openEdit(selected!),
             onTransfer: () => _openTransfer(selected!),
             onReponer: _openReponer,
+            onRecepcion: _openRecepcion,
             onRefresh: _refresh,
             onPrint: visibles.isEmpty ? null : () => imprimirStock(visibles, productos),
             onView: () => _openView(selected!, productos),

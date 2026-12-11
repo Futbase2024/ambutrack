@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../entities/alerta_stock_entity.dart';
 import '../../entities/categoria_equipamiento_entity.dart';
 import '../../entities/item_revision_entity.dart';
 import '../../entities/movimiento_stock_entity.dart';
@@ -11,7 +10,6 @@ import '../../entities/stock_minimo_entity.dart';
 import '../../entities/stock_vehiculo_entity.dart';
 import '../../entities/vehiculo_stock_resumen_entity.dart';
 import '../../../vehiculos/entities/vehiculos_entity.dart';
-import '../../models/alerta_stock_supabase_model.dart';
 import '../../models/categoria_equipamiento_supabase_model.dart';
 import '../../models/item_revision_supabase_model.dart';
 import '../../models/movimiento_stock_supabase_model.dart';
@@ -544,85 +542,6 @@ class SupabaseStockDataSource implements StockDataSource {
           .toList();
     } catch (e) {
       debugPrint('📦 StockDataSource: ❌ Error: $e');
-      rethrow;
-    }
-  }
-
-  // ========================================================================
-  // ALERTAS
-  // ========================================================================
-
-  @override
-  Future<List<AlertaStockEntity>> getAlertasVehiculo(String vehiculoId) async {
-    try {
-      final response = await _supabase
-          .from('alertas_stock')
-          .select('*, productos(nombre), tvehiculos(matricula)')
-          .eq('vehiculo_id', vehiculoId)
-          .eq('resuelta', false)
-          .order('nivel', ascending: false)
-          .order('created_at', ascending: false);
-
-      return (response)
-          .map(
-            (json) => AlertaStockSupabaseModel.fromJson(
-              json,
-            ).toEntity(),
-          )
-          .toList();
-    } catch (e) {
-      debugPrint('📦 StockDataSource: ❌ Error: $e');
-      rethrow;
-    }
-  }
-
-  @override
-  Future<List<AlertaStockEntity>> getAlertasActivas() async {
-    try {
-      final response = await _supabase
-          .from('alertas_stock')
-          .select('*, productos(nombre), tvehiculos(matricula)')
-          .eq('resuelta', false)
-          .order('nivel', ascending: false)
-          .order('created_at', ascending: false);
-
-      return (response)
-          .map(
-            (json) => AlertaStockSupabaseModel.fromJson(
-              json,
-            ).toEntity(),
-          )
-          .toList();
-    } catch (e) {
-      debugPrint('📦 StockDataSource: ❌ Error: $e');
-      rethrow;
-    }
-  }
-
-  @override
-  Future<void> resolverAlerta(String alertaId, String usuarioId) async {
-    try {
-      await _supabase.from('alertas_stock').update(<String, dynamic>{
-        'resuelta': true,
-        'resuelta_por': usuarioId,
-        'resuelta_at': DateTime.now().toIso8601String(),
-      }).eq('id', alertaId);
-
-      debugPrint('📦 StockDataSource: ✅ Alerta resuelta');
-    } catch (e) {
-      debugPrint('📦 StockDataSource: ❌ Error al resolver alerta: $e');
-      rethrow;
-    }
-  }
-
-  @override
-  Future<void> generarAlertas() async {
-    try {
-      debugPrint('📦 StockDataSource: Generando alertas automáticas...');
-      await _supabase.rpc('generar_alertas_stock');
-      debugPrint('📦 StockDataSource: ✅ Alertas generadas');
-    } catch (e) {
-      debugPrint('📦 StockDataSource: ❌ Error al generar alertas: $e');
       rethrow;
     }
   }

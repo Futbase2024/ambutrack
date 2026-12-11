@@ -10,6 +10,7 @@ import 'package:ambutrack_web/features/administracion/multicentro/presentation/p
 import 'package:ambutrack_web/features/administracion/permisos/presentation/pages/permisos_acceso_page.dart';
 import 'package:ambutrack_web/features/agenda_pendientes/presentation/pages/agenda_pendientes_page.dart';
 import 'package:ambutrack_web/features/almacen/presentation/pages/almacen_dashboard_page.dart';
+import 'package:ambutrack_web/features/almacen/presentation/pages/checklist_productos_page.dart';
 import 'package:ambutrack_web/features/almacen/presentation/pages/movimientos_stock_page.dart';
 import 'package:ambutrack_web/features/almacen/presentation/pages/oxigeno_flota_page.dart';
 import 'package:ambutrack_web/features/almacen/presentation/pages/productos_page.dart';
@@ -1095,6 +1096,15 @@ final GoRouter appRouter = GoRouter(
           pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
             key: state.pageKey,
             child: const OxigenoFlotaPage(),
+          ),
+        ),
+        // Enlace checklist ↔ productos (un ítem ausente pide reposición)
+        GoRoute(
+          path: '/almacen/checklist-productos',
+          name: 'almacen_checklist_productos',
+          pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
+            key: state.pageKey,
+            child: const ChecklistProductosPage(),
           ),
         ),
 

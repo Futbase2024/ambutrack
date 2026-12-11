@@ -29,4 +29,22 @@ abstract class ReposicionRepository {
 
   /// Botellas de oxígeno de toda la flota activa con matrícula y última lectura
   Future<List<BotellaOxigenoEntity>> getEstadoOxigenoFlota();
+
+  /// Recepción de una compra con varias líneas; devuelve el número de entrada (ENT-AAAA-NNNNN)
+  Future<ResultadoRecepcionCompra> recepcionarCompra({
+    String? proveedorId,
+    String? numeroFactura,
+    DateTime? fechaFactura,
+    required List<LineaRecepcionCompra> lineas,
+    String? observaciones,
+  });
+
+  /// Ítems de la plantilla de checklist con su producto enlazado
+  Future<List<ItemChecklistProductoEntity>> getItemsChecklistProducto();
+
+  /// Enlaza o desenlaza (null) un ítem de checklist con un producto
+  Future<void> enlazarItemChecklist({required String itemId, String? productoId});
+
+  /// Productos activos del catálogo
+  Future<List<ProductoCatalogoEntity>> getCatalogoProductos();
 }

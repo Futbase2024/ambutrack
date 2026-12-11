@@ -15,6 +15,7 @@ import '../../features/caducidades/presentation/bloc/caducidades_bloc.dart';
 import '../../features/checklist_ambulancia/data/repositories/checklist_repository_impl.dart';
 import '../../features/checklist_ambulancia/domain/repositories/checklist_repository.dart';
 import '../../features/checklist_ambulancia/presentation/bloc/checklist_bloc.dart';
+import '../../features/consumo_material/di/consumo_material_di.dart';
 import '../../features/equipamiento/data/repositories/equipamiento_repository_impl.dart';
 import '../../features/equipamiento/domain/repositories/equipamiento_repository.dart';
 import '../../features/equipamiento/presentation/bloc/equipamiento_bloc.dart';
@@ -321,6 +322,7 @@ Future<void> configureDependencies() async {
   // ===== REPOSICIÓN DE MATERIAL (técnico) =====
   registrarPedidoMaterial(getIt);
   registrarOxigeno(getIt);
+  registrarConsumoMaterial(getIt);
 
   // Los repositorios con cola offline registran su procesador al crearse:
   // se crean ya para poder enviar lo pendiente desde el arranque

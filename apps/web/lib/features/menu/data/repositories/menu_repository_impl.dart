@@ -509,6 +509,12 @@ class MenuRepositoryImpl implements MenuRepository {
           route: '/almacen/oxigeno',
         ),
         MenuItem(
+          key: 'almacen_checklist_productos',
+          label: 'Checklist ↔ productos',
+          icon: Icons.fact_check_outlined,
+          route: '/almacen/checklist-productos',
+        ),
+        MenuItem(
           key: 'almacen_proveedores',
           label: 'Proveedores',
           icon: Icons.business,

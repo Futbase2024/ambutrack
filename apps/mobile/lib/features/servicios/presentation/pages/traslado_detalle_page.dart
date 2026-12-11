@@ -14,6 +14,7 @@ import '../../services/sincronizacion_traslados_service.dart';
 import '../bloc/traslados_bloc.dart';
 import '../bloc/traslados_event.dart';
 import '../bloc/traslados_state.dart';
+import '../../../consumo_material/presentation/widgets/detalle_material_usado.dart';
 import '../cubit/incidencia_servicio_cubit.dart';
 import '../cubit/traslado_cronologia_cubit.dart';
 import '../cubit/traslado_detalle_extras_cubit.dart';
@@ -208,6 +209,7 @@ class _Contenido extends StatelessWidget {
                       DetallePaciente(traslado: t, paciente: paciente),
                       DetalleRuta(traslado: t, origen: origen, destino: destino, paciente: paciente),
                       const IncidenciasResueltasCard(),
+                      DetalleMaterialUsado(traslado: t),
                       DetalleObservaciones(traslado: t, paciente: paciente),
                       DetalleDatosPaciente(paciente: paciente),
                       DetalleServicio(traslado: t, tipoAmbulancia: extras.tipoAmbulancia),

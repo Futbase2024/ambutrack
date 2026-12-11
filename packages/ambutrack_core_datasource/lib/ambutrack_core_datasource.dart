@@ -310,7 +310,6 @@ export 'src/datasources/stock/entities/categoria_equipamiento_entity.dart';
 export 'src/datasources/stock/entities/vehiculo_stock_resumen_entity.dart';
 export 'src/datasources/stock/entities/stock_vehiculo_entity.dart' show StockVehiculoEntity;
 export 'src/datasources/stock/entities/movimiento_stock_entity.dart' show MovimientoStockEntity;
-export 'src/datasources/stock/entities/alerta_stock_entity.dart';
 export 'src/datasources/stock/entities/stock_minimo_entity.dart';
 export 'src/datasources/stock/entities/revision_mensual_entity.dart';
 export 'src/datasources/stock/entities/item_revision_entity.dart' hide ItemRevisionEntity; // Ocultar para evitar conflicto con ambulancias_revisiones
@@ -320,7 +319,6 @@ export 'src/datasources/stock/implementations/supabase/supabase_stock_datasource
 export 'src/datasources/stock/models/categoria_equipamiento_supabase_model.dart';
 export 'src/datasources/stock/models/stock_vehiculo_supabase_model.dart';
 export 'src/datasources/stock/models/movimiento_stock_supabase_model.dart';
-export 'src/datasources/stock/models/alerta_stock_supabase_model.dart';
 export 'src/datasources/stock/models/stock_minimo_supabase_model.dart';
 export 'src/datasources/stock/models/revision_mensual_supabase_model.dart';
 export 'src/datasources/stock/models/item_revision_supabase_model.dart';
@@ -515,6 +513,7 @@ export 'src/datasources/jefatura_mantenimiento/jefatura_mantenimiento_factory.da
     show JefaturaMantenimientoDataSourceFactory;
 // ✅ STOCK - Lotes por línea, FEFO y solicitudes de reposición (Fase 2)
 export 'src/datasources/reposicion/entities/botella_oxigeno_entity.dart';
+export 'src/datasources/reposicion/entities/control_material_entity.dart';
 export 'src/datasources/reposicion/entities/lote_vehiculo_entity.dart';
 export 'src/datasources/reposicion/entities/pedido_reposicion_entity.dart';
 export 'src/datasources/reposicion/entities/solicitud_reposicion_entity.dart';

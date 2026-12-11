@@ -168,6 +168,9 @@ enum AppModule {
   /// Niveles de oxígeno de las botellas de toda la flota
   almacenOxigeno('almacen_oxigeno', 'Oxígeno de la flota', '/almacen/oxigeno'),
 
+  /// Enlace de los ítems del checklist de vehículo con productos del catálogo
+  almacenChecklistProductos('almacen_checklist_productos', 'Checklist ↔ productos', '/almacen/checklist-productos'),
+
   /// Proveedores de almacén
   almacenProveedores('almacen_proveedores', 'Proveedores Almacén', '/almacen/proveedores'),
 

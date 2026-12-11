@@ -1,4 +1,3 @@
-import 'entities/alerta_stock_entity.dart';
 import 'entities/categoria_equipamiento_entity.dart';
 import 'entities/item_revision_entity.dart';
 import 'entities/movimiento_stock_entity.dart';
@@ -123,22 +122,6 @@ abstract class StockDataSource {
     DateTime? hasta,
     int limit = 50,
   });
-
-  // ========================================================================
-  // ALERTAS
-  // ========================================================================
-
-  /// Obtiene alertas activas de un vehículo
-  Future<List<AlertaStockEntity>> getAlertasVehiculo(String vehiculoId);
-
-  /// Obtiene todas las alertas activas
-  Future<List<AlertaStockEntity>> getAlertasActivas();
-
-  /// Marca una alerta como resuelta
-  Future<void> resolverAlerta(String alertaId, String usuarioId);
-
-  /// Genera alertas automáticas (llama función RPC)
-  Future<void> generarAlertas();
 
   // ========================================================================
   // REVISIONES MENSUALES
