@@ -12,6 +12,7 @@ class EquipamientoVehiculoBloc extends Bloc<EquipamientoVehiculoEvent, Equipamie
   EquipamientoVehiculoBloc(this._repository) : super(const EquipamientoVehiculoState()) {
     on<EquipamientoVehiculoLoadRequested>(_onLoad);
     on<EquipamientoLineaUpdateRequested>(_onUpdateLinea);
+    on<EquipamientoCaducidadesRequested>(_onCaducidades);
     on<EquipamientoExcluirRequested>(_onExcluir);
     on<EquipamientoExtraAddRequested>(_onAddExtra);
     on<EquipamientoExtraDeleteRequested>(_onDeleteExtra);
@@ -53,6 +54,28 @@ class EquipamientoVehiculoBloc extends Bloc<EquipamientoVehiculoEvent, Equipamie
           observaciones: event.observaciones,
         ),
       ),
+    );
+  }
+
+  Future<void> _onCaducidades(EquipamientoCaducidadesRequested event, Emitter<EquipamientoVehiculoState> emit) {
+    final int n = event.registros.length;
+    return _guardar(
+      emit,
+      mensaje: n == 1 ? 'Caducidad registrada correctamente.' : '$n caducidades registradas correctamente.',
+      accion: () async {
+        List<StockVehiculoEntity> lineas = state.lineas;
+        for (final CaducidadRegistro r in event.registros) {
+          final StockVehiculoEntity nueva = await _repository.actualizarLinea(
+            id: r.id,
+            cantidadActual: r.cantidad,
+            fechaCaducidad: r.fechaCaducidad,
+            lote: r.lote,
+            observaciones: lineas.where((StockVehiculoEntity l) => l.id == r.id).firstOrNull?.observaciones,
+          );
+          lineas = lineas.map((StockVehiculoEntity l) => l.id == nueva.id ? nueva : l).toList();
+        }
+        return lineas;
+      },
     );
   }
 

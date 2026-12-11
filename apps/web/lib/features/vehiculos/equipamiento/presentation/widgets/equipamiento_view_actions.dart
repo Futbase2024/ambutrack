@@ -13,6 +13,7 @@ import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/bloc/
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/bloc/equipamiento_vehiculo_event.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/bloc/equipamiento_vehiculo_state.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_adjuntos.dart';
+import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_caducidades_dialog.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_columns.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_detail_panel.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_extra_form_dialog.dart';
@@ -56,6 +57,17 @@ mixin EquipamientoViewActions<T extends StatefulWidget> on State<T> {
       builder: (BuildContext _) => BlocProvider<EquipamientoVehiculoBloc>.value(
         value: _bloc,
         child: EquipamientoLineaFormDialog(linea: l),
+      ),
+    );
+  }
+
+  Future<void> abrirCaducidades(List<StockVehiculoEntity> lineas) {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext _) => BlocProvider<EquipamientoVehiculoBloc>.value(
+        value: _bloc,
+        child: EquipamientoCaducidadesDialog(lineas: caducidadesPendientes(lineas)),
       ),
     );
   }

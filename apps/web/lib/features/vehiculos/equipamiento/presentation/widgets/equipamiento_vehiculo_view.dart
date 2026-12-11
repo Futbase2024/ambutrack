@@ -4,6 +4,7 @@ import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/bloc/
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/bloc/equipamiento_vehiculo_event.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/bloc/equipamiento_vehiculo_state.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_bars.dart';
+import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_caducidades_dialog.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_columns.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_detail_panel.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_estado.dart';
@@ -115,6 +116,8 @@ class _EquipamientoVehiculoViewState extends State<EquipamientoVehiculoView>
             puedeGestionar: puedeGestionar,
             onEditar: ocupado ? null : acciones.onRegistrar,
             onAdjuntar: ocupado ? null : acciones.onAdjuntar,
+            onCaducidades: () => abrirCaducidades(state.lineas),
+            pendientesCaducidad: caducidadesPendientes(state.lineas).length,
             onAddExtra: () => abrirExtra(state.lineas),
             onRefresh: _refresh,
             onPrint: visibles.isEmpty ? null : () => imprimir(visibles, titulo),

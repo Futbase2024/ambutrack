@@ -14,6 +14,8 @@ class EquipamientoToolbar extends StatelessWidget {
     required this.puedeGestionar,
     required this.onEditar,
     required this.onAdjuntar,
+    required this.onCaducidades,
+    required this.pendientesCaducidad,
     required this.onAddExtra,
     required this.onRefresh,
     required this.onPrint,
@@ -28,6 +30,10 @@ class EquipamientoToolbar extends StatelessWidget {
   /// null = sin selección o no editable
   final VoidCallback? onEditar;
   final VoidCallback? onAdjuntar;
+
+  /// Carga en bloque de caducidades pendientes ([pendientesCaducidad] items sin fecha)
+  final VoidCallback? onCaducidades;
+  final int pendientesCaducidad;
   final VoidCallback onAddExtra;
   final VoidCallback onRefresh;
   final VoidCallback? onPrint;
@@ -52,6 +58,12 @@ class EquipamientoToolbar extends StatelessWidget {
             label: 'Adjuntar',
             tooltip: 'Adjuntar documento (PDF o imagen) al item seleccionado',
             onPressed: onAdjuntar,
+          ),
+          GestionToolbarAction(
+            icon: Icons.event_available,
+            label: pendientesCaducidad > 0 ? 'Caducidades ($pendientesCaducidad)' : 'Caducidades',
+            tooltip: 'Registrar de una vez las caducidades que faltan en este vehículo',
+            onPressed: pendientesCaducidad > 0 && !loading ? onCaducidades : null,
           ),
           if (puedeGestionar)
             GestionToolbarAction(

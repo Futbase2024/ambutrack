@@ -111,3 +111,26 @@ class EquipamientoAdjuntoDeleteRequested extends EquipamientoVehiculoEvent {
   @override
   List<Object?> get props => <Object?>[id];
 }
+
+/// Caducidad (y lote / cantidad) a registrar en una línea, desde la carga en bloque
+class CaducidadRegistro extends Equatable {
+  const CaducidadRegistro({required this.id, required this.cantidad, required this.fechaCaducidad, this.lote});
+
+  final String id;
+  final int cantidad;
+  final DateTime fechaCaducidad;
+  final String? lote;
+
+  @override
+  List<Object?> get props => <Object?>[id, cantidad, fechaCaducidad, lote];
+}
+
+/// Registra de una vez las caducidades pendientes de varias líneas
+class EquipamientoCaducidadesRequested extends EquipamientoVehiculoEvent {
+  const EquipamientoCaducidadesRequested(this.registros);
+
+  final List<CaducidadRegistro> registros;
+
+  @override
+  List<Object?> get props => <Object?>[registros];
+}
