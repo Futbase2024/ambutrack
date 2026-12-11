@@ -66,4 +66,15 @@ class EmpresasTenantRepositoryImpl implements EmpresasTenantRepository {
       direccion: direccion,
     );
   }
+
+  @override
+  Future<ParametrosEmpresaEntity> getParametros() async {
+    return _dataSource.getParametros();
+  }
+
+  @override
+  Future<ParametrosEmpresaEntity> guardarParametros(ParametrosEmpresaEntity parametros) async {
+    debugPrint('📦 EmpresasTenantRepository: Guardando parámetros de empresa');
+    return _dataSource.guardarParametros(parametros);
+  }
 }

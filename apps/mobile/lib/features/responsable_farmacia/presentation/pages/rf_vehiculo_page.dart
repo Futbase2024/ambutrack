@@ -10,6 +10,7 @@ import '../../../../core/widgets/jefatura/jefatura_formato.dart';
 import '../../../../core/widgets/layouts/app_cabecera.dart';
 import '../../../its/presentation/widgets/its_ficha_seccion.dart';
 import '../../../its/routes/its_routes.dart';
+import '../../../oxigeno/presentation/widgets/oxigeno_vehiculo_seccion.dart';
 import '../cubit/rf_vehiculo_cubit.dart';
 import '../widgets/rf_equipamiento_seccion.dart';
 import '../widgets/rf_lotes_vehiculo_sheet.dart';
@@ -89,6 +90,8 @@ class _Contenido extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           ItsFichaSeccion(vehiculoId: vehiculo.id, rutaIts: rutaItsFarmacia),
+          const SizedBox(height: 16),
+          OxigenoVehiculoSeccion(vehiculoId: vehiculo.id),
           const SizedBox(height: 16),
           RfEquipamientoSeccion(
             dotacion: dotacion,

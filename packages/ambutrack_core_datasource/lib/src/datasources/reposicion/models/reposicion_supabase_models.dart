@@ -163,6 +163,9 @@ class BotellaOxigenoSupabaseModel {
     vehiculoId: _texto(json['vehiculo_id']),
     matricula: _texto(json['matricula']),
     numeroInterno: _texto(json['numero_interno']),
+    umbralBajoPct: json['umbral_bajo_pct'] == null ? BotellaOxigenoEntity.umbralBajo : _entero(json['umbral_bajo_pct']),
+    umbralMedioPct:
+        json['umbral_medio_pct'] == null ? BotellaOxigenoEntity.umbralMedio : _entero(json['umbral_medio_pct']),
   );
 }
 

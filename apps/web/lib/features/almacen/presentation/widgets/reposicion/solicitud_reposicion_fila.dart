@@ -13,9 +13,12 @@ final DateFormat _fechaHora = DateFormat('dd/MM/yyyy HH:mm');
 
 /// Una solicitud de reposición con sus datos y las acciones Servir / Sin almacén / Rechazar si está pendiente
 class SolicitudReposicionFila extends StatelessWidget {
-  const SolicitudReposicionFila({required this.solicitud, super.key});
+  const SolicitudReposicionFila({required this.solicitud, this.enPedido = false, super.key});
 
   final SolicitudReposicionEntity solicitud;
+
+  /// Dentro de un pedido: vehículo, fecha, solicitante y observaciones ya salen en la cabecera
+  final bool enPedido;
 
   @override
   Widget build(BuildContext context) {
@@ -48,11 +51,15 @@ class SolicitudReposicionFila extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${s.cantidad} uds · ${s.matricula ?? ''} · ${s.causa.nombre} · ${_fechaHora.format(s.createdAt)}',
+                  enPedido
+                      ? '${s.cantidad} uds · ${s.causa.nombre}'
+                      : '${s.cantidad} uds · ${s.matricula ?? ''} · ${s.causa.nombre} · '
+                            '${_fechaHora.format(s.createdAt)}',
                   style: detalle,
                 ),
-                if (s.solicitanteNombre != null) Text(s.solicitanteNombre!.toUpperCase(), style: detalle),
-                if (s.observaciones != null)
+                if (!enPedido && s.solicitanteNombre != null)
+                  Text(s.solicitanteNombre!.toUpperCase(), style: detalle),
+                if (!enPedido && s.observaciones != null)
                   Text('"${s.observaciones}"', style: detalle.copyWith(color: AppColors.onSurface)),
                 if (s.motivoRechazo != null)
                   Text('Rechazo: ${s.motivoRechazo}', style: detalle.copyWith(color: AppColors.error)),

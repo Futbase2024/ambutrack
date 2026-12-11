@@ -571,6 +571,7 @@ export 'src/utils/typedefs/datasource_typedefs.dart';
 
 // ✅ ADMINISTRACIÓN - Empresas (multi-tenant, tabla `empresas`, solo lectura)
 export 'src/datasources/empresas_tenant/entities/empresa_tenant_entity.dart';
+export 'src/datasources/empresas_tenant/entities/parametros_empresa_entity.dart';
 export 'src/datasources/empresas_tenant/empresas_tenant_contract.dart';
 export 'src/datasources/empresas_tenant/empresas_tenant_factory.dart'
     show EmpresasTenantDataSourceFactory;

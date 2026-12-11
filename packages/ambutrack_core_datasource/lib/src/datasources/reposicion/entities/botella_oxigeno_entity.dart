@@ -15,13 +15,21 @@ class BotellaOxigenoEntity extends Equatable {
     this.vehiculoId,
     this.matricula,
     this.numeroInterno,
+    this.umbralBajoPct = umbralBajo,
+    this.umbralMedioPct = umbralMedio,
   });
 
-  /// Nivel (%) igual o inferior al que se pide reposición automáticamente
+  /// Umbral bajo por defecto (%), si la empresa no ha configurado otro
   static const int umbralBajo = 25;
 
-  /// Nivel (%) por debajo del que se avisa en amarillo
+  /// Umbral de aviso (ámbar) por defecto (%)
   static const int umbralMedio = 50;
+
+  /// Nivel (%) igual o inferior al que se pide reposición automáticamente (parámetro de la empresa)
+  final int umbralBajoPct;
+
+  /// Nivel (%) hasta el que se avisa en ámbar (parámetro de la empresa)
+  final int umbralMedioPct;
 
   final String stockVehiculoId;
   final String productoId;
@@ -47,10 +55,24 @@ class BotellaOxigenoEntity extends Equatable {
 
   bool get sinLectura => nivelPct == null;
 
-  bool get bajo => (nivelPct ?? 100) <= umbralBajo;
+  bool get bajo => (nivelPct ?? 100) <= umbralBajoPct;
+
+  /// Con lectura y por debajo del umbral de aviso, sin llegar a bajo
+  bool get medio {
+    final int? n = nivelPct;
+    return n != null && n > umbralBajoPct && n <= umbralMedioPct;
+  }
 
   @override
-  List<Object?> get props => <Object?>[stockVehiculoId, posicion, nivelPct, registradoAt, vehiculoId];
+  List<Object?> get props => <Object?>[
+    stockVehiculoId,
+    posicion,
+    nivelPct,
+    registradoAt,
+    vehiculoId,
+    umbralBajoPct,
+    umbralMedioPct,
+  ];
 }
 
 /// Nivel leído de una botella para enviar

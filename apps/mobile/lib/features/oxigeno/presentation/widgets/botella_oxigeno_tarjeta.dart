@@ -9,15 +9,15 @@ import '../cubit/oxigeno_cubit.dart';
 
 final DateFormat _fecha = DateFormat('dd/MM HH:mm');
 
-/// Color del nivel: rojo ≤ 25 %, ámbar ≤ 50 %, verde por encima
-Color colorNivelOxigeno(int? nivel) {
+/// Color del nivel según los umbrales de la empresa: rojo si se pide reposición, ámbar en aviso, verde por encima
+Color colorNivelOxigeno(int? nivel, BotellaOxigenoEntity botella) {
   if (nivel == null) {
     return AppColors.onSurfaceMuted;
   }
-  if (nivel <= BotellaOxigenoEntity.umbralBajo) {
+  if (nivel <= botella.umbralBajoPct) {
     return AppColors.error;
   }
-  return nivel <= BotellaOxigenoEntity.umbralMedio ? AppColors.warning : AppColors.success;
+  return nivel <= botella.umbralMedioPct ? AppColors.warning : AppColors.success;
 }
 
 /// Botella con su última lectura y el selector del nivel nuevo
@@ -41,7 +41,7 @@ class BotellaOxigenoTarjeta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = colorNivelOxigeno(nivel);
+    final Color color = colorNivelOxigeno(nivel, botella);
     return AppTarjeta(
       radio: 16,
       colorBorde: editado ? AppColors.primary : null,
@@ -77,7 +77,7 @@ class BotellaOxigenoTarjeta extends StatelessWidget {
             activeColor: color,
             onChanged: habilitado ? onNivel : null,
           ),
-          if (editado && (nivel ?? 100) <= BotellaOxigenoEntity.umbralBajo)
+          if (editado && (nivel ?? 100) <= botella.umbralBajoPct)
             Text(
               'Al guardar se pedirá reposición a farmacia',
               style: AppTextStyles.caption.copyWith(color: AppColors.error, fontWeight: FontWeight.w600),

@@ -74,6 +74,9 @@
   `/vehiculo/oxigeno` y `/vehiculo/solicitudes`, accesos en Mi vehículo, "Sin almacén" en la bandeja de farmacia.
   13 tests nuevos; suite completa 144/144; `dart analyze lib test` sin avisos.
 - **Web**: "Sin almacén" en la bandeja de solicitudes de Almacén; `dart analyze` sin avisos nuevos.
-- **Pendiente / ideas**: umbral de oxígeno configurable por empresa (hoy 25 % fijo en la RPC y en
-  `BotellaOxigenoEntity.umbralBajo`); niveles de oxígeno visibles en la ficha de vehículo de farmacia y web; agrupar
-  las líneas por pedido en la bandeja.
+- **11/12/2026 — pendientes cerrados**:
+  - Umbral configurable por empresa: `empresas.configuracion.parametros` (`oxigeno_umbral_bajo_pct`, por defecto 25;
+    `oxigeno_umbral_medio_pct`, por defecto 50). `fn_estado_oxigeno`, `fn_estado_oxigeno_flota` devuelven el umbral
+    por botella y `fn_registrar_oxigeno` lo usa. Se edita en web › Configuración General (solo administración).
+  - Niveles de oxígeno en la ficha de vehículo de farmacia (móvil, `OxigenoVehiculoSeccion`); en web ya estaban.
+  - Bandejas de solicitudes (móvil farmacia y web) agrupan por `pedido_id` (`GrupoSolicitudesReposicion.agrupar`).

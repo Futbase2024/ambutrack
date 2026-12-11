@@ -73,7 +73,7 @@ class _OxigenoView extends StatelessWidget {
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (BuildContext context, int i) {
                     if (i == 0) {
-                      return const _Ayuda();
+                      return _Ayuda(umbral: state.botellas.first.umbralBajoPct);
                     }
                     final BotellaOxigenoEntity b = state.botellas[i - 1];
                     return BotellaOxigenoTarjeta(
@@ -96,7 +96,10 @@ class _OxigenoView extends StatelessWidget {
 }
 
 class _Ayuda extends StatelessWidget {
-  const _Ayuda();
+  const _Ayuda({required this.umbral});
+
+  /// Umbral bajo (%) configurado por la empresa
+  final int umbral;
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +114,7 @@ class _Ayuda extends StatelessWidget {
           Expanded(
             child: Text(
               'Mira el manómetro de cada botella y marca su nivel. Al guardar, las que estén al '
-              '${BotellaOxigenoEntity.umbralBajo} % o menos se piden automáticamente a farmacia.',
+              '$umbral % o menos se piden automáticamente a farmacia.',
               style: AppTextStyles.bodySmall.copyWith(color: AppColors.onPrimarySoft),
             ),
           ),

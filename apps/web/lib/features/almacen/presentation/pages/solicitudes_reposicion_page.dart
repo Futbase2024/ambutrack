@@ -3,6 +3,7 @@ import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/almacen/domain/repositories/reposicion_repository.dart';
 import 'package:ambutrack_web/features/almacen/presentation/cubit/solicitudes_reposicion_cubit.dart';
+import 'package:ambutrack_web/features/almacen/presentation/widgets/reposicion/pedido_reposicion_grupo.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/reposicion/solicitud_reposicion_fila.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -95,6 +96,7 @@ class _Lista extends StatelessWidget {
             ),
           );
         }
+        final List<GrupoSolicitudesReposicion> grupos = GrupoSolicitudesReposicion.agrupar(state.solicitudes);
         return DecoratedBox(
           decoration: BoxDecoration(
             color: Colors.white,
@@ -102,9 +104,11 @@ class _Lista extends StatelessWidget {
             border: Border.all(color: AppColors.outline),
           ),
           child: ListView.separated(
-            itemCount: state.solicitudes.length,
+            itemCount: grupos.length,
             separatorBuilder: (BuildContext _, int _) => const Divider(height: 1, color: AppColors.outline),
-            itemBuilder: (BuildContext _, int i) => SolicitudReposicionFila(solicitud: state.solicitudes[i]),
+            itemBuilder: (BuildContext _, int i) => grupos[i].esPedido
+                ? PedidoReposicionGrupo(grupo: grupos[i])
+                : SolicitudReposicionFila(solicitud: grupos[i].primera),
           ),
         );
       },

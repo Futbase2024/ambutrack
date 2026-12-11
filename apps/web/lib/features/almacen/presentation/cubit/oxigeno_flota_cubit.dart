@@ -6,8 +6,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Filtro de la vista de oxígeno de la flota
 enum FiltroOxigeno {
-  bajas('Bajas (≤ 25 %)'),
-  medias('Por debajo del 50 %'),
+  bajas('Bajas (piden reposición)'),
+  medias('En aviso o bajas'),
   sinLectura('Sin lectura'),
   todas('Todas');
 
@@ -19,9 +19,9 @@ enum FiltroOxigeno {
     final int? nivel = b.nivelPct;
     switch (this) {
       case FiltroOxigeno.bajas:
-        return nivel != null && nivel <= BotellaOxigenoEntity.umbralBajo;
+        return nivel != null && nivel <= b.umbralBajoPct;
       case FiltroOxigeno.medias:
-        return nivel != null && nivel < BotellaOxigenoEntity.umbralMedio;
+        return nivel != null && nivel < b.umbralMedioPct;
       case FiltroOxigeno.sinLectura:
         return nivel == null;
       case FiltroOxigeno.todas:

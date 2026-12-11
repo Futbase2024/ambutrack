@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'entities/empresa_tenant_entity.dart';
+import 'entities/parametros_empresa_entity.dart';
 
 /// Contrato del datasource de empresas (multi-tenant, tabla `empresas`).
 ///
@@ -35,4 +36,10 @@ abstract class EmpresasTenantDataSource {
     String? telefono,
     String? direccion,
   });
+
+  /// Parámetros de la empresa del usuario (valores por defecto + los guardados)
+  Future<ParametrosEmpresaEntity> getParametros();
+
+  /// Guarda los parámetros (solo admin; la RPC valida claves y rangos). Devuelve los efectivos
+  Future<ParametrosEmpresaEntity> guardarParametros(ParametrosEmpresaEntity parametros);
 }

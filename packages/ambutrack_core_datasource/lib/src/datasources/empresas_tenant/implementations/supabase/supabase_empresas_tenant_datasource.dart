@@ -4,7 +4,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../empresas_tenant_contract.dart';
 import '../../entities/empresa_tenant_entity.dart';
+import '../../entities/parametros_empresa_entity.dart';
 import '../../models/empresa_tenant_supabase_model.dart';
+import '../../models/parametros_empresa_supabase_model.dart';
 
 /// Implementación Supabase de la tabla `empresas` + logos en Storage
 class SupabaseEmpresasTenantDataSource implements EmpresasTenantDataSource {
@@ -149,5 +151,28 @@ class SupabaseEmpresasTenantDataSource implements EmpresasTenantDataSource {
   static String? _vacioANull(String? valor) {
     final String? limpio = valor?.trim();
     return (limpio == null || limpio.isEmpty) ? null : limpio;
+  }
+
+  @override
+  Future<ParametrosEmpresaEntity> getParametros() async {
+    try {
+      final dynamic r = await _supabase.rpc<dynamic>('fn_parametros_empresa');
+      return ParametrosEmpresaSupabaseModel(r is Map<String, dynamic> ? r : const <String, dynamic>{}).toEntity();
+    } on PostgrestException catch (e) {
+      throw Exception(e.message);
+    }
+  }
+
+  @override
+  Future<ParametrosEmpresaEntity> guardarParametros(ParametrosEmpresaEntity parametros) async {
+    try {
+      final dynamic r = await _supabase.rpc<dynamic>(
+        'fn_guardar_parametros_empresa',
+        params: <String, dynamic>{'p_parametros': ParametrosEmpresaSupabaseModel.fromEntity(parametros).json},
+      );
+      return ParametrosEmpresaSupabaseModel(r is Map<String, dynamic> ? r : const <String, dynamic>{}).toEntity();
+    } on PostgrestException catch (e) {
+      throw Exception(e.message);
+    }
   }
 }

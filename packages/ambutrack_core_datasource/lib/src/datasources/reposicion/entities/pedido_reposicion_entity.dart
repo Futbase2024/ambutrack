@@ -87,3 +87,31 @@ class ResultadoPedidoReposicion extends Equatable {
   @override
   List<Object?> get props => <Object?>[pedidoId, creadas, omitidas];
 }
+
+/// Solicitudes de un mismo pedido (o una solicitud suelta) para mostrarlas juntas en las bandejas
+class GrupoSolicitudesReposicion extends Equatable {
+  const GrupoSolicitudesReposicion(this.solicitudes);
+
+  /// Líneas del grupo, en el orden en que llegaron en la lista original (nunca vacía)
+  final List<SolicitudReposicionEntity> solicitudes;
+
+  SolicitudReposicionEntity get primera => solicitudes.first;
+
+  /// True si son varias líneas de un mismo pedido
+  bool get esPedido => solicitudes.length > 1;
+
+  int get pendientes => solicitudes.where((SolicitudReposicionEntity s) => s.pendiente).length;
+
+  /// Agrupa por `pedidoId` manteniendo el orden de la primera aparición de cada pedido.
+  /// Las solicitudes sin pedido quedan cada una en su propio grupo.
+  static List<GrupoSolicitudesReposicion> agrupar(List<SolicitudReposicionEntity> lista) {
+    final Map<String, List<SolicitudReposicionEntity>> grupos = <String, List<SolicitudReposicionEntity>>{};
+    for (final SolicitudReposicionEntity s in lista) {
+      grupos.putIfAbsent(s.pedidoId ?? 'solicitud:${s.id}', () => <SolicitudReposicionEntity>[]).add(s);
+    }
+    return grupos.values.map(GrupoSolicitudesReposicion.new).toList();
+  }
+
+  @override
+  List<Object?> get props => <Object?>[solicitudes];
+}

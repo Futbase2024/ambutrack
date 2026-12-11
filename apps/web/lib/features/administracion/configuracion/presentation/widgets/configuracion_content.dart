@@ -6,11 +6,12 @@ import 'package:ambutrack_web/core/supabase/supabase_options.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/administracion/configuracion/presentation/widgets/config_info_card.dart';
+import 'package:ambutrack_web/features/administracion/configuracion/presentation/widgets/parametros_empresa_card.dart';
 import 'package:ambutrack_web/features/auth/domain/entities/user_entity.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-/// Contenido de la pantalla de configuración: tarjetas de solo lectura
+/// Contenido de la pantalla de configuración: datos de solo lectura y parámetros de la empresa
 class ConfiguracionContent extends StatelessWidget {
   const ConfiguracionContent({required this.user, super.key});
 
@@ -100,16 +101,7 @@ class ConfiguracionContent extends StatelessWidget {
             ],
             footer: 'Matriz completa en Administración › Permisos de acceso.',
           ),
-          const ConfigInfoCard(
-            title: 'Preferencias globales',
-            icon: Icons.tune,
-            color: AppColors.gray500,
-            rows: <ConfigInfoRow>[
-              ConfigInfoRow('Almacenamiento', 'No disponible'),
-              ConfigInfoRow('Por empresa', 'Columna empresas.configuracion (JSONB)'),
-            ],
-            footer: 'Propuesta de tabla de parámetros: docs/plans/administracion_configuracion.md',
-          ),
+          ParametrosEmpresaCard(editable: rol?.isAdmin ?? false),
         ],
       ),
     );

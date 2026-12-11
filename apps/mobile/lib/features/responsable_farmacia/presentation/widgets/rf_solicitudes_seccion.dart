@@ -36,7 +36,8 @@ class RfSolicitudesSeccion extends StatelessWidget {
             (_, _, true) => const JefaturaVacio('No hay solicitudes'),
             _ => Column(
               children: <Widget>[
-                for (final SolicitudReposicionEntity s in state.solicitudes) _FilaSolicitud(solicitud: s),
+                for (final GrupoSolicitudesReposicion g in GrupoSolicitudesReposicion.agrupar(state.solicitudes))
+                  g.esPedido ? _GrupoPedido(grupo: g) : _FilaSolicitud(solicitud: g.primera),
               ],
             ),
           },
@@ -46,10 +47,53 @@ class RfSolicitudesSeccion extends StatelessWidget {
   }
 }
 
+/// Varias líneas de un mismo pedido: cabecera con vehículo, solicitante y observaciones, y cada línea debajo
+class _GrupoPedido extends StatelessWidget {
+  const _GrupoPedido({required this.grupo});
+
+  final GrupoSolicitudesReposicion grupo;
+
+  @override
+  Widget build(BuildContext context) {
+    final SolicitudReposicionEntity p = grupo.primera;
+    final TextStyle detalle = AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+      decoration: BoxDecoration(
+        color: AppColors.primarySoft.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(12),
+        border: const Border(left: BorderSide(color: AppColors.primary, width: 3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            'Pedido de ${grupo.solicitudes.length} productos · ${p.matricula ?? ''}',
+            style: AppTextStyles.body.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+          ),
+          Text(
+            '${grupo.pendientes} pendientes · ${antiguedad(p.createdAt)}'
+            '${p.solicitanteNombre == null ? '' : ' · ${p.solicitanteNombre}'}',
+            style: detalle,
+          ),
+          if (p.observaciones != null)
+            Text('"${p.observaciones}"', style: AppTextStyles.caption.copyWith(color: AppColors.onSurface)),
+          const SizedBox(height: 8),
+          for (final SolicitudReposicionEntity s in grupo.solicitudes) _FilaSolicitud(solicitud: s, enPedido: true),
+        ],
+      ),
+    );
+  }
+}
+
 class _FilaSolicitud extends StatelessWidget {
-  const _FilaSolicitud({required this.solicitud});
+  const _FilaSolicitud({required this.solicitud, this.enPedido = false});
 
   final SolicitudReposicionEntity solicitud;
+
+  /// Dentro de un pedido: vehículo, solicitante y observaciones ya salen en la cabecera
+  final bool enPedido;
 
   @override
   Widget build(BuildContext context) {
@@ -71,12 +115,14 @@ class _FilaSolicitud extends StatelessWidget {
             ],
           ),
           Text(
-            '${s.cantidad} uds · ${s.matricula ?? ''} · ${s.causa.nombre} · ${antiguedad(s.createdAt)}',
+            enPedido
+                ? '${s.cantidad} uds · ${s.causa.nombre}'
+                : '${s.cantidad} uds · ${s.matricula ?? ''} · ${s.causa.nombre} · ${antiguedad(s.createdAt)}',
             style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted),
           ),
-          if (s.solicitanteNombre != null)
+          if (!enPedido && s.solicitanteNombre != null)
             Text(s.solicitanteNombre!, style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted)),
-          if (s.observaciones != null)
+          if (!enPedido && s.observaciones != null)
             Text('"${s.observaciones}"', style: AppTextStyles.caption.copyWith(color: AppColors.onSurface)),
           if (s.notaResolucion != null)
             Text(

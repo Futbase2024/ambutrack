@@ -13,10 +13,10 @@ Color colorNivelOxigeno(BotellaOxigenoEntity b) {
   if (nivel == null) {
     return AppColors.onSurfaceMuted;
   }
-  if (nivel <= BotellaOxigenoEntity.umbralBajo) {
+  if (nivel <= b.umbralBajoPct) {
     return AppColors.error;
   }
-  if (nivel < BotellaOxigenoEntity.umbralMedio) {
+  if (nivel < b.umbralMedioPct) {
     return AppColors.warning;
   }
   return AppColors.success;
@@ -31,10 +31,11 @@ class FichaOxigenoSeccion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final int bajas = botellas.where((BotellaOxigenoEntity b) => !b.sinLectura && b.bajo).length;
+    final int umbral = botellas.isEmpty ? BotellaOxigenoEntity.umbralBajo : botellas.first.umbralBajoPct;
     return FichaSeccion(
       title: 'Oxígeno',
       subtitle: 'Último nivel marcado desde la app móvil. '
-          'Al ${BotellaOxigenoEntity.umbralBajo} % o menos se pide a farmacia automáticamente.',
+          'Al $umbral % o menos se pide a farmacia automáticamente.',
       trailing: bajas > 0
           ? FichaEstadoPill(text: bajas == 1 ? '1 botella baja' : '$bajas botellas bajas', color: AppColors.error)
           : null,

@@ -81,7 +81,7 @@ class _Kpis extends StatelessWidget {
         FichaKpi(label: 'Vehículos', value: '${s.totalVehiculos}'),
         FichaKpi(label: 'Botellas', value: '${s.botellas.length}'),
         FichaKpi(label: 'Bajas', value: '${s.contar(FiltroOxigeno.bajas)}', color: AppColors.error),
-        FichaKpi(label: 'Por debajo del 50 %', value: '${s.contar(FiltroOxigeno.medias)}', color: AppColors.warning),
+        FichaKpi(label: 'En aviso', value: '${s.contar(FiltroOxigeno.medias)}', color: AppColors.warning),
         FichaKpi(label: 'Sin lectura', value: '${s.contar(FiltroOxigeno.sinLectura)}'),
       ],
     );

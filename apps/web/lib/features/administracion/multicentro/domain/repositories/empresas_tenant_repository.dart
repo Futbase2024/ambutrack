@@ -30,4 +30,10 @@ abstract class EmpresasTenantRepository {
     String? telefono,
     String? direccion,
   });
+
+  /// Parámetros de funcionamiento de la empresa del usuario (con los valores por defecto aplicados)
+  Future<ParametrosEmpresaEntity> getParametros();
+
+  /// Guarda los parámetros (solo administración) y devuelve los vigentes
+  Future<ParametrosEmpresaEntity> guardarParametros(ParametrosEmpresaEntity parametros);
 }
