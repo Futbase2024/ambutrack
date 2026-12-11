@@ -12,6 +12,9 @@ abstract class EquipamientoVehiculoDataSource {
   /// Dotación completa del vehículo ordenada por sección y orden de la plantilla
   Future<List<StockVehiculoEntity>> getDotacion(String vehiculoId);
 
+  /// Líneas de dotación de un producto en todos los vehículos (destinos de una transferencia)
+  Future<List<StockVehiculoEntity>> getLineasPorProducto(String productoId);
+
   /// Una línea concreta (con los campos calculados de la vista)
   Future<StockVehiculoEntity?> getLinea(String id);
 

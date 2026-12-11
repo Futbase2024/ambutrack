@@ -12,8 +12,8 @@ import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/stoc
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/stock_gestion_columns.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/stock_edit_form_dialog.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/stock_entrada_form_dialog.dart';
-import 'package:ambutrack_web/features/almacen/presentation/widgets/stock_transferencia_form_dialog.dart';
-import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_bloc.dart';
+import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/reponer_vehiculo_dialog.dart';
+import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/transferir_lote_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -78,7 +78,7 @@ class _StockGestionViewState extends State<StockGestionView> {
     context.read<ProductoBloc>().add(const ProductoLoadAllRequested());
   }
 
-  Future<void> _openDialog(Widget dialog, {bool conVehiculos = false}) {
+  Future<void> _openDialog(Widget dialog) {
     return showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -86,7 +86,6 @@ class _StockGestionViewState extends State<StockGestionView> {
         providers: <BlocProvider<dynamic>>[
           BlocProvider<StockBloc>.value(value: context.read<StockBloc>()),
           BlocProvider<ProductoBloc>.value(value: context.read<ProductoBloc>()),
-          if (conVehiculos) BlocProvider<VehiculosBloc>.value(value: context.read<VehiculosBloc>()),
         ],
         child: dialog,
       ),
@@ -100,8 +99,9 @@ class _StockGestionViewState extends State<StockGestionView> {
 
   Future<void> _openEdit(StockEntity s) => _openDialog(StockEditFormDialog(stock: s));
 
-  Future<void> _openTransfer(StockEntity s) =>
-      _openDialog(StockTransferenciaFormDialog(stock: s), conVehiculos: true);
+  Future<void> _openTransfer(StockEntity s) => _openDialog(TransferirLoteDialog(stock: s));
+
+  Future<void> _openReponer() => _openDialog(const ReponerVehiculoDialog());
 
   Future<void> _openView(StockEntity s, Map<String, ProductoEntity> productos) {
     return showDialog<void>(
@@ -160,6 +160,7 @@ class _StockGestionViewState extends State<StockGestionView> {
             onNew: _openNew,
             onEdit: () => _openEdit(selected!),
             onTransfer: () => _openTransfer(selected!),
+            onReponer: _openReponer,
             onRefresh: _refresh,
             onPrint: visibles.isEmpty ? null : () => imprimirStock(visibles, productos),
             onView: () => _openView(selected!, productos),

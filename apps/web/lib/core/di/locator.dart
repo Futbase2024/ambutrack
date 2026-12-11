@@ -2,10 +2,14 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.config.dart';
 import 'package:ambutrack_web/features/almacen/data/repositories/reposicion_repository_impl.dart';
 import 'package:ambutrack_web/features/almacen/domain/repositories/reposicion_repository.dart';
+import 'package:ambutrack_web/features/almacen/domain/repositories/stock_repository.dart';
+import 'package:ambutrack_web/features/almacen/presentation/cubit/transferencia/transferencia_vehiculo_cubit.dart';
 import 'package:ambutrack_web/features/home/presentation/bloc/flota_material/flota_material_cubit.dart';
 import 'package:ambutrack_web/features/taller/data/repositories/repuesto_taller_repository_impl.dart';
 import 'package:ambutrack_web/features/taller/domain/repositories/repuesto_taller_repository.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_taller_bloc.dart';
+import 'package:ambutrack_web/features/vehiculos/domain/repositories/vehiculo_repository.dart';
+import 'package:ambutrack_web/features/vehiculos/equipamiento/domain/repositories/equipamiento_vehiculo_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/its/data/repositories/its_repository_impl.dart';
 import 'package:ambutrack_web/features/vehiculos/its/domain/repositories/its_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/cubit/its_edicion_cubit.dart';
@@ -83,6 +87,16 @@ Future<void> initializeDependencies() async {
     // Dashboard: tarjetas de ITS y solicitudes de reposición
     getIt.registerFactory<FlotaMaterialCubit>(
       () => FlotaMaterialCubit(getIt<ItsRepository>(), getIt<ReposicionRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<TransferenciaVehiculoCubit>()) {
+    // Almacén: asistentes de transferencia y reposición de vehículos
+    getIt.registerFactory<TransferenciaVehiculoCubit>(
+      () => TransferenciaVehiculoCubit(
+        getIt<StockRepository>(),
+        getIt<VehiculoRepository>(),
+        getIt<EquipamientoVehiculoRepository>(),
+      ),
     );
   }
 }

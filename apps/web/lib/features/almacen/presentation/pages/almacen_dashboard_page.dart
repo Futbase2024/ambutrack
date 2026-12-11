@@ -5,7 +5,6 @@ import 'package:ambutrack_web/features/almacen/presentation/bloc/producto/produc
 import 'package:ambutrack_web/features/almacen/presentation/bloc/stock/stock_bloc.dart';
 import 'package:ambutrack_web/features/almacen/presentation/bloc/stock/stock_event.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/stock_gestion_view.dart';
-import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -25,7 +24,6 @@ class AlmacenDashboardPage extends StatelessWidget {
           BlocProvider<ProductoBloc>(
             create: (BuildContext _) => getIt<ProductoBloc>()..add(const ProductoLoadAllRequested()),
           ),
-          BlocProvider<VehiculosBloc>(create: (BuildContext _) => getIt<VehiculosBloc>()),
         ],
         child: const Scaffold(
           backgroundColor: AppColors.backgroundLight,

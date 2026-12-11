@@ -7,6 +7,9 @@ abstract class EquipamientoVehiculoRepository {
   /// Dotación completa del vehículo ordenada por sección
   Future<List<StockVehiculoEntity>> getDotacion(String vehiculoId);
 
+  /// Líneas de dotación de un producto en todos los vehículos
+  Future<List<StockVehiculoEntity>> getLineasPorProducto(String productoId);
+
   /// Actualiza cantidad, caducidad, lote y observaciones de una línea
   Future<StockVehiculoEntity> actualizarLinea({
     required String id,

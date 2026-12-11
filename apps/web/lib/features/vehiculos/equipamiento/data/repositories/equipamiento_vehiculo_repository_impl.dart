@@ -18,6 +18,12 @@ class EquipamientoVehiculoRepositoryImpl implements EquipamientoVehiculoReposito
   }
 
   @override
+  Future<List<StockVehiculoEntity>> getLineasPorProducto(String productoId) {
+    debugPrint('📦 EquipamientoVehiculoRepository: líneas del producto $productoId');
+    return _dataSource.getLineasPorProducto(productoId);
+  }
+
+  @override
   Future<StockVehiculoEntity> actualizarLinea({
     required String id,
     required int cantidadActual,

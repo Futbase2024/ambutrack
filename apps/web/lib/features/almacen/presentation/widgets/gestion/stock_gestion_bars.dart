@@ -20,6 +20,7 @@ class StockGestionToolbar extends StatelessWidget {
     required this.onNew,
     required this.onEdit,
     required this.onTransfer,
+    required this.onReponer,
     required this.onRefresh,
     required this.onPrint,
     required this.onView,
@@ -30,6 +31,7 @@ class StockGestionToolbar extends StatelessWidget {
   final VoidCallback onNew;
   final VoidCallback onEdit;
   final VoidCallback onTransfer;
+  final VoidCallback onReponer;
   final VoidCallback onRefresh;
   final VoidCallback? onPrint;
   final VoidCallback onView;
@@ -59,6 +61,12 @@ class StockGestionToolbar extends StatelessWidget {
             label: 'Transferir',
             tooltip: 'Transferir la línea de stock seleccionada a un vehículo',
             onPressed: hasSelection ? onTransfer : null,
+          ),
+          GestionToolbarAction(
+            icon: Icons.inventory_outlined,
+            label: 'Reponer vehículo',
+            tooltip: 'Completar la dotación sanitaria de un vehículo desde el almacén (FEFO)',
+            onPressed: onReponer,
           ),
         ],
         <GestionToolbarAction>[

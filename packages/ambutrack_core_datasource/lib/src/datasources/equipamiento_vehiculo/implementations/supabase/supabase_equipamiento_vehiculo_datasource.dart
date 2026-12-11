@@ -39,6 +39,18 @@ class SupabaseEquipamientoVehiculoDataSource implements EquipamientoVehiculoData
   }
 
   @override
+  Future<List<StockVehiculoEntity>> getLineasPorProducto(String productoId) async {
+    try {
+      final List<Map<String, dynamic>> response =
+          await _client.from(_vista).select().eq('producto_id', productoId).order('matricula');
+      return response.map(_toEntity).toList();
+    } catch (e) {
+      debugPrint('🚑 EquipamientoVehiculo: ❌ Error getLineasPorProducto: $e');
+      rethrow;
+    }
+  }
+
+  @override
   Future<StockVehiculoEntity?> getLinea(String id) async {
     try {
       final Map<String, dynamic>? response =
