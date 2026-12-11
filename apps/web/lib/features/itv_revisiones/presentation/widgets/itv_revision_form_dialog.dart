@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/storage_subida.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart';
@@ -11,6 +12,7 @@ import 'package:ambutrack_web/features/itv_revisiones/presentation/bloc/itv_revi
 import 'package:ambutrack_web/features/itv_revisiones/presentation/bloc/itv_revision_state.dart';
 import 'package:ambutrack_web/features/itv_revisiones/presentation/widgets/form/itv_revision_form_body.dart';
 import 'package:ambutrack_web/features/itv_revisiones/presentation/widgets/form/itv_revision_form_data.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -88,7 +90,7 @@ class _ItvRevisionFormDialogState extends State<ItvRevisionFormDialog> {
     setState(() => _isSaving = true);
     _showSavingOverlay();
     try {
-      final ItvRevisionEntity entity = _isEditing ? _buildUpdated() : await _buildNew();
+      final ItvRevisionEntity entity = await _buildEntity();
       if (!mounted) {
         return;
       }
@@ -107,31 +109,18 @@ class _ItvRevisionFormDialogState extends State<ItvRevisionFormDialog> {
       await showResultDialog(
         context: context,
         title: 'No se pudo guardar',
-        message: 'Revisa los datos e inténtalo de nuevo.',
+        message: 'Revisa los datos y los archivos adjuntos e inténtalo de nuevo.',
         details: e.toString(),
         type: ResultType.error,
       );
     }
   }
 
-  ItvRevisionEntity _buildUpdated() {
-    return widget.itvRevision!.copyWith(
-      fecha: _data.fecha,
-      tipo: _data.tipo,
-      resultado: _data.resultado,
-      kmVehiculo: _data.kmValue,
-      fechaVencimiento: _data.fechaVencimiento,
-      taller: _data.taller,
-      numeroDocumento: _data.documentoValue,
-      costoTotal: _data.costeValue,
-      observaciones: _data.observacionesValue,
-      estado: _data.estado,
-      updatedAt: DateTime.now(),
-      updatedBy: Supabase.instance.client.auth.currentUser?.id,
-    );
-  }
-
-  Future<ItvRevisionEntity> _buildNew() async {
+  Future<String> _empresaId() async {
+    final String? guardada = widget.itvRevision?.empresaId;
+    if (guardada != null && guardada.isNotEmpty) {
+      return guardada;
+    }
     final String? userId = Supabase.instance.client.auth.currentUser?.id;
     if (userId == null) {
       throw Exception('Usuario no autenticado');
@@ -142,9 +131,24 @@ class _ItvRevisionFormDialogState extends State<ItvRevisionFormDialog> {
     if (empresaId == null) {
       throw Exception('Usuario sin empresa asignada');
     }
-    debugPrint('🚀 Creando ITV/Revisión con vehiculoId: ${_data.vehiculoId}');
+    return empresaId;
+  }
+
+  /// Sube [nuevo] si se ha elegido; si no, conserva [actual] (null si se quitó)
+  Future<String?> _resolverArchivo(PlatformFile? nuevo, String? actual, String empresaId) async {
+    if (nuevo == null) {
+      return actual;
+    }
+    return StorageSubida.subir(carpeta: 'itv/$empresaId/${_data.vehiculoId}', archivo: nuevo);
+  }
+
+  Future<ItvRevisionEntity> _buildEntity() async {
+    final ItvRevisionEntity? original = widget.itvRevision;
+    final String? userId = Supabase.instance.client.auth.currentUser?.id;
+    final String empresaId = await _empresaId();
+    final DateTime ahora = DateTime.now();
     return ItvRevisionEntity(
-      id: '',
+      id: original?.id ?? '',
       vehiculoId: _data.vehiculoId!,
       fecha: _data.fecha!,
       tipo: _data.tipo,
@@ -154,12 +158,15 @@ class _ItvRevisionFormDialogState extends State<ItvRevisionFormDialog> {
       observaciones: _data.observacionesValue,
       taller: _data.taller,
       numeroDocumento: _data.documentoValue,
+      certificadoUrl: await _resolverArchivo(_data.certificadoNuevo, _data.certificadoUrl, empresaId),
+      informeUrl: await _resolverArchivo(_data.informeNuevo, _data.informeUrl, empresaId),
       costoTotal: _data.costeValue,
       estado: _data.estado,
       empresaId: empresaId,
-      createdAt: DateTime.now(),
-      createdBy: userId,
-      updatedAt: DateTime.now(),
+      createdAt: original?.createdAt ?? ahora,
+      createdBy: original?.createdBy ?? userId,
+      updatedAt: ahora,
+      updatedBy: original == null ? null : userId,
     );
   }
 

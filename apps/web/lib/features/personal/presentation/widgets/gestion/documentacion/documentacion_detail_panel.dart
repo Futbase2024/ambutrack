@@ -64,7 +64,7 @@ class _DocumentoGeneralTab extends StatelessWidget {
         ),
         GestionDetailField(label: 'Estado', child: DocumentoEstadoDot(estado: d.estado())),
         const GestionDetailSection(title: 'Archivo'),
-        GestionDetailField(label: 'URL', value: d.archivoUrl),
+        GestionDetailDocumento(label: 'Documento', url: d.archivoUrl),
         const GestionDetailSection(title: 'Observaciones'),
         GestionDetailNotes(text: d.observaciones),
         const GestionDetailSection(title: 'Registro'),

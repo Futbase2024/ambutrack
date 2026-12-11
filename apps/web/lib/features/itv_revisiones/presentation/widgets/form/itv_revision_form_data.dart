@@ -1,6 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 /// Estado editable del formulario de ITV/Revisión (crear y editar)
@@ -13,6 +14,8 @@ class ItvRevisionFormData {
         fecha = original?.fecha ?? DateTime.now(),
         fechaVencimiento = original?.fechaVencimiento,
         taller = original?.taller,
+        certificadoUrl = original?.certificadoUrl,
+        informeUrl = original?.informeUrl,
         km = TextEditingController(text: GestionFormParse.formatEntero(original?.kmVehiculo)),
         coste = TextEditingController(text: GestionFormParse.formatDecimal(original?.costoTotal ?? 0)),
         documento = TextEditingController(text: original?.numeroDocumento ?? ''),
@@ -27,6 +30,14 @@ class ItvRevisionFormData {
 
   /// El taller se guarda por nombre en la entidad
   String? taller;
+
+  /// Documentos ya guardados (null si no hay o si se han quitado)
+  String? certificadoUrl;
+  String? informeUrl;
+
+  /// Archivos nuevos elegidos, pendientes de subir al guardar
+  PlatformFile? certificadoNuevo;
+  PlatformFile? informeNuevo;
 
   final TextEditingController km;
   final TextEditingController coste;

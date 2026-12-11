@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/storage_subida.dart';
+import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
+import 'package:ambutrack_web/core/widgets/forms/archivo_adjunto_field.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
@@ -10,6 +15,7 @@ import 'package:ambutrack_web/features/personal/presentation/bloc/documento_pers
 import 'package:ambutrack_web/features/personal/presentation/bloc/documento_personal_event.dart';
 import 'package:ambutrack_web/features/personal/presentation/bloc/documento_personal_state.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_options.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
@@ -28,13 +34,18 @@ class _DocumentoPersonalFormDialogState extends State<DocumentoPersonalFormDialo
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _nombre = TextEditingController(text: widget.item?.nombre);
   late final TextEditingController _numero = TextEditingController(text: widget.item?.numero);
-  late final TextEditingController _archivo = TextEditingController(text: widget.item?.archivoUrl);
   late final TextEditingController _observaciones = TextEditingController(text: widget.item?.observaciones);
 
   late String? _personalId = widget.item?.personalId;
   late TipoDocumentoPersonal _tipo = widget.item?.tipo ?? TipoDocumentoPersonal.dni;
   late DateTime? _fechaEmision = widget.item?.fechaEmision;
   late DateTime? _fechaCaducidad = widget.item?.fechaCaducidad;
+
+  /// Documento ya guardado (null si no hay o si se ha quitado)
+  late String? _archivoUrl = widget.item?.archivoUrl;
+
+  /// Archivo nuevo elegido, pendiente de subir al guardar
+  PlatformFile? _archivoNuevo;
 
   List<PersonalEntity> _personal = <PersonalEntity>[];
   bool _isLoading = true;
@@ -56,7 +67,6 @@ class _DocumentoPersonalFormDialogState extends State<DocumentoPersonalFormDialo
   void dispose() {
     _nombre.dispose();
     _numero.dispose();
-    _archivo.dispose();
     _observaciones.dispose();
     super.dispose();
   }
@@ -165,8 +175,17 @@ class _DocumentoPersonalFormDialogState extends State<DocumentoPersonalFormDialo
             ],
           ),
           GestionFormRow(
-            label: 'URL archivo',
-            child: GestionTextField(controller: _archivo, hint: 'https://... (opcional)'),
+            label: 'Archivo',
+            child: ArchivoAdjuntoField(
+              archivoNuevo: _archivoNuevo,
+              urlExistente: _archivoUrl,
+              enabled: !_isSaving,
+              onSeleccionado: (PlatformFile f) => setState(() => _archivoNuevo = f),
+              onQuitar: () => setState(() {
+                _archivoNuevo = null;
+                _archivoUrl = null;
+              }),
+            ),
           ),
           GestionFormRow(
             label: 'Observaciones',
@@ -180,7 +199,7 @@ class _DocumentoPersonalFormDialogState extends State<DocumentoPersonalFormDialo
 
   String? _text(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
 
-  DocumentoPersonalEntity _buildEntity() {
+  DocumentoPersonalEntity _buildEntity(String? archivoUrl) {
     return DocumentoPersonalEntity(
       id: widget.item?.id ?? const Uuid().v4(),
       empresaId: widget.item?.empresaId ?? '',
@@ -190,19 +209,19 @@ class _DocumentoPersonalFormDialogState extends State<DocumentoPersonalFormDialo
       numero: _text(_numero),
       fechaEmision: _fechaEmision,
       fechaCaducidad: _fechaCaducidad,
-      archivoUrl: _text(_archivo),
+      archivoUrl: archivoUrl,
       observaciones: _text(_observaciones),
     );
   }
 
-  void _onSave() {
+  Future<void> _onSave() async {
     if (_isLoading || !_formKey.currentState!.validate() || _personalId == null) {
       return;
     }
     final DateTime? emision = _fechaEmision;
     final DateTime? caducidad = _fechaCaducidad;
     if (emision != null && caducidad != null && caducidad.isBefore(emision)) {
-      CrudOperationHandler.handleWarning(
+      await CrudOperationHandler.handleWarning(
         context: context,
         title: 'Fechas no válidas',
         message: 'La fecha de caducidad no puede ser anterior a la fecha de emisión.',
@@ -211,16 +230,50 @@ class _DocumentoPersonalFormDialogState extends State<DocumentoPersonalFormDialo
     }
 
     setState(() => _isSaving = true);
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext _) => AppLoadingOverlay(
-        message: _isEditing ? 'Actualizando documento...' : 'Creando documento...',
-        color: _isEditing ? AppColors.secondary : AppColors.primary,
-        icon: _isEditing ? Icons.edit : Icons.add_circle_outline,
+    unawaited(
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext _) => AppLoadingOverlay(
+          message: _isEditing ? 'Actualizando documento...' : 'Creando documento...',
+          color: _isEditing ? AppColors.secondary : AppColors.primary,
+          icon: _isEditing ? Icons.edit : Icons.add_circle_outline,
+        ),
       ),
     );
-    final DocumentoPersonalEntity entity = _buildEntity();
+    final String? archivoUrl = await _subirArchivo();
+    if (!mounted || archivoUrl == _subidaFallida) {
+      return;
+    }
+    final DocumentoPersonalEntity entity = _buildEntity(archivoUrl);
     context.read<DocumentoPersonalBloc>().add(_isEditing ? DocumentoPersonalUpdateRequested(entity) : DocumentoPersonalCreateRequested(entity));
+  }
+
+  static const String _subidaFallida = '__subida_fallida__';
+
+  /// Sube el archivo nuevo (si lo hay) y devuelve la URL final del documento.
+  /// Devuelve [_subidaFallida] si falla, tras cerrar el overlay y avisar.
+  Future<String?> _subirArchivo() async {
+    final PlatformFile? nuevo = _archivoNuevo;
+    if (nuevo == null) {
+      return _archivoUrl;
+    }
+    try {
+      return await StorageSubida.subir(carpeta: 'documentacion_personal/$_personalId', archivo: nuevo);
+    } catch (e) {
+      debugPrint('❌ DocumentoPersonalFormDialog: error al subir el archivo: $e');
+      if (mounted) {
+        Navigator.of(context).pop(); // cierra overlay
+        setState(() => _isSaving = false);
+        await showResultDialog(
+          context: context,
+          title: 'Error al subir el archivo',
+          message: 'No se pudo subir el documento. Inténtalo de nuevo.',
+          details: e.toString(),
+          type: ResultType.error,
+        );
+      }
+      return _subidaFallida;
+    }
   }
 }

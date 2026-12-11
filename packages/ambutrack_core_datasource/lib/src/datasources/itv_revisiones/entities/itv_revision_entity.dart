@@ -15,6 +15,8 @@ class ItvRevisionEntity extends BaseEntity {
     this.observaciones,
     this.taller,
     this.numeroDocumento,
+    this.certificadoUrl,
+    this.informeUrl,
     this.costoTotal = 0.0,
     this.estado = EstadoItvRevision.pendiente,
     this.empresaId,
@@ -31,6 +33,12 @@ class ItvRevisionEntity extends BaseEntity {
   final String? observaciones;
   final String? taller;
   final String? numeroDocumento;
+
+  /// URL del certificado de la ITV/revisión en Storage
+  final String? certificadoUrl;
+
+  /// URL del informe de inspección en Storage
+  final String? informeUrl;
   final double costoTotal;
   final EstadoItvRevision estado;
   final String? empresaId;
@@ -49,6 +57,8 @@ class ItvRevisionEntity extends BaseEntity {
         observaciones,
         taller,
         numeroDocumento,
+        certificadoUrl,
+        informeUrl,
         costoTotal,
         estado,
         empresaId,
@@ -71,6 +81,8 @@ class ItvRevisionEntity extends BaseEntity {
       'observaciones': observaciones,
       'taller': taller,
       'numero_documento': numeroDocumento,
+      'certificado_url': certificadoUrl,
+      'informe_url': informeUrl,
       'costo_total': costoTotal,
       'estado': estado.toSnakeCase(),
       'empresa_id': empresaId,
@@ -96,6 +108,8 @@ class ItvRevisionEntity extends BaseEntity {
     String? observaciones,
     String? taller,
     String? numeroDocumento,
+    String? certificadoUrl,
+    String? informeUrl,
     double? costoTotal,
     EstadoItvRevision? estado,
     String? empresaId,
@@ -115,6 +129,8 @@ class ItvRevisionEntity extends BaseEntity {
       observaciones: observaciones ?? this.observaciones,
       taller: taller ?? this.taller,
       numeroDocumento: numeroDocumento ?? this.numeroDocumento,
+      certificadoUrl: certificadoUrl ?? this.certificadoUrl,
+      informeUrl: informeUrl ?? this.informeUrl,
       costoTotal: costoTotal ?? this.costoTotal,
       estado: estado ?? this.estado,
       empresaId: empresaId ?? this.empresaId,

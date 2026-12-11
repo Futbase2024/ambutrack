@@ -16,6 +16,8 @@ class ItvRevisionSupabaseModel {
     this.observaciones,
     this.taller,
     this.numeroDocumento,
+    this.certificadoUrl,
+    this.informeUrl,
     this.costoTotal = 0.0,
     this.estado = EstadoItvRevision.pendiente,
     this.empresaId,
@@ -35,6 +37,8 @@ class ItvRevisionSupabaseModel {
   final String? observaciones;
   final String? taller;
   final String? numeroDocumento;
+  final String? certificadoUrl;
+  final String? informeUrl;
   final double costoTotal;
   final EstadoItvRevision estado;
   final String? empresaId;
@@ -64,6 +68,8 @@ class ItvRevisionSupabaseModel {
       observaciones: json['observaciones'] as String?,
       taller: json['taller'] as String?,
       numeroDocumento: json['numero_documento'] as String?,
+      certificadoUrl: json['certificado_url'] as String?,
+      informeUrl: json['informe_url'] as String?,
       costoTotal: (json['costo_total'] as num?)?.toDouble() ?? 0.0,
       estado: EstadoItvRevision.fromString(json['estado'] as String?),
       empresaId: json['empresa_id'] as String?,
@@ -87,6 +93,8 @@ class ItvRevisionSupabaseModel {
       'observaciones': observaciones,
       'taller': taller,
       'numero_documento': numeroDocumento,
+      'certificado_url': certificadoUrl,
+      'informe_url': informeUrl,
       'costo_total': costoTotal,
       'estado': estado.toSnakeCase(),
       'empresa_id': empresaId,
@@ -108,6 +116,8 @@ class ItvRevisionSupabaseModel {
       observaciones: observaciones,
       taller: taller,
       numeroDocumento: numeroDocumento,
+      certificadoUrl: certificadoUrl,
+      informeUrl: informeUrl,
       costoTotal: costoTotal,
       estado: estado,
       empresaId: empresaId,
@@ -131,6 +141,8 @@ class ItvRevisionSupabaseModel {
       observaciones: entity.observaciones,
       taller: entity.taller,
       numeroDocumento: entity.numeroDocumento,
+      certificadoUrl: entity.certificadoUrl,
+      informeUrl: entity.informeUrl,
       costoTotal: entity.costoTotal,
       estado: entity.estado,
       empresaId: entity.empresaId,

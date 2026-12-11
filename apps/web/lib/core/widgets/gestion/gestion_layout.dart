@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 export 'gestion_column_filter_chips.dart';
 export 'gestion_deep_link.dart';
+export 'gestion_detail_documento.dart';
 export 'gestion_detail_panel.dart';
 export 'gestion_dot_label.dart';
 export 'gestion_feedback.dart';

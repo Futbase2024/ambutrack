@@ -82,6 +82,8 @@ class _ItvGeneralTab extends StatelessWidget {
           child: GestionDotLabel(label: i.estado.displayName, color: itvEstadoColor(i.estado)),
         ),
         GestionDetailField(label: 'Nº documento', value: i.numeroDocumento),
+        GestionDetailDocumento(label: 'Certificado', url: i.certificadoUrl),
+        GestionDetailDocumento(label: 'Informe', url: i.informeUrl),
         const GestionDetailSection(title: 'Vehículo'),
         GestionDetailField(label: 'Matrícula', value: v?.matricula),
         GestionDetailField(label: 'Marca/Modelo', value: v == null ? null : '${v.marca} ${v.modelo}'),
