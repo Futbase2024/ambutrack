@@ -18,6 +18,7 @@ Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso o parcial · `[?]` pen
 | 3. Web: funcionalidad pendiente | 🟡 9/10 (falta 3.8) |
 | 4. Móvil y escritorio | 🟡 6/7 (4.3 falta Android; 4.4 descartado; 4.6 decisión) |
 | 5. Deuda técnica | 🟡 7/10 (5.3, 5.6, 5.7, 5.8, 5.9 y 5.10 hechas) |
+| 6. Revisión 11/12 (regresiones y mejoras) | 🟡 5/12 (BD corregida; quedan decisiones y funcionalidades) |
 
 ---
 
@@ -259,9 +260,75 @@ de forma intencionada): comprobaciones de rol que usan las políticas RLS (`is_a
   2 planes de otro proyecto (`fade_in_up_navigation`, `flutter_gen_logo_integration`). *(commit d30bfbf)*
 - [x] **5.9** Fusionar `features/taller_vehiculos` a `main`. ✅ 07/12: fusión por avance rápido (110 commits) y subida a GitHub.
 - [x] **5.10** `ambutrack_core_datasource`: 0 avisos de `flutter analyze` (antes 36) y 171 tests correctos (07/12).
+
+## 6. Revisión del 11/12/2026
+
+Nueva pasada tras la multiempresa, las jefaturas v2 y las fases de material. Cifras de hoy: web 37 archivos de más
+de 400 líneas y 171 `_buildX()`; móvil 2 y 0; paquete 20. 10 `print()`, 18 colores fuera de `AppColors`, 1 archivo
+con `context.tr()`. Tests: web 225, móvil 160, paquete 171.
+
+**Regresiones de la BD** (corregidas con `20261211190000_auditoria_limpieza_bd`):
+
+- [x] **6.1** 14 funciones de trigger nuevas volvían a poder llamarse por RPC (lo que cerró la 1.3). Cerradas todas, y
+  la causa raíz queda resuelta con el event trigger `evt_cerrar_funciones_trigger`: toda función de trigger que se cree
+  o reemplace en `public` nace sin EXECUTE para `PUBLIC`, `anon` y `authenticated`.
+- [x] **6.2** `fn_rango_severidad` sin `search_path` fijo → `SET search_path = ''`.
+- [x] **6.3** 14 índices duplicados de `empresa_id` (creados dos veces por la multiempresa) → borrados; se conserva el
+  más usado de cada pareja. Linter: 14 → 0.
+- [x] **6.4** 10 claves foráneas sin índice que no son de auditoría (`solicitudes_reposicion` ×4,
+  `vehiculo_its_avisos`, `incidencias.empresa_id`…) → indexadas. Linter: 29 → 19 (las 19 son `created_by`/`updated_by`).
+- [x] **6.5** `servicios`: 2 políticas SELECT permisivas → una sola, "Ver servicios". Linter: 1 → 0.
+- [ ] **6.6** Leaked Password Protection aparece **desactivada** en el linter, aunque la 1.8 la dio por activada.
+  Revisar en el panel (Authentication → Policies/Passwords). Puede depender del plan de Supabase.
+- [ ] **6.7** Funciones `SECURITY DEFINER` ejecutables con sesión: 47 → 104 (las nuevas son `fn_jp_*`, `fn_jm_*`,
+  reposición, oxígeno, material…). Revisada `fn_notificar_conductor` (comprueba empresa y rol, correcta). Falta
+  revisar el resto con el mismo criterio de la 1.4 (que no acepten un usuario o empresa ajenos).
+- [ ] **6.8** `get_email_by_dni` ya no es ejecutable por `anon`, pero la función sigue existiendo. Borrarla cuando no
+  quede ningún móvil anterior al login por servidor (1.7 fase 2).
+
+**Pendiente de decisión o en curso:** 3.6 (encuesta de satisfacción a medias y sin commit), 3.8 (plan escrito; opción
+A recomendada), 3.9 (cada N días frente a semanas pares e impares), 4.3 (push en Android), 4.6 (escritorio). La rama
+`rediseno-stitch-movil` lleva 39 commits que no están en `main`. Del rediseño Stitch web quedan unas 15 pantallas.
+
+**Funcionalidades propuestas** (por valor para el negocio):
+
+- [ ] **6.9** Facturación y tarifas por contrato o aseguradora (km, tipo de traslado, espera) y liquidación mensual.
+  No existe ninguna tabla de tarifas ni de facturación.
+- [ ] **6.10** Firma del paciente o del centro al cerrar el traslado (justificante de facturación y reclamaciones).
+- [ ] **6.11** Indicadores operativos: tiempos de respuesta, puntualidad de recogida, km en vacío, ocupación de flota.
+- [ ] **6.12** Otras mejoras:
+  - Registro de limpieza y desinfección de la ambulancia tras traslados infecciosos.
+  - Portal para que hospitales y centros soliciten traslados.
+  - Visor de `audit_log` para administración, que ya registra 27 tablas y 2.919 filas (datos de salud, RGPD).
 ---
 
 ## Registro de cambios
+
+### 11/12/2026 — Revisión completa y migración `20261211190000_auditoria_limpieza_bd` (aplicada en producción)
+
+**Cambios:** puntos 6.1 a 6.5.
+
+**Verificación:**
+
+| Comprobación | Resultado |
+|---|---|
+| Ensayo del event trigger en transacción: función de trigger nueva | no ejecutable por `authenticated` ni `anon` ✅ |
+| Funciones de trigger ejecutables por `authenticated` tras aplicar | 0 ✅ |
+| Funciones ejecutables por `anon` | 0 ✅ |
+| `servicios` visibles por cada uno de los 9 usuarios activos, antes y después de fusionar las políticas | iguales (0 diferencias) ✅ |
+| UPDATE de un vehículo como admin real (triggers de `tvehiculos` disparando) | OK ✅ |
+| Cron (5 trabajos) | activos, sin fallos en 7 días ✅ |
+
+**Linter**, antes → después:
+
+| Aviso | Antes | Después |
+|---|---|---|
+| `duplicate_index` | 14 | 0 |
+| `multiple_permissive_policies` | 1 | 0 |
+| `function_search_path_mutable` | 1 | 0 |
+| `unindexed_foreign_keys` | 29 | 19 (solo auditoría) |
+| `authenticated_security_definer_function_executable` | 108 | 104 (ver 6.7) |
+| `auth_leaked_password_protection` | 1 | 1 (ver 6.6) |
 
 ### 07/12/2026 — Commits, limpieza, web publicada y bucket privado
 
