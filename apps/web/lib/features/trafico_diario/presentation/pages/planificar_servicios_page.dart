@@ -56,6 +56,7 @@ class _PlanificarServiciosView extends StatefulWidget {
 
 class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
   static const String _prefCronograma = 'planificar_vista_cronograma';
+  static const String _prefMapa = 'planificar_vista_mapa';
   static const String _prefRecursos = 'planificar_panel_recursos';
 
   DateTime _selectedDay = DateTime.now();
@@ -67,6 +68,7 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
   bool _trasladosSolicitados = false;
   bool _show14DaysView = false;
   bool _cronograma = false;
+  bool _mapa = false;
   bool _recursosVisibles = true;
 
   List<RecursoTurno> _recursos = <RecursoTurno>[];
@@ -104,6 +106,7 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
     if (mounted) {
       setState(() {
         _cronograma = p.getBool(_prefCronograma) ?? false;
+        _mapa = p.getBool(_prefMapa) ?? false;
         _recursosVisibles = p.getBool(_prefRecursos) ?? true;
       });
     }
@@ -269,6 +272,11 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
                       setState(() => _cronograma = !_cronograma);
                       _guardarPreferencia(_prefCronograma, value: _cronograma);
                     },
+                    mapa: _mapa,
+                    onToggleMapa: () {
+                      setState(() => _mapa = !_mapa);
+                      _guardarPreferencia(_prefMapa, value: _mapa);
+                    },
                     recursosVisibles: _recursosVisibles,
                     onToggleRecursos: _toggleRecursos,
                   ),
@@ -286,6 +294,7 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
                     ahora: _ahora,
                     show14DaysView: _show14DaysView,
                     cronograma: _cronograma,
+                    mapa: _mapa,
                     recursosVisibles: _recursosVisibles,
                     recursos: _recursos,
                     cargandoRecursos: _cargandoRecursos,

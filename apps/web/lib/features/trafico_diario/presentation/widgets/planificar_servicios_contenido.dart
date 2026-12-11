@@ -8,6 +8,7 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/incidencias/incidencias_pendientes_banner.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_conductor_dialog.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_cronograma.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_mapa.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_row_actions.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/recursos_panel.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/servicios_table.dart';
@@ -19,7 +20,7 @@ import 'package:flutter/material.dart';
 ///
 /// ```
 /// ┌───────────── vista 14 días (opcional) ─────────────┐
-/// │ tabla o cronograma               │ conductores de  │
+/// │ tabla, cronograma o mapa         │ conductores de  │
 /// │                                   │ turno (panel)   │
 /// ├──── aviso "Deshacer" de la última asignación ──────┤
 /// ```
@@ -30,6 +31,7 @@ class PlanificarServiciosContenido extends StatelessWidget {
     required this.ahora,
     required this.show14DaysView,
     required this.cronograma,
+    required this.mapa,
     required this.recursosVisibles,
     required this.recursos,
     required this.cargandoRecursos,
@@ -53,6 +55,9 @@ class PlanificarServiciosContenido extends StatelessWidget {
   final DateTime ahora;
   final bool show14DaysView;
   final bool cronograma;
+
+  /// Vista mapa (tiene prioridad sobre tabla y cronograma)
+  final bool mapa;
   final bool recursosVisibles;
   final List<RecursoTurno> recursos;
   final bool cargandoRecursos;
@@ -85,7 +90,7 @@ class PlanificarServiciosContenido extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Expanded(
-                child: cronograma ? _Cronograma(c: this) : _Tabla(c: this),
+                child: mapa ? _Mapa(c: this) : (cronograma ? _Cronograma(c: this) : _Tabla(c: this)),
               ),
               const SizedBox(width: 8),
               if (recursosVisibles)
@@ -192,6 +197,32 @@ class _Cronograma extends StatelessWidget {
       ahora: c.ahora,
       onAsignar: (List<String> ids, RecursoTurno r) => c.acciones.asignar(ids, r.conductorConVehiculo),
       onDesasignar: c.acciones.desasignar,
+      onDetalle: detalle.mostrarDetalles,
+    );
+  }
+}
+
+/// Vista de mapa
+class _Mapa extends StatelessWidget {
+  const _Mapa({required this.c});
+
+  final PlanificarServiciosContenido c;
+
+  @override
+  Widget build(BuildContext context) {
+    final TrasladoRowBuilder detalle = TrasladoRowBuilder(
+      serviciosPorTraslado: c.serviciosPorTraslado,
+      localidadesPorId: c.aux.localidadesPorId,
+      personalPorId: c.aux.personalPorId,
+      localidadesPorNombreHospital: c.aux.localidadesPorNombreHospital,
+      trasladosSeleccionados: c.seleccionados,
+      context: context,
+      onEditarServicio: c.onEditarServicio,
+    );
+    return PlanificarMapa(
+      traslados: c.traslados,
+      analisis: c.analisis,
+      valores: c.acciones.valores,
       onDetalle: detalle.mostrarDetalles,
     );
   }

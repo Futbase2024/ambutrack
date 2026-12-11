@@ -25,6 +25,8 @@ class ServiciosHeader extends StatelessWidget {
     this.onToggle14DaysView,
     this.cronograma = false,
     this.onToggleCronograma,
+    this.mapa = false,
+    this.onToggleMapa,
     this.recursosVisibles = true,
     this.onToggleRecursos,
     super.key,
@@ -38,6 +40,10 @@ class ServiciosHeader extends StatelessWidget {
   /// Vista de cronograma (por conductor) en lugar de la tabla
   final bool cronograma;
   final VoidCallback? onToggleCronograma;
+
+  /// Vista de mapa (orígenes de los traslados del día)
+  final bool mapa;
+  final VoidCallback? onToggleMapa;
 
   /// Panel lateral de conductores de turno
   final bool recursosVisibles;
@@ -96,6 +102,12 @@ class ServiciosHeader extends StatelessWidget {
               icon: cronograma ? Icons.table_rows_outlined : Icons.view_timeline_outlined,
               label: cronograma ? 'Ver tabla' : 'Ver cronograma',
               onPressed: onToggleCronograma,
+            ),
+          if (onToggleMapa != null)
+            GestionToolbarAction(
+              icon: mapa ? Icons.table_rows_outlined : Icons.map_outlined,
+              label: mapa ? 'Cerrar mapa' : 'Ver mapa',
+              onPressed: onToggleMapa,
             ),
           if (onToggleRecursos != null)
             GestionToolbarAction(
