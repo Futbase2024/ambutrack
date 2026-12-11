@@ -1,4 +1,5 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/widgets/estados/app_estados.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -175,34 +176,7 @@ class FlotaLoadError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            const Icon(Icons.error_outline, size: 40, color: AppColors.error),
-            const SizedBox(height: 8),
-            Text(
-              title,
-              style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.error),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 12.5, color: AppColors.gray600),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh, size: 16),
-              label: const Text('Reintentar'),
-            ),
-          ],
-        ),
-      ),
-    );
+    return AppEstadoError(titulo: title, mensaje: message, onReintentar: onRetry);
   }
 }
 
@@ -237,7 +211,7 @@ class FlotaGridArea extends StatelessWidget {
       return FlotaLoadError(title: errorTitle, message: errorMessage!, onRetry: onRetry);
     }
     if (!hasData) {
-      return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+      return const Align(alignment: Alignment.topCenter, child: AppGridSkeleton());
     }
     return Stack(
       children: <Widget>[

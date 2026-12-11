@@ -229,15 +229,9 @@ class _GridEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          const Icon(Icons.inbox_outlined, size: 36, color: AppColors.gray300),
-          const SizedBox(height: 8),
-          Text(message, style: const TextStyle(fontSize: 13, color: AppColors.gray500)),
-        ],
-      ),
+    return AppEstadoVacio(
+      titulo: 'Sin registros que mostrar',
+      mensaje: message == 'No hay registros' ? 'Prueba a cambiar la búsqueda o los filtros.' : message,
     );
   }
 }

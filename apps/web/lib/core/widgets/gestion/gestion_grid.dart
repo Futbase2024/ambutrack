@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ambutrack_web/core/preferencias_rejilla/preferencias_rejilla_store.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/widgets/estados/app_estados.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_column_filter_menu.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_column_filters.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_grid_column.dart';

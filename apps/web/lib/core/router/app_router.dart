@@ -27,6 +27,7 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_visual/presentation/p
 import 'package:ambutrack_web/features/cuadrante/dotaciones/presentation/pages/dotaciones_page.dart';
 import 'package:ambutrack_web/features/cuadrante/excepciones_festivos/presentation/pages/excepciones_festivos_page.dart';
 import 'package:ambutrack_web/features/error/pages/forbidden_page.dart';
+import 'package:ambutrack_web/features/error/pages/not_found_page.dart';
 import 'package:ambutrack_web/features/home/home_page_v2.dart';
 import 'package:ambutrack_web/features/incidencias/presentation/pages/incidencias_page.dart';
 import 'package:ambutrack_web/features/informes/presentation/pages/costes_informe_page.dart';
@@ -148,6 +149,7 @@ final GoRouter appRouter = GoRouter(
   navigatorKey: appNavigatorKey,
   redirect: AuthGuard.redirect,
   refreshListenable: GoRouterRefreshStream(getIt<AuthRepository>().authStateChanges),
+  errorBuilder: (BuildContext context, GoRouterState state) => const NotFoundPage(),
   routes: <RouteBase>[
     // Ruta de Login (sin MainLayout)
     GoRoute(
