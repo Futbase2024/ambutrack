@@ -17,6 +17,10 @@ class ReposicionRepositoryImpl implements ReposicionRepository {
   }
 
   @override
+  Future<List<LoteVehiculoEntity>> getLotesLinea(String stockVehiculoId) =>
+      _dataSource.getLotesLinea(stockVehiculoId);
+
+  @override
   Future<List<LoteAlmacenEntity>> getLotesAlmacen(String productoId) => _dataSource.getLotesAlmacen(productoId);
 
   @override

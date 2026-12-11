@@ -3,6 +3,7 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_columns.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_estado.dart';
+import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_lotes_tab.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
 import 'package:flutter/material.dart';
 
@@ -48,6 +49,7 @@ class EquipamientoDetailPanel extends StatelessWidget {
       badges: <Widget>[EquipamientoEstadoDot(linea: l), EquipamientoOrigenBadge(linea: l)],
       tabs: <GestionDetailTab>[
         GestionDetailTab(label: 'General', child: _GeneralTab(linea: l, acciones: acciones)),
+        if (!l.esDocumento) GestionDetailTab(label: 'Lotes', child: EquipamientoLotesTab(linea: l)),
       ],
       actions: <Widget>[
         if (acciones.onRegistrar != null)

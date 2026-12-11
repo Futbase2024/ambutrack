@@ -6,6 +6,9 @@ abstract class ReposicionRepository {
   Future<List<SolicitudReposicionEntity>> getSolicitudes({EstadoSolicitudReposicion? estado, int limite = 200});
 
   /// Lotes del almacén con unidades para un producto, en orden FEFO
+  /// Lotes de una línea de dotación del vehículo (los que antes caducan primero)
+  Future<List<LoteVehiculoEntity>> getLotesLinea(String stockVehiculoId);
+
   Future<List<LoteAlmacenEntity>> getLotesAlmacen(String productoId);
 
   Future<void> servir({

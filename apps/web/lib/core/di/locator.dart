@@ -10,6 +10,7 @@ import 'package:ambutrack_web/features/taller/domain/repositories/repuesto_talle
 import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_taller_bloc.dart';
 import 'package:ambutrack_web/features/vehiculos/domain/repositories/vehiculo_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/domain/repositories/equipamiento_vehiculo_repository.dart';
+import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/cubit/lotes_linea_cubit.dart';
 import 'package:ambutrack_web/features/vehiculos/its/data/repositories/its_repository_impl.dart';
 import 'package:ambutrack_web/features/vehiculos/its/domain/repositories/its_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/cubit/its_edicion_cubit.dart';
@@ -98,6 +99,10 @@ Future<void> initializeDependencies() async {
         getIt<EquipamientoVehiculoRepository>(),
       ),
     );
+  }
+  if (!getIt.isRegistered<LotesLineaCubit>()) {
+    // Equipamiento de vehículo: pestaña de lotes de la línea
+    getIt.registerFactory<LotesLineaCubit>(() => LotesLineaCubit(getIt<ReposicionRepository>()));
   }
 }
 
