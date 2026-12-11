@@ -105,6 +105,9 @@ abstract class ReposicionDataSource {
   /// Botellas de gas medicinal del vehículo con su última lectura
   Future<List<BotellaOxigenoEntity>> getEstadoOxigeno(String vehiculoId);
 
+  /// Botellas de todos los vehículos activos de la empresa, con matrícula y última lectura
+  Future<List<BotellaOxigenoEntity>> getEstadoOxigenoFlota();
+
   /// Guarda niveles; las botellas al umbral o por debajo generan una solicitud `oxigeno_bajo`
   Future<ResultadoLecturasOxigeno> registrarOxigeno({
     required String vehiculoId,

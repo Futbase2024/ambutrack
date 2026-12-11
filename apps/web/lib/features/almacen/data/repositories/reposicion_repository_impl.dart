@@ -52,4 +52,16 @@ class ReposicionRepositoryImpl implements ReposicionRepository {
     debugPrint('📦 ReposicionRepository: atender sin almacén $solicitudId');
     return _dataSource.atenderSinAlmacen(solicitudId: solicitudId, nota: nota);
   }
+
+  @override
+  Future<List<BotellaOxigenoEntity>> getEstadoOxigeno(String vehiculoId) {
+    debugPrint('📦 ReposicionRepository: estado de oxígeno de $vehiculoId');
+    return _dataSource.getEstadoOxigeno(vehiculoId);
+  }
+
+  @override
+  Future<List<BotellaOxigenoEntity>> getEstadoOxigenoFlota() {
+    debugPrint('📦 ReposicionRepository: estado de oxígeno de la flota');
+    return _dataSource.getEstadoOxigenoFlota();
+  }
 }

@@ -1,5 +1,6 @@
 import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/features/almacen/domain/repositories/reposicion_repository.dart';
 import 'package:ambutrack_web/features/itv_revisiones/presentation/bloc/itv_revision_bloc.dart';
 import 'package:ambutrack_web/features/itv_revisiones/presentation/bloc/itv_revision_event.dart';
 import 'package:ambutrack_web/features/mantenimiento/domain/repositories/mantenimiento_repository.dart';
@@ -18,7 +19,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Ficha completa de un vehículo (`/flota/vehiculo/:vehiculoId`).
 ///
-/// El cubit carga el vehículo, repostajes, averías y mantenimientos; ITV,
+/// El cubit carga el vehículo, repostajes, averías, mantenimientos y oxígeno; ITV,
 /// documentación y órdenes de taller llegan por sus BLoCs habituales.
 /// [VehiculosBloc] solo se usa para guardar desde el formulario de edición.
 class FichaVehiculoPage extends StatelessWidget {
@@ -39,6 +40,7 @@ class FichaVehiculoPage extends StatelessWidget {
               consumos: getIt<ConsumoCombustibleRepository>(),
               averias: getIt<IncidenciaVehiculoRepository>(),
               mantenimientos: getIt<MantenimientoRepository>(),
+              reposicion: getIt<ReposicionRepository>(),
             )..cargar(),
           ),
           BlocProvider<VehiculosBloc>(create: (BuildContext _) => getIt<VehiculosBloc>()),

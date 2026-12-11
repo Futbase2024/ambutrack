@@ -165,6 +165,9 @@ enum AppModule {
   /// Solicitudes de reposición de material de los vehículos
   almacenSolicitudes('almacen_solicitudes', 'Solicitudes Reposición', '/almacen/solicitudes'),
 
+  /// Niveles de oxígeno de las botellas de toda la flota
+  almacenOxigeno('almacen_oxigeno', 'Oxígeno de la flota', '/almacen/oxigeno'),
+
   /// Proveedores de almacén
   almacenProveedores('almacen_proveedores', 'Proveedores Almacén', '/almacen/proveedores'),
 

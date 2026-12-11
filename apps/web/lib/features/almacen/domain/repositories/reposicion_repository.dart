@@ -23,4 +23,10 @@ abstract class ReposicionRepository {
 
   /// Servida sin mover stock del almacén (p. ej. cambio de botella de oxígeno por el proveedor)
   Future<void> atenderSinAlmacen({required String solicitudId, required String nota});
+
+  /// Botellas de oxígeno del vehículo con su última lectura (registrada desde el móvil)
+  Future<List<BotellaOxigenoEntity>> getEstadoOxigeno(String vehiculoId);
+
+  /// Botellas de oxígeno de toda la flota activa con matrícula y última lectura
+  Future<List<BotellaOxigenoEntity>> getEstadoOxigenoFlota();
 }

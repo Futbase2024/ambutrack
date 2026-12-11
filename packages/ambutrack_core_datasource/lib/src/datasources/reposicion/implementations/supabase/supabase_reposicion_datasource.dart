@@ -292,6 +292,18 @@ class SupabaseReposicionDataSource implements ReposicionDataSource {
   }
 
   @override
+  Future<List<BotellaOxigenoEntity>> getEstadoOxigenoFlota() async {
+    final dynamic r = await _rpc('fn_estado_oxigeno_flota', const <String, dynamic>{});
+    if (r is! List) {
+      return const <BotellaOxigenoEntity>[];
+    }
+    return r
+        .whereType<Map<String, dynamic>>()
+        .map((Map<String, dynamic> j) => BotellaOxigenoSupabaseModel(j).toEntity())
+        .toList();
+  }
+
+  @override
   Future<ResultadoLecturasOxigeno> registrarOxigeno({
     required String vehiculoId,
     required List<LecturaOxigeno> lecturas,

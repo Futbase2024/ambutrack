@@ -12,6 +12,9 @@ class BotellaOxigenoEntity extends Equatable {
     this.nivelPct,
     this.registradoAt,
     this.registradoPorNombre,
+    this.vehiculoId,
+    this.matricula,
+    this.numeroInterno,
   });
 
   /// Nivel (%) igual o inferior al que se pide reposición automáticamente
@@ -34,6 +37,11 @@ class BotellaOxigenoEntity extends Equatable {
   /// Nombre en MAYÚSCULAS de quien registró la última lectura
   final String? registradoPorNombre;
 
+  /// Vehículo de la botella (solo en el estado de toda la flota)
+  final String? vehiculoId;
+  final String? matricula;
+  final String? numeroInterno;
+
   /// Clave única de la botella (línea + posición)
   String get clave => '$stockVehiculoId#$posicion';
 
@@ -42,7 +50,7 @@ class BotellaOxigenoEntity extends Equatable {
   bool get bajo => (nivelPct ?? 100) <= umbralBajo;
 
   @override
-  List<Object?> get props => <Object?>[stockVehiculoId, posicion, nivelPct, registradoAt];
+  List<Object?> get props => <Object?>[stockVehiculoId, posicion, nivelPct, registradoAt, vehiculoId];
 }
 
 /// Nivel leído de una botella para enviar

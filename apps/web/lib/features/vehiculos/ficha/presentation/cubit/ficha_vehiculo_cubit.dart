@@ -1,4 +1,5 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_web/features/almacen/domain/repositories/reposicion_repository.dart';
 import 'package:ambutrack_web/features/mantenimiento/domain/repositories/mantenimiento_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/domain/repositories/consumo_combustible_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/domain/repositories/incidencia_vehiculo_repository.dart';
@@ -15,6 +16,7 @@ class FichaVehiculoState extends Equatable {
     this.consumos = const <ConsumoCombustibleEntity>[],
     this.averias = const <IncidenciaVehiculoEntity>[],
     this.mantenimientos = const <MantenimientoEntity>[],
+    this.botellasOxigeno = const <BotellaOxigenoEntity>[],
     this.cargando = true,
     this.error,
   });
@@ -23,15 +25,18 @@ class FichaVehiculoState extends Equatable {
   final List<ConsumoCombustibleEntity> consumos;
   final List<IncidenciaVehiculoEntity> averias;
   final List<MantenimientoEntity> mantenimientos;
+
+  /// Botellas de oxígeno de la dotación con su última lectura (registrada desde el móvil)
+  final List<BotellaOxigenoEntity> botellasOxigeno;
   final bool cargando;
   final String? error;
 
   @override
-  List<Object?> get props => <Object?>[vehiculo, consumos, averias, mantenimientos, cargando, error];
+  List<Object?> get props => <Object?>[vehiculo, consumos, averias, mantenimientos, botellasOxigeno, cargando, error];
 }
 
-/// Carga el vehículo y sus registros propios (repostajes, averías y
-/// mantenimientos). ITV, documentación y órdenes de taller llegan por sus BLoCs.
+/// Carga el vehículo y sus registros propios (repostajes, averías,
+/// mantenimientos y niveles de oxígeno). ITV, documentación y órdenes de taller llegan por sus BLoCs.
 class FichaVehiculoCubit extends Cubit<FichaVehiculoState> {
   FichaVehiculoCubit({
     required this.vehiculoId,
@@ -39,10 +44,12 @@ class FichaVehiculoCubit extends Cubit<FichaVehiculoState> {
     required ConsumoCombustibleRepository consumos,
     required IncidenciaVehiculoRepository averias,
     required MantenimientoRepository mantenimientos,
+    required ReposicionRepository reposicion,
   })  : _vehiculos = vehiculos,
         _consumos = consumos,
         _averias = averias,
         _mantenimientos = mantenimientos,
+        _reposicion = reposicion,
         super(const FichaVehiculoState());
 
   final String vehiculoId;
@@ -50,6 +57,7 @@ class FichaVehiculoCubit extends Cubit<FichaVehiculoState> {
   final ConsumoCombustibleRepository _consumos;
   final IncidenciaVehiculoRepository _averias;
   final MantenimientoRepository _mantenimientos;
+  final ReposicionRepository _reposicion;
 
   /// Carga (o recarga en segundo plano si ya hay datos) la ficha
   Future<void> cargar() async {
@@ -62,11 +70,13 @@ class FichaVehiculoCubit extends Cubit<FichaVehiculoState> {
         List<ConsumoCombustibleEntity> consumos,
         List<IncidenciaVehiculoEntity> averias,
         List<MantenimientoEntity> mantenimientos,
+        List<BotellaOxigenoEntity> botellasOxigeno,
       ) = await (
         _vehiculos.getById(vehiculoId),
         _seguro(_consumos.getByVehiculo(vehiculoId), 'repostajes'),
         _seguro(_averias.getByVehiculoId(vehiculoId), 'averías'),
         _seguro(_cargarMantenimientos(), 'mantenimientos'),
+        _seguro(_reposicion.getEstadoOxigeno(vehiculoId), 'niveles de oxígeno'),
       ).wait;
       if (isClosed) {
         return;
@@ -76,6 +86,7 @@ class FichaVehiculoCubit extends Cubit<FichaVehiculoState> {
         consumos: consumos,
         averias: averias,
         mantenimientos: mantenimientos,
+        botellasOxigeno: botellasOxigeno,
         cargando: false,
       ));
     } catch (e) {

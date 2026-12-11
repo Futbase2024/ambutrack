@@ -106,7 +106,12 @@ class _FichaVehiculoViewState extends State<FichaVehiculoView> {
                 FichaTabBar(
                   actual: _tab,
                   onChanged: (FichaTab t) => setState(() => _tab = t),
-                  contadores: <FichaTab, int>{FichaTab.averias: state.averias.where(averiaAbierta).length},
+                  contadores: <FichaTab, int>{
+                    FichaTab.averias: state.averias.where(averiaAbierta).length,
+                    FichaTab.equipamiento: state.botellasOxigeno
+                        .where((BotellaOxigenoEntity b) => !b.sinLectura && b.bajo)
+                        .length,
+                  },
                 ),
                 const SizedBox(height: 24),
                 _Cuerpo(
@@ -205,7 +210,11 @@ class _FichaTabContenido extends StatelessWidget {
       case FichaTab.consumo:
         return FichaTabConsumo(vehiculo: vehiculo, consumos: state.consumos);
       case FichaTab.equipamiento:
-        return FichaTabEquipamiento(vehiculoId: vehiculo.id, onAbrir: onAbrirStock);
+        return FichaTabEquipamiento(
+          vehiculoId: vehiculo.id,
+          onAbrir: onAbrirStock,
+          botellasOxigeno: state.botellasOxigeno,
+        );
       case FichaTab.historial:
         return FichaTabHistorial(vehiculoId: vehiculo.id);
     }

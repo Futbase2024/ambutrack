@@ -503,6 +503,12 @@ class MenuRepositoryImpl implements MenuRepository {
           route: '/almacen/solicitudes',
         ),
         MenuItem(
+          key: 'almacen_oxigeno',
+          label: 'Oxígeno de la flota',
+          icon: Icons.propane_tank_outlined,
+          route: '/almacen/oxigeno',
+        ),
+        MenuItem(
           key: 'almacen_proveedores',
           label: 'Proveedores',
           icon: Icons.business,

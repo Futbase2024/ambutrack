@@ -1,21 +1,29 @@
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/historial/registro_historial_tab.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/panel/panel_card.dart';
+import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/ficha_oxigeno_seccion.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_equipamiento_tab.dart';
 import 'package:flutter/material.dart';
 
 /// Alto fijo para los contenidos con scroll propio dentro de la ficha
 const double _kAltoLista = 520;
 
-/// Pestaña "Equipamiento": resumen de la dotación con acceso al stock del vehículo
+/// Pestaña "Equipamiento": niveles de oxígeno y resumen de la dotación con acceso al stock del vehículo
 class FichaTabEquipamiento extends StatelessWidget {
-  const FichaTabEquipamiento({required this.vehiculoId, required this.onAbrir, super.key});
+  const FichaTabEquipamiento({
+    required this.vehiculoId,
+    required this.onAbrir,
+    this.botellasOxigeno = const <BotellaOxigenoEntity>[],
+    super.key,
+  });
 
   final String vehiculoId;
   final VoidCallback onAbrir;
+  final List<BotellaOxigenoEntity> botellasOxigeno;
 
   @override
   Widget build(BuildContext context) {
-    return PanelCard(
+    final Widget dotacion = PanelCard(
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -30,6 +38,13 @@ class FichaTabEquipamiento extends StatelessWidget {
           SizedBox(height: _kAltoLista, child: VehiculoEquipamientoTab(vehiculoId: vehiculoId, onOpen: onAbrir)),
         ],
       ),
+    );
+    if (botellasOxigeno.isEmpty) {
+      return dotacion;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[FichaOxigenoSeccion(botellas: botellasOxigeno), const SizedBox(height: 24), dotacion],
     );
   }
 }

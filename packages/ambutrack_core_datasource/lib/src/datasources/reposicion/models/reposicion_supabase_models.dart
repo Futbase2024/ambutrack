@@ -146,7 +146,7 @@ class ResultadoLecturasOxigenoSupabaseModel {
   );
 }
 
-/// Fila de `fn_estado_oxigeno`
+/// Fila de `fn_estado_oxigeno` (y de `fn_estado_oxigeno_flota`, que añade el vehículo)
 class BotellaOxigenoSupabaseModel {
   const BotellaOxigenoSupabaseModel(this.json);
 
@@ -160,6 +160,9 @@ class BotellaOxigenoSupabaseModel {
     nivelPct: json['nivel_pct'] == null ? null : _entero(json['nivel_pct']),
     registradoAt: _instante(json['registrado_at']),
     registradoPorNombre: _texto(json['registrado_por_nombre']),
+    vehiculoId: _texto(json['vehiculo_id']),
+    matricula: _texto(json['matricula']),
+    numeroInterno: _texto(json['numero_interno']),
   );
 }
 
