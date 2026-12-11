@@ -5,6 +5,9 @@ import 'package:ambutrack_web/features/almacen/domain/repositories/reposicion_re
 import 'package:ambutrack_web/features/almacen/domain/repositories/stock_repository.dart';
 import 'package:ambutrack_web/features/almacen/presentation/cubit/transferencia/transferencia_vehiculo_cubit.dart';
 import 'package:ambutrack_web/features/home/presentation/bloc/flota_material/flota_material_cubit.dart';
+import 'package:ambutrack_web/features/informes/data/repositories/satisfaccion_repository_impl.dart';
+import 'package:ambutrack_web/features/informes/domain/repositories/satisfaccion_repository.dart';
+import 'package:ambutrack_web/features/informes/presentation/bloc/satisfaccion_informe_bloc.dart';
 import 'package:ambutrack_web/features/taller/data/repositories/repuesto_taller_repository_impl.dart';
 import 'package:ambutrack_web/features/taller/domain/repositories/repuesto_taller_repository.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_taller_bloc.dart';
@@ -84,6 +87,7 @@ Future<void> initializeDependencies() async {
   }
   _registrarIts();
   _registrarRepuestosTaller();
+  _registrarSatisfaccion();
   if (!getIt.isRegistered<FlotaMaterialCubit>()) {
     // Dashboard: tarjetas de ITS y solicitudes de reposición
     getIt.registerFactory<FlotaMaterialCubit>(
@@ -104,6 +108,16 @@ Future<void> initializeDependencies() async {
     // Equipamiento de vehículo: pestaña de lotes de la línea
     getIt.registerFactory<LotesLineaCubit>(() => LotesLineaCubit(getIt<ReposicionRepository>()));
   }
+}
+
+/// Informe de satisfacción del paciente: repositorio y BLoC (sin build_runner)
+void _registrarSatisfaccion() {
+  if (getIt.isRegistered<SatisfaccionRepository>()) {
+    return;
+  }
+  getIt
+    ..registerLazySingleton<SatisfaccionRepository>(SatisfaccionRepositoryImpl.new)
+    ..registerFactory<SatisfaccionInformeBloc>(() => SatisfaccionInformeBloc(getIt<SatisfaccionRepository>()));
 }
 
 /// Catálogo de repuestos del taller: repositorio y BLoC (sin build_runner)

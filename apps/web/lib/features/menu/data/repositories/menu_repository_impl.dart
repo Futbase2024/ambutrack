@@ -419,6 +419,12 @@ class MenuRepositoryImpl implements MenuRepository {
           route: '/informes/estadisticas-flota',
         ),
         MenuItem(
+          key: 'informes_satisfaccion',
+          label: 'Satisfacción del Paciente',
+          icon: Icons.sentiment_satisfied_alt_outlined,
+          route: '/informes/satisfaccion-paciente',
+        ),
+        MenuItem(
           key: 'informes_costes',
           label: 'Costes Operativos',
           icon: Icons.attach_money,

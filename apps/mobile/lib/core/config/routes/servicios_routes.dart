@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../features/consumo_material/presentation/pages/consumo_material_page.dart';
+import '../../../features/encuesta_satisfaccion/presentation/pages/encuesta_satisfaccion_page.dart';
 import '../../../features/servicios/presentation/pages/servicios_historico_page.dart';
 import '../../../features/servicios/presentation/pages/servicios_page.dart';
 import '../../../features/servicios/presentation/pages/traslado_detalle_page.dart';
@@ -48,6 +49,19 @@ GoRoute serviciosRoute(GlobalKey<NavigatorState> rootKey) => tabRoute(
                   return const TrasladoSinVehiculoPage();
                 }
                 return ConsumoMaterialPage(trasladoId: extra.id, vehiculoId: vehiculo, codigo: extra.codigo);
+              },
+            ),
+            // Encuesta de satisfacción del paciente (traslado finalizado)
+            animatedRoute(
+              parentNavigatorKey: rootKey,
+              path: 'encuesta',
+              name: 'traslado-encuesta',
+              builder: (GoRouterState state) {
+                final Object? extra = state.extra;
+                return EncuestaSatisfaccionPage(
+                  trasladoId: state.pathParameters['id']!,
+                  codigo: extra is TrasladoEntity ? extra.codigo : null,
+                );
               },
             ),
           ],

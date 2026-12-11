@@ -15,7 +15,7 @@ Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso o parcial · `[?]` pen
 |---|---|
 | 1. Seguridad Supabase | 🟢 11/12 (1.7: solo falta publicar móvil/escritorio y la fase 2) |
 | 2. Rendimiento BD | ✅ 6/6 |
-| 3. Web: funcionalidad pendiente | 🟡 8/10 (faltan 3.6 y 3.8) |
+| 3. Web: funcionalidad pendiente | 🟡 9/10 (falta 3.8) |
 | 4. Móvil y escritorio | 🟡 6/7 (4.3 falta Android; 4.4 descartado; 4.6 decisión) |
 | 5. Deuda técnica | 🟡 7/10 (5.3, 5.6, 5.7, 5.8, 5.9 y 5.10 hechas) |
 
@@ -133,7 +133,14 @@ de forma intencionada): comprobaciones de rol que usan las políticas RLS (`is_a
   - Fuera del dashboard la tarjeta "Tráfico RT" (jefe de tráfico y coordinador). Siempre mostraba "—".
   - Fuera los 5 módulos de tráfico de `AppModule` y `RolePermissions`, para que no salgan en la matriz de permisos.
   - Limpieza: borrado el menú móvil de la web (`getMobileMenuItems*`), que no se usaba y apuntaba a rutas inexistentes.
-- [ ] **3.6** Informe de satisfacción del paciente (sin tablas y con botones deshabilitados).
+- [x] **3.6** Informe de satisfacción del paciente — 11/12/2026 (plan `docs/plans/encuestas_satisfaccion_paciente.md`).
+  - Tabla `encuestas_satisfaccion` (una por traslado, multiempresa con `p_empresa`), migración `20261211180000`.
+    Escritura solo por `fn_registrar_encuesta_satisfaccion` (traslado finalizado y su tripulación o
+    admin/jefe de tráfico/coordinador); informe con `fn_informe_satisfaccion(desde, hasta)`.
+  - Móvil: tarjeta "Satisfacción del paciente" en el detalle de los traslados finalizados → pantalla con estrellas
+    1–5 (puntualidad, trato, confort, limpieza, global), recomendación 0–10, comentario y "No quiere responder".
+  - Web: informe con KPIs (encuestas, tasa de respuesta, media, NPS), medias por aspecto, comentarios recientes y
+    tabla por mes o por vehículo (imprimible). Vuelve la entrada *Satisfacción del Paciente* al menú.
 - [x] **3.7** Configuración general editable — 11/12/2026: parámetros por empresa en
   `empresas.configuracion.parametros` (RPC `fn_parametros_empresa` / `fn_guardar_parametros_empresa`, solo admin
   guarda; migración `20261211160000`). Primer parámetro: umbrales de oxígeno. La tarjeta "Parámetros de la empresa"

@@ -519,6 +519,12 @@ export 'src/datasources/reposicion/entities/pedido_reposicion_entity.dart';
 export 'src/datasources/reposicion/entities/solicitud_reposicion_entity.dart';
 export 'src/datasources/reposicion/reposicion_contract.dart';
 export 'src/datasources/reposicion/reposicion_factory.dart' show ReposicionDataSourceFactory;
+// ✅ ENCUESTAS - Satisfacción del paciente (móvil registra, web informa)
+export 'src/datasources/encuestas_satisfaccion/encuestas_satisfaccion_contract.dart';
+export 'src/datasources/encuestas_satisfaccion/encuestas_satisfaccion_factory.dart'
+    show EncuestasSatisfaccionDataSourceFactory;
+export 'src/datasources/encuestas_satisfaccion/entities/encuesta_satisfaccion_entity.dart';
+export 'src/datasources/encuestas_satisfaccion/entities/informe_satisfaccion_entity.dart';
 // ✅ ITS - Inspección Técnico-Sanitaria del vehículo
 export 'src/datasources/vehiculo_its/entities/its_estado_vehiculo_entity.dart';
 export 'src/datasources/vehiculo_its/entities/vehiculo_its_entity.dart';
