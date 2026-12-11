@@ -17,7 +17,7 @@ Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso o parcial · `[?]` pen
 | 2. Rendimiento BD | ✅ 6/6 |
 | 3. Web: funcionalidad pendiente | 🟡 8/10 (faltan 3.6 y 3.8) |
 | 4. Móvil y escritorio | 🟡 6/7 (4.3 falta Android; 4.4 descartado; 4.6 decisión) |
-| 5. Deuda técnica | 🟡 6/10 (5.6, 5.7, 5.8, 5.9 y 5.10 hechas) |
+| 5. Deuda técnica | 🟡 7/10 (5.3, 5.6, 5.7, 5.8, 5.9 y 5.10 hechas) |
 
 ---
 
@@ -230,7 +230,15 @@ de forma intencionada): comprobaciones de rol que usan las políticas RLS (`is_a
 
 - [ ] **5.1** 40 archivos de más de 400 líneas (prioridad: `servicio_form_wizard_dialog.dart` 1780, `app_router.dart` 1171).
 - [ ] **5.2** 176 métodos `_build...` que devuelven widgets → extraer a clases.
-- [ ] **5.3** 35 SnackBar y 4 AlertDialog → `CrudOperationHandler` o diálogos profesionales.
+- [x] **5.3** 35 SnackBar y 4 AlertDialog → `CrudOperationHandler` o diálogos profesionales. ✅ 11/12/2026:
+  14 SnackBar de la web pasados a `showResultDialog` (éxitos y errores de guardar/borrar/generar en turnos,
+  cuadrante visual, agenda de pendientes, trayectos del servicio, mantenimiento de vehículo, historial de estados,
+  PDF de ruta, y avisos de validación) y el `AlertDialog` "Aplicar a todos los trayectos" sustituido por
+  `showSimpleConfirmationDialog`. Quedan solo SnackBars triviales: copiar al portapapeles (teléfono, clave
+  provisional, contraseña), nombre del marcador del mapa y "PDF generado" (la propia vista de impresión es el
+  resultado); en móvil, avisos no críticos con datos en pantalla (`TrasladosAviso`) y la confirmación repetitiva
+  de cada línea de equipamiento (`traslado_detalle_page.dart` no se tocó: lo estaba editando otra tarea). AlertDialogs que se quedan: el segundo paso del diálogo de confirmación común,
+  el de historial de estados (listado) con su indicador de carga y el formulario de motivo de incidencia.
 - [ ] **5.4** Internacionalización: solo 1 archivo usa `context.tr()` y hay unos 280 textos fijos en el código.
 - [ ] **5.5** Tests: unos 171 casos en web, 47 en móvil; los datasources de Supabase casi no tienen tests.
 - [x] **5.6** Rama `feature/tramites_mobile` borrada en local y en origin (07/12). No tenía commits fuera de `main`.

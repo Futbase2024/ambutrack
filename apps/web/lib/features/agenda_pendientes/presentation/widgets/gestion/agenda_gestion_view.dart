@@ -1,5 +1,4 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
-import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
@@ -136,13 +135,11 @@ class _AgendaGestionViewState extends State<AgendaGestionView> {
         _deletingNombre = null;
         GestionFeedback.eliminado(context, entidad: 'Pendiente', nombre: eliminado);
       } else if (message != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message),
-            backgroundColor: AppColors.success,
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 3),
-          ),
+        showResultDialog(
+          context: context,
+          title: 'Operación completada',
+          message: message,
+          type: ResultType.success,
         );
       }
     } else if (state is AgendaPendienteError && _pendientes != null) {

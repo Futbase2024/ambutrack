@@ -1,4 +1,5 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -36,9 +37,13 @@ class HistorialEstadosDialog extends StatelessWidget {
         navigator.pop();
       }
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error al cargar historial: $e'), backgroundColor: AppColors.error));
+        await showResultDialog(
+          context: context,
+          title: 'Error al cargar el historial',
+          message: 'No se pudo obtener el historial de estados del traslado.',
+          details: e.toString(),
+          type: ResultType.error,
+        );
       }
     }
   }

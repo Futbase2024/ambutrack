@@ -2,6 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_sizes.dart';
+import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion_frame/gestion_frame.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_visual/domain/entities/cuadrante_slot_entity.dart';
@@ -53,20 +54,19 @@ class _CuadranteVisualViewState extends State<_CuadranteVisualView> {
     return BlocListener<CuadranteVisualBloc, CuadranteVisualState>(
       listener: (BuildContext context, CuadranteVisualState state) {
         if (state is CuadranteVisualSaved) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                '✅ Cuadrante guardado: ${state.savedCount} asignaciones',
-              ),
-              backgroundColor: AppColors.success,
-            ),
+          showResultDialog(
+            context: context,
+            title: 'Cuadrante guardado',
+            message: 'Se han guardado ${state.savedCount} asignaciones correctamente.',
+            type: ResultType.success,
           );
         } else if (state is CuadranteVisualError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('❌ Error: ${state.message}'),
-              backgroundColor: AppColors.error,
-            ),
+          showResultDialog(
+            context: context,
+            title: 'Error en el cuadrante',
+            message: 'No se pudo completar la operación del cuadrante.',
+            details: state.message,
+            type: ResultType.error,
           );
         }
       },

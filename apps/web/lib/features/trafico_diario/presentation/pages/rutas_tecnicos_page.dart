@@ -5,6 +5,7 @@ import '../../../../core/di/locator.dart';
 import '../../../../core/services/pdf_ruta_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/widgets/dialogs/result_dialog.dart';
 import '../../../../core/widgets/dropdowns/app_searchable_dropdown.dart';
 import '../../../../core/widgets/loading/app_loading_indicator.dart';
 import '../bloc/rutas_bloc.dart';
@@ -796,12 +797,12 @@ class _RutasTecnicosViewState extends State<_RutasTecnicosView> {
     } catch (e) {
       debugPrint('❌ Error al generar PDF: $e');
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error al generar PDF: $e'),
-            backgroundColor: AppColors.error,
-            duration: const Duration(seconds: 3),
-          ),
+        await showResultDialog(
+          context: context,
+          title: 'Error al generar el PDF',
+          message: 'No se pudo generar el PDF de la ruta.',
+          details: e.toString(),
+          type: ResultType.error,
         );
       }
     }

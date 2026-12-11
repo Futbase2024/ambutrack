@@ -2,6 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_sizes.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
+import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/core/widgets/menus/action_menu.dart';
 import 'package:ambutrack_web/features/servicios/servicios/domain/entities/servicio_entity.dart';
@@ -335,11 +336,11 @@ class ServicioTrayectosTabState extends State<ServicioTrayectosTab>
               _todosTrayectos.removeWhere((TrasladoEntity t) => t.id == trayecto.id);
             });
 
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('✅ Trayecto eliminado exitosamente'),
-                backgroundColor: AppColors.success,
-              ),
+            await showResultDialog(
+              context: context,
+              title: 'Eliminación completada',
+              message: 'El trayecto se ha eliminado correctamente.',
+              type: ResultType.success,
             );
           }
 
@@ -347,6 +348,7 @@ class ServicioTrayectosTabState extends State<ServicioTrayectosTab>
         case 'editar':
           // Mostrar formulario de edición
           if (mounted) {
+            bool actualizado = false;
             await showDialog<void>(
               context: context,
               barrierDismissible: false,
@@ -370,18 +372,19 @@ class ServicioTrayectosTabState extends State<ServicioTrayectosTab>
                         _todosTrayectos[indexTodos] = trayectoActualizado;
                       }
                     });
-
-                    // Mostrar mensaje de éxito
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('✅ Trayecto actualizado exitosamente'),
-                        backgroundColor: AppColors.success,
-                      ),
-                    );
+                    actualizado = true;
                   },
                 );
               },
             );
+            if (actualizado && mounted) {
+              await showResultDialog(
+                context: context,
+                title: 'Trayecto actualizado',
+                message: 'El trayecto se ha actualizado correctamente.',
+                type: ResultType.success,
+              );
+            }
           }
           return;
         default:
@@ -441,11 +444,12 @@ class ServicioTrayectosTabState extends State<ServicioTrayectosTab>
     } catch (e) {
       debugPrint('❌ Error al ejecutar acción $action: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('❌ Error: $e'),
-            backgroundColor: AppColors.error,
-          ),
+        await showResultDialog(
+          context: context,
+          title: 'Error en el trayecto',
+          message: 'No se pudo completar la acción sobre el trayecto.',
+          details: e.toString(),
+          type: ResultType.error,
         );
       }
     }

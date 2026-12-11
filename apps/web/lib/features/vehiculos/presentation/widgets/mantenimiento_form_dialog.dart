@@ -1,6 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_sizes.dart';
+import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/dropdowns/app_dropdown.dart';
 import 'package:ambutrack_web/core/widgets/dropdowns/app_searchable_dropdown.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_bloc.dart';
@@ -65,26 +66,25 @@ class _MantenimientoFormDialogState extends State<MantenimientoFormDialog> {
       listener: (BuildContext context, VehiculosState state) {
         if (state is VehiculosError) {
           setState(() => _isLoading = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Error: ${state.message}'),
-              backgroundColor: AppColors.error,
-            ),
+          showResultDialog(
+            context: context,
+            title: 'Error al guardar',
+            message: 'No se pudo guardar el mantenimiento.',
+            details: state.message,
+            type: ResultType.error,
           );
         }
 
         if (state is VehiculosLoaded && _isLoading) {
           setState(() => _isLoading = false);
-          Navigator.of(context).pop();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                _isEditing
-                    ? 'Mantenimiento actualizado correctamente'
-                    : 'Mantenimiento programado correctamente',
-              ),
-              backgroundColor: AppColors.success,
-            ),
+          final NavigatorState navigator = Navigator.of(context)..pop();
+          showResultDialog(
+            context: navigator.context,
+            title: _isEditing ? 'Mantenimiento actualizado' : 'Mantenimiento programado',
+            message: _isEditing
+                ? 'El mantenimiento se ha actualizado correctamente.'
+                : 'El mantenimiento se ha programado correctamente.',
+            type: ResultType.success,
           );
         }
       },
@@ -464,21 +464,21 @@ class _MantenimientoFormDialogState extends State<MantenimientoFormDialog> {
     }
 
     if (_vehiculoSeleccionado == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Selecciona un vehículo'),
-          backgroundColor: AppColors.warning,
-        ),
+      showResultDialog(
+        context: context,
+        title: 'Datos incompletos',
+        message: 'Selecciona un vehículo.',
+        type: ResultType.warning,
       );
       return;
     }
 
     if (_fechaProximoMantenimiento == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Selecciona la fecha del próximo mantenimiento'),
-          backgroundColor: AppColors.warning,
-        ),
+      showResultDialog(
+        context: context,
+        title: 'Datos incompletos',
+        message: 'Selecciona la fecha del próximo mantenimiento.',
+        type: ResultType.warning,
       );
       return;
     }

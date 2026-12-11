@@ -1,5 +1,6 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_sizes.dart';
+import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -189,11 +190,11 @@ class _ConfigFechasEspecificasTablaState extends State<ConfigFechasEspecificasTa
 
       if (fechaDuplicada) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Esta fecha ya ha sido agregada'),
-              backgroundColor: AppColors.warning,
-            ),
+          await showResultDialog(
+            context: context,
+            title: 'Fecha duplicada',
+            message: 'Esta fecha ya ha sido agregada.',
+            type: ResultType.warning,
           );
         }
         return;

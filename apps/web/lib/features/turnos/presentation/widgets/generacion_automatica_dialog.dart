@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:ambutrack_web/core/di/locator.dart';
-import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
@@ -111,11 +110,13 @@ class _GeneracionAutomaticaDialogState extends State<GeneracionAutomaticaDialog>
 
   void _onStateChanged(BuildContext context, GeneracionAutomaticaState state) {
     if (state is GeneracionAutomaticaGuardada) {
-      Navigator.of(context).pop(true); // Indicar éxito
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('✅ ${state.totalTurnosGuardados} turnos generados exitosamente'),
-          backgroundColor: AppColors.success,
+      final NavigatorState navigator = Navigator.of(context)..pop(true); // Indicar éxito
+      unawaited(
+        showResultDialog(
+          context: navigator.context,
+          title: 'Cuadrante generado',
+          message: 'Se han generado ${state.totalTurnosGuardados} turnos correctamente.',
+          type: ResultType.success,
         ),
       );
     } else if (state is GeneracionAutomaticaError) {

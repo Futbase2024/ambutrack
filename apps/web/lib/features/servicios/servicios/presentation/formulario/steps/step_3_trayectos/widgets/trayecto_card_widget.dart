@@ -1,6 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_sizes.dart';
+import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
 import 'package:ambutrack_web/core/widgets/dropdowns/app_searchable_dropdown.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/models/tipo_ubicacion.dart';
@@ -493,18 +494,16 @@ class _TrayectoCardWidgetState extends State<TrayectoCardWidget> {
   Future<bool?> _mostrarDialogoAplicarATodos(String centroNombre) async {
     debugPrint('🏥 📱 Mostrando diálogo modal...');
 
-    final bool? result = await showDialog<bool>(
+    final bool? result = await showSimpleConfirmationDialog(
       context: context,
-      barrierDismissible: false,
-      builder: (BuildContext dialogContext) {
-        return _DialogoAplicarATodos(
-          centroNombre: centroNombre,
-          onResult: (bool value) {
-            debugPrint('🏥 🚪 Cerrando diálogo con valor: $value');
-            Navigator.of(dialogContext).pop(value);
-          },
-        );
-      },
+      title: 'Aplicar a todos los trayectos',
+      message: '¿Deseas aplicar el centro hospitalario "$centroNombre" a todos los trayectos del servicio? '
+          'Te ahorrará seleccionar el centro en cada trayecto.',
+      confirmText: 'Sí, aplicar a todos',
+      cancelText: 'No, solo este trayecto',
+      icon: Icons.local_hospital,
+      iconColor: AppColors.primary,
+      confirmButtonColor: AppColors.primary,
     );
 
     debugPrint('🏥 📱 Diálogo cerrado con resultado: $result');
@@ -593,185 +592,6 @@ class _TrayectoCardWidgetState extends State<TrayectoCardWidget> {
         return null;
       },
     );
-  }
-}
-
-/// Widget separado para el diálogo de confirmación
-class _DialogoAplicarATodos extends StatefulWidget {
-  const _DialogoAplicarATodos({
-    required this.centroNombre,
-    required this.onResult,
-  });
-
-  final String centroNombre;
-  // ignore: avoid_positional_boolean_parameters
-  final void Function(bool) onResult;
-
-  @override
-  State<_DialogoAplicarATodos> createState() => _DialogoAplicarATodosState();
-}
-
-class _DialogoAplicarATodosState extends State<_DialogoAplicarATodos> {
-  bool _isProcessing = false;
-
-  void _handleResult(bool value) {
-    if (_isProcessing) {
-      debugPrint('🏥 ⚠️ Ya se está procesando, ignorando clic adicional');
-      return;
-    }
-
-    setState(() {
-      _isProcessing = true;
-    });
-
-    debugPrint('🏥 ${value ? "✅" : "❌"} Usuario hizo clic en "${value ? "Sí, aplicar a todos" : "No, solo este trayecto"}"');
-    widget.onResult(value);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-          title: Row(
-            children: <Widget>[
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(
-                  Icons.local_hospital,
-                  color: AppColors.primary,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Aplicar a todos los trayectos',
-                  style: GoogleFonts.inter(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimaryLight,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                '¿Deseas aplicar el centro hospitalario seleccionado:',
-                style: GoogleFonts.inter(
-                  fontSize: 14,
-                  color: AppColors.textSecondaryLight,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.2),
-                  ),
-                ),
-                child: Row(
-                  children: <Widget>[
-                    const Icon(
-                      Icons.check_circle,
-                      color: AppColors.primary,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        widget.centroNombre,
-                        style: GoogleFonts.inter(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'a todos los trayectos del servicio?',
-                style: GoogleFonts.inter(
-                  fontSize: 14,
-                  color: AppColors.textSecondaryLight,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppColors.info.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(
-                    color: AppColors.info.withValues(alpha: 0.2),
-                  ),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    const Icon(
-                      Icons.info_outline,
-                      color: AppColors.info,
-                      size: 16,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Esto te ahorrará tiempo al no tener que seleccionar el centro en cada trayecto.',
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          color: AppColors.info,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: _isProcessing ? null : () => _handleResult(false),
-              child: Text(
-                'No, solo este trayecto',
-                style: GoogleFonts.inter(
-                  fontSize: 14,
-                  color: AppColors.textSecondaryLight,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: _isProcessing ? null : () => _handleResult(true),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 12,
-                ),
-              ),
-              child: Text(
-                'Sí, aplicar a todos',
-                style: GoogleFonts.inter(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        );
   }
 }
 
