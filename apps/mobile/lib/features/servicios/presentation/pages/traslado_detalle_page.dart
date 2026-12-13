@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import '../../../../core/di/injection.dart';
@@ -84,6 +83,19 @@ class _TrasladoDetalleView extends StatelessWidget {
 
   void _recargar(BuildContext context) => context.read<TrasladosBloc>().add(CargarTraslado(idTraslado));
 
+  /// Cierra ESTA pantalla aunque haya otras rutas encima
+  ///
+  /// La anulación llega a la vez como notificación in-app (otro diálogo en el
+  /// navegador raíz). `context.pop()` cerraba la ruta de arriba, es decir ese
+  /// diálogo, y el conductor se quedaba dentro del traslado anulado.
+  void _cerrarDetalle(BuildContext context) {
+    final ModalRoute<Object?>? ruta = ModalRoute.of(context);
+    if (ruta == null || !ruta.isActive) return;
+    final NavigatorState navegador = Navigator.of(context);
+    navegador.popUntil((Route<dynamic> r) => r == ruta);
+    navegador.pop();
+  }
+
   void _onEstado(BuildContext context, TrasladosState state) {
     final TrasladoEntity? seleccionado = state is TrasladosLoaded ? state.trasladoSeleccionado : null;
     if (seleccionado != null && seleccionado.id == idTraslado) {
@@ -94,13 +106,13 @@ class _TrasladoDetalleView extends StatelessWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(state.mensaje), behavior: SnackBarBehavior.floating));
     } else if (state is TrasladoDesasignado && state.traslado.id == idTraslado) {
-      mostrarTrasladoDesasignadoDialog(context, traslado: state.traslado, alCerrar: () => context.pop());
+      mostrarTrasladoDesasignadoDialog(context, traslado: state.traslado, alCerrar: () => _cerrarDetalle(context));
     } else if (state is TrasladoNoDisponible && state.idTraslado == idTraslado) {
       mostrarTrasladoNoDisponibleDialog(
         context,
         traslado: state.traslado,
         estado: state.estado,
-        alCerrar: () => context.pop(),
+        alCerrar: () => _cerrarDetalle(context),
       );
     }
   }
