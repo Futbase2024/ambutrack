@@ -1,7 +1,7 @@
 name: ambutrack_mobile
 description: AmbuTrack Mobile - App Android/iOS para personal de campo
 publish_to: 'none'
-version: 1.0.0+11
+version: 1.0.0+12
 
 environment:
   sdk: ^3.9.2
@@ -67,8 +67,8 @@ dependencies:
   local_auth: ^3.0.2
   mobile_scanner: ^7.5.0
   image_picker: ^1.2.4
-  firebase_core: ^4.15.2
-  firebase_messaging: ^16.7.1
+  firebase_core: ^5.2.0
+  firebase_messaging: ^17.1.0
   package_info_plus: ^10.2.2
   file_picker: ^13.6.1
 
