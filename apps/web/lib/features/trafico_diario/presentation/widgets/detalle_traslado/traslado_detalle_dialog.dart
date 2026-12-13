@@ -149,7 +149,10 @@ class _DetalleSecciones extends StatelessWidget {
           child: DetalleTimelineSection(traslado: traslado),
         ),
         // SECCIÓN INCIDENCIAS (registro de lo reportado por el conductor)
-        DetalleIncidenciasSection(trasladoId: traslado.id),
+        DetalleIncidenciasSection(
+          trasladoId: traslado.id,
+          permiteRegistrar: !DetalleTrasladoFormat.estaCerrado(traslado.estado),
+        ),
         // SECCIÓN OBSERVACIONES
         if (DetalleTrasladoFormat.hayObservaciones(traslado, servicio)) ...<Widget>[
           const SizedBox(height: 10),

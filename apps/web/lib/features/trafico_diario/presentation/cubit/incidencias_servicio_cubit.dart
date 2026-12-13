@@ -110,6 +110,45 @@ class IncidenciasServicioCubit extends Cubit<IncidenciasServicioState> {
     await recargar();
   }
 
+  /// Coordinación registra una incidencia (p. ej. aviso telefónico). Devuelve el id.
+  Future<String> registrar({
+    required String id,
+    required String trasladoId,
+    required String motivoId,
+    String? nota,
+  }) async {
+    final String nuevoId = await _repository.registrarPorCoordinacion(
+      id: id,
+      trasladoId: trasladoId,
+      motivoId: motivoId,
+      nota: nota,
+    );
+    await recargar();
+    return nuevoId;
+  }
+
+  /// Cierra una incidencia pendiente como registrada por error
+  Future<void> marcarComoError({required IncidenciaTrasladoEntity incidencia, String? motivo}) async {
+    await _repository.marcarComoError(incidenciaId: incidencia.id, motivo: motivo);
+    await recargar();
+  }
+
+  /// Coordinación corrige motivo/nota de una incidencia pendiente
+  Future<void> editar({required IncidenciaTrasladoEntity incidencia, required String motivoId, String? nota}) async {
+    await _repository.actualizarPorCoordinacion(incidenciaId: incidencia.id, motivoId: motivoId, nota: nota);
+    await recargar();
+  }
+
+  /// Deshace la decisión y reabre la incidencia
+  Future<({int restaurados, int omitidos})> revertir({
+    required IncidenciaTrasladoEntity incidencia,
+    String? motivo,
+  }) async {
+    final ({int restaurados, int omitidos}) r = await _repository.revertir(incidenciaId: incidencia.id, motivo: motivo);
+    await recargar();
+    return r;
+  }
+
   Future<void> _cargarResueltas() async {
     final DateTime hoy = DateTime.now();
     final DateTime desde = DateTime(hoy.year, hoy.month, hoy.day);

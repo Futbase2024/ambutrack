@@ -5,6 +5,12 @@ import 'package:flutter/material.dart';
 
 /// Helpers puros de formato para el diálogo de detalles del traslado
 abstract final class DetalleTrasladoFormat {
+  /// Estados en los que el traslado ya no admite incidencias nuevas
+  static const Set<String> _estadosCerrados = <String>{'finalizado', 'cancelado', 'anulado', 'no_realizado'};
+
+  /// `true` si el traslado está cerrado (finalizado, cancelado, anulado o no realizado)
+  static bool estaCerrado(String? estado) => _estadosCerrados.contains(estado);
+
   /// Formatea el tipo de recurrencia
   static String tipoRecurrencia(String? tipo) {
     if (tipo == null) {

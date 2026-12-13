@@ -4,7 +4,7 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/incid
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Constancia de las ediciones del conductor: qué decía antes de cada cambio
+/// Constancia de las ediciones (conductor o coordinación): qué decía antes de cada cambio
 class IncidenciaEdicionesConductor extends StatelessWidget {
   const IncidenciaEdicionesConductor({required this.actualizaciones, this.fontSize = 12, super.key});
 
@@ -30,7 +30,7 @@ class IncidenciaEdicionesConductor extends StatelessWidget {
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
-                    'Editada por el conductor ${IncidenciaServicioFormato.fechaHora(a.fecha)} · '
+                    '${_autor(a)} ${IncidenciaServicioFormato.fechaHora(a.fecha)} · '
                     'antes: "${a.mensajeAnterior}"'
                     '${(a.notaAnterior?.isNotEmpty ?? false) ? ' (nota: ${a.notaAnterior})' : ''}',
                     style: estilo,
@@ -41,5 +41,13 @@ class IncidenciaEdicionesConductor extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  static String _autor(ActualizacionIncidenciaTraslado a) {
+    if (!a.porCoordinacion) {
+      return 'Editada por el conductor';
+    }
+    final String? nombre = a.usuarioNombre;
+    return nombre == null || nombre.isEmpty ? 'Editada por coordinación' : 'Editada por coordinación ($nombre)';
   }
 }

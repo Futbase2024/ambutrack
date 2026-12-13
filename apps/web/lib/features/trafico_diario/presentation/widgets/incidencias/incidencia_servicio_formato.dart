@@ -61,6 +61,10 @@ class IncidenciaServicioFormato {
         return Icons.block;
       case ResolucionIncidenciaTraslado.localizadoPorConductor:
         return Icons.person_pin_circle_outlined;
+      case ResolucionIncidenciaTraslado.errorRegistro:
+        return Icons.do_not_disturb_on_outlined;
+      case ResolucionIncidenciaTraslado.revertida:
+        return Icons.undo_rounded;
     }
   }
 
@@ -78,6 +82,10 @@ class IncidenciaServicioFormato {
       case ResolucionIncidenciaTraslado.anulado:
       case ResolucionIncidenciaTraslado.noRealizado:
         return AppColors.error;
+      case ResolucionIncidenciaTraslado.errorRegistro:
+        return AppColors.gray500;
+      case ResolucionIncidenciaTraslado.revertida:
+        return AppColors.info;
     }
   }
 
@@ -98,6 +106,10 @@ class IncidenciaServicioFormato {
         return 'Se acudió y no se pudo hacer: cuenta como no realizado.';
       case ResolucionIncidenciaTraslado.localizadoPorConductor:
         return 'El conductor localizó al paciente.';
+      case ResolucionIncidenciaTraslado.errorRegistro:
+        return 'Se registró por error: se cierra sin tocar el traslado.';
+      case ResolucionIncidenciaTraslado.revertida:
+        return 'Deshace la decisión anterior y deja la incidencia pendiente.';
     }
   }
 
@@ -120,6 +132,10 @@ class IncidenciaServicioFormato {
         return 'Se marca como no realizado. Continúa con el siguiente.';
       case ResolucionIncidenciaTraslado.localizadoPorConductor:
         return 'Paciente localizado.';
+      case ResolucionIncidenciaTraslado.errorRegistro:
+        return 'Incidencia registrada por error. Sigue con el servicio con normalidad.';
+      case ResolucionIncidenciaTraslado.revertida:
+        return 'Coordinación ha revertido la decisión anterior.';
     }
   }
 

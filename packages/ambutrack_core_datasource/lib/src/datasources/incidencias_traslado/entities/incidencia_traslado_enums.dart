@@ -32,7 +32,20 @@ enum ResolucionIncidenciaTraslado {
   desasignado('desasignado', 'Desasignado', 'Desasignar conductor'),
   anulado('anulado', 'Anulado', 'Anular el servicio'),
   noRealizado('no_realizado', 'No realizado', 'Marcar como no realizado'),
-  localizadoPorConductor('localizado_por_conductor', 'Localizado por el conductor', 'Paciente localizado');
+  localizadoPorConductor('localizado_por_conductor', 'Localizado por el conductor', 'Paciente localizado'),
+
+  /// Cerrada por coordinación sin efecto sobre el traslado (se registró por error)
+  errorRegistro('error_registro', 'Registrada por error', 'Marcar como registrada por error'),
+
+  /// Solo en el historial de respuestas: coordinación deshizo una decisión anterior
+  revertida('revertida', 'Decisión revertida', 'Revertir decisión');
+
+  /// Resoluciones que cambiaron el traslado (se pueden revertir)
+  bool get cambiaTraslado =>
+      this == ResolucionIncidenciaTraslado.reprogramado ||
+      this == ResolucionIncidenciaTraslado.desasignado ||
+      this == ResolucionIncidenciaTraslado.anulado ||
+      this == ResolucionIncidenciaTraslado.noRealizado;
 
   const ResolucionIncidenciaTraslado(this.value, this.label, this.accion);
 

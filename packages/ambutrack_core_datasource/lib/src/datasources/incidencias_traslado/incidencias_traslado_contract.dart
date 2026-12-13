@@ -51,6 +51,30 @@ abstract class IncidenciasTrasladoDataSource {
     String? nuevaHora,
   });
 
+  /// Coordinación registra una incidencia (p. ej. aviso telefónico).
+  /// [id] lo genera el cliente. Queda pendiente para gestionarla con [resolver].
+  Future<String> registrarPorCoordinacion({
+    required String id,
+    required String trasladoId,
+    required String motivoId,
+    String? nota,
+  });
+
+  /// Cierra una incidencia como registrada por error (no toca el traslado).
+  /// Válido si está pendiente o se resolvió sin cambiar el traslado.
+  Future<void> marcarComoError({required String incidenciaId, String? motivo});
+
+  /// Coordinación corrige motivo/nota de una incidencia pendiente
+  Future<void> actualizarPorCoordinacion({
+    required String incidenciaId,
+    required String motivoId,
+    String? nota,
+  });
+
+  /// Deshace una decisión que cambió el traslado y reabre la incidencia.
+  /// Solo restaura los traslados que siguen como los dejó la decisión.
+  Future<({int restaurados, int omitidos})> revertir({required String incidenciaId, String? motivo});
+
   // ───────────── Consultas ─────────────
 
   /// Incidencias sin resolver (RLS: coordinación ve todas, conductor las suyas)

@@ -1,34 +1,175 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
+import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/features/trafico_diario/data/repositories/incidencias_servicio_repository_impl.dart';
-import 'package:ambutrack_web/features/trafico_diario/domain/repositories/incidencias_servicio_repository.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/cubit/incidencias_servicio_cubit.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/detalle_traslado/detalle_comunes.dart';
-import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/incidencias/incidencia_ediciones_conductor.dart';
-import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/incidencias/incidencia_servicio_formato.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/detalle_traslado/detalle_incidencia_acciones.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/detalle_traslado/detalle_incidencia_item.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/incidencias/gestionar_incidencia_dialog.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/incidencias/registrar_incidencia_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Sección "INCIDENCIAS DEL SERVICIO" del detalle del traslado.
 ///
-/// Carga el historial de `traslados_incidencias` del traslado y solo se
-/// muestra si hay alguna (queda como registro permanente del trayecto).
+/// Historial de `traslados_incidencias` del traslado (registro permanente:
+/// nunca se borran). Coordinación puede registrar, editar y gestionar las
+/// pendientes, cerrarlas como registradas por error o revertir una decisión.
 class DetalleIncidenciasSection extends StatefulWidget {
-  const DetalleIncidenciasSection({required this.trasladoId, super.key});
+  const DetalleIncidenciasSection({required this.trasladoId, this.permiteRegistrar = false, super.key});
 
   final String trasladoId;
+
+  /// `false` si el traslado está cerrado (finalizado, cancelado...)
+  final bool permiteRegistrar;
 
   @override
   State<DetalleIncidenciasSection> createState() => _DetalleIncidenciasSectionState();
 }
 
 class _DetalleIncidenciasSectionState extends State<DetalleIncidenciasSection> {
-  final IncidenciasServicioRepository _repository = IncidenciasServicioRepositoryImpl();
-  late Future<List<IncidenciaTrasladoEntity>> _future;
+  final IncidenciasServicioCubit _cubit = IncidenciasServicioCubit(IncidenciasServicioRepositoryImpl());
+  late Future<List<IncidenciaTrasladoEntity>> _future = _cargar();
+
+  late final DetalleIncidenciaCallbacks _callbacks = DetalleIncidenciaCallbacks(
+    onGestionar: _gestionar,
+    onEditar: _editar,
+    onMarcarError: _marcarError,
+    onRevertir: _revertir,
+  );
+
+  Future<List<IncidenciaTrasladoEntity>> _cargar() => _cubit.repository.getByTraslado(widget.trasladoId);
+
+  void _recargar() {
+    if (mounted) {
+      setState(() => _future = _cargar());
+    }
+  }
 
   @override
-  void initState() {
-    super.initState();
-    _future = _repository.getByTraslado(widget.trasladoId);
+  void dispose() {
+    _cubit.close();
+    super.dispose();
+  }
+
+  Future<void> _gestionar(IncidenciaTrasladoEntity incidencia) async {
+    await showGestionarIncidenciaDialog(context: context, incidencia: incidencia, cubit: _cubit);
+    _recargar();
+  }
+
+  Future<void> _editar(IncidenciaTrasladoEntity incidencia) async {
+    final IncidenciaRegistrada? r = await showRegistrarIncidenciaDialog(
+      context: context,
+      trasladoId: widget.trasladoId,
+      cubit: _cubit,
+      incidencia: incidencia,
+    );
+    if (r != null) {
+      _recargar();
+    }
+  }
+
+  Future<void> _registrar() async {
+    final IncidenciaRegistrada? r =
+        await showRegistrarIncidenciaDialog(context: context, trasladoId: widget.trasladoId, cubit: _cubit);
+    if (r == null || !mounted) {
+      return;
+    }
+    final List<IncidenciaTrasladoEntity> lista = await _cargar();
+    if (!mounted) {
+      return;
+    }
+    setState(() => _future = Future<List<IncidenciaTrasladoEntity>>.value(lista));
+    final IncidenciaTrasladoEntity? nueva = lista.where((IncidenciaTrasladoEntity i) => i.id == r.id).firstOrNull;
+    if (r.gestionarAhora && nueva != null) {
+      await _gestionar(nueva);
+      return;
+    }
+    await showResultDialog(
+      context: context,
+      title: 'Incidencia registrada',
+      message: 'Queda pendiente. Puedes gestionarla desde aquí o desde Incidencias de servicio.',
+      type: ResultType.success,
+    );
+  }
+
+  Future<void> _marcarError(IncidenciaTrasladoEntity incidencia) async {
+    final bool avisa = incidencia.pendiente && !incidencia.registradaPorCoordinacion;
+    final bool? ok = await showSimpleConfirmationDialog(
+      context: context,
+      title: 'Registrada por error',
+      message: 'La incidencia "${incidencia.mensaje}" se cerrará sin cambiar el traslado.\n\n'
+          'No se borra: quedará en el historial como "Registrada por error"'
+          '${avisa ? ' y se avisará al conductor.' : '.'}',
+      confirmText: 'Marcar como error',
+      icon: Icons.do_not_disturb_on_outlined,
+      iconColor: AppColors.warning,
+      confirmButtonColor: AppColors.warning,
+    );
+    if (ok != true || !mounted) {
+      return;
+    }
+    await _ejecutar('No se pudo cerrar la incidencia', () => _cubit.marcarComoError(incidencia: incidencia));
+  }
+
+  Future<void> _revertir(IncidenciaTrasladoEntity incidencia) async {
+    final int afectados = incidencia.trasladosAfectados.length;
+    final bool? ok = await showConfirmationDialog(
+      context: context,
+      title: 'Revertir decisión',
+      message: 'Se deshará el cambio en el traslado y la incidencia volverá a quedar pendiente '
+          'para que decidas de nuevo.',
+      confirmText: 'Revertir',
+      itemDetails: <String, String>{
+        'Incidencia': incidencia.mensaje,
+        'Decisión': incidencia.resolucion?.label ?? '-',
+        'Traslados afectados': '$afectados',
+      },
+      warningMessage: 'Si algún traslado se ha modificado después (reactivado, reasignado...), '
+          'ese no se tocará. Se avisará al conductor.',
+      icon: Icons.undo_rounded,
+      iconColor: AppColors.info,
+      confirmButtonColor: AppColors.info,
+    );
+    if (ok != true || !mounted) {
+      return;
+    }
+    await _ejecutar('No se pudo revertir', () async {
+      final ({int restaurados, int omitidos}) r = await _cubit.revertir(incidencia: incidencia);
+      if (!mounted) {
+        return;
+      }
+      await showResultDialog(
+        context: context,
+        title: 'Decisión revertida',
+        message: 'Traslados restaurados: ${r.restaurados}.'
+            '${r.omitidos > 0 ? '\nNo restaurados (se habían modificado después): ${r.omitidos}.' : ''}'
+            '\n\nLa incidencia vuelve a estar pendiente.',
+        type: r.omitidos > 0 ? ResultType.warning : ResultType.success,
+      );
+    });
+  }
+
+  /// Ejecuta una acción, recarga el historial y muestra el error si falla
+  Future<void> _ejecutar(String tituloError, Future<void> Function() accion) async {
+    try {
+      await accion();
+      _recargar();
+    } catch (e) {
+      debugPrint('❌ DetalleIncidencias: $e');
+      if (!mounted) {
+        return;
+      }
+      await showResultDialog(
+        context: context,
+        title: tituloError,
+        message: e is PostgrestException ? e.message : 'Error inesperado. Inténtalo de nuevo.',
+        type: ResultType.error,
+      );
+    }
   }
 
   @override
@@ -40,23 +181,29 @@ class _DetalleIncidenciasSectionState extends State<DetalleIncidenciasSection> {
         if (snapshot.hasError) {
           debugPrint('❌ DetalleIncidencias: ${snapshot.error}');
         }
-        if (incidencias.isEmpty) {
+        if (incidencias.isEmpty && !widget.permiteRegistrar) {
           return const SizedBox.shrink();
         }
+        final bool hayPendiente = incidencias.any((IncidenciaTrasladoEntity i) => i.pendiente);
         return Padding(
           padding: const EdgeInsets.only(top: 10),
           child: DetalleSeccion(
             titulo: 'INCIDENCIAS DEL SERVICIO (${incidencias.length})',
             icono: Icons.report_problem_outlined,
             color: AppColors.warning,
-            child: Column(
-              children: <Widget>[
-                for (int i = 0; i < incidencias.length; i++) ...<Widget>[
-                  if (i > 0) const Divider(height: 16, color: AppColors.gray200),
-                  _IncidenciaItem(incidencia: incidencias[i]),
-                ],
-              ],
-            ),
+            accion: widget.permiteRegistrar && !hayPendiente && snapshot.hasData
+                ? RegistrarIncidenciaBoton(onPressed: _registrar)
+                : null,
+            child: incidencias.isEmpty
+                ? const _SinIncidencias()
+                : Column(
+                    children: <Widget>[
+                      for (int i = 0; i < incidencias.length; i++) ...<Widget>[
+                        if (i > 0) const Divider(height: 16, color: AppColors.gray200),
+                        DetalleIncidenciaItem(incidencia: incidencias[i], callbacks: _callbacks),
+                      ],
+                    ],
+                  ),
           ),
         );
       },
@@ -64,120 +211,14 @@ class _DetalleIncidenciasSectionState extends State<DetalleIncidenciasSection> {
   }
 }
 
-/// Una incidencia: motivo, nota del conductor, estado y respuestas de coordinación
-class _IncidenciaItem extends StatelessWidget {
-  const _IncidenciaItem({required this.incidencia});
-
-  final IncidenciaTrasladoEntity incidencia;
+class _SinIncidencias extends StatelessWidget {
+  const _SinIncidencias();
 
   @override
   Widget build(BuildContext context) {
-    final String? nota = incidencia.notaConductor;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                incidencia.mensaje,
-                style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.gray900),
-              ),
-            ),
-            _EstadoBadge(incidencia: incidencia),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(
-          '${IncidenciaServicioFormato.fechaHora(incidencia.fechaReporte.toLocal())} · '
-          '${incidencia.reportadoPorNombre.toUpperCase()}',
-          style: GoogleFonts.inter(fontSize: 11, color: AppColors.gray600),
-        ),
-        if (nota != null && nota.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              '"$nota"',
-              style: GoogleFonts.inter(fontSize: 11, fontStyle: FontStyle.italic, color: AppColors.gray700),
-            ),
-          ),
-        IncidenciaEdicionesConductor(actualizaciones: incidencia.actualizaciones, fontSize: 11),
-        for (final RespuestaIncidenciaTraslado r in incidencia.respuestas) _RespuestaItem(respuesta: r),
-      ],
-    );
-  }
-}
-
-/// Badge del estado (o la resolución final si está resuelta)
-class _EstadoBadge extends StatelessWidget {
-  const _EstadoBadge({required this.incidencia});
-
-  final IncidenciaTrasladoEntity incidencia;
-
-  @override
-  Widget build(BuildContext context) {
-    final ResolucionIncidenciaTraslado? resolucion = incidencia.resolucion;
-    final bool resuelta = !incidencia.pendiente && resolucion != null;
-    final Color color = resuelta
-        ? IncidenciaServicioFormato.color(resolucion)
-        : IncidenciaServicioFormato.colorEstado(incidencia.estado);
-    final String texto = resuelta ? resolucion.label : incidencia.estado.label;
-    return Align(
-      alignment: Alignment.centerRight,
-      child: IntrinsicWidth(
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: Text(
-            texto.toUpperCase(),
-            style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w700, color: color),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Respuesta/decisión de coordinación dentro del historial
-class _RespuestaItem extends StatelessWidget {
-  const _RespuestaItem({required this.respuesta});
-
-  final RespuestaIncidenciaTraslado respuesta;
-
-  @override
-  Widget build(BuildContext context) {
-    final ResolucionIncidenciaTraslado? resolucion = respuesta.resolucion;
-    final Color color = resolucion == null ? AppColors.info : IncidenciaServicioFormato.color(resolucion);
-    final String? mensaje = respuesta.mensaje;
-    final String? nuevaHora = respuesta.nuevaHora;
-    final List<String> partes = <String>[
-      IncidenciaServicioFormato.fechaHora(respuesta.fecha.toLocal()),
-      if (resolucion != null) resolucion.label,
-      if (nuevaHora != null && nuevaHora.isNotEmpty) 'nueva hora $nuevaHora',
-      if (respuesta.usuarioNombre != null) respuesta.usuarioNombre!.toUpperCase(),
-    ];
-    return Padding(
-      padding: const EdgeInsets.only(top: 6, left: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Icon(
-            resolucion == null ? Icons.support_agent : IncidenciaServicioFormato.icono(resolucion),
-            size: 14,
-            color: color,
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              mensaje == null || mensaje.isEmpty ? partes.join(' · ') : '${partes.join(' · ')}\n$mensaje',
-              style: GoogleFonts.inter(fontSize: 11, color: AppColors.gray700, height: 1.3),
-            ),
-          ),
-        ],
-      ),
+    return Text(
+      'Sin incidencias. Si llega un aviso (hospital, familia...), regístralo con "Registrar".',
+      style: GoogleFonts.inter(fontSize: 11, color: AppColors.gray500),
     );
   }
 }

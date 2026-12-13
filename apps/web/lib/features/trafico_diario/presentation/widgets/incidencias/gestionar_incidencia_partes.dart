@@ -123,12 +123,16 @@ class GestionarIncidenciaBotones extends StatelessWidget {
     required this.guardando,
     required this.onCancelar,
     required this.onConfirmar,
+    this.textoConfirmar = 'Confirmar y avisar',
+    this.iconoConfirmar = Icons.send,
     super.key,
   });
 
   final bool guardando;
   final VoidCallback onCancelar;
   final VoidCallback? onConfirmar;
+  final String textoConfirmar;
+  final IconData iconoConfirmar;
 
   @override
   Widget build(BuildContext context) {
@@ -153,8 +157,8 @@ class GestionarIncidenciaBotones extends StatelessWidget {
                   height: 16,
                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                 )
-              : const Icon(Icons.send),
-          label: Text(guardando ? 'Guardando…' : 'Confirmar y avisar'),
+              : Icon(iconoConfirmar),
+          label: Text(guardando ? 'Guardando…' : textoConfirmar),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,

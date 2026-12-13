@@ -46,6 +46,35 @@ class IncidenciasServicioRepositoryImpl implements IncidenciasServicioRepository
   }
 
   @override
+  Future<String> registrarPorCoordinacion({
+    required String id,
+    required String trasladoId,
+    required String motivoId,
+    String? nota,
+  }) {
+    debugPrint('📦 IncidenciasServicioRepository: coordinación registra en $trasladoId');
+    return _dataSource.registrarPorCoordinacion(id: id, trasladoId: trasladoId, motivoId: motivoId, nota: nota);
+  }
+
+  @override
+  Future<void> marcarComoError({required String incidenciaId, String? motivo}) {
+    debugPrint('📦 IncidenciasServicioRepository: $incidenciaId registrada por error');
+    return _dataSource.marcarComoError(incidenciaId: incidenciaId, motivo: motivo);
+  }
+
+  @override
+  Future<void> actualizarPorCoordinacion({required String incidenciaId, required String motivoId, String? nota}) {
+    debugPrint('📦 IncidenciasServicioRepository: coordinación edita $incidenciaId');
+    return _dataSource.actualizarPorCoordinacion(incidenciaId: incidenciaId, motivoId: motivoId, nota: nota);
+  }
+
+  @override
+  Future<({int restaurados, int omitidos})> revertir({required String incidenciaId, String? motivo}) {
+    debugPrint('📦 IncidenciasServicioRepository: revertir $incidenciaId');
+    return _dataSource.revertir(incidenciaId: incidenciaId, motivo: motivo);
+  }
+
+  @override
   Future<List<MotivoIncidenciaTrasladoEntity>> getMotivos() => _dataSource.getMotivos(soloActivos: false);
 
   @override

@@ -23,6 +23,23 @@ abstract class IncidenciasServicioRepository {
     String? nuevaHora,
   });
 
+  /// Coordinación registra una incidencia (p. ej. aviso telefónico). Devuelve el id.
+  Future<String> registrarPorCoordinacion({
+    required String id,
+    required String trasladoId,
+    required String motivoId,
+    String? nota,
+  });
+
+  /// Cierra una incidencia pendiente como registrada por error (no toca el traslado)
+  Future<void> marcarComoError({required String incidenciaId, String? motivo});
+
+  /// Coordinación corrige motivo/nota de una incidencia pendiente
+  Future<void> actualizarPorCoordinacion({required String incidenciaId, required String motivoId, String? nota});
+
+  /// Deshace una decisión que cambió el traslado y reabre la incidencia
+  Future<({int restaurados, int omitidos})> revertir({required String incidenciaId, String? motivo});
+
   // Catálogo de mensajes predefinidos (tabla maestra)
   Future<List<MotivoIncidenciaTrasladoEntity>> getMotivos();
 

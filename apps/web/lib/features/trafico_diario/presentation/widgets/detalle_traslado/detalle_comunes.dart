@@ -10,6 +10,7 @@ class DetalleSeccion extends StatelessWidget {
     required this.icono,
     required this.color,
     required this.child,
+    this.accion,
     super.key,
   });
 
@@ -17,6 +18,9 @@ class DetalleSeccion extends StatelessWidget {
   final IconData icono;
   final Color color;
   final Widget child;
+
+  /// Acción opcional a la derecha de la cabecera (p. ej. botón "Registrar")
+  final Widget? accion;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +62,7 @@ class DetalleSeccion extends StatelessWidget {
                     letterSpacing: 0.3,
                   ),
                 ),
+                if (accion != null) ...<Widget>[const Spacer(), accion!],
               ],
             ),
           ),

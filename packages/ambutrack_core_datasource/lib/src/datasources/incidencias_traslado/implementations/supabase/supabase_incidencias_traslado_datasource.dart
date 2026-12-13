@@ -131,6 +131,63 @@ class SupabaseIncidenciasTrasladoDataSource implements IncidenciasTrasladoDataSo
     });
   }
 
+  @override
+  Future<String> registrarPorCoordinacion({
+    required String id,
+    required String trasladoId,
+    required String motivoId,
+    String? nota,
+  }) async {
+    debugPrint('📦 IncidenciasTrasladoDataSource: coordinación registra $id en $trasladoId');
+    final dynamic res = await _supabase.rpc<dynamic>(
+      'fn_registrar_incidencia_traslado_coordinacion',
+      params: <String, dynamic>{
+        'p_id': id,
+        'p_traslado_id': trasladoId,
+        'p_motivo_id': motivoId,
+        'p_nota': nota,
+      },
+    );
+    return '${res ?? id}';
+  }
+
+  @override
+  Future<void> marcarComoError({required String incidenciaId, String? motivo}) async {
+    debugPrint('📦 IncidenciasTrasladoDataSource: $incidenciaId registrada por error');
+    await _supabase.rpc<dynamic>('fn_marcar_incidencia_traslado_error', params: <String, dynamic>{
+      'p_incidencia_id': incidenciaId,
+      'p_motivo': motivo,
+    });
+  }
+
+  @override
+  Future<void> actualizarPorCoordinacion({
+    required String incidenciaId,
+    required String motivoId,
+    String? nota,
+  }) async {
+    debugPrint('📦 IncidenciasTrasladoDataSource: coordinación edita $incidenciaId');
+    await _supabase.rpc<dynamic>('fn_actualizar_incidencia_traslado_coordinacion', params: <String, dynamic>{
+      'p_incidencia_id': incidenciaId,
+      'p_motivo_id': motivoId,
+      'p_nota': nota,
+    });
+  }
+
+  @override
+  Future<({int restaurados, int omitidos})> revertir({required String incidenciaId, String? motivo}) async {
+    debugPrint('📦 IncidenciasTrasladoDataSource: revirtiendo $incidenciaId');
+    final dynamic res = await _supabase.rpc<dynamic>('fn_revertir_incidencia_traslado', params: <String, dynamic>{
+      'p_incidencia_id': incidenciaId,
+      'p_motivo': motivo,
+    });
+    final Map<String, dynamic> m = res is Map<String, dynamic> ? res : <String, dynamic>{};
+    return (
+      restaurados: (m['restaurados'] as num?)?.toInt() ?? 0,
+      omitidos: (m['omitidos'] as num?)?.toInt() ?? 0,
+    );
+  }
+
   // ───────────── Consultas ─────────────
 
   @override

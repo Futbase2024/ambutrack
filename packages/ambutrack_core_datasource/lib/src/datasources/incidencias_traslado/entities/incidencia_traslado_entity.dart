@@ -27,6 +27,8 @@ class IncidenciaTrasladoEntity extends Equatable {
     this.resueltaPorNombre,
     this.fechaResolucion,
     this.traslado,
+    this.registradaPorCoordinacion = false,
+    this.tieneEstadoPrevio = false,
   });
 
   final String id;
@@ -68,7 +70,26 @@ class IncidenciaTrasladoEntity extends Equatable {
   /// Datos del traslado embebidos (solo en consultas de coordinación)
   final IncidenciaTrasladoResumen? traslado;
 
+  /// `true` si la registró coordinación (p. ej. aviso telefónico) y no el conductor
+  final bool registradaPorCoordinacion;
+
+  /// `true` si se guardó la foto del traslado antes de la resolución (revertible)
+  final bool tieneEstadoPrevio;
+
   bool get pendiente => estado.pendiente;
+
+  /// Coordinación puede cerrarla como registrada por error: pendiente o
+  /// resuelta sin efecto sobre el traslado
+  bool get admiteMarcarError =>
+      pendiente ||
+      resolucion == ResolucionIncidenciaTraslado.continuar ||
+      resolucion == ResolucionIncidenciaTraslado.localizadoPorConductor;
+
+  /// Resuelta con una decisión que cambió el traslado
+  bool get decisionCambioTraslado => !pendiente && (resolucion?.cambiaTraslado ?? false);
+
+  /// Se puede revertir (cambió el traslado y hay foto previa)
+  bool get revertible => decisionCambioTraslado && tieneEstadoPrevio;
 
   /// Minutos transcurridos desde el reporte
   int minutosDesdeReporte([DateTime? ahora]) =>
@@ -97,6 +118,8 @@ class IncidenciaTrasladoEntity extends Equatable {
         resueltaPorNombre,
         fechaResolucion,
         traslado,
+        registradaPorCoordinacion,
+        tieneEstadoPrevio,
       ];
 }
 
@@ -122,17 +145,29 @@ class RespuestaIncidenciaTraslado extends Equatable {
   List<Object?> get props => <Object?>[fecha, resolucion, mensaje, usuarioNombre, nuevaHora];
 }
 
-/// Versión anterior de la incidencia antes de que el conductor la editara
+/// Versión anterior de la incidencia antes de una edición (conductor o coordinación)
 class ActualizacionIncidenciaTraslado extends Equatable {
-  const ActualizacionIncidenciaTraslado({required this.fecha, required this.mensajeAnterior, this.notaAnterior});
+  const ActualizacionIncidenciaTraslado({
+    required this.fecha,
+    required this.mensajeAnterior,
+    this.notaAnterior,
+    this.usuarioNombre,
+    this.porCoordinacion = false,
+  });
 
   /// Momento de la edición
   final DateTime fecha;
   final String mensajeAnterior;
   final String? notaAnterior;
 
+  /// Quién editó (MAYÚSCULAS)
+  final String? usuarioNombre;
+
+  /// `true` si la editó coordinación desde la web
+  final bool porCoordinacion;
+
   @override
-  List<Object?> get props => <Object?>[fecha, mensajeAnterior, notaAnterior];
+  List<Object?> get props => <Object?>[fecha, mensajeAnterior, notaAnterior, usuarioNombre, porCoordinacion];
 }
 
 /// Datos del traslado y del paciente que coordinación necesita para gestionar

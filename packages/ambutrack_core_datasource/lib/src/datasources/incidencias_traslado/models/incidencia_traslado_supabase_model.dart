@@ -31,6 +31,8 @@ class IncidenciaTrasladoSupabaseModel {
     this.resueltaPorNombre,
     this.fechaResolucion,
     this.traslado,
+    this.origen,
+    this.estadoPrevio,
   });
 
   factory IncidenciaTrasladoSupabaseModel.fromJson(Map<String, dynamic> json) =>
@@ -79,6 +81,13 @@ class IncidenciaTrasladoSupabaseModel {
   @JsonKey(name: 'traslados')
   final Map<String, dynamic>? traslado;
 
+  /// `conductor` | `coordinacion`
+  final String? origen;
+
+  /// Foto de los traslados antes de la resolución (solo se usa para saber si es revertible)
+  @JsonKey(name: 'estado_previo')
+  final List<dynamic>? estadoPrevio;
+
   IncidenciaTrasladoEntity toEntity() {
     return IncidenciaTrasladoEntity(
       id: id,
@@ -108,6 +117,8 @@ class IncidenciaTrasladoSupabaseModel {
       resueltaPorNombre: resueltaPorNombre,
       fechaResolucion: fechaResolucion?.toLocal(),
       traslado: traslado == null ? null : _resumen(traslado!),
+      registradaPorCoordinacion: origen == 'coordinacion',
+      tieneEstadoPrevio: estadoPrevio?.isNotEmpty ?? false,
     );
   }
 
@@ -126,6 +137,8 @@ class IncidenciaTrasladoSupabaseModel {
       fecha: DateTime.tryParse('${json['fecha']}')?.toLocal() ?? DateTime.now(),
       mensajeAnterior: (json['mensaje_anterior'] as String?) ?? '',
       notaAnterior: json['nota_anterior'] as String?,
+      usuarioNombre: json['usuario_nombre'] as String?,
+      porCoordinacion: json['por_coordinacion'] == true,
     );
   }
 
