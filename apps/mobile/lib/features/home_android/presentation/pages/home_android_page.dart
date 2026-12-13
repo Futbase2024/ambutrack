@@ -6,6 +6,7 @@ import '../../../../core/utils/cronometro_arranque.dart';
 import '../../../../core/widgets/loading/app_skeleton.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../auth/presentation/utils/perfil_oficina.dart';
 import '../../../registro_horario/presentation/bloc/registro_horario_bloc.dart';
 import '../../../registro_horario/presentation/bloc/registro_horario_event.dart';
 import '../../../registro_horario/presentation/bloc/registro_horario_state.dart';
@@ -126,15 +127,17 @@ class _HomeContenido extends StatelessWidget {
   Widget build(BuildContext context) {
     final String idConductor = authState.personal?.id ?? authState.user.id;
     final String? personalId = authState.personal?.id;
+    final bool oficina = esPerfilOficina(authState);
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: <Widget>[
-        // Avisos de caducidad: no ocupa espacio si todo está en orden
-        const AlertasCaducidadHomeSection(),
+        // Avisos de caducidad del vehículo: no ocupa espacio si todo está en orden
+        if (!oficina) const AlertasCaducidadHomeSection(),
         if (turno.activo) ...<Widget>[
-          HomeProximoServicio(key: ValueKey<String>('servicio-$refreshCount'), idConductor: idConductor),
+          if (!oficina)
+            HomeProximoServicio(key: ValueKey<String>('servicio-$refreshCount'), idConductor: idConductor),
           if (personalId != null) ...<Widget>[
             const SizedBox(height: 16),
             HomeResumenJornada(key: ValueKey<String>('resumen-$refreshCount'), personalId: personalId),
@@ -142,7 +145,7 @@ class _HomeContenido extends StatelessWidget {
         ] else
           const HomeIniciaTurnoCard(),
         const SizedBox(height: 24),
-        HomeAccesosRapidos(turno: turno),
+        HomeAccesosRapidos(turno: turno, oficina: oficina),
       ],
     );
   }

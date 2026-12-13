@@ -16,17 +16,12 @@ const Map<String, String> _gruposPorSegmento = <String, String>{
   'vehiculos': 'Flota',
   'flota': 'Flota',
   'servicios': 'Servicios',
-  'operaciones': 'Operaciones',
   'informes': 'Informes',
   'taller': 'Taller',
   'almacen': 'Almacén',
   'tablas': 'Tablas maestras',
   'administracion': 'Administración',
   'configuracion': 'Administración',
-  'mis-turnos': 'Datos propios',
-  'mis-servicios': 'Datos propios',
-  'mis-ausencias': 'Datos propios',
-  'calendario': 'Calendario',
 };
 
 /// Grupo funcional al que pertenece un módulo
@@ -102,7 +97,7 @@ String rolTipo(UserRole role) {
     return 'Gestión';
   }
   if (role.isOperative) {
-    return 'Operativo (datos propios)';
+    return 'Operativo (solo app móvil)';
   }
   if (role.isReadOnly) {
     return 'Solo lectura';

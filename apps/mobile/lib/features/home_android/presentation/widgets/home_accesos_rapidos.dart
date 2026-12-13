@@ -18,10 +18,16 @@ class _Acceso {
     this.ruta, {
     this.requiereTurno = true,
     this.colorTitulo = AppColors.onSurface,
+    this.icono,
+    this.colorIcono = AppColors.primary,
   });
 
-  /// Ilustración en `lib/assets/images/acceso_*.png` (256 px)
+  /// Ilustración en `lib/assets/images/acceso_*.png` (256 px); vacía si usa [icono]
   final String imagen;
+
+  /// Icono en lugar de ilustración (accesos sin imagen propia)
+  final IconData? icono;
+  final Color colorIcono;
   final Color fondo;
   final String titulo;
   final String subtitulo;
@@ -36,12 +42,30 @@ class _Acceso {
 /// "Finalizar turno" con la hora de entrada. Fichar y Partes diarios siempre
 /// están disponibles; el resto necesita el turno iniciado (ilustración en
 /// gris + candado y, al pulsarlos, se explica por qué).
+///
+/// Perfil de oficina ([oficina]): sin accesos de ambulancia (checklist,
+/// caducidades, equipamiento ni partes); en su lugar, Notificaciones.
 class HomeAccesosRapidos extends StatelessWidget {
-  const HomeAccesosRapidos({super.key, required this.turno});
+  const HomeAccesosRapidos({super.key, required this.turno, this.oficina = false});
 
   final HomeDatosTurno turno;
+  final bool oficina;
 
   static const String _ruta = 'lib/assets/images';
+
+  static const _Acceso _miCuadrante = _Acceso('', AppColors.primarySoft, 'Mi cuadrante', 'Mis próximos turnos',
+      '/mi-cuadrante', requiereTurno: false, icono: Icons.calendar_month_rounded);
+
+  static const _Acceso _vestuario =
+      _Acceso('$_ruta/acceso_vestuario.png', AppColors.primarySoft, 'Vestuario', 'Tallas y entregas', '/vestuario');
+
+  static final List<_Acceso> _oficina = <_Acceso>[
+    _miCuadrante,
+    const _Acceso('$_ruta/acceso_vestuario.png', AppColors.primarySoft, 'Vestuario', 'Tallas y entregas', '/vestuario',
+        requiereTurno: false),
+    _Acceso('', AppColors.info.withValues(alpha: 0.12), 'Avisos', 'Notificaciones', '/notificaciones',
+        requiereTurno: false, icono: Icons.notifications_none_rounded, colorIcono: AppColors.info),
+  ];
 
   static final List<_Acceso> _resto = <_Acceso>[
     const _Acceso('$_ruta/acceso_checklist.png', AppColors.secondarySoft, 'Checklist', 'Revisión del vehículo',
@@ -50,9 +74,10 @@ class HomeAccesosRapidos extends StatelessWidget {
         'Material del vehículo', '/vehiculo/caducidades'),
     _Acceso('$_ruta/acceso_equipamiento.png', AppColors.info.withValues(alpha: 0.12), 'Equipamiento',
         'Inventario a bordo', '/vehiculo/equipamiento'),
-    const _Acceso('$_ruta/acceso_vestuario.png', AppColors.primarySoft, 'Vestuario', 'Tallas y entregas', '/vestuario'),
+    _vestuario,
     const _Acceso('$_ruta/acceso_partes.png', AppColors.secondarySoft, 'Partes diarios', 'Resumen de jornada',
         '/partes-diarios', requiereTurno: false),
+    _miCuadrante,
   ];
 
   /// Fichar según el estado del turno
@@ -75,7 +100,7 @@ class HomeAccesosRapidos extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<_Acceso> accesos = <_Acceso>[_fichar, ..._resto];
+    final List<_Acceso> accesos = <_Acceso>[_fichar, ...(oficina ? _oficina : _resto)];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -169,7 +194,10 @@ class _IlustracionAcceso extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget imagen = Image.asset(acceso.imagen, width: 46, height: 46, cacheWidth: 138, fit: BoxFit.contain);
+    final IconData? icono = acceso.icono;
+    final Widget imagen = icono != null
+        ? Icon(icono, size: 32, color: acceso.colorIcono)
+        : Image.asset(acceso.imagen, width: 46, height: 46, cacheWidth: 138, fit: BoxFit.contain);
     return Container(
       width: 60,
       height: 60,

@@ -23,6 +23,7 @@ import '../../features/equipamiento/presentation/bloc/equipamiento_bloc.dart';
 import '../../features/its/di/its_di.dart';
 import '../../features/jefe_mantenimiento/di/jefe_mantenimiento_di.dart';
 import '../../features/jefe_personal/di/jefe_personal_di.dart';
+import '../../features/jefe_trafico/di/jefe_trafico_di.dart';
 import '../../features/notificaciones/data/repositories/notificaciones_repository_impl.dart';
 import '../../features/notificaciones/domain/repositories/notificaciones_repository.dart';
 import '../../features/notificaciones/presentation/bloc/notificaciones_bloc.dart';
@@ -31,9 +32,7 @@ import '../../features/oxigeno/di/oxigeno_di.dart';
 import '../../features/partes_diarios/data/repositories/parte_diario_pdf_repository_impl.dart';
 import '../../features/partes_diarios/domain/repositories/parte_diario_pdf_repository.dart';
 import '../../features/pedido_material/di/pedido_material_di.dart';
-import '../../features/perfil/data/repositories/ajustes_dispositivo_repository_impl.dart';
 import '../../features/perfil/data/repositories/perfil_repository_impl.dart';
-import '../../features/perfil/domain/repositories/ajustes_dispositivo_repository.dart';
 import '../../features/perfil/domain/repositories/perfil_repository.dart';
 import '../../features/registro_horario/data/repositories/registro_horario_repository_impl.dart';
 import '../../features/registro_horario/data/repositories/turno_actual_repository_impl.dart';
@@ -109,7 +108,6 @@ Future<void> configureDependencies() async {
   // Bloqueo por inactividad (huella / PIN)
   getIt.registerLazySingleton<AppLockService>(() => AppLockService(getIt<PreferenciasDispositivoService>()));
 
-  getIt.registerLazySingleton<AjustesDispositivoRepository>(() => AjustesDispositivoRepositoryImpl());
   getIt.registerLazySingleton<PerfilRepository>(() => PerfilRepositoryImpl());
 
   // Caducidades del técnico y del vehículo en turno (indicador global)
@@ -318,6 +316,7 @@ Future<void> configureDependencies() async {
   registrarIts(getIt);
   registrarJefePersonal(getIt);
   registrarJefeMantenimiento(getIt);
+  registrarJefeTrafico(getIt);
   registrarResponsableFarmacia(getIt);
 
   // ===== REPOSICIÓN DE MATERIAL (técnico) =====

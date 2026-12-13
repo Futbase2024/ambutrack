@@ -72,13 +72,13 @@ class RolePermissions {
     });
   }
 
-  /// Mapa de rol → módulos permitidos
   /// Ruta de equipamiento de un vehículo concreto
   static final RegExp _equipamientoVehiculoRoute = RegExp(r'^/flota/vehiculo/[^/]+/stock$');
 
   /// Ruta de la ficha completa de un vehículo
   static final RegExp _fichaVehiculoRoute = RegExp(r'^/flota/vehiculo/[^/]+$');
 
+  /// Mapa de rol → módulos permitidos
   static final Map<UserRole, List<AppModule>> _roleModuleMap =
       <UserRole, List<AppModule>>{
     // ===== ADMIN =====
@@ -160,9 +160,6 @@ class RolePermissions {
       AppModule.asignaciones,
       // Bases
       AppModule.bases,
-      // Operaciones
-      AppModule.operaciones,
-      AppModule.incidencias,
       // Taller
       AppModule.talleres,
       AppModule.ordenesReparacion,
@@ -201,7 +198,7 @@ class RolePermissions {
     ],
 
     // ===== COORDINADOR =====
-    // Supervisión operativa, incidencias, tablas, administración
+    // Supervisión operativa, incidencias, consulta de flota, tablas, administración (consulta)
     UserRole.coordinador: <AppModule>[
       AppModule.dashboard,
       AppModule.miPerfil,
@@ -212,14 +209,13 @@ class RolePermissions {
       AppModule.planificar,
       AppModule.historico,
       AppModule.agendaPendientes,
+      // Flota (consulta: planifica servicios). RLS: tvehiculos y thistorial_ubicaciones legibles
+      AppModule.vehiculos,
+      AppModule.geolocalizacion,
       // Cuadrantes
       AppModule.cuadrantes,
       AppModule.dotaciones,
       AppModule.asignaciones,
-      // Operaciones
-      AppModule.operaciones,
-      AppModule.incidencias,
-      AppModule.comunicaciones,
       // Tablas maestras
       AppModule.centrosHospitalarios,
       AppModule.motivosTraslado,
@@ -257,32 +253,15 @@ class RolePermissions {
       AppModule.personal,
       // Vehículos (solo lectura)
       AppModule.vehiculos,
-      // Calendario
-      AppModule.calendario,
-      // Administración (contratos + docs)
-      AppModule.contratos,
+      // Administración
       AppModule.incidencias,
     ],
 
-    // ===== CONDUCTOR =====
-    // Acceso a datos propios
-    UserRole.conductor: <AppModule>[
-      AppModule.dashboard,
-      AppModule.miPerfil,
-      AppModule.misTurnos,
-      AppModule.misServicios,
-      AppModule.misAusencias,
-    ],
-
-    // ===== SANITARIO =====
-    // Acceso a datos propios
-    UserRole.sanitario: <AppModule>[
-      AppModule.dashboard,
-      AppModule.miPerfil,
-      AppModule.misTurnos,
-      AppModule.misServicios,
-      AppModule.misAusencias,
-    ],
+    // ===== CONDUCTOR / SANITARIO =====
+    // No usan la web: su trabajo está en la app móvil. Si solo tienen roles
+    // operativos, AuthGuard les muestra /usa-app-movil y nada más.
+    UserRole.conductor: <AppModule>[],
+    UserRole.sanitario: <AppModule>[],
 
     // ===== GESTOR DE FLOTA / JEFE DE MANTENIMIENTO =====
     // Mecánica: vehículos, ITV, ITS, taller, informes flota (el almacén sanitario es de farmacia)
@@ -342,7 +321,7 @@ class RolePermissions {
     ],
 
     // ===== TÉCNICO =====
-    // Mantenimiento + taller + almacén
+    // Mantenimiento + taller y repuestos de taller (el almacén sanitario es de farmacia)
     UserRole.tecnico: <AppModule>[
       AppModule.dashboard,
       AppModule.miPerfil,
@@ -358,13 +337,6 @@ class RolePermissions {
       AppModule.repuestosTaller,
       AppModule.alertasMantenimiento,
       AppModule.proveedores,
-      // Almacén
-      AppModule.almacenDashboard,
-      AppModule.almacenMovimientos,
-      AppModule.almacenSolicitudes,
-      AppModule.almacenOxigeno,
-      AppModule.almacenProveedores,
-      AppModule.almacenProductos,
     ],
 
     // ===== OPERADOR =====

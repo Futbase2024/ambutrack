@@ -853,10 +853,8 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
             updateData['ubicacion_saliendo_origen'] = ubicacion;
           }
         case 'en_transito':
-          updateData['fecha_en_transito'] = now;
-          if (ubicacion != null) {
-            updateData['ubicacion_en_transito'] = ubicacion;
-          }
+          // `traslados` no tiene fecha_en_transito ni ubicacion_en_transito: queda en el historial (trigger)
+          break;
         case 'en_destino':
           updateData['fecha_en_destino'] = now;
           if (ubicacion != null) {
@@ -914,7 +912,7 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
       if (idConductor != null) updateData['id_conductor'] = idConductor;
       if (idVehiculo != null) updateData['id_vehiculo'] = idVehiculo;
       if (matriculaVehiculo != null) updateData['matricula_vehiculo'] = matriculaVehiculo;
-      if (idTecnico != null) updateData['id_tecnico'] = idTecnico;
+      // idTecnico se ignora: `traslados` no tiene columna id_tecnico (la tripulación va por turnos)
 
       // Obtener estado actual del traslado
       final currentData =
@@ -949,11 +947,9 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
         updateData['fecha_recibido_conductor'] = null;
         updateData['fecha_en_origen'] = null;
         updateData['fecha_saliendo_origen'] = null;
-        updateData['fecha_en_transito'] = null;
         updateData['fecha_en_destino'] = null;
         updateData['ubicacion_en_origen'] = null;
         updateData['ubicacion_saliendo_origen'] = null;
-        updateData['ubicacion_en_transito'] = null;
         updateData['ubicacion_en_destino'] = null;
       } else if (estadoActual == 'pendiente') {
         // Si el estado era 'pendiente', pasar a 'asignado' normalmente
@@ -1074,11 +1070,17 @@ class SupabaseTrasladoDataSource implements TrasladoDataSource {
         case 'saliendo_origen':
           updateData['ubicacion_saliendo_origen'] = ubicacion;
         case 'en_transito':
-          updateData['ubicacion_en_transito'] = ubicacion;
+          // Sin columna ubicacion_en_transito en `traslados`
+          break;
         case 'en_destino':
           updateData['ubicacion_en_destino'] = ubicacion;
         case 'finalizado':
           updateData['ubicacion_finalizado'] = ubicacion;
+      }
+
+      // Estado sin columna de ubicación: nada que guardar
+      if (updateData.isEmpty) {
+        return await getById(id);
       }
 
       // Incluir JOINs con pacientes y tmotivos_traslado para mantener datos embebidos

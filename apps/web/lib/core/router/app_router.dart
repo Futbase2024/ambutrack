@@ -20,6 +20,7 @@ import 'package:ambutrack_web/features/ausencias/presentation/pages/ausencias_pa
 import 'package:ambutrack_web/features/auth/domain/repositories/auth_repository.dart';
 import 'package:ambutrack_web/features/auth/presentation/pages/login_page.dart';
 import 'package:ambutrack_web/features/auth/presentation/pages/logout_page.dart';
+import 'package:ambutrack_web/features/auth/presentation/pages/usa_app_movil_page.dart';
 import 'package:ambutrack_web/features/contratos/presentation/pages/contratos_page.dart';
 import 'package:ambutrack_web/features/cuadrante/asignaciones/presentation/pages/asignaciones_page.dart';
 import 'package:ambutrack_web/features/cuadrante/asignaciones/presentation/pages/cuadrante_mensual_page.dart';
@@ -172,6 +173,16 @@ final GoRouter appRouter = GoRouter(
           _buildPageWithTransition(
         key: state.pageKey,
         child: const ForbiddenPage(),
+      ),
+    ),
+
+    // Conductor / sanitario: su trabajo está en la app móvil (sin MainLayout)
+    GoRoute(
+      path: AuthGuard.rutaUsaAppMovil,
+      name: 'usa_app_movil',
+      pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
+        key: state.pageKey,
+        child: const UsaAppMovilPage(),
       ),
     ),
 

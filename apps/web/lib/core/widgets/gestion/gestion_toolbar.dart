@@ -1,5 +1,9 @@
+import 'package:ambutrack_web/core/auth/enums/app_module.dart';
+import 'package:ambutrack_web/core/auth/permissions/gestion_permisos.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+
+export 'package:ambutrack_web/core/auth/permissions/gestion_permisos.dart' show GestionCrud, GestionPermisos;
 
 /// Acción de la barra de herramientas
 class GestionToolbarAction {
@@ -11,6 +15,7 @@ class GestionToolbarAction {
     this.destructive = false,
     this.tooltip,
     this.active = false,
+    this.crud,
   });
 
   final IconData icon;
@@ -28,33 +33,50 @@ class GestionToolbarAction {
 
   /// Botón de tipo interruptor encendido (p. ej. "Modo edición")
   final bool active;
+
+  /// Tipo de acción CRUD: si la barra tiene `modulo` y el usuario no tiene el
+  /// permiso correspondiente (CrudPermissions), el botón no se muestra
+  final GestionCrud? crud;
 }
 
 /// Barra de herramientas compacta estilo programa de gestión.
 ///
 /// Las acciones se agrupan y cada grupo se separa con un divisor vertical.
+/// Con [modulo], las acciones marcadas con `crud` se ocultan si el usuario no
+/// tiene ese permiso en el módulo; sin [modulo] se muestran todas.
 class GestionToolbar extends StatelessWidget {
-  const GestionToolbar({required this.title, required this.groups, this.icon, this.trailing, super.key});
+  const GestionToolbar({
+    required this.title,
+    required this.groups,
+    this.icon,
+    this.trailing,
+    this.modulo,
+    super.key,
+  });
 
   final String title;
   final IconData? icon;
   final List<List<GestionToolbarAction>> groups;
   final Widget? trailing;
 
+  /// Módulo cuyos permisos CRUD se aplican (null = sin restricciones)
+  final AppModule? modulo;
+
   @override
   Widget build(BuildContext context) {
+    final GestionPermisos permisos = GestionPermisos.de(modulo);
     final List<Widget> children = <Widget>[_ToolbarTitle(title: title, icon: icon)];
     for (final List<GestionToolbarAction> group in groups) {
+      final Iterable<GestionToolbarAction> visibles =
+          group.where((GestionToolbarAction a) => permisos.permite(a.crud));
+      if (visibles.isEmpty) {
+        continue;
+      }
       children.add(const _ToolbarDivider());
-      for (final GestionToolbarAction action in group) {
+      for (final GestionToolbarAction action in visibles) {
         children.add(_ToolbarButton(action: action));
       }
     }
-    children.add(const Spacer());
-    if (trailing != null) {
-      children.add(trailing!);
-    }
-
     return Container(
       height: 46,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -62,16 +84,18 @@ class GestionToolbar extends StatelessWidget {
         color: Colors.white,
         border: Border(bottom: BorderSide(color: AppColors.gray200)),
       ),
-      // Ocupa todo el ancho (el Spacer empuja `trailing` a la derecha) y,
-      // si no cabe, se desplaza en horizontal en lugar de desbordarse
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) => SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minWidth: constraints.maxWidth),
-            child: IntrinsicWidth(child: Row(children: children)),
+      // Título y acciones se desplazan en horizontal si no caben; `trailing`
+      // (p. ej. el selector de fecha) queda siempre visible a la derecha
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: children),
+            ),
           ),
-        ),
+          if (trailing != null) ...<Widget>[const SizedBox(width: 12), trailing!],
+        ],
       ),
     );
   }

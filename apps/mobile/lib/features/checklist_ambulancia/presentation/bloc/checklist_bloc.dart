@@ -120,8 +120,10 @@ class ChecklistBloc extends Bloc<ChecklistEvent, ChecklistState> {
       final plantillaItems = await _repository.getPlantillaItems(tipo);
       debugPrint('✅ ChecklistBloc: ${plantillaItems.length} items en plantilla');
 
-      // Inicializar mapas de resultados y observaciones vacíos
-      final resultados = <int, ResultadoItem>{};
+      // Todo empieza en OK salvo lo que fue N/A en el último checklist: el
+      // técnico solo toca las excepciones (Falta / Dañado)
+      final Set<String> noAplican = await _noAplicanAnteriores(vehiculoId, tipo);
+      final resultados = resultadosIniciales(plantillaItems, noAplican);
       final observaciones = <int, String>{};
 
       emit(
@@ -141,6 +143,21 @@ class ChecklistBloc extends Bloc<ChecklistEvent, ChecklistState> {
           vehiculoId: vehiculoId,
         ),
       );
+    }
+  }
+
+  /// Nombres de los elementos marcados N/A en el último checklist del mismo
+  /// vehículo y tipo. Si no hay o falla la consulta (sin conexión), conjunto vacío.
+  Future<Set<String>> _noAplicanAnteriores(String vehiculoId, TipoChecklist tipo) async {
+    try {
+      final ChecklistVehiculoEntity? ultimo = await _repository.getUltimoChecklist(vehiculoId, tipo);
+      return <String>{
+        for (final ItemChecklistEntity item in ultimo?.items ?? const <ItemChecklistEntity>[])
+          if (item.resultado == ResultadoItem.noAplica) item.itemNombre,
+      };
+    } catch (e) {
+      debugPrint('⚠️ ChecklistBloc: Sin último checklist para heredar N/A - $e');
+      return <String>{};
     }
   }
 

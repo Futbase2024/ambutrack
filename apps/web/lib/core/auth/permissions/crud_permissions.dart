@@ -6,6 +6,10 @@ import 'package:ambutrack_web/core/auth/enums/user_role.dart';
 /// Define qué operaciones específicas (Create, Read, Update, Delete)
 /// puede realizar cada rol en cada módulo del sistema.
 ///
+/// Lo que no se define para un rol es `false`. Las pantallas de gestión lo aplican
+/// mediante `GestionToolbar(modulo: ...)` / `GestionPermisos` (unión de todos los roles
+/// del usuario); la seguridad real sigue estando en la RLS.
+///
 /// Ejemplo de uso:
 /// ```dart
 /// final role = await roleService.getCurrentUserRole();
@@ -254,7 +258,9 @@ class CrudPermissions {
     UserRole.coordinador: <AppModule, bool>{
       AppModule.personal: false,
       AppModule.vehiculos: false,
-      AppModule.servicios: true, // Solo estado/incidencias
+      // RLS de `servicios`: solo admin/jefe_trafico modifican. El estado de los traslados
+      // (planificar) no depende de este permiso
+      AppModule.servicios: false,
       AppModule.usuariosRoles: false,
     },
 
@@ -318,7 +324,7 @@ class CrudPermissions {
     },
 
     UserRole.jefePersonal: <AppModule, bool>{
-      AppModule.personal: false, // No puede eliminar
+      AppModule.personal: true, // RLS tpersonal DELETE: fn_es_gestor_personal()
       AppModule.vehiculos: false,
       AppModule.servicios: false,
       AppModule.usuariosRoles: false,
@@ -327,16 +333,18 @@ class CrudPermissions {
     UserRole.jefeTrafic: <AppModule, bool>{
       AppModule.personal: false,
       AppModule.vehiculos: false,
-      AppModule.servicios: true, // Puede eliminar servicios
+      AppModule.servicios: false, // RLS servicios DELETE: solo admin
       AppModule.usuariosRoles: false,
     },
+
+    // RLS tvehiculos DELETE: admin y jefe de mantenimiento
+    UserRole.jefeMantenimiento: <AppModule, bool>{AppModule.vehiculos: true},
 
     // Todos los demás roles: NO pueden eliminar
     UserRole.coordinador: <AppModule, bool>{},
     UserRole.administrativo: <AppModule, bool>{},
     UserRole.conductor: <AppModule, bool>{},
     UserRole.sanitario: <AppModule, bool>{},
-    UserRole.jefeMantenimiento: <AppModule, bool>{},
     UserRole.responsableFarmacia: <AppModule, bool>{}, // ITS: borrar solo admin
     UserRole.tecnico: <AppModule, bool>{},
     UserRole.operador: <AppModule, bool>{},

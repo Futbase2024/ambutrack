@@ -182,23 +182,20 @@ void main() {
     });
 
     group('Roles operativos (conductor/sanitario)', () {
-      test('Conductor solo tiene acceso a sus rutas', () {
-        final List<String> allowedRoutes = <String>['/', '/mis-turnos', '/mis-servicios', '/mis-ausencias'];
-
-        for (final String route in allowedRoutes) {
-          expect(
-            RolePermissions.hasAccessToRoute(UserRole.conductor, route),
-            isTrue,
-            reason: 'Conductor debe tener acceso a $route',
-          );
+      test('No tienen ningún módulo web (trabajan en la app móvil)', () {
+        for (final UserRole role in <UserRole>[UserRole.conductor, UserRole.sanitario]) {
+          expect(RolePermissions.getModulesForRole(role), isEmpty, reason: '$role no usa la web');
         }
       });
 
-      test('Conductor NO tiene acceso a rutas administrativas', () {
+      test('Conductor NO tiene acceso a ninguna ruta de gestión', () {
         final List<String> prohibitedRoutes = <String>[
+          '/',
           '/personal',
+          '/personal/ausencias',
+          '/cuadrante/asignaciones',
           '/vehiculos',
-          '/servicios',
+          '/servicios/servicios',
           '/administracion/usuarios-roles',
         ];
 
@@ -208,6 +205,78 @@ void main() {
             isFalse,
             reason: 'Conductor NO debe tener acceso a $route',
           );
+        }
+      });
+    });
+
+    group('Módulos sin ruta eliminados', () {
+      test('Nadie salvo admin accede a rutas inexistentes (/operaciones, /calendario, /mis-*)', () {
+        const List<String> rutas = <String>[
+          '/operaciones',
+          '/operaciones/comunicaciones',
+          '/calendario',
+          '/mis-turnos',
+          '/mis-servicios',
+          '/mis-ausencias',
+        ];
+        for (final UserRole role in UserRole.values.where((UserRole r) => r != UserRole.admin)) {
+          for (final String ruta in rutas) {
+            expect(RolePermissions.hasAccessToRoute(role, ruta), isFalse, reason: '$role → $ruta');
+          }
+        }
+      });
+    });
+
+    group('Servicios (prefijo /servicios)', () {
+      test('El módulo servicios da acceso a las subrutas reales', () {
+        for (final String ruta in <String>[
+          '/servicios/servicios',
+          '/servicios/estado',
+          '/servicios/generar-diarios',
+          '/servicios/rutas',
+        ]) {
+          expect(RolePermissions.hasAccessToRoute(UserRole.operador, ruta), isTrue, reason: ruta);
+          expect(RolePermissions.hasAccessToRoute(UserRole.coordinador, ruta), isTrue, reason: ruta);
+        }
+      });
+
+      test('Sin el módulo servicios no hay acceso a sus subrutas', () {
+        expect(RolePermissions.hasAccessToRoute(UserRole.tecnico, '/servicios/estado'), isFalse);
+        expect(RolePermissions.hasAccessToRoute(UserRole.operador, '/serviciosx'), isFalse);
+      });
+    });
+
+    group('Coordinador', () {
+      test('Consulta la flota: vehículos, ficha y geolocalización', () {
+        for (final String ruta in <String>['/vehiculos', '/flota/vehiculo/abc', '/flota/geolocalizacion']) {
+          expect(RolePermissions.hasAccessToRoute(UserRole.coordinador, ruta), isTrue, reason: ruta);
+        }
+      });
+
+      test('No accede a la gestión técnica de la flota', () {
+        for (final String ruta in <String>['/flota/mantenimiento-preventivo', '/taller/ordenes-reparacion']) {
+          expect(RolePermissions.hasAccessToRoute(UserRole.coordinador, ruta), isFalse, reason: ruta);
+        }
+      });
+    });
+
+    group('Técnico', () {
+      test('Mantiene taller y repuestos de taller', () {
+        for (final String ruta in <String>['/taller/repuestos', '/taller/ordenes-reparacion', '/flota/itv-revisiones']) {
+          expect(RolePermissions.hasAccessToRoute(UserRole.tecnico, ruta), isTrue, reason: ruta);
+        }
+      });
+
+      test('Ya NO accede al almacén sanitario (es del responsable de farmacia)', () {
+        for (final String ruta in <String>[
+          '/almacen/dashboard',
+          '/almacen/movimientos',
+          '/almacen/solicitudes',
+          '/almacen/oxigeno',
+          '/almacen/proveedores',
+          '/almacen/productos',
+        ]) {
+          expect(RolePermissions.hasAccessToRoute(UserRole.tecnico, ruta), isFalse, reason: ruta);
         }
       });
     });

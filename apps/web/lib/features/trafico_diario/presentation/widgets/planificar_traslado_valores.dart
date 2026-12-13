@@ -63,6 +63,19 @@ class PlanificarTrasladoValores {
 
   String destino(TrasladoEntity t) => _nombreDe(t.tipoDestino, t.destino);
 
+  /// Lugar legible de un extremo: el centro si es hospital, la localidad si es domicilio
+  String _lugar(String? tipoUbicacion, String? valor, TrasladoEntity t) {
+    if (tipoUbicacion == _hospital && valor != null && valor.isNotEmpty) {
+      return valor.toUpperCase();
+    }
+    final String localidad = _localidadDe(tipoUbicacion, valor, t);
+    return localidad.isNotEmpty ? localidad : 'DOMICILIO';
+  }
+
+  /// "DOS HERMANAS → H. U. VIRGEN DEL ROCÍO"
+  String recorrido(TrasladoEntity t) =>
+      '${_lugar(t.tipoOrigen, t.origen, t)} → ${_lugar(t.tipoDestino, t.destino, t)}';
+
   String terapia(TrasladoEntity t) => (serviciosPorTraslado[t.id]?.motivoTraslado?.nombre ?? '').toUpperCase();
 
   String conductor(TrasladoEntity t) {

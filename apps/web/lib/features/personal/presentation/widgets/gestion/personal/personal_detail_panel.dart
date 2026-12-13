@@ -16,15 +16,19 @@ class PersonalDetailPanel extends StatelessWidget {
   const PersonalDetailPanel({
     required this.persona,
     required this.lookups,
-    required this.onEdit,
-    required this.onDelete,
+    this.onEdit,
+    this.onDelete,
     super.key,
   });
 
   final PersonalEntity? persona;
   final PersonalLookups lookups;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
+
+  /// null si el usuario no puede editar (botón oculto)
+  final VoidCallback? onEdit;
+
+  /// null si el usuario no puede eliminar (botón oculto)
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -59,8 +63,8 @@ class PersonalDetailPanel extends StatelessWidget {
         GestionDetailTab(label: 'Cambios', child: RegistroHistorialTab(tabla: 'tpersonal', registroId: p.id)),
       ],
       actions: <Widget>[
-        GestionDetailEditButton(onPressed: onEdit),
-        GestionDetailDeleteButton(onPressed: onDelete),
+        if (onEdit != null) GestionDetailEditButton(onPressed: onEdit!),
+        if (onDelete != null) GestionDetailDeleteButton(onPressed: onDelete!),
       ],
     );
   }

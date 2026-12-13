@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../features/auth/presentation/pages/login_page.dart';
 import '../../../features/home_android/presentation/pages/home_android_page.dart';
+import '../../../features/mi_cuadrante/presentation/pages/mi_cuadrante_page.dart';
 import '../../../features/notificaciones/presentation/pages/notificaciones_page.dart';
 import '../../../features/partes_diarios/presentation/pages/parte_dia_detalle_page.dart';
 import '../../../features/partes_diarios/presentation/pages/partes_diarios_page.dart';
@@ -75,4 +76,11 @@ GoRoute vestuarioRoute() => animatedRoute(
       path: '/vestuario',
       name: 'vestuario',
       builder: (_) => const VestuarioPage(),
+    );
+
+/// Mi cuadrante: turnos del propio trabajador
+GoRoute miCuadranteRoute() => animatedRoute(
+      path: '/mi-cuadrante',
+      name: 'mi-cuadrante',
+      builder: (_) => const MiCuadrantePage(),
     );

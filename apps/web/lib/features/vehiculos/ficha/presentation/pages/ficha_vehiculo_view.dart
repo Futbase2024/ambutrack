@@ -1,4 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_web/core/auth/enums/app_module.dart';
+import 'package:ambutrack_web/core/auth/permissions/gestion_permisos.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_typography.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_dialogs.dart';
@@ -99,7 +101,10 @@ class _FichaVehiculoViewState extends State<FichaVehiculoView> {
                 FichaHeader(
                   vehiculo: v,
                   onTaller: () => _abrirParteTaller(v),
-                  onEditar: () => _editar(v),
+                  onEditar: GestionPermisos.de(AppModule.vehiculos).si<VoidCallback>(
+                    GestionCrud.editar,
+                    () => _editar(v),
+                  ),
                   onQr: () => imprimirQrVehiculo(v),
                 ),
                 const SizedBox(height: 24),

@@ -57,11 +57,7 @@ class DashboardRoleConfig {
     // ===== ADMINISTRATIVO =====
     UserRole.administrativo: _administrativoCards,
 
-    // ===== CONDUCTOR =====
-    UserRole.conductor: _selfServiceCards,
-
-    // ===== SANITARIO =====
-    UserRole.sanitario: _selfServiceCards,
+    // Conductor y sanitario no tienen dashboard: no usan la web (ver AuthGuard)
 
     // ===== JEFE DE MANTENIMIENTO =====
     UserRole.jefeMantenimiento: DashboardFlotaCards.jefeMantenimiento,
@@ -249,10 +245,11 @@ class DashboardRoleConfig {
     ),
     DashboardCardConfig(
       cardType: DashboardCardType.operaciones,
-      title: 'Operaciones',
+      title: 'En curso',
       icon: Icons.monitor_heart_outlined,
       accentColor: AppColors.secondary,
-      route: '/operaciones',
+      subtitle: 'servicios',
+      route: '/servicios/estado',
     ),
     DashboardCardConfig(
       cardType: DashboardCardType.agendaPendientes,
@@ -284,43 +281,12 @@ class DashboardRoleConfig {
       route: '/personal/documentacion',
     ),
     DashboardCardConfig(
-      cardType: DashboardCardType.calendario,
-      title: 'Calendario',
-      icon: Icons.calendar_month_outlined,
-      accentColor: AppColors.secondary,
-      route: '/calendario',
-    ),
-  ];
-
-  // ─── Cards: Conductor / Sanitario (self-service, 3 cards) ─────────
-
-  static const List<DashboardCardConfig> _selfServiceCards =
-      <DashboardCardConfig>[
-    DashboardCardConfig(
-      cardType: DashboardCardType.misTurnos,
-      title: 'Mis Turnos',
-      icon: Icons.schedule_outlined,
-      accentColor: AppColors.primary,
-      subtitle: 'hoy',
-      route: '/cuadrante/asignaciones',
-      isSelfService: true,
-    ),
-    DashboardCardConfig(
-      cardType: DashboardCardType.misServicios,
-      title: 'Mis Servicios',
-      icon: Icons.medical_services_outlined,
-      accentColor: AppColors.secondary,
-      route: '/servicios',
-      isSelfService: true,
-    ),
-    DashboardCardConfig(
-      cardType: DashboardCardType.misAusencias,
-      title: 'Mis Ausencias',
-      icon: Icons.event_busy_outlined,
-      accentColor: AppColors.warning,
-      subtitle: 'activas',
-      route: '/personal/ausencias',
-      isSelfService: true,
+      cardType: DashboardCardType.incidencias,
+      title: 'Incidencias',
+      icon: Icons.report_problem_outlined,
+      accentColor: AppColors.error,
+      subtitle: 'abiertas',
+      route: '/administracion/incidencias',
     ),
   ];
 
@@ -344,11 +310,12 @@ class DashboardRoleConfig {
       route: '/taller/ordenes-reparacion',
     ),
     DashboardCardConfig(
-      cardType: DashboardCardType.almacen,
-      title: 'Almacén',
-      icon: Icons.warehouse_outlined,
-      accentColor: Color(0xFF7C3AED),
-      route: '/almacen/dashboard',
+      cardType: DashboardCardType.repuestosTaller,
+      title: 'Repuestos',
+      icon: Icons.inventory_2_outlined,
+      accentColor: AppColors.secondary,
+      subtitle: 'bajo mínimo',
+      route: '/taller/repuestos',
     ),
     DashboardCardConfig(
       cardType: DashboardCardType.alertasTaller,
@@ -367,7 +334,8 @@ class DashboardRoleConfig {
       title: 'Servicios',
       icon: Icons.medical_services_outlined,
       accentColor: AppColors.primary,
-      route: '/servicios',
+      // Traslados del día: el operador lee `traslados` pero no `servicios` (RLS)
+      route: '/servicios/estado',
     ),
     DashboardCardConfig(
       cardType: DashboardCardType.vehiculos,

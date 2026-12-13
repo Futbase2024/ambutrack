@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/services/app_lock_service.dart';
 import '../../../../core/services/preferencias_dispositivo_service.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../domain/repositories/ajustes_dispositivo_repository.dart';
+import '../../../../core/utils/rol_label.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_state.dart';
 import 'perfil_widgets.dart';
 
 /// Roles que pueden cambiar el modo del dispositivo
@@ -34,19 +37,15 @@ class _AjustesDispositivoCardState extends State<AjustesDispositivoCard> {
   }
 
   Future<void> _cargar() async {
+    final AuthState auth = context.read<AuthBloc>().state;
+    final List<String> roles = auth is AuthAuthenticated ? auth.user.roles : const <String>[];
     final bool disponible = await _lock.biometriaDisponible();
-    String? rol;
-    try {
-      rol = await getIt<AjustesDispositivoRepository>().obtenerRolUsuario();
-    } catch (e) {
-      debugPrint('⚠️ [AjustesDispositivo] Rol no disponible: $e');
-    }
     if (!mounted) {
       return;
     }
     setState(() {
       _biometriaDisponible = disponible;
-      _puedeCambiarModo = rol != null && _rolesGestion.contains(rol);
+      _puedeCambiarModo = tieneAlgunRol(roles, _rolesGestion);
     });
   }
 

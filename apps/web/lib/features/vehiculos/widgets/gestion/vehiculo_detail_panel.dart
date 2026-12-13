@@ -14,17 +14,21 @@ import 'package:flutter/material.dart';
 class VehiculoDetailPanel extends StatelessWidget {
   const VehiculoDetailPanel({
     required this.vehiculo,
-    required this.onEdit,
-    required this.onDelete,
     required this.onStock,
     required this.onExport,
     required this.onOpenFicha,
+    this.onEdit,
+    this.onDelete,
     super.key,
   });
 
   final VehiculoEntity? vehiculo;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
+
+  /// null si el usuario no puede editar (botón oculto)
+  final VoidCallback? onEdit;
+
+  /// null si el usuario no puede eliminar (botón oculto)
+  final VoidCallback? onDelete;
   final VoidCallback onStock;
   final VoidCallback onExport;
 
@@ -67,10 +71,10 @@ class VehiculoDetailPanel extends StatelessWidget {
         ),
       ),
       actions: <Widget>[
-        FlotaPanelButton.edit(onPressed: onEdit),
+        if (onEdit != null) FlotaPanelButton.edit(onPressed: onEdit),
         FlotaPanelButton(icon: Icons.file_download_outlined, label: 'Exportar ficha', onPressed: onExport),
         FlotaPanelButton(icon: Icons.qr_code_2, label: 'Imprimir QR', onPressed: () => imprimirQrVehiculo(v)),
-        FlotaPanelButton.delete(onPressed: onDelete),
+        if (onDelete != null) FlotaPanelButton.delete(onPressed: onDelete),
       ],
     );
   }

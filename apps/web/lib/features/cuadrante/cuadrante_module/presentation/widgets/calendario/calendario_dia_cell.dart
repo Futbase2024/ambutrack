@@ -67,11 +67,13 @@ class CalendarioDiaCell extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     _CeldaCabecera(fecha: fecha, esHoy: esHoy, dia: dia),
-                    const Spacer(),
-                    if (modo == ModoCobertura.franjas && dotacionVista == null && dia != null)
-                      _CeldaFranjas(dia: dia!, compacta: c.maxHeight < 90)
-                    else
-                      _CeldaGlobal(celda: celda, nivel: nivel, mostrarBarra: c.maxHeight >= 70),
+                    Expanded(
+                      child: _CeldaAjustada(
+                        child: modo == ModoCobertura.franjas && dotacionVista == null && dia != null
+                            ? _CeldaFranjas(dia: dia!, compacta: c.maxHeight < 90)
+                            : _CeldaGlobal(celda: celda, nivel: nivel, mostrarBarra: c.maxHeight >= 80),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -97,6 +99,25 @@ class CalendarioDiaCell extends StatelessWidget {
       if (d.festivo != null) 'Festivo: ${d.festivo}',
     ];
     return lineas.join('\n');
+  }
+}
+
+/// Alinea el contenido abajo y lo reduce si no cabe en el alto disponible
+/// (con 5-6 semanas por mes las celdas pueden quedar muy bajas)
+class _CeldaAjustada extends StatelessWidget {
+  const _CeldaAjustada({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.bottomCenter,
+        child: SizedBox(width: c.maxWidth, child: child),
+      ),
+    );
   }
 }
 

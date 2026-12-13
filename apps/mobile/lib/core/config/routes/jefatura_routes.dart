@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../features/jefe_mantenimiento/routes/jefe_mantenimiento_routes.dart';
 import '../../../features/jefe_personal/routes/jefe_personal_routes.dart';
+import '../../../features/jefe_trafico/routes/jefe_trafico_routes.dart';
 import '../../../features/responsable_farmacia/routes/responsable_farmacia_routes.dart';
 import '../../utils/modo_app.dart';
 import '../../widgets/layouts/jefatura_shell.dart';
@@ -12,6 +13,7 @@ const List<String> rutasPestanasJefatura = <String>[
   ...rutasPestanasJefePersonal,
   ...rutasPestanasJefeMantenimiento,
   ...rutasPestanasResponsableFarmacia,
+  ...rutasPestanasJefeTrafico,
 ];
 
 /// Shell del modo Jefe de Personal (`/jefe-personal/...`)
@@ -41,6 +43,16 @@ StatefulShellRoute responsableFarmaciaShellRoute(GlobalKey<NavigatorState> rootK
       return JefaturaShell(navigationShell: shell, items: pestanasResponsableFarmacia);
     },
     branches: responsableFarmaciaBranches(rootKey),
+  );
+}
+
+/// Shell del modo Tráfico (`/trafico/...`)
+StatefulShellRoute jefeTraficoShellRoute(GlobalKey<NavigatorState> rootKey) {
+  return StatefulShellRoute.indexedStack(
+    builder: (BuildContext context, GoRouterState state, StatefulNavigationShell shell) {
+      return JefaturaShell(navigationShell: shell, items: pestanasJefeTrafico);
+    },
+    branches: jefeTraficoBranches(rootKey),
   );
 }
 

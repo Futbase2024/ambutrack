@@ -63,18 +63,23 @@ if (role.isAdmin) {
 
 ## 📋 Roles Disponibles
 
-| Rol | Valor | Descripción | Módulos |
-|-----|-------|-------------|---------|
-| **Admin** | `admin` | Acceso total | Todos (50+) |
-| **Jefe Personal** | `jefe_personal` | RRHH y turnos | 16 módulos |
-| **Jefe Tráfico** | `jefe_trafico` | Operaciones y servicios | 21 módulos |
-| **Coordinador** | `coordinador` | Supervisión operativa | 7 módulos |
-| **Administrativo** | `administrativo` | Gestión documental | 6 módulos |
-| **Conductor** | `conductor` | Acceso a datos propios | 3 módulos |
-| **Sanitario** | `sanitario` | Acceso a datos propios | 3 módulos |
-| **Gestor** | `gestor` | Gestión de flota | 8 módulos |
-| **Técnico** | `tecnico` | Mantenimiento | 4 módulos |
-| **Operador** | `operador` | Solo lectura | 3 módulos |
+| Rol | Valor | Descripción | Módulos web |
+|-----|-------|-------------|-------------|
+| **Admin** | `admin` | Acceso total | Todos |
+| **Jefe Personal** | `jefe_personal` | RRHH y turnos | Personal, cuadrantes, tablas, informes de personal, administración |
+| **Jefe Tráfico** | `jefe_trafico` | Operaciones y servicios | Servicios, flota, cuadrantes, taller, tablas, informes, administración |
+| **Coordinador** | `coordinador` | Supervisión operativa | Servicios, vehículos y geolocalización (consulta), cuadrantes, tablas, administración (consulta) |
+| **Administrativo** | `administrativo` | Gestión documental | Contratos, documentación, personal/vehículos (consulta), incidencias |
+| **Conductor** | `conductor` | Trabaja en la app móvil | Ninguno: ve `/usa-app-movil` |
+| **Sanitario** | `sanitario` | Trabaja en la app móvil | Ninguno: ve `/usa-app-movil` |
+| **Jefe Mantenimiento** | `jefe_mantenimiento` | Gestión de flota | Flota, ITS, taller, repuestos, tablas |
+| **Resp. Farmacia** | `responsable_farmacia` | Almacén sanitario | Almacén, stock/plantillas de equipamiento, ITS |
+| **Técnico** | `tecnico` | Mantenimiento | Mantenimiento, ITV, averías, taller y repuestos de taller |
+| **Operador** | `operador` | Solo lectura | Personal, vehículos y servicios (consulta) |
+
+La fuente de verdad es `permissions/role_permissions.dart`; los permisos CRUD están en
+`permissions/crud_permissions.dart` y se aplican en las barras de gestión con
+`GestionToolbar(modulo: ...)` / `GestionPermisos`.
 
 ---
 

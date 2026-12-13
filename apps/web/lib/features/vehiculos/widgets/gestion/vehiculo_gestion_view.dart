@@ -1,4 +1,5 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_web/core/auth/enums/app_module.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/export/gestion_report_grid.dart';
@@ -243,6 +244,7 @@ class _VehiculoGestionViewState extends State<VehiculoGestionView> with Vehiculo
       builder: (BuildContext context, VehiculosState state) {
         final List<VehiculoEntity> visibles = _visibles;
         final VehiculoEntity? selected = _selected;
+        final GestionPermisos permisos = GestionPermisos.de(AppModule.vehiculos);
         return GestionLayout(
           toolbar: VehiculoGestionToolbar(
             hasSelection: selected != null,
@@ -318,8 +320,8 @@ class _VehiculoGestionViewState extends State<VehiculoGestionView> with Vehiculo
           ),
           detailPanel: VehiculoDetailPanel(
             vehiculo: selected,
-            onEdit: () => _openForm(selected),
-            onDelete: () => _confirmDelete(selected!),
+            onEdit: permisos.si<VoidCallback>(GestionCrud.editar, () => _openForm(selected)),
+            onDelete: permisos.si<VoidCallback>(GestionCrud.borrar, () => _confirmDelete(selected!)),
             onStock: () => abrirStockVehiculo(context, selected!),
             onExport: () => _openExport(alcance: VehiculoExportAlcance.ficha),
             onOpenFicha: () => abrirFichaVehiculo(context, selected!),

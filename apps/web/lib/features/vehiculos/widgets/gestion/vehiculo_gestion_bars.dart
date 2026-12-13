@@ -1,4 +1,5 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_web/core/auth/enums/app_module.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestion_columns.dart';
@@ -38,20 +39,29 @@ class VehiculoGestionToolbar extends StatelessWidget {
     return GestionToolbar(
       title: 'Vehículos',
       icon: Icons.directions_car,
+      modulo: AppModule.vehiculos,
       groups: <List<GestionToolbarAction>>[
         <GestionToolbarAction>[
-          GestionToolbarAction(icon: Icons.add, label: 'Nuevo', primary: true, onPressed: onNew),
+          GestionToolbarAction(
+            icon: Icons.add,
+            label: 'Nuevo',
+            primary: true,
+            onPressed: onNew,
+            crud: GestionCrud.crear,
+          ),
           GestionToolbarAction(
             icon: Icons.edit_outlined,
             label: 'Editar',
             tooltip: 'Editar el vehículo seleccionado (doble clic / Intro)',
             onPressed: hasSelection ? onEdit : null,
+            crud: GestionCrud.editar,
           ),
           GestionToolbarAction(
             icon: Icons.delete_outline,
             label: 'Eliminar',
             destructive: true,
             onPressed: hasSelection ? onDelete : null,
+            crud: GestionCrud.borrar,
           ),
         ],
         <GestionToolbarAction>[
@@ -64,6 +74,7 @@ class VehiculoGestionToolbar extends StatelessWidget {
                     'y marcar varios vehículos para cambiarlos a la vez',
             active: editing,
             onPressed: onToggleEditing,
+            crud: GestionCrud.editar,
           ),
         ],
         <GestionToolbarAction>[

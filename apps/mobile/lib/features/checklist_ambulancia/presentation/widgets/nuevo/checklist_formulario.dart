@@ -51,7 +51,7 @@ class ChecklistFormulario extends StatelessWidget {
             // Al cambiar de tipo se recrean las secciones con su estado inicial
             key: ValueKey<String>('${tipo.name}-${secciones[s].key.name}'),
             titulo: secciones[s].key.nombre,
-            revisados: secciones[s].value.where(resultados.containsKey).length,
+            incidencias: secciones[s].value.where((int i) => resultados[i]?.esIncidencia ?? false).length,
             inicialmenteAbierta: s == 0,
             children: <Widget>[
               for (final int i in secciones[s].value)

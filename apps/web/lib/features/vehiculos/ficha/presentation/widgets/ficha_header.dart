@@ -11,14 +11,15 @@ class FichaHeader extends StatelessWidget {
   const FichaHeader({
     required this.vehiculo,
     required this.onTaller,
-    required this.onEditar,
     required this.onQr,
+    this.onEditar,
     super.key,
   });
 
   final VehiculoEntity vehiculo;
   final VoidCallback onTaller;
-  final VoidCallback onEditar;
+  /// null si el usuario no puede editar vehículos (botón oculto)
+  final VoidCallback? onEditar;
   final VoidCallback onQr;
 
   String get _descripcion {
@@ -87,17 +88,19 @@ class FichaHeader extends StatelessWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
             ),
-            const SizedBox(width: 12),
-            FilledButton.icon(
-              onPressed: onEditar,
-              icon: const Icon(Icons.edit_outlined, size: 18),
-              label: const Text('Editar vehículo'),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            if (onEditar != null) ...<Widget>[
+              const SizedBox(width: 12),
+              FilledButton.icon(
+                onPressed: onEditar,
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: const Text('Editar vehículo'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ],

@@ -101,7 +101,10 @@ class ConfiguracionContent extends StatelessWidget {
             ],
             footer: 'Matriz completa en Administración › Permisos de acceso.',
           ),
-          ParametrosEmpresaCard(editable: rol?.isAdmin ?? false),
+          // Guardar parámetros: solo administrador (por cualquiera de sus roles)
+          ParametrosEmpresaCard(
+            editable: u != null && <String?>[u.rol, ...u.roles].contains(UserRole.admin.value),
+          ),
         ],
       ),
     );

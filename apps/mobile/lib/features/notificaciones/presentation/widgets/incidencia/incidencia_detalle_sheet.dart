@@ -15,7 +15,7 @@ import 'incidencia_gestion_form.dart';
 /// Abre la ficha de una incidencia de vehículo desde su notificación
 Future<void> showIncidenciaDetalleSheet(BuildContext context, NotificacionEntity notificacion) {
   final AuthState auth = context.read<AuthBloc>().state;
-  final bool puedeGestionar = rolGestionaIncidencias(auth is AuthAuthenticated ? auth.user.rol : null);
+  final bool puedeGestionar = rolGestionaIncidencias(auth is AuthAuthenticated ? auth.user.roles : const <String>[]);
   final String? id = notificacion.entidadId;
   final Object? matricula = notificacion.metadata['matricula'];
 

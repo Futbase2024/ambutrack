@@ -19,8 +19,7 @@ String _hora(DateTime? d) => horaPlanificacion(d);
 /// Cada celda abre el menú contextual del traslado con el botón derecho.
 ///
 /// Columnas opcionales (ocultas de inicio, se activan en "#" → Columnas…):
-/// "Ruta" (localidad origen → destino en una sola columna) y los requisitos
-/// por separado (por defecto van juntos en "Necesidades").
+/// los requisitos por separado (por defecto van juntos en "Necesidades").
 List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
   required PlanificarTrasladoValores valores,
   required PlanificacionAnalisis analisis,
@@ -112,12 +111,8 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
       ),
     ),
     texto('Paciente', valores.paciente, minWidth: 140, bold: true),
-    texto(
-      'Ruta',
-      (TrasladoEntity t) => '${valores.localidadOrigen(t)} → ${valores.localidadDestino(t)}',
-      minWidth: 200,
-      hidden: true,
-    ),
+    // Centro si es hospital, localidad si es domicilio: "BARBATE → H. PTO. REAL"
+    texto('Recorrido', valores.recorrido, minWidth: 200),
     texto('Dom. Origen', valores.domicilioOrigen, minWidth: 120),
     texto('Loc. Origen', valores.localidadOrigen),
     texto('Origen', valores.origen),

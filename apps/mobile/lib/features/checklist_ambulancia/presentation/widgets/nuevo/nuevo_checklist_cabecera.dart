@@ -7,7 +7,7 @@ import '../../../../../core/theme/app_text_styles.dart';
 
 const List<FontFeature> _tabulares = <FontFeature>[FontFeature.tabularFigures()];
 
-/// Cabecera fija del nuevo checklist: atrás + matrícula, tipo, kilometraje y progreso
+/// Cabecera fija del nuevo checklist: atrás + matrícula, tipo, kilometraje y resumen
 class NuevoChecklistCabecera extends StatelessWidget {
   const NuevoChecklistCabecera({
     super.key,
@@ -17,7 +17,7 @@ class NuevoChecklistCabecera extends StatelessWidget {
     required this.onTipo,
     required this.kmController,
     required this.kmAnterior,
-    required this.revisados,
+    required this.incidencias,
     required this.total,
   });
 
@@ -27,7 +27,8 @@ class NuevoChecklistCabecera extends StatelessWidget {
   final ValueChanged<TipoChecklist>? onTipo;
   final TextEditingController kmController;
   final double? kmAnterior;
-  final int revisados;
+  /// Elementos marcados como Falta o Dañado
+  final int incidencias;
   final int total;
 
   @override
@@ -73,7 +74,7 @@ class NuevoChecklistCabecera extends StatelessWidget {
                     const SizedBox(height: 12),
                     _CampoKm(controller: kmController, kmAnterior: kmAnterior),
                     const SizedBox(height: 12),
-                    _Progreso(revisados: revisados, total: total),
+                    _Resumen(incidencias: incidencias, total: total),
                   ],
                 ),
               ),
@@ -208,36 +209,26 @@ class _CampoKm extends StatelessWidget {
   }
 }
 
-class _Progreso extends StatelessWidget {
-  const _Progreso({required this.revisados, required this.total});
+/// Resumen: todo parte en OK, así que se muestra cuántas incidencias hay
+class _Resumen extends StatelessWidget {
+  const _Resumen({required this.incidencias, required this.total});
 
-  final int revisados;
+  final int incidencias;
   final int total;
 
   @override
   Widget build(BuildContext context) {
-    final double valor = total > 0 ? revisados / total : 0;
-    final Color color = total > 0 && revisados == total ? AppColors.success : AppColors.primary;
+    final bool todoOk = incidencias == 0;
+    final Color color = todoOk ? AppColors.success : AppColors.warning;
     const TextStyle base = TextStyle(fontSize: 12, fontWeight: FontWeight.w500, fontFeatures: _tabulares);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Row(
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text('$revisados de $total revisados', style: base.copyWith(color: AppColors.onSurfaceMuted)),
-            ),
-            Text('${(valor * 100).round()}%', style: base.copyWith(color: color)),
-          ],
-        ),
-        const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: LinearProgressIndicator(
-            value: valor,
-            minHeight: 8,
-            backgroundColor: AppColors.surfaceSubtle,
-            valueColor: AlwaysStoppedAnimation<Color>(color),
+        Icon(todoOk ? Icons.check_circle : Icons.warning_amber_rounded, size: 16, color: color),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            todoOk ? 'Todo OK · marca solo lo que falte o esté dañado' : '$incidencias de $total con incidencia',
+            style: base.copyWith(color: todoOk ? AppColors.onSurfaceMuted : color),
           ),
         ),
       ],

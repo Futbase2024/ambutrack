@@ -24,10 +24,10 @@ Future<RegistroHorarioEvent?> solicitarInicioTurno(
   String? observaciones,
 }) async {
   final AuthState auth = context.read<AuthBloc>().state;
-  final String? rol = auth is AuthAuthenticated ? auth.user.rol : null;
+  final List<String> roles = auth is AuthAuthenticated ? auth.user.roles : const <String>[];
   final String? categoria = auth is AuthAuthenticated ? auth.personal?.categoria : null;
 
-  if (rolFichaSinVehiculo(rol, categoria: categoria)) {
+  if (rolFichaSinVehiculo(roles, categoria: categoria)) {
     final bool? confirmado = await showProfessionalConfirmDialog(
       context,
       title: 'Iniciar jornada',

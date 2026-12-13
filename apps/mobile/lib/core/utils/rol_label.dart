@@ -19,6 +19,8 @@ String? rolLabel(String? rol) {
     'jefe_personal' => 'Jefe de Personal',
     'coordinador' => 'Coordinador/a',
     'operador' => 'Operador/a',
+    'sanitario' => 'Sanitario/a',
+    'administrativo' => 'Administrativo/a',
     _ =>
       codigo
           .split('_')
@@ -38,6 +40,7 @@ const Set<String> _rolesSinVehiculo = <String>{
   'jefe_trafico',
   'coordinador',
   'operador',
+  'administrativo',
 };
 
 /// Palabras clave de categorías de personal que van en ambulancia
@@ -67,14 +70,29 @@ bool categoriaOperativa(String? categoria) {
 ///
 /// Manda la categoría de la ficha de personal: un TES/conductor/sanitario pasa
 /// por el asistente completo aunque su rol de usuario sea de oficina (ej. admin).
-bool rolFichaSinVehiculo(String? rol, {String? categoria}) {
+///
+/// Con multirol basta con que **todos** sus roles sean de oficina: si alguno es
+/// de ambulancia (conductor, técnico, sanitario) pasa por el asistente completo.
+bool rolFichaSinVehiculo(Iterable<String> roles, {String? categoria}) {
   if (categoriaOperativa(categoria)) {
     return false;
   }
-  return _rolesSinVehiculo.contains(rol?.trim().toLowerCase());
+  final List<String> normalizados = _normalizarRoles(roles);
+  return normalizados.isNotEmpty && normalizados.every(_rolesSinVehiculo.contains);
 }
+
+/// true si el usuario solo tiene roles de oficina (no va en ambulancia).
+///
+/// Se usa para adaptar el modo operativo: sin pestañas de servicios ni vehículo.
+bool rolesSoloOficina(Iterable<String> roles, {String? categoria}) => rolFichaSinVehiculo(roles, categoria: categoria);
+
+/// true si alguno de [roles] está en [permitidos]
+bool tieneAlgunRol(Iterable<String> roles, Set<String> permitidos) => _normalizarRoles(roles).any(permitidos.contains);
+
+List<String> _normalizarRoles(Iterable<String> roles) =>
+    roles.map((String r) => r.trim().toLowerCase()).where((String r) => r.isNotEmpty).toList();
 
 /// Roles que pueden gestionar incidencias de vehículo (cambiar estado, anotar solución)
 const Set<String> _rolesGestionIncidencias = <String>{'admin', 'administrador', 'jefe_mantenimiento', 'jefe_trafico'};
 
-bool rolGestionaIncidencias(String? rol) => _rolesGestionIncidencias.contains(rol?.trim().toLowerCase());
+bool rolGestionaIncidencias(Iterable<String> roles) => tieneAlgunRol(roles, _rolesGestionIncidencias);

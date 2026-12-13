@@ -158,9 +158,6 @@ class RoleDashboardBuilder extends StatelessWidget {
       case DashboardCardType.documentacionPendiente:
         return const CardData(value: '—');
 
-      case DashboardCardType.calendario:
-        return const CardData(value: '—');
-
       case DashboardCardType.itvPendientes:
         return CardData(value: s.itvProximasVencer.toString());
 
@@ -175,6 +172,9 @@ class RoleDashboardBuilder extends StatelessWidget {
       case DashboardCardType.almacen:
         return CardData(value: s.stockBajo.toString());
 
+      case DashboardCardType.repuestosTaller:
+        return CardData(value: s.repuestosBajoMinimo.toString());
+
       case DashboardCardType.its:
         return _itsCardData();
 
@@ -186,15 +186,6 @@ class RoleDashboardBuilder extends StatelessWidget {
 
       case DashboardCardType.operaciones:
         return CardData(value: s.serviciosEnProceso.toString());
-
-      case DashboardCardType.misTurnos:
-        return CardData(value: s.misTurnosHoy.toString());
-
-      case DashboardCardType.misServicios:
-        return CardData(value: s.misServiciosHoy.toString());
-
-      case DashboardCardType.misAusencias:
-        return CardData(value: s.misAusenciasActivas.toString());
     }
   }
 

@@ -33,11 +33,11 @@ void main() {
     group('Jefe Personal', () {
       const UserRole role = UserRole.jefePersonal;
 
-      test('puede crear y editar Personal, pero NO eliminar', () {
+      test('puede crear, editar y eliminar Personal (RLS fn_es_gestor_personal)', () {
         expect(CrudPermissions.canCreate(role, AppModule.personal), true);
         expect(CrudPermissions.canRead(role, AppModule.personal), true);
         expect(CrudPermissions.canUpdate(role, AppModule.personal), true);
-        expect(CrudPermissions.canDelete(role, AppModule.personal), false);
+        expect(CrudPermissions.canDelete(role, AppModule.personal), true);
       });
 
       test('NO tiene acceso a Vehículos', () {
@@ -72,11 +72,11 @@ void main() {
         expect(CrudPermissions.canDelete(role, AppModule.vehiculos), false);
       });
 
-      test('puede gestionar y eliminar Servicios', () {
+      test('puede gestionar Servicios pero NO eliminar (RLS: solo admin)', () {
         expect(CrudPermissions.canCreate(role, AppModule.servicios), true);
         expect(CrudPermissions.canRead(role, AppModule.servicios), true);
         expect(CrudPermissions.canUpdate(role, AppModule.servicios), true);
-        expect(CrudPermissions.canDelete(role, AppModule.servicios), true);
+        expect(CrudPermissions.canDelete(role, AppModule.servicios), false);
       });
     });
 
@@ -97,10 +97,10 @@ void main() {
         expect(CrudPermissions.canDelete(role, AppModule.vehiculos), false);
       });
 
-      test('puede leer y actualizar Servicios (estado/incidencias)', () {
+      test('solo consulta Servicios (RLS: solo admin/jefe de tráfico los modifican)', () {
         expect(CrudPermissions.canCreate(role, AppModule.servicios), false);
         expect(CrudPermissions.canRead(role, AppModule.servicios), true);
-        expect(CrudPermissions.canUpdate(role, AppModule.servicios), true);
+        expect(CrudPermissions.canUpdate(role, AppModule.servicios), false);
         expect(CrudPermissions.canDelete(role, AppModule.servicios), false);
       });
     });
@@ -190,11 +190,11 @@ void main() {
         expect(CrudPermissions.canDelete(role, AppModule.personal), false);
       });
 
-      test('puede crear, leer y actualizar Vehículos', () {
+      test('puede crear, leer, actualizar y eliminar Vehículos', () {
         expect(CrudPermissions.canCreate(role, AppModule.vehiculos), true);
         expect(CrudPermissions.canRead(role, AppModule.vehiculos), true);
         expect(CrudPermissions.canUpdate(role, AppModule.vehiculos), true);
-        expect(CrudPermissions.canDelete(role, AppModule.vehiculos), false);
+        expect(CrudPermissions.canDelete(role, AppModule.vehiculos), true);
       });
 
       test('NO tiene acceso a Servicios', () {
@@ -328,19 +328,16 @@ void main() {
         expect(permissions.canDelete, false);
       });
 
-      test('retorna permisos parciales para Jefe Personal', () {
+      test('retorna todos los permisos para Jefe Personal en Personal', () {
         final CrudPermissionsModel permissions = CrudPermissions.getPermissions(
           UserRole.jefePersonal,
           AppModule.personal,
         );
 
-        expect(permissions.hasAllPermissions, false);
+        expect(permissions.hasAllPermissions, true);
         expect(permissions.hasNoPermissions, false);
         expect(permissions.isReadOnly, false);
-        expect(permissions.canCreate, true);
-        expect(permissions.canRead, true);
-        expect(permissions.canUpdate, true);
-        expect(permissions.canDelete, false);
+        expect(permissions.canDelete, true);
       });
     });
 

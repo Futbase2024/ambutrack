@@ -22,6 +22,7 @@ import '../features/alertas_turno/presentation/cubit/alertas_turno_cubit.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/auth/presentation/bloc/auth_event.dart';
 import '../features/auth/presentation/bloc/auth_state.dart';
+import '../features/auth/presentation/utils/perfil_oficina.dart';
 import '../features/its/routes/its_routes.dart';
 import '../features/notificaciones/presentation/bloc/notificaciones_bloc.dart';
 import '../features/notificaciones/presentation/bloc/notificaciones_event.dart';
@@ -346,7 +347,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       case NotificacionTipo.ausenciaRechazada:
         return '/tramites';
       default:
-        return '/servicios';
+        // Sin pantalla propia: perfiles de oficina no tienen pestaña Servicios
+        return esPerfilOficina(_authBloc.state) ? '/notificaciones' : '/servicios';
     }
   }
 

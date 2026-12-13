@@ -2,7 +2,8 @@
 ///
 /// Define los 11 roles disponibles en el sistema.
 /// Debe coincidir con la tabla 'roles' de la base de datos.
-/// Cada rol tiene permisos específicos para acceder a módulos de la aplicación.
+/// Cada rol tiene permisos específicos para acceder a módulos de la aplicación
+/// (detalle en `RolePermissions` y `CrudPermissions`; multirol = unión de roles).
 enum UserRole {
   /// Acceso total al sistema
   /// - Todos los módulos disponibles
@@ -10,35 +11,42 @@ enum UserRole {
   admin('admin', 'Administrador', 'Acceso total al sistema'),
 
   /// Gestión de RRHH, turnos, ausencias y vacaciones
-  /// - Módulos: personal, turnos, ausencias, vacaciones, cuadrantes, reportes_personal
+  /// - Módulos: personal (y submódulos), turnos, cuadrantes, tablas, informes de personal
+  ///   y control horario, incidencias; administración (usuarios: altas de personal operativo;
+  ///   permisos, auditorías y configuración general en consulta)
   jefePersonal('jefe_personal', 'Jefe de Personal', 'Gestión RRHH y turnos'),
 
   /// Operaciones, servicios y vehículos
-  /// - Módulos: servicios, vehiculos, cuadrantes, dotaciones, bases, operaciones
+  /// - Módulos: servicios, personal (consulta), flota, cuadrantes, dotaciones, bases, taller,
+  ///   tablas, informes de servicios/flota, contratos, incidencias; administración en consulta
   jefeTrafic('jefe_trafico', 'Jefe de Tráfico', 'Operaciones y servicios'),
 
   /// Supervisión operativa e incidencias
-  /// - Módulos: servicios, cuadrantes, incidencias, operaciones, comunicaciones
+  /// - Módulos: servicios, vehículos y geolocalización (consulta), cuadrantes, tablas,
+  ///   incidencias; administración (usuarios, permisos, auditorías, configuración) en consulta
   coordinador('coordinador', 'Coordinador', 'Supervisión operativa'),
 
   /// Gestión documental y contratos
-  /// - Módulos: contratos, documentacion, personal, vehiculos, calendario
+  /// - Módulos: contratos, documentación (personal y vehículos), personal y vehículos
+  ///   (consulta), incidencias
   administrativo('administrativo', 'Administrativo', 'Gestión documental'),
 
-  /// Acceso a datos propios (conductor)
-  /// - Módulos: mis_turnos, mis_servicios, mis_ausencias
-  conductor('conductor', 'Conductor', 'Acceso a datos propios'),
+  /// Conductor: trabaja en la app móvil
+  /// - Web: ningún módulo; si solo tiene roles operativos ve `/usa-app-movil`
+  conductor('conductor', 'Conductor', 'Trabaja en la app móvil'),
 
-  /// Acceso a datos propios (sanitario)
-  /// - Módulos: mis_turnos, mis_servicios, mis_ausencias
-  sanitario('sanitario', 'Sanitario', 'Acceso a datos propios'),
+  /// Sanitario (TES): trabaja en la app móvil
+  /// - Web: ningún módulo; si solo tiene roles operativos ve `/usa-app-movil`
+  sanitario('sanitario', 'Sanitario', 'Trabaja en la app móvil'),
 
   /// Mantenimiento de vehículos
-  /// - Módulos: mantenimiento, itv, vehiculos
+  /// - Módulos: mantenimiento, itv, averías, stock/equipamiento, taller y repuestos de taller
+  ///   (el almacén sanitario es del responsable de farmacia)
   tecnico('tecnico', 'Técnico', 'Mantenimiento de vehículos'),
 
   /// Gestión de flota y mantenimiento
-  /// - Módulos: vehiculos, mantenimiento, itv, talleres, repuestos
+  /// - Módulos: vehículos, mantenimiento, itv, its, documentación, consumo, averías,
+  ///   estadísticas de flota, taller y repuestos de taller, tablas
   jefeMantenimiento('jefe_mantenimiento', 'Jefe de Mantenimiento', 'Gestión de flota y mantenimiento'),
 
   /// Almacén sanitario: stock, lotes, caducidades, electromedicina, dotación de vehículos e ITS
@@ -50,7 +58,7 @@ enum UserRole {
   ),
 
   /// Solo lectura
-  /// - Módulos: Consulta sin modificación
+  /// - Módulos: personal, vehículos y servicios en consulta
   operador('operador', 'Operador', 'Solo lectura');
 
   const UserRole(this.value, this.label, this.description);

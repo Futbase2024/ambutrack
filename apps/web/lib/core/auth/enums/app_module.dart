@@ -1,6 +1,8 @@
 /// Módulos de la aplicación AmbuTrack
 ///
 /// Define todos los módulos disponibles para control de permisos por rol.
+/// Cada módulo debe tener una ruta real en el router (o ser prefijo de rutas reales).
+/// Conductor y sanitario no usan la web: no tienen módulos propios aquí.
 enum AppModule {
   // === MÓDULOS GENERALES ===
   /// Dashboard principal
@@ -83,7 +85,11 @@ enum AppModule {
   stockEquipamiento('stock_equipamiento', 'Stock', '/flota/stock-equipamiento'),
 
   // === SERVICIOS ===
-  /// Gestión de servicios
+  /// Gestión de servicios.
+  ///
+  /// No hay GoRoute en '/servicios': la ruta actúa como prefijo y da acceso a todas
+  /// las subrutas /servicios/* (servicios, generar-diarios, estado, rutas...).
+  /// Para navegar usar una ruta real, p. ej. '/servicios/servicios'.
   servicios('servicios', 'Servicios', '/servicios'),
 
   /// Pacientes
@@ -101,15 +107,9 @@ enum AppModule {
   /// Agenda de Pendientes
   agendaPendientes('agenda_pendientes', 'Agenda Pendientes', '/servicios/agenda-pendientes'),
 
-  // === OPERACIONES ===
-  /// Operaciones en tiempo real
-  operaciones('operaciones', 'Operaciones', '/operaciones'),
-
+  // === INCIDENCIAS ===
   /// Incidencias
   incidencias('incidencias', 'Incidencias', '/administracion/incidencias'),
-
-  /// Comunicaciones
-  comunicaciones('comunicaciones', 'Comunicaciones', '/operaciones/comunicaciones'),
 
   // === INFORMES ===
   /// Reportes de personal
@@ -235,21 +235,7 @@ enum AppModule {
 
   // === CONFIGURACIÓN ===
   /// Configuración general de la aplicación
-  configuracion('configuracion', 'Configuración', '/configuracion'),
-
-  // === MÓDULOS PROPIOS (para conductor/sanitario) ===
-  /// Mis turnos
-  misTurnos('mis_turnos', 'Mis Turnos', '/mis-turnos'),
-
-  /// Mis servicios
-  misServicios('mis_servicios', 'Mis Servicios', '/mis-servicios'),
-
-  /// Mis ausencias
-  misAusencias('mis_ausencias', 'Mis Ausencias', '/mis-ausencias'),
-
-  // === CALENDARIO ===
-  /// Calendario
-  calendario('calendario', 'Calendario', '/calendario');
+  configuracion('configuracion', 'Configuración', '/configuracion');
 
   const AppModule(this.value, this.label, this.route);
 

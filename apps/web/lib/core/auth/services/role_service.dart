@@ -111,6 +111,13 @@ class RoleService {
     return codigos.map(UserRole.fromString).toSet().toList();
   }
 
+  /// Rol con el que se configura el dashboard: el principal, salvo que sea operativo
+  /// (conductor/sanitario, que no usan la web) y tenga algún rol de gestión adicional
+  UserRole getRolDashboardSync() {
+    final List<UserRole> roles = getCurrentUserRolesSync();
+    return roles.firstWhere((UserRole r) => !r.isOperative, orElse: () => roles.first);
+  }
+
   /// Versión asíncrona de [getCurrentUserRolesSync]
   Future<List<UserRole>> getCurrentUserRoles() async => getCurrentUserRolesSync();
 
@@ -156,16 +163,29 @@ class RoleService {
   }
 
   /// Puede crear en [module] con alguno de sus roles
-  Future<bool> canCreate(AppModule module) async =>
-      (await getCurrentUserRoles()).any((UserRole r) => CrudPermissions.canCreate(r, module));
+  Future<bool> canCreate(AppModule module) async => canCreateSync(module);
 
   /// Puede editar en [module] con alguno de sus roles
-  Future<bool> canUpdate(AppModule module) async =>
-      (await getCurrentUserRoles()).any((UserRole r) => CrudPermissions.canUpdate(r, module));
+  Future<bool> canUpdate(AppModule module) async => canUpdateSync(module);
 
   /// Puede borrar en [module] con alguno de sus roles
-  Future<bool> canDelete(AppModule module) async =>
-      (await getCurrentUserRoles()).any((UserRole r) => CrudPermissions.canDelete(r, module));
+  Future<bool> canDelete(AppModule module) async => canDeleteSync(module);
+
+  /// Versión síncrona de [canCreate]
+  bool canCreateSync(AppModule module) =>
+      getCurrentUserRolesSync().any((UserRole r) => CrudPermissions.canCreate(r, module));
+
+  /// Versión síncrona de [canUpdate]
+  bool canUpdateSync(AppModule module) =>
+      getCurrentUserRolesSync().any((UserRole r) => CrudPermissions.canUpdate(r, module));
+
+  /// Versión síncrona de [canDelete]
+  bool canDeleteSync(AppModule module) =>
+      getCurrentUserRolesSync().any((UserRole r) => CrudPermissions.canDelete(r, module));
+
+  /// true si TODOS los roles del usuario son operativos (conductor/sanitario):
+  /// no usan la web, su trabajo está en la app móvil
+  bool esSoloOperativoSync() => getCurrentUserRolesSync().every((UserRole r) => r.isOperative);
 
   /// Verifica si el usuario actual es administrador (por cualquiera de sus roles)
   Future<bool> isAdmin() async => tieneAlgunRol(const <UserRole>[UserRole.admin]);

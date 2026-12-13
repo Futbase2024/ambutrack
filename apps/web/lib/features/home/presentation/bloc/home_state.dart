@@ -52,9 +52,7 @@ class HomeLoaded extends HomeState {
     this.itvProximasVencer = 0,
     this.ordenesAbiertas = 0,
     this.stockBajo = 0,
-    this.misTurnosHoy = 0,
-    this.misServiciosHoy = 0,
-    this.misAusenciasActivas = 0,
+    this.repuestosBajoMinimo = 0,
   });
 
   final bool isConnected;
@@ -102,10 +100,8 @@ class HomeLoaded extends HomeState {
   final int ordenesAbiertas;
   final int stockBajo;
 
-  // Self-service (conductor / sanitario)
-  final int misTurnosHoy;
-  final int misServiciosHoy;
-  final int misAusenciasActivas;
+  /// Repuestos de taller activos con stock en el mínimo o por debajo
+  final int repuestosBajoMinimo;
 
   @override
   List<Object?> get props => <Object?>[
@@ -138,9 +134,7 @@ class HomeLoaded extends HomeState {
         itvProximasVencer,
         ordenesAbiertas,
         stockBajo,
-        misTurnosHoy,
-        misServiciosHoy,
-        misAusenciasActivas,
+        repuestosBajoMinimo,
       ];
 }
 

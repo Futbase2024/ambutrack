@@ -53,6 +53,7 @@ void main() {
     when(
       () => repo.getPlantillaItems(any()),
     ).thenAnswer((_) async => <ItemChecklistEntity>[_item(1, 'Desfibrilador'), _item(2, 'Oxígeno')]);
+    when(() => repo.getUltimoChecklist(any(), any())).thenAnswer((_) async => null);
     bloc = ChecklistBloc(repository: repo);
   });
 
@@ -79,15 +80,54 @@ void main() {
 
   String? mensajeError(ChecklistState s) => s.maybeWhen(error: (String m, String? v) => m, orElse: () => null);
 
-  test('no guarda si faltan ítems por verificar', () async {
-    await iniciar();
-    bloc
-      ..add(const ChecklistEvent.actualizarItem(index: 0, resultado: ResultadoItem.presente))
-      ..add(guardar);
+  Map<int, ResultadoItem>? resultadosActuales() => bloc.state.maybeWhen(
+    creandoChecklist:
+        (String v, TipoChecklist t, List<ItemChecklistEntity> i, Map<int, ResultadoItem> r, Map<int, String> o) => r,
+    orElse: () => null,
+  );
 
-    final ChecklistState error = await bloc.stream.firstWhere((ChecklistState s) => mensajeError(s) != null);
-    expect(mensajeError(error), contains('(1/2)'));
-    verifyNever(() => repo.crearChecklist(any()));
+  test('un checklist nuevo arranca con todo en OK', () async {
+    await iniciar();
+    expect(resultadosActuales(), <int, ResultadoItem>{0: ResultadoItem.presente, 1: ResultadoItem.presente});
+  });
+
+  test('hereda los N/A del último checklist del mismo vehículo y tipo', () async {
+    when(() => repo.getUltimoChecklist('v1', tipo)).thenAnswer(
+      (_) async => ChecklistVehiculoEntity(
+        id: 'anterior',
+        vehiculoId: 'v1',
+        realizadoPor: 'p',
+        realizadoPorNombre: 'P',
+        fechaRealizacion: _ahora,
+        tipo: tipo,
+        kilometraje: 1000,
+        items: <ItemChecklistEntity>[
+          _item(1, 'Desfibrilador'),
+          ItemChecklistEntity(
+            id: 'i2',
+            checklistId: 'anterior',
+            categoria: CategoriaChecklist.values.first,
+            itemNombre: 'Oxígeno',
+            resultado: ResultadoItem.noAplica,
+            orden: 2,
+            createdAt: _ahora,
+          ),
+        ],
+        itemsPresentes: 1,
+        itemsAusentes: 0,
+        checklistCompleto: true,
+        empresaId: 'e',
+        createdAt: _ahora,
+      ),
+    );
+    await iniciar();
+    expect(resultadosActuales(), <int, ResultadoItem>{0: ResultadoItem.presente, 1: ResultadoItem.noAplica});
+  });
+
+  test('si no se puede leer el último checklist, todo arranca en OK', () async {
+    when(() => repo.getUltimoChecklist(any(), any())).thenThrow(const SocketException('sin red'));
+    await iniciar();
+    expect(resultadosActuales(), <int, ResultadoItem>{0: ResultadoItem.presente, 1: ResultadoItem.presente});
   });
 
   test('un ítem ausente necesita observación', () async {
@@ -162,11 +202,6 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     await sub.cancel();
 
-    final Map<int, ResultadoItem>? resultados = bloc.state.maybeWhen(
-      creandoChecklist:
-          (String v, TipoChecklist t, List<ItemChecklistEntity> i, Map<int, ResultadoItem> r, Map<int, String> o) => r,
-      orElse: () => null,
-    );
-    expect(resultados, hasLength(2), reason: 'vuelve al borrador con los 2 ítems verificados');
+    expect(resultadosActuales(), hasLength(2), reason: 'vuelve al borrador con los 2 ítems verificados');
   });
 }

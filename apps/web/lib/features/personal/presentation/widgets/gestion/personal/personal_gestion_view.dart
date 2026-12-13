@@ -1,3 +1,4 @@
+import 'package:ambutrack_web/core/auth/enums/app_module.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
@@ -198,11 +199,13 @@ class _PersonalGestionViewState extends State<PersonalGestionView> {
       builder: (BuildContext context, PersonalState state) {
         final List<PersonalEntity> visibles = _visibles;
         final PersonalEntity? selected = _selected;
+        final GestionPermisos permisos = GestionPermisos.de(AppModule.personal);
         return GestionLayout(
           detailWidth: 400,
           toolbar: GestionStandardToolbar(
             title: 'Personal',
             icon: Icons.people,
+            modulo: AppModule.personal,
             hasSelection: selected != null,
             onNew: _openForm,
             onEdit: () => _openForm(selected),
@@ -241,7 +244,7 @@ class _PersonalGestionViewState extends State<PersonalGestionView> {
             selectedId: _selectedId,
             sort: _sort,
             onSelect: (PersonalEntity p) => setState(() => _selectedId = p.id),
-            onActivate: _openForm,
+            onActivate: permisos.si<ValueChanged<PersonalEntity>>(GestionCrud.editar, _openForm),
             onSort: (GestionSort s) => setState(() => _sort = s),
             onRetry: _refresh,
             emptyMessage: _hasFilters
@@ -251,8 +254,8 @@ class _PersonalGestionViewState extends State<PersonalGestionView> {
           detailPanel: PersonalDetailPanel(
             persona: selected,
             lookups: _lookups,
-            onEdit: () => _openForm(selected),
-            onDelete: () => _confirmDelete(selected!),
+            onEdit: permisos.si<VoidCallback>(GestionCrud.editar, () => _openForm(selected)),
+            onDelete: permisos.si<VoidCallback>(GestionCrud.borrar, () => _confirmDelete(selected!)),
           ),
           statusBar: GestionStatusBar(
             items: resumenPersonal(_personal ?? <PersonalEntity>[], visibles.length),

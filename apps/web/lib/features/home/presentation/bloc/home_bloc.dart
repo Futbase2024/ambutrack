@@ -1,6 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/auth/enums/user_role.dart';
 import 'package:ambutrack_web/core/auth/services/role_service.dart';
+import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/network/network_info.dart';
 import 'package:ambutrack_web/features/almacen/domain/repositories/stock_repository.dart';
 import 'package:ambutrack_web/features/ausencias/domain/repositories/ausencia_repository.dart';
@@ -14,12 +15,12 @@ import 'package:ambutrack_web/features/incidencias/domain/repositories/incidenci
 import 'package:ambutrack_web/features/itv_revisiones/domain/repositories/itv_revision_repository.dart';
 import 'package:ambutrack_web/features/mantenimiento/domain/repositories/mantenimiento_repository.dart';
 import 'package:ambutrack_web/features/servicios/servicios/domain/repositories/traslado_repository.dart';
+import 'package:ambutrack_web/features/taller/domain/repositories/repuesto_taller_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/domain/repositories/vehiculo_repository.dart';
 import 'package:bloc/bloc.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// BLoC para manejar el estado de la página Home.
 ///
@@ -178,9 +179,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         itvProximasVencer: roleData.itvProximasVencer,
         ordenesAbiertas: roleData.ordenesAbiertas,
         stockBajo: roleData.stockBajo,
-        misTurnosHoy: roleData.misTurnosHoy,
-        misServiciosHoy: roleData.misServiciosHoy,
-        misAusenciasActivas: roleData.misAusenciasActivas,
+        repuestosBajoMinimo: roleData.repuestosBajoMinimo,
       ));
     } on Exception catch (e) {
       emit(HomeError(message: e.toString()));
@@ -268,7 +267,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   /// Cada carga es independiente (try-catch aislado): si falla,
   /// el campo correspondiente queda en 0 sin romper el dashboard.
   Future<RoleData> _loadRoleData() async {
-    final UserRole role = _roleService.getCurrentUserRoleSync();
+    final UserRole role = _roleService.getRolDashboardSync();
     final List<DashboardCardConfig> cards =
         DashboardRoleConfig.cardsForRole(role);
 
@@ -284,9 +283,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     int itvProximasVencer = 0;
     int ordenesAbiertas = 0;
     int stockBajo = 0;
-    int misTurnosHoy = 0;
-    int misServiciosHoy = 0;
-    int misAusenciasActivas = 0;
+    int repuestosBajoMinimo = 0;
 
     // Incidencias abiertas (reportada + en_proceso)
     if (needed.contains(DashboardCardType.incidencias)) {
@@ -382,16 +379,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       }
     }
 
-    // Self-service (conductor / sanitario)
-    if (needed.contains(DashboardCardType.misTurnos) ||
-        needed.contains(DashboardCardType.misServicios) ||
-        needed.contains(DashboardCardType.misAusencias)) {
-      await _loadSelfServiceData(
-        needed: needed,
-        misTurnosHoyRef: (int v) => misTurnosHoy = v,
-        misServiciosHoyRef: (int v) => misServiciosHoy = v,
-        misAusenciasActivasRef: (int v) => misAusenciasActivas = v,
-      );
+    // Repuestos de taller bajo mínimo
+    if (needed.contains(DashboardCardType.repuestosTaller)) {
+      repuestosBajoMinimo = await _contarRepuestosBajoMinimo();
     }
 
     return RoleData(
@@ -402,81 +392,29 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       itvProximasVencer: itvProximasVencer,
       ordenesAbiertas: ordenesAbiertas,
       stockBajo: stockBajo,
-      misTurnosHoy: misTurnosHoy,
-      misServiciosHoy: misServiciosHoy,
-      misAusenciasActivas: misAusenciasActivas,
+      repuestosBajoMinimo: repuestosBajoMinimo,
     );
   }
 
-  /// Carga datos self-service para conductor/sanitario.
+  /// Repuestos de taller activos con stock en el mínimo o por debajo (0 si falla).
   ///
-  /// Usa callbacks para evitar mutaciones sobre locals del caller.
-  Future<void> _loadSelfServiceData({
-    required Set<DashboardCardType> needed,
-    required void Function(int) misTurnosHoyRef,
-    required void Function(int) misServiciosHoyRef,
-    required void Function(int) misAusenciasActivasRef,
-  }) async {
+  /// El repositorio se registra a mano en `initializeDependencies()`, por eso se
+  /// resuelve aquí y no en el constructor (evita regenerar la configuración de DI).
+  Future<int> _contarRepuestosBajoMinimo() async {
     try {
-      final String? userId =
-          Supabase.instance.client.auth.currentUser?.id;
-      if (userId == null || userId.isEmpty) {
-        return;
-      }
-
-      // Mis turnos hoy
-      if (needed.contains(DashboardCardType.misTurnos)) {
-        try {
-          final DateTime hoy = DateTime(
-            DateTime.now().year,
-            DateTime.now().month,
-            DateTime.now().day,
-          );
-          final List<CuadranteAsignacionEntity> mis =
-              await _cuadranteAsignacionRepository.getByPersonal(
-            idPersonal: userId,
-            fecha: hoy,
-          );
-          misTurnosHoyRef(mis.length);
-        } on Exception catch (e) {
-          debugPrint('⚠️ HomeBloc: error cargando mis turnos: $e');
-        }
-      }
-
-      // Mis servicios hoy — contar servicios donde el usuario es personal
-      if (needed.contains(DashboardCardType.misServicios)) {
-        try {
-          final DateTime hoy = DateTime(
-            DateTime.now().year,
-            DateTime.now().month,
-            DateTime.now().day,
-          );
-          final DateTime finDia = hoy.add(const Duration(days: 1));
-          final List<TrasladoEntity> traslados =
-              await _trasladoRepository.getByRangoFechas(
-            desde: hoy,
-            hasta: finDia,
-          );
-          misServiciosHoyRef(traslados.length);
-        } on Exception catch (e) {
-          debugPrint('⚠️ HomeBloc: error cargando mis servicios: $e');
-        }
-      }
-
-      // Mis ausencias activas
-      if (needed.contains(DashboardCardType.misAusencias)) {
-        try {
-          final List<AusenciaEntity> mis =
-              await _ausenciaRepository.getByPersonal(userId);
-          misAusenciasActivasRef(
-            mis.where((AusenciaEntity a) => a.isEnCurso || a.isPendiente).length,
-          );
-        } on Exception catch (e) {
-          debugPrint('⚠️ HomeBloc: error cargando mis ausencias: $e');
-        }
-      }
+      final Either<Exception, List<RepuestoTallerEntity>> result = await getIt<RepuestoTallerRepository>().getAll();
+      final int total = result.fold(
+        (Exception e) {
+          debugPrint('⚠️ HomeBloc: error cargando repuestos de taller: $e');
+          return 0;
+        },
+        (List<RepuestoTallerEntity> lista) =>
+            lista.where((RepuestoTallerEntity r) => r.activo && r.bajoMinimo).length,
+      );
+      return total;
     } on Exception catch (e) {
-      debugPrint('⚠️ HomeBloc: error cargando datos self-service: $e');
+      debugPrint('⚠️ HomeBloc: excepción cargando repuestos de taller: $e');
+      return 0;
     }
   }
 }
@@ -511,9 +449,7 @@ class RoleData {
     this.itvProximasVencer = 0,
     this.ordenesAbiertas = 0,
     this.stockBajo = 0,
-    this.misTurnosHoy = 0,
-    this.misServiciosHoy = 0,
-    this.misAusenciasActivas = 0,
+    this.repuestosBajoMinimo = 0,
   });
 
   final int incidenciasAbiertas;
@@ -523,9 +459,7 @@ class RoleData {
   final int itvProximasVencer;
   final int ordenesAbiertas;
   final int stockBajo;
-  final int misTurnosHoy;
-  final int misServiciosHoy;
-  final int misAusenciasActivas;
+  final int repuestosBajoMinimo;
 }
 
 /// Vehículo de urgencias según su clasificación oficial (B, C o A1 UR)

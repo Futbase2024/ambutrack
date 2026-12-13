@@ -20,8 +20,8 @@ import '../widgets/nuevo/nuevo_checklist_cabecera.dart';
 /// Nuevo checklist del vehículo (rediseño Stitch)
 ///
 /// Cabecera fija con matrícula, tipo, kilometraje y progreso; secciones
-/// plegables por categoría (OK / Falta / Dañado / N/A) y dock "Enviar checklist"
-/// activo solo con todos los elementos revisados.
+/// plegables por categoría (OK / Falta / Dañado / N/A) y dock "Enviar checklist".
+/// Todo arranca en OK (salvo los N/A heredados): solo se tocan las excepciones.
 class NuevoChecklistPage extends StatelessWidget {
   const NuevoChecklistPage({super.key, required this.vehiculoId});
 
@@ -30,8 +30,10 @@ class NuevoChecklistPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AuthState auth = context.read<AuthBloc>().state;
+    final String? personalId = auth is AuthAuthenticated ? auth.personal?.id : null;
     return BlocProvider<ChecklistContextoCubit>(
-      create: (_) => ChecklistContextoCubit(getIt())..cargar(vehiculoId),
+      create: (_) => ChecklistContextoCubit(getIt(), turnoActual: getIt())..cargar(vehiculoId, personalId: personalId),
       child: _NuevoChecklistView(vehiculoId: vehiculoId),
     );
   }
@@ -64,6 +66,13 @@ class _NuevoChecklistViewState extends State<_NuevoChecklistView> {
     super.dispose();
   }
 
+  /// El pre-servicio arranca con los km del inicio de turno (editables)
+  void _rellenarKmPreServicio(ChecklistContexto contexto) {
+    final int? km = contexto.kmPreServicio;
+    if (_tipo != TipoChecklist.preServicio || km == null || _kilometraje.text.trim().isNotEmpty) return;
+    _kilometraje.text = '$km';
+  }
+
   void _cargarPlantilla() {
     context.read<ChecklistBloc>().add(ChecklistEvent.iniciarNuevoChecklist(vehiculoId: widget.vehiculoId, tipo: _tipo));
   }
@@ -72,14 +81,17 @@ class _NuevoChecklistViewState extends State<_NuevoChecklistView> {
   Widget build(BuildContext context) {
     final ChecklistState state = context.watch<ChecklistBloc>().state;
     final ChecklistContexto contexto = context.watch<ChecklistContextoCubit>().state;
-    final ({int revisados, int total})? progreso = state.maybeWhen(
-      creandoChecklist: (_, _, List<ItemChecklistEntity> items, Map<int, ResultadoItem> res, _) =>
-          (revisados: res.length, total: items.length),
+    final ({int incidencias, int revisados, int total})? progreso = state.maybeWhen(
+      creandoChecklist: (_, _, List<ItemChecklistEntity> items, Map<int, ResultadoItem> res, _) => (
+        incidencias: _contarIncidencias(res),
+        revisados: res.length,
+        total: items.length,
+      ),
       orElse: () => null,
     );
 
     return PopScope(
-      canPop: (progreso?.revisados ?? 0) == 0,
+      canPop: (progreso?.incidencias ?? 0) == 0,
       onPopInvokedWithResult: (bool didPop, Object? _) {
         if (!didPop) _confirmarSalir();
       },
@@ -94,13 +106,16 @@ class _NuevoChecklistViewState extends State<_NuevoChecklistView> {
               onTipo: progreso == null ? null : _cambiarTipo,
               kmController: _kilometraje,
               kmAnterior: contexto.kmActual,
-              revisados: progreso?.revisados ?? 0,
+              incidencias: progreso?.incidencias ?? 0,
               total: progreso?.total ?? 0,
             ),
             Expanded(
-              child: BlocListener<ChecklistBloc, ChecklistState>(
-                listener: _onEstado,
-                child: _Cuerpo(state: state, observacionesController: _observaciones),
+              child: BlocListener<ChecklistContextoCubit, ChecklistContexto>(
+                listener: (_, ChecklistContexto c) => _rellenarKmPreServicio(c),
+                child: BlocListener<ChecklistBloc, ChecklistState>(
+                  listener: _onEstado,
+                  child: _Cuerpo(state: state, observacionesController: _observaciones),
+                ),
               ),
             ),
             if (progreso != null)
@@ -114,17 +129,19 @@ class _NuevoChecklistViewState extends State<_NuevoChecklistView> {
     );
   }
 
-  /// Cambiar de tipo recarga la plantilla: si ya hay elementos revisados, se confirma
+  static int _contarIncidencias(Map<int, ResultadoItem> res) => res.values.where((r) => r.esIncidencia).length;
+
+  /// Cambiar de tipo recarga la plantilla: si ya hay incidencias marcadas, se confirma
   Future<void> _cambiarTipo(TipoChecklist tipo) async {
     final bool hayProgreso = context.read<ChecklistBloc>().state.maybeWhen(
-          creandoChecklist: (_, _, _, Map<int, ResultadoItem> res, _) => res.isNotEmpty,
+          creandoChecklist: (_, _, _, Map<int, ResultadoItem> res, _) => _contarIncidencias(res) > 0,
           orElse: () => false,
         );
     if (hayProgreso) {
       final bool? seguir = await showProfessionalConfirmDialog(
         context,
         title: '¿Cambiar de tipo?',
-        message: 'Se perderán los elementos que ya has revisado en este checklist.',
+        message: 'Se perderán las incidencias que ya has marcado en este checklist.',
         confirmLabel: 'Cambiar',
         cancelLabel: 'Seguir aquí',
         icon: Icons.swap_horiz,
@@ -133,6 +150,7 @@ class _NuevoChecklistViewState extends State<_NuevoChecklistView> {
       if (seguir != true || !mounted) return;
     }
     setState(() => _tipo = tipo);
+    _rellenarKmPreServicio(context.read<ChecklistContextoCubit>().state);
     _cargarPlantilla();
   }
 
@@ -163,7 +181,7 @@ class _NuevoChecklistViewState extends State<_NuevoChecklistView> {
     final bool? salir = await showProfessionalConfirmDialog(
       context,
       title: '¿Salir sin enviar?',
-      message: 'Se perderán los elementos que ya has revisado.',
+      message: 'Se perderán las incidencias que ya has marcado.',
       confirmLabel: 'Salir',
       cancelLabel: 'Seguir revisando',
       icon: Icons.warning_amber_rounded,

@@ -1,3 +1,4 @@
+import 'package:ambutrack_web/core/auth/enums/app_module.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/servicios/servicios/domain/entities/servicio_entity.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/bloc/servicios_state.dart';
@@ -56,17 +57,30 @@ class ServiciosToolbar extends StatelessWidget {
     return GestionToolbar(
       title: 'Gestión de Servicios',
       icon: Icons.medical_services,
+      modulo: AppModule.servicios,
       groups: <List<GestionToolbarAction>>[
         <GestionToolbarAction>[
-          GestionToolbarAction(icon: Icons.add, label: 'Nuevo', primary: true, onPressed: onNuevo),
+          GestionToolbarAction(
+            icon: Icons.add,
+            label: 'Nuevo',
+            primary: true,
+            onPressed: onNuevo,
+            crud: GestionCrud.crear,
+          ),
         ],
         <GestionToolbarAction>[
-          GestionToolbarAction(icon: Icons.edit_outlined, label: 'Editar', onPressed: on(onEditar)),
+          GestionToolbarAction(
+            icon: Icons.edit_outlined,
+            label: 'Editar',
+            onPressed: on(onEditar),
+            crud: GestionCrud.editar,
+          ),
           GestionToolbarAction(
             icon: Icons.delete_outline,
             label: 'Eliminar',
             destructive: true,
             onPressed: on(onEliminar),
+            crud: GestionCrud.borrar,
           ),
         ],
         <GestionToolbarAction>[
@@ -74,21 +88,25 @@ class ServiciosToolbar extends StatelessWidget {
             icon: Icons.done_all,
             label: 'Finalizar',
             onPressed: on(onFinalizar, enabled: isActive),
+            crud: GestionCrud.editar,
           ),
           GestionToolbarAction(
             icon: Icons.pause_circle_outline,
             label: 'Suspender',
             onPressed: on(onSuspender, enabled: isActive),
+            crud: GestionCrud.editar,
           ),
           GestionToolbarAction(
             icon: Icons.play_circle_outline,
             label: 'Reanudar',
             onPressed: on(onReanudar, enabled: isSuspended),
+            crud: GestionCrud.editar,
           ),
           GestionToolbarAction(
             icon: Icons.block,
             label: 'Excluir',
             onPressed: on(onExcluir, enabled: isActive),
+            crud: GestionCrud.editar,
           ),
         ],
       ],

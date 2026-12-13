@@ -1,5 +1,15 @@
 part of 'checklist_bloc.dart';
 
+/// Resultados con los que arranca un checklist nuevo: todos los elementos en
+/// OK, salvo los de [noAplican] (por nombre), que arrancan en N/A.
+@visibleForTesting
+Map<int, ResultadoItem> resultadosIniciales(List<ItemChecklistEntity> items, Set<String> noAplican) {
+  return <int, ResultadoItem>{
+    for (var i = 0; i < items.length; i++)
+      i: noAplican.contains(items[i].itemNombre) ? ResultadoItem.noAplica : ResultadoItem.presente,
+  };
+}
+
 /// Datos del usuario y generales recibidos en el evento `guardarChecklist`
 class _DatosGuardado {
   const _DatosGuardado({

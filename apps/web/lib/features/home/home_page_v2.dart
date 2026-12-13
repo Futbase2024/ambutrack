@@ -1,4 +1,5 @@
 import 'package:ambutrack_web/core/auth/enums/user_role.dart';
+import 'package:ambutrack_web/core/auth/services/role_service.dart';
 import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
@@ -44,7 +45,7 @@ class HomePageV2 extends StatelessWidget {
   UserRole _getCurrentRole(BuildContext context) {
     final app_auth.AuthState authState = context.read<AuthBloc>().state;
     if (authState is app_auth.AuthAuthenticated) {
-      return UserRole.fromString(authState.user.rol);
+      return getIt<RoleService>().getRolDashboardSync();
     }
     return UserRole.operador;
   }

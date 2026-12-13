@@ -1,3 +1,4 @@
+import 'package:ambutrack_web/core/auth/enums/app_module.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:flutter/material.dart';
@@ -298,9 +299,12 @@ class GestionStandardToolbar extends StatelessWidget {
     required this.onPrint,
     this.newLabel = 'Nuevo',
     this.extraActions = const <GestionToolbarAction>[],
+    this.modulo,
     super.key,
   });
 
+  /// Módulo cuyos permisos CRUD ocultan Nuevo/Editar/Eliminar (null = sin restricciones)
+  final AppModule? modulo;
   final String title;
   final IconData icon;
   final bool hasSelection;
@@ -317,20 +321,29 @@ class GestionStandardToolbar extends StatelessWidget {
     return GestionToolbar(
       title: title,
       icon: icon,
+      modulo: modulo,
       groups: <List<GestionToolbarAction>>[
         <GestionToolbarAction>[
-          GestionToolbarAction(icon: Icons.add, label: newLabel, primary: true, onPressed: onNew),
+          GestionToolbarAction(
+            icon: Icons.add,
+            label: newLabel,
+            primary: true,
+            onPressed: onNew,
+            crud: GestionCrud.crear,
+          ),
           GestionToolbarAction(
             icon: Icons.edit_outlined,
             label: 'Editar',
             tooltip: 'Editar el registro seleccionado (doble clic / Intro)',
             onPressed: hasSelection ? onEdit : null,
+            crud: GestionCrud.editar,
           ),
           GestionToolbarAction(
             icon: Icons.delete_outline,
             label: 'Eliminar',
             destructive: true,
             onPressed: hasSelection ? onDelete : null,
+            crud: GestionCrud.borrar,
           ),
         ],
         <GestionToolbarAction>[

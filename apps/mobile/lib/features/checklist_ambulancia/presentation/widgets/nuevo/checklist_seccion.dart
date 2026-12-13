@@ -3,18 +3,19 @@ import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_text_styles.dart';
 
-/// Tarjeta plegable de una categoría: "Nombre  n/m" + elementos separados por líneas
+/// Tarjeta plegable de una categoría: "Nombre  OK|n incidencias" + elementos separados por líneas
 class ChecklistSeccion extends StatefulWidget {
   const ChecklistSeccion({
     super.key,
     required this.titulo,
-    required this.revisados,
+    required this.incidencias,
     required this.children,
     this.inicialmenteAbierta = false,
   });
 
   final String titulo;
-  final int revisados;
+  /// Elementos de la sección marcados como Falta o Dañado
+  final int incidencias;
   final List<Widget> children;
   final bool inicialmenteAbierta;
 
@@ -27,8 +28,7 @@ class _ChecklistSeccionState extends State<ChecklistSeccion> {
 
   @override
   Widget build(BuildContext context) {
-    final int total = widget.children.length;
-    final bool completa = total > 0 && widget.revisados == total;
+    final bool todoOk = widget.incidencias == 0;
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -57,11 +57,11 @@ class _ChecklistSeccionState extends State<ChecklistSeccion> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      '${widget.revisados}/$total',
+                      todoOk ? 'OK' : '${widget.incidencias} ${widget.incidencias == 1 ? 'incidencia' : 'incidencias'}',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: completa ? AppColors.success : AppColors.onSurfaceMuted,
+                        color: todoOk ? AppColors.success : AppColors.warning,
                         fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
                       ),
                     ),

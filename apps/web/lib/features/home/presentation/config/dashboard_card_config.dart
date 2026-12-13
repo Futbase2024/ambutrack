@@ -35,13 +35,15 @@ enum DashboardCardType {
   // Cards administrativas
   contratos,
   documentacionPendiente,
-  calendario,
 
   // Cards taller/mantenimiento
   itvPendientes,
   ordenesAbiertas,
   alertasTaller,
   almacen,
+
+  /// Repuestos de taller en el stock mínimo o por debajo
+  repuestosTaller,
 
   // Cards flota sanitaria / material
   /// Vehículos con ITS caducada, crítica, próxima o sin registrar
@@ -51,12 +53,8 @@ enum DashboardCardType {
   solicitudesReposicion,
 
   // Cards operaciones
+  /// Servicios en curso (abre el estado de los servicios)
   operaciones,
-
-  // Cards self-service (conductor/sanitario)
-  misTurnos,
-  misServicios,
-  misAusencias,
 }
 
 /// Configuración declarativa de una tarjeta del dashboard.
@@ -74,7 +72,6 @@ class DashboardCardConfig {
     this.route,
     this.addRoute,
     this.hasDetalles = false,
-    this.isSelfService = false,
   });
 
   /// Tipo de card (identificador único).
@@ -100,7 +97,4 @@ class DashboardCardConfig {
 
   /// Si muestra detalles secundarios (StatCardDetalle).
   final bool hasDetalles;
-
-  /// Si es una card de datos personales (conductor/sanitario).
-  final bool isSelfService;
 }

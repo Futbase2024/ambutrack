@@ -37,7 +37,8 @@ class ServicioGridContent extends StatelessWidget {
   final GestionSort sort;
   final bool hasFilters;
   final ValueChanged<ServicioEntity> onSelect;
-  final ValueChanged<ServicioEntity> onActivate;
+  /// Doble clic / Intro: abre el formulario (null si el usuario no puede editar)
+  final ValueChanged<ServicioEntity>? onActivate;
   final ValueChanged<GestionSort> onSort;
   final VoidCallback onRetry;
   final GestionColumnFilters filters;

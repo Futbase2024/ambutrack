@@ -19,6 +19,7 @@ Leyenda: `[x]` hecho · `[ ]` pendiente · `[~]` en curso o parcial · `[?]` pen
 | 4. Móvil y escritorio | 🟡 6/7 (4.3 falta Android; 4.4 descartado; 4.6 decisión) |
 | 5. Deuda técnica | 🟡 7/10 (5.3, 5.6, 5.7, 5.8, 5.9 y 5.10 hechas) |
 | 6. Revisión 11/12 (regresiones y mejoras) | 🟡 5/12 (BD corregida; quedan decisiones y funcionalidades) |
+| 7. Cobertura por roles | 🟡 10/13 (quedan decisiones 7.11–7.13) |
 
 ---
 
@@ -146,7 +147,8 @@ de forma intencionada): comprobaciones de rol que usan las políticas RLS (`is_a
   `empresas.configuracion.parametros` (RPC `fn_parametros_empresa` / `fn_guardar_parametros_empresa`, solo admin
   guarda; migración `20261211160000`). Primer parámetro: umbrales de oxígeno. La tarjeta "Parámetros de la empresa"
   de Configuración General es editable para administración.
-- [ ] **3.8** Matriz de permisos editable y `CrudPermissions` en el resto de módulos.
+- [~] **3.8** Matriz de permisos editable y `CrudPermissions` en el resto de módulos. 11/12/2026: opción C aplicada
+  (ver 7.8); la matriz sigue sin ser editable y `CrudPermissions` solo cubre Personal, Vehículos y Servicios.
 - [x] **3.9** Asistente de servicios: editar días alternos y semanas alternas. *(commit 9ad6c78)*
   - Al editar, el paso 2 quedaba vacío (había un `TODO`) y no dejaba avanzar.
   - Semanas alternas: se reconstruye como la semanal a partir de `dias_semana`.
@@ -300,6 +302,38 @@ A recomendada), 3.9 (cada N días frente a semanas pares e impares), 4.3 (push e
   - Registro de limpieza y desinfección de la ambulancia tras traslados infecciosos.
   - Portal para que hospitales y centros soliciten traslados.
   - Visor de `audit_log` para administración, que ya registra 27 tablas y 2.919 filas (datos de salud, RGPD).
+## 7. Cobertura por roles (11/12/2026)
+
+Revisión de qué tiene cada rol en web y móvil. Antes: las jefaturas (personal, mantenimiento, farmacia) y admin estaban
+completas; conductor/sanitario rotos en web; jefe de tráfico, coordinador y administrativo sin nada útil en móvil.
+
+- [x] **7.1** Móvil, multirol completo: gestionar incidencias, fichar sin vehículo y cambiar el modo del dispositivo
+  usan `user.roles` (antes solo el rol principal). Retirado `AjustesDispositivoRepository`, que solo leía el rol.
+- [x] **7.2** Móvil: `administrativo` ficha sin vehículo; etiquetas para `sanitario` y `administrativo`.
+- [x] **7.3** Móvil, perfil de oficina (`esPerfilOficina`: todos los roles de oficina y ficha no operativa): barra
+  Inicio/Trámites/Perfil, sin próximo servicio, caducidades del vehículo ni accesos de ambulancia; notificaciones sin
+  ruta propia van a `/notificaciones`. El modo operativo se llama "Mi turno" (antes "Técnico").
+- [x] **7.4** Móvil: **Mi cuadrante** (`/mi-cuadrante`) para todos: turnos de la última semana y las próximas 5.
+- [x] **7.5** Móvil: **modo Tráfico** (`/trafico`, admin/jefe de tráfico/coordinador): inicio del día, traslados con
+  ficha, asignar/desasignar/cancelar, flota en lista y mapa, incidencias de servicio con `fn_resolver_incidencia_traslado`.
+- [x] **7.6** Web: conductor y sanitario van a `/usa-app-movil` (sin módulos web). Retirados de `AppModule` los
+  módulos sin ruta (mis turnos/servicios/ausencias, calendario, operaciones, comunicaciones) y corregidas las
+  tarjetas del inicio que apuntaban a rutas inexistentes. El dashboard usa el primer rol de gestión en multirol.
+- [x] **7.7** Web: el técnico pierde el almacén sanitario (es de farmacia) y conserva taller/repuestos; el
+  coordinador gana consulta de vehículos y geolocalización (RLS comprobada).
+- [x] **7.8** Web: `CrudPermissions` en Personal, Vehículos y Servicios (`GestionToolbar` + `GestionPermisos`),
+  alineado con la RLS: jefe de personal borra personal, jefe de mantenimiento borra vehículos, solo admin borra
+  servicios, coordinador no edita servicios.
+- [x] **7.9** Paquete: `SupabaseTrasladoDataSource` escribía columnas inexistentes (`fecha_en_transito`,
+  `ubicacion_en_transito`, `id_tecnico`): reasignar un traslado avanzado fallaba siempre. Corregido.
+- [x] **7.10** Tests: `rol_label_test` y `mi_cuadrante_cubit_test` (móvil), `role_service_test` y permisos (web).
+- [?] **7.11** RLS de `servicios`: coordinador y operador no pueden leerla, así que `/servicios/servicios` les sale
+  vacío. ¿Debe leerla el coordinador?
+- [?] **7.12** `registros_horarios`: jefe de tráfico/coordinador no ven la hora de entrada de los técnicos al asignar
+  en el modo Tráfico. ¿Añadirlos a la política de lectura?
+- [?] **7.13** `roles.permisos` (JSON) y `tiene_permiso()`: sin uso en políticas ni funciones; contradicen el código.
+  Propuesta: borrarlos (requiere confirmación). Rol `operador`: sin usuarios; definir función o retirarlo.
+
 ---
 
 ## Registro de cambios

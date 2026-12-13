@@ -1,3 +1,4 @@
+import 'package:ambutrack_web/core/auth/enums/app_module.dart';
 import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
@@ -175,7 +176,10 @@ class _ServiciosViewState extends State<_ServiciosView> {
             sort: _sort,
             hasFilters: _hasFilters,
             onSelect: _select,
-            onActivate: (ServicioEntity s) => ServicioAcciones.abrirFormulario(context, s),
+            onActivate: GestionPermisos.de(AppModule.servicios).si<ValueChanged<ServicioEntity>>(
+              GestionCrud.editar,
+              (ServicioEntity s) => ServicioAcciones.abrirFormulario(context, s),
+            ),
             onSort: (GestionSort s) => setState(() => _sort = s),
             onRetry: _applyFilters,
             filters: _colFilters,
