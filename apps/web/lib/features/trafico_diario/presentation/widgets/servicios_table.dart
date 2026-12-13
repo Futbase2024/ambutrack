@@ -85,6 +85,7 @@ class _ServiciosTableState extends State<ServiciosTable> {
       onCancelarTraslado: (String id, String _, DateTime? _, String _, String _) =>
           _withTraslado(porId(id), _acc.cancelar),
       onVerHistorial: (String id, String _) => _withTraslado(porId(id), _acc.historial),
+      onReactivarTraslado: _acc.reactivar,
     );
   }
 
@@ -121,6 +122,8 @@ class _ServiciosTableState extends State<ServiciosTable> {
       _acc.desasignar(_acc.idsDe(t));
     } else if (key == LogicalKeyboardKey.keyH && abierto) {
       _acc.modificarHora(t);
+    } else if (key == LogicalKeyboardKey.keyR && PlanificarAcciones.esReactivable(t)) {
+      _acc.reactivar(t);
     } else if ((key == LogicalKeyboardKey.delete || key == LogicalKeyboardKey.backspace) && t.estado == 'pendiente') {
       _acc.cancelar(t);
     } else {

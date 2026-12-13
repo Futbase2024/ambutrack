@@ -56,6 +56,13 @@ class PlanificarRowActions extends StatelessWidget {
             color: AppColors.secondaryLight,
             onTap: () => acciones.modificarHora(t),
           ),
+        if (PlanificarAcciones.esReactivable(t))
+          _Accion(
+            icon: Icons.restore,
+            tooltip: 'Reactivar traslado (R)',
+            color: AppColors.success,
+            onTap: () => acciones.reactivar(t),
+          ),
         _Accion(
           icon: Icons.visibility_outlined,
           tooltip: 'Ver detalles (Intro)',

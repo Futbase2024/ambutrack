@@ -22,6 +22,7 @@ class TrasladoRowBuilder {
     this.onModificarHora,
     this.onCancelarTraslado,
     this.onVerHistorial,
+    this.onReactivarTraslado,
   });
 
   final Map<String, ServicioEntity> serviciosPorTraslado;
@@ -67,6 +68,17 @@ class TrasladoRowBuilder {
   /// Recibe el ID del traslado y el nombre del paciente para mostrar contexto
   final void Function(String idTraslado, String pacienteNombre)? onVerHistorial;
 
+  /// Callback para reactivar un traslado cancelado o anulado
+  final void Function(TrasladoEntity traslado)? onReactivarTraslado;
+
+  /// Estados cerrados por cancelación: no admiten asignar ni modificar hora
+  static const Set<String> _estadosCancelados = <String>{
+    'cancelado',
+    'anulado',
+    'no_realizado',
+    'suspendido',
+  };
+
   /// Opciones del menú contextual (clic derecho) de un traslado
   List<ContextMenuOption> contextMenuOptions(TrasladoEntity traslado) {
     final ServicioEntity? servicio = serviciosPorTraslado[traslado.id];
@@ -79,6 +91,8 @@ class TrasladoRowBuilder {
     final bool tieneConductorAsignado = traslado.idConductor != null;
     // Un traslado finalizado no puede ser desasignado
     final bool estaFinalizado = estadoEnum == EstadoTraslado.finalizado;
+    final bool estaCancelado = _estadosCancelados.contains(traslado.estado);
+    final bool reactivable = estaCancelado && traslado.estado != 'suspendido';
 
     return <ContextMenuOption>[
       ContextMenuOption(
@@ -103,7 +117,7 @@ class TrasladoRowBuilder {
       // Si tiene conductor asignado y NO está finalizado → Desasignar
       // Si no tiene conductor → Asignar
       // Si está finalizado → No mostrar opción de desasignar
-      if (tieneConductorAsignado && !estaFinalizado)
+      if (tieneConductorAsignado && !estaFinalizado && !estaCancelado)
         ContextMenuOption(
           label: 'Desasignar conductor',
           emoji: '🚫',
@@ -131,7 +145,7 @@ class TrasladoRowBuilder {
           },
         ),
       // Solo mostrar "Asignar conductor" si NO tiene conductor asignado
-      if (!tieneConductorAsignado)
+      if (!tieneConductorAsignado && !estaCancelado)
         ContextMenuOption(
           label: 'Asignar conductor',
           emoji: '🚗',
@@ -157,7 +171,7 @@ class TrasladoRowBuilder {
           },
         ),
       // Solo mostrar "Modificar hora" si NO está finalizado
-      if (tieneHoraProgramada && !estaFinalizado)
+      if (tieneHoraProgramada && !estaFinalizado && !estaCancelado)
         ContextMenuOption(
           label: 'Modificar hora',
           emoji: '🕐',
@@ -194,6 +208,12 @@ class TrasladoRowBuilder {
               onCancelarTraslado!(traslado.id, pacienteNombreLocal, traslado.horaProgramada!, origen, destino);
             }
           },
+        ),
+      if (reactivable && onReactivarTraslado != null)
+        ContextMenuOption(
+          label: 'Reactivar traslado',
+          emoji: '♻️',
+          onTap: () => onReactivarTraslado!(traslado),
         ),
       // Ver historial de estados - siempre disponible
       ContextMenuOption(

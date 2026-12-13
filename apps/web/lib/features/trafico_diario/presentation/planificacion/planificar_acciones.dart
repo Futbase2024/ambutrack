@@ -233,6 +233,33 @@ class PlanificarAcciones {
     }
   }
 
+  /// Estados desde los que un traslado se puede reactivar
+  static const Set<String> estadosReactivables = <String>{'cancelado', 'anulado', 'no_realizado'};
+
+  static bool esReactivable(TrasladoEntity t) => estadosReactivables.contains(t.estado);
+
+  /// Devuelve un traslado cancelado/anulado a "pendiente" sin conductor ni
+  /// vehículo, para volver a asignarlo desde la planificación
+  Future<void> reactivar(TrasladoEntity t) async {
+    if (!esReactivable(t)) {
+      return;
+    }
+    final String nombre = paciente(t);
+    final bool? confirmado = await showSimpleConfirmationDialog(
+      context: context,
+      title: 'Reactivar traslado',
+      message: '¿Deseas reactivar el traslado${nombre.isEmpty ? '' : ' de $nombre'}?\n\n'
+          'Volverá a estado "Pendiente" sin conductor ni vehículo, listo para asignarlo de nuevo.',
+      confirmText: 'Reactivar',
+      icon: Icons.restore,
+      iconColor: AppColors.success,
+      confirmButtonColor: AppColors.success,
+    );
+    if (confirmado == true && context.mounted) {
+      _bloc.add(TraficoDiarioEvent.desasignarConductorRequested(idTraslado: t.id));
+    }
+  }
+
   Future<void> historial(TrasladoEntity t) =>
       HistorialEstadosDialog.show(context: context, idTraslado: t.id, pacienteNombre: paciente(t));
 }

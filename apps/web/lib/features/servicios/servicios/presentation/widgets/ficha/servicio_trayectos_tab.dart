@@ -864,7 +864,8 @@ class _TrayectoAccionesCell extends StatelessWidget {
   Widget build(BuildContext context) {
     // Determinar estado del trayecto
     final bool estaCancelado = trayecto.estado == EstadoTraslado.cancelado.value;
-    final bool estaAnulado = trayecto.estado == EstadoTraslado.noRealizado.value;
+    final bool estaAnulado = trayecto.estado == EstadoTraslado.anulado.value ||
+        trayecto.estado == EstadoTraslado.noRealizado.value;
     final bool estaFinalizado = trayecto.estado == EstadoTraslado.finalizado.value;
 
     // Estado inactivo: cancelado o anulado
