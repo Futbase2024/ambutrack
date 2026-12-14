@@ -90,8 +90,9 @@ class _Accion extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(4),
         child: Padding(
-          padding: const EdgeInsets.all(4),
-          child: Icon(icon, size: 17, color: color),
+          // Cabe en las filas más bajas (26 px)
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+          child: Icon(icon, size: 16, color: color),
         ),
       ),
     );

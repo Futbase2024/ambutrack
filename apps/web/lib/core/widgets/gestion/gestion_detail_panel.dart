@@ -65,7 +65,7 @@ class GestionDetailPanel extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  if (primaryAction != null) primaryAction!,
+                  ?primaryAction,
                   if (primaryAction != null && actions.isNotEmpty) const SizedBox(height: 8),
                   if (actions.isNotEmpty)
                     Row(

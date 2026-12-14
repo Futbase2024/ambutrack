@@ -41,6 +41,8 @@ class ServiciosTable extends StatefulWidget {
     required this.acciones,
     required this.analisis,
     this.onEditarServicio,
+    this.barraInicio,
+    this.barraFin,
     super.key,
   });
 
@@ -54,6 +56,10 @@ class ServiciosTable extends StatefulWidget {
   final PlanificarAcciones acciones;
   final PlanificacionAnalisis analisis;
   final void Function(ServicioEntity servicio)? onEditarServicio;
+
+  /// Inicio y final de la barra única (día y acciones de la página)
+  final Widget? barraInicio;
+  final Widget? barraFin;
 
   @override
   State<ServiciosTable> createState() => _ServiciosTableState();
@@ -138,6 +144,24 @@ class _ServiciosTableState extends State<ServiciosTable> {
     UrgenciaTraslado.ninguna => widget.analisis.conflictos.containsKey(t.id) ? AppColors.warning : null,
   };
 
+  /// Fondo de toda la fila según su situación (suave, para leer muchas filas)
+  Color? _tint(TrasladoEntity t) {
+    final UrgenciaTraslado urgencia = widget.analisis.urgencia(t);
+    if (urgencia == UrgenciaTraslado.critica) {
+      return AppColors.emergency.withValues(alpha: 0.12);
+    }
+    if (urgencia == UrgenciaTraslado.proxima) {
+      return AppColors.warning.withValues(alpha: 0.12);
+    }
+    return switch (GrupoPlanificacion.of(t)) {
+      GrupoPlanificacion.sinAsignar => null,
+      GrupoPlanificacion.asignados => AppColors.success.withValues(alpha: 0.07),
+      GrupoPlanificacion.enCurso => AppColors.info.withValues(alpha: 0.10),
+      GrupoPlanificacion.finalizados => AppColors.gray400.withValues(alpha: 0.12),
+      GrupoPlanificacion.cancelados => AppColors.gray400.withValues(alpha: 0.22),
+    };
+  }
+
   Object? _dragData(TrasladoEntity t) {
     final GrupoPlanificacion g = GrupoPlanificacion.of(t);
     if (g == GrupoPlanificacion.finalizados || g == GrupoPlanificacion.cancelados) {
@@ -197,6 +221,8 @@ class _ServiciosTableState extends State<ServiciosTable> {
               onLimpiarSeleccion: () => widget.onSelectionChanged(<String>{}),
               onAsignar: () => _acc.asignarConDialogo(widget.trasladosSeleccionados.toList()),
               onDesasignar: () => _acc.desasignar(widget.trasladosSeleccionados.toList()),
+              inicio: widget.barraInicio,
+              fin: widget.barraFin,
             ),
             Expanded(
               child: GestionGrid<TrasladoEntity>(
@@ -216,6 +242,11 @@ class _ServiciosTableState extends State<ServiciosTable> {
                 checkedIds: widget.trasladosSeleccionados,
                 onCheckedChanged: widget.onSelectionChanged,
                 rowAccent: _accent,
+                rowTint: _tint,
+                // Pantalla de tráfico: el máximo de filas a la vista
+                defaultDensity: GestionGridDensity.trafico,
+                showRowNumbers: false,
+                filterRowByDefault: false,
                 rowActions: (TrasladoEntity t) => PlanificarRowActions(
                   traslado: t,
                   acciones: _acc,

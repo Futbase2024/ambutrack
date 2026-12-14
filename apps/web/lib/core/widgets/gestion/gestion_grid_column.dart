@@ -18,12 +18,20 @@ class GestionColumn<T> {
     this.headerIcon,
     this.headerIconOnly = false,
     this.hiddenByDefault = false,
+    this.shortLabel,
   });
 
   /// Ancho mínimo por defecto de una columna flexible
   static const double defaultMinWidth = 110;
 
   final String label;
+
+  /// Título abreviado para la cabecera (el completo sale al pasar el ratón).
+  /// Las preferencias del usuario se siguen guardando por [label].
+  final String? shortLabel;
+
+  /// Texto que se pinta en la cabecera
+  String get headerLabel => shortLabel ?? label;
 
   /// Contenido de la celda para un elemento
   final Widget Function(T item) cell;

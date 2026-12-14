@@ -22,6 +22,7 @@ class GestionFrame extends StatelessWidget {
     this.filterBar,
     this.statusBar,
     this.contentPadding = const EdgeInsets.all(8),
+    this.margin = const EdgeInsets.all(10),
     super.key,
   });
 
@@ -36,10 +37,13 @@ class GestionFrame extends StatelessWidget {
   final Widget? statusBar;
   final EdgeInsetsGeometry contentPadding;
 
+  /// Separación con el borde de la pantalla
+  final EdgeInsetsGeometry margin;
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.all(10),
+      margin: margin,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: Colors.white,
@@ -49,12 +53,12 @@ class GestionFrame extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (toolbar != null) toolbar!,
-          if (filterBar != null) filterBar!,
+          ?toolbar,
+          ?filterBar,
           Expanded(
             child: Padding(padding: contentPadding, child: content),
           ),
-          if (statusBar != null) statusBar!,
+          ?statusBar,
         ],
       ),
     );

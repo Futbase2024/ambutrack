@@ -5,14 +5,15 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_kpi_bar.dart';
 import 'package:flutter/material.dart';
 
-/// Barra única sobre la rejilla (40 px):
+/// Barra única de la planificación (38 px):
 ///
 /// ```
-/// Todos 6 │ Sin asignar 6 │ Asignados 0 … (⏰ Urgentes 4)  filtros…   ‖ 2 marcados [Asignar] [Desasignar] ✕
+/// ◀ LUN 14/12 ▶ 📅 │ Todos 6 │ Sin asignar 6 … (⏰ Urgentes 4) filtros… ‖ 2 marcados [Asignar] ✕ │ ⟳ ▦ ⏱ 🗺 👥 ⛶ [Generar]
 /// ```
 ///
-/// Las pestañas y los avisos filtran la rejilla; a la derecha, las acciones
-/// sobre los traslados marcados (solo si hay alguno).
+/// [inicio] y [fin] los pone la página (día y acciones). Las pestañas y los
+/// avisos filtran la rejilla; las acciones sobre los traslados marcados solo
+/// aparecen si hay alguno.
 class PlanificarTrasladosBar extends StatelessWidget {
   const PlanificarTrasladosBar({
     required this.analisis,
@@ -25,6 +26,8 @@ class PlanificarTrasladosBar extends StatelessWidget {
     required this.onLimpiarSeleccion,
     required this.onAsignar,
     this.onDesasignar,
+    this.inicio,
+    this.fin,
     super.key,
   });
 
@@ -41,16 +44,23 @@ class PlanificarTrasladosBar extends StatelessWidget {
   /// Quitar conductor a los marcados (null = sin botón)
   final VoidCallback? onDesasignar;
 
+  /// Delante de las pestañas (selector de día)
+  final Widget? inicio;
+
+  /// Pegado a la derecha (acciones de la pantalla)
+  final Widget? fin;
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 41,
+      height: 38,
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(bottom: BorderSide(color: AppColors.gray200)),
       ),
       child: Row(
         children: <Widget>[
+          if (inicio != null) Padding(padding: const EdgeInsets.only(left: 6), child: inicio),
           Expanded(
             // Si no cabe, se desplaza en horizontal en lugar de desbordarse
             child: SingleChildScrollView(
@@ -81,6 +91,7 @@ class PlanificarTrasladosBar extends StatelessWidget {
               onDesasignar: onDesasignar,
               onLimpiar: onLimpiarSeleccion,
             ),
+          if (fin != null) Padding(padding: const EdgeInsets.only(right: 6), child: fin),
         ],
       ),
     );

@@ -19,7 +19,8 @@ String _hora(DateTime? d) => horaPlanificacion(d);
 /// Cada celda abre el menú contextual del traslado con el botón derecho.
 ///
 /// Columnas opcionales (ocultas de inicio, se activan en "#" → Columnas…):
-/// los requisitos por separado (por defecto van juntos en "Necesidades").
+/// "Recorrido" (repite localidades y destino) y los requisitos por separado
+/// (por defecto van juntos en "Necesidades").
 List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
   required PlanificarTrasladoValores valores,
   required PlanificacionAnalisis analisis,
@@ -31,9 +32,11 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
     double minWidth = 90,
     bool bold = false,
     bool hidden = false,
+    String? short,
   }) {
     return GestionColumn<TrasladoEntity>(
       label: label,
+      shortLabel: short,
       // flex proporcional al mínimo: la rejilla reparte el ancho por flex, así
       // ninguna columna queda por debajo de su mínimo cuando la rejilla cabe
       flex: minWidth ~/ 10,
@@ -70,7 +73,7 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
   GestionColumn<TrasladoEntity> hito(String label, DateTime? Function(TrasladoEntity t) valor) {
     return GestionColumn<TrasladoEntity>(
       label: label,
-      width: 56,
+      width: 52,
       alignment: Alignment.center,
       sortValue: (TrasladoEntity t) => _minutos(valor(t)),
       filterValue: (TrasladoEntity t) => _hora(valor(t)),
@@ -86,7 +89,7 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
     GestionColumn<TrasladoEntity>(
       label: 'I/V',
       // Título + flecha de orden + embudo de filtro
-      width: 76,
+      width: 64,
       alignment: Alignment.center,
       sortValue: valores.tipo,
       filterValue: valores.tipo,
@@ -100,7 +103,7 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
     GestionColumn<TrasladoEntity>(
       label: 'Hora',
       // Hora + reloj de urgencia + flecha de orden + embudo
-      width: 84,
+      width: 72,
       alignment: Alignment.center,
       sortValue: (TrasladoEntity t) => _minutos(t.horaProgramada),
       filterValue: (TrasladoEntity t) => _hora(t.horaProgramada),
@@ -112,17 +115,17 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
     ),
     texto('Paciente', valores.paciente, minWidth: 140, bold: true),
     // Centro si es hospital, localidad si es domicilio: "BARBATE → H. PTO. REAL"
-    texto('Recorrido', valores.recorrido, minWidth: 200),
-    texto('Dom. Origen', valores.domicilioOrigen, minWidth: 120),
-    texto('Loc. Origen', valores.localidadOrigen),
-    texto('Origen', valores.origen),
-    texto('Dom. Destino', valores.domicilioDestino, minWidth: 120),
-    texto('Loc. Destino', valores.localidadDestino),
-    texto('Destino', valores.destino),
-    texto('Terapia', valores.terapia),
+    texto('Recorrido', valores.recorrido, minWidth: 200, hidden: true),
+    texto('Dom. Origen', valores.domicilioOrigen, minWidth: 120, short: 'Dom. Orig'),
+    texto('Loc. Origen', valores.localidadOrigen, minWidth: 84, short: 'Loc. Orig'),
+    texto('Origen', valores.origen, minWidth: 84),
+    texto('Dom. Destino', valores.domicilioDestino, minWidth: 120, short: 'Dom. Dest'),
+    texto('Loc. Destino', valores.localidadDestino, minWidth: 84, short: 'Loc. Dest'),
+    texto('Destino', valores.destino, minWidth: 84),
+    texto('Terapia', valores.terapia, minWidth: 84),
     GestionColumn<TrasladoEntity>(
       label: 'Estado',
-      width: 130,
+      width: 112,
       sortValue: (TrasladoEntity t) => TrasladoGestion.todosLosEstados.indexOf(t.estado ?? ''),
       filterValue: (TrasladoEntity t) => TrasladoGestion.estadoLabel(t.estado),
       filterKind: GestionFilterKind.lista,
@@ -162,7 +165,7 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
     requisito('Camilla', Icons.airline_seat_flat, (TrasladoEntity t) => t.requiereCamilla),
     requisito('Ayuda', Icons.back_hand_outlined, (TrasladoEntity t) => t.requiereAyuda),
     requisito('Acompañante', Icons.people_outline, (TrasladoEntity t) => t.requiereAcompanante),
-    texto('Matrícula', valores.matricula),
+    texto('Matrícula', valores.matricula, minWidth: 76, short: 'Matríc.'),
     hito('H. Env', (TrasladoEntity t) => t.fechaEnviado),
     hito('H. Rec', (TrasladoEntity t) => t.fechaRecibidoConductor),
     hito('H. Org', (TrasladoEntity t) => t.fechaEnOrigen),

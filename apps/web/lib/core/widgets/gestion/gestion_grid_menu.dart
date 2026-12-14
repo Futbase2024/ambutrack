@@ -72,7 +72,13 @@ List<PopupMenuEntry<VoidCallback>> _gridMenuItems<T>(
     if (toggle != null) _item(Icons.filter_list, 'Fila de filtros (Ctrl+Shift+F)', toggle, checked: filterRowVisible),
     if (view.grid.customizable) ...<PopupMenuEntry<VoidCallback>>[
       _item(Icons.view_column_outlined, 'Columnas…', () => _openColumnsDialog<T>(context, view)),
-      _item(Icons.density_small, 'Filas compactas', ctrl.toggleCompact, checked: layout.compact),
+      for (final GestionGridDensity d in GestionGridDensity.values)
+        _item(
+          Icons.density_small,
+          'Filas: ${d.label} (${d.rowHeight.toInt()} px)',
+          () => ctrl.setDensity(d),
+          checked: view.density == d,
+        ),
       if (layout.pinned > 0) _item(Icons.push_pin_outlined, 'Quitar columnas fijadas', ctrl.unpin),
       const PopupMenuDivider(),
       for (final GestionGridView v in ctrl.views)
@@ -158,9 +164,10 @@ class _NumberHeader<T> extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const Flexible(
-                child: Text('#', style: _headerStyle, overflow: TextOverflow.clip),
-              ),
+              if (view.grid.showRowNumbers)
+                const Flexible(
+                  child: Text('#', style: _headerStyle, overflow: TextOverflow.clip),
+                ),
               Icon(
                 customizable ? Icons.tune : (filterRowVisible ? Icons.filter_list : Icons.filter_list_off),
                 size: 14,

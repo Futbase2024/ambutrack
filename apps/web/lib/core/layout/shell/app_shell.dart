@@ -30,6 +30,9 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  /// Mantiene el estado de la pantalla al entrar o salir de pantalla completa
+  final GlobalKey _contentKey = GlobalKey(debugLabel: 'AppShellContent');
   bool _paletteOpen = false;
 
   @override
@@ -88,25 +91,40 @@ class _AppShellState extends State<AppShell> {
     // Reconstruye al cambiar el usuario/rol
     context.watch<AuthBloc>();
     final ShellNavigation nav = _navigation(context);
+    return ListenableBuilder(
+      listenable: ShellPreferences.instance,
+      builder: (BuildContext context, Widget? _) => _layout(nav, completa: ShellPreferences.instance.pantallaCompleta),
+    );
+  }
+
+  /// [completa]: pantalla completa (sin barra superior ni menú lateral). El
+  /// contenido conserva su estado al cambiar de modo (misma clave global).
+  Widget _layout(ShellNavigation nav, {required bool completa}) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints c) {
         final bool wide = c.maxWidth >= kShellWideBreakpoint;
         final Widget content = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            AppTopBar(
-              navigation: nav,
-              path: widget.location,
-              onSearch: _openPalette,
-              onMenu: wide ? null : () => _scaffoldKey.currentState?.openDrawer(),
+            if (!completa)
+              AppTopBar(
+                navigation: nav,
+                path: widget.location,
+                onSearch: _openPalette,
+                onMenu: wide ? null : () => _scaffoldKey.currentState?.openDrawer(),
+              ),
+            Expanded(
+              child: ColoredBox(
+                color: AppColors.surfacePage,
+                child: KeyedSubtree(key: _contentKey, child: widget.child),
+              ),
             ),
-            Expanded(child: ColoredBox(color: AppColors.surfacePage, child: widget.child)),
           ],
         );
         return Scaffold(
           key: _scaffoldKey,
           backgroundColor: AppColors.surfacePage,
-          drawer: wide
+          drawer: wide || completa
               ? null
               : Drawer(
                   width: kSidebarWidth,
@@ -118,7 +136,7 @@ class _AppShellState extends State<AppShell> {
                 ? Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      AppSidebar(navigation: nav, path: widget.location, onNavigate: _go),
+                      if (!completa) AppSidebar(navigation: nav, path: widget.location, onNavigate: _go),
                       Expanded(child: content),
                     ],
                   )

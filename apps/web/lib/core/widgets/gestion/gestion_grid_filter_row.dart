@@ -50,8 +50,9 @@ class _GridFilterRow<T> extends StatelessWidget {
         background: AppColors.gray50,
         leading: <Widget>[
           _GridCell(
-            width: _kNumberWidth,
+            width: grid.numberWidth,
             alignment: Alignment.center,
+            padding: grid.showRowNumbers ? const EdgeInsets.symmetric(horizontal: 8) : EdgeInsets.zero,
             child: _FilterLead(active: !grid.filters.isEmpty, onClear: () => _set(const GestionColumnFilters())),
           ),
           if (grid.showChecks) const _GridCell(width: _kCheckWidth, child: SizedBox.shrink()),

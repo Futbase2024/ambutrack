@@ -1,5 +1,38 @@
+import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recurso_turno.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/servicios_table.dart';
 import 'package:flutter/material.dart';
+
+/// Conductores en el orden del panel: primero los que están trabajando,
+/// después por hora de inicio del turno
+List<RecursoTurno> ordenarRecursos(List<RecursoTurno> recursos, DateTime ahora) => List<RecursoTurno>.of(recursos)
+  ..sort((RecursoTurno a, RecursoTurno b) {
+    final int p = a.presencia(ahora).estado.prioridad.compareTo(b.presencia(ahora).estado.prioridad);
+    return p != 0 ? p : (a.inicio ?? DateTime(0)).compareTo(b.inicio ?? DateTime(0));
+  });
+
+/// Traslados (no cancelados) asignados al conductor de [r], por hora
+List<TrasladoEntity> trasladosDeRecurso(RecursoTurno r, List<TrasladoEntity> traslados) => traslados
+    .where(
+      (TrasladoEntity t) =>
+          t.idConductor == r.idConductor && GrupoPlanificacion.of(t) != GrupoPlanificacion.cancelados,
+    )
+    .toList()
+  ..sort(
+    (TrasladoEntity a, TrasladoEntity b) =>
+        (a.horaProgramada ?? DateTime(0)).compareTo(b.horaProgramada ?? DateTime(0)),
+  );
+
+/// Motivo por el que no se pueden soltar [data] sobre [r] (null = se puede)
+String? motivoRechazoArrastre(RecursoTurno r, TrasladosArrastrados data, Map<String, TrasladoEntity> porId) {
+  final bool camilla = data.ids.any((String id) => porId[id]?.requiereCamilla ?? false);
+  if (camilla && r.sinCamilla) {
+    return 'El vehículo ${r.matricula} no lleva camilla';
+  }
+  return null;
+}
 
 /// Contador de traslados asignados al conductor
 class RecursoContador extends StatelessWidget {

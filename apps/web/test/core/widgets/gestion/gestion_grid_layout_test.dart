@@ -43,14 +43,19 @@ void main() {
   test('anchos con límites y viaje de ida y vuelta por JSON', () {
     final GestionGridLayout l = const GestionGridLayout(
       pinned: 2,
-      compact: true,
+      density: GestionGridDensity.trafico,
     ).withWidth('A', 10).withWidth('B', 180.4);
     expect(l.widths, <String, double>{'A': GestionGridLayout.minColumnWidth, 'B': 180});
     final GestionGridLayout copia = GestionGridLayout.fromJson(l.toJson());
     expect(copia.widths, l.widths);
     expect(copia.pinned, 2);
-    expect(copia.compact, isTrue);
+    expect(copia.density, GestionGridDensity.trafico);
     expect(GestionGridLayout.fromJson(null).isDefault, isTrue);
+  });
+
+  test('las preferencias antiguas con "compact" se leen como densidad compacta', () {
+    expect(GestionGridLayout.fromJson(<String, dynamic>{'compact': true}).density, GestionGridDensity.compacta);
+    expect(GestionGridLayout.fromJson(<String, dynamic>{'compact': false}).density, isNull);
   });
 
   test('una vista guarda filtros y orden por título y se recupera aunque cambie el orden de columnas', () {

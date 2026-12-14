@@ -21,7 +21,7 @@ class _GridView<T> {
   const _GridView({
     required this.grid,
     required this.cols,
-    required this.rowHeight,
+    required this.density,
     required this.controller,
     required this.hScroll,
     required this.viewportWidth,
@@ -30,8 +30,13 @@ class _GridView<T> {
 
   final GestionGrid<T> grid;
   final List<_Col<T>> cols;
-  final double rowHeight;
+  final GestionGridDensity density;
   final _LayoutController<T> controller;
+
+  double get rowHeight => density.rowHeight;
+
+  /// Margen horizontal de las celdas según la densidad
+  EdgeInsets get cellPadding => EdgeInsets.symmetric(horizontal: density.cellPadding);
 
   /// Desplazamiento horizontal (null = la rejilla cabe y no se desplaza)
   final ScrollController? hScroll;
@@ -45,7 +50,7 @@ class _GridView<T> {
   /// Ancho de lo que no se desplaza: nº de fila, casillas y columnas fijadas
   double get leadingWidth => cols
       .where((_Col<T> c) => c.pinned)
-      .fold<double>(_kNumberWidth + (grid.showChecks ? _kCheckWidth : 0), (double s, _Col<T> c) => s + c.minWidth);
+      .fold<double>(grid.numberWidth + (grid.showChecks ? _kCheckWidth : 0), (double s, _Col<T> c) => s + c.minWidth);
 
   /// Desplazamiento horizontal actual
   double get offset {
@@ -113,7 +118,7 @@ class _LayoutController<T> extends ChangeNotifier {
   }
 
   double minWidth(List<_Col<T>> cols) => cols.fold<double>(
-    _kNumberWidth + (grid.showChecks ? _kCheckWidth : 0),
+    grid.numberWidth + (grid.showChecks ? _kCheckWidth : 0),
     (double sum, _Col<T> c) => sum + c.minWidth,
   );
 
@@ -133,7 +138,8 @@ class _LayoutController<T> extends ChangeNotifier {
 
   void unpin() => update(layout.copyWith(pinned: 0));
 
-  void toggleCompact() => update(layout.copyWith(compact: !layout.compact));
+  void setDensity(GestionGridDensity density) =>
+      update(layout.withDensity(density == grid.defaultDensity ? null : density));
 
   void reset() => update(const GestionGridLayout());
 

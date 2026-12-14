@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 export 'gestion_grid_views_dialogs.dart';
 
 /// Diálogo "Columnas": orden (arrastrando), visibles, fijadas a la
-/// izquierda y filas compactas. Devuelve la nueva configuración o null.
+/// izquierda y densidad de filas. Devuelve la nueva configuración o null.
 Future<GestionGridLayout?> showGestionGridColumnsDialog<T>({
   required BuildContext context,
   required List<GestionColumn<T>> columns,
@@ -36,7 +36,7 @@ class _ColumnsDialogState<T> extends State<_ColumnsDialog<T>> {
       if (widget.layout.isHidden(c)) c.label,
   };
   late int _pinned = widget.layout.pinned;
-  late bool _compact = widget.layout.compact;
+  late GestionGridDensity? _density = widget.layout.density;
   late Map<String, double> _widths = widget.layout.widths;
 
   String _label(int i) => widget.columns[i].label;
@@ -51,7 +51,7 @@ class _ColumnsDialogState<T> extends State<_ColumnsDialog<T>> {
           if (c.hiddenByDefault) c.label,
       };
       _pinned = 0;
-      _compact = false;
+      _density = null;
       _widths = const <String, double>{};
     });
   }
@@ -71,7 +71,7 @@ class _ColumnsDialogState<T> extends State<_ColumnsDialog<T>> {
         },
         widths: _widths,
         pinned: _pinned.clamp(0, _visibles),
-        compact: _compact,
+        density: _density,
       ),
     );
   }
@@ -132,13 +132,8 @@ class _ColumnsDialogState<T> extends State<_ColumnsDialog<T>> {
                   max: _visibles,
                   onChanged: (int v) => setState(() => _pinned = v),
                 ),
-                SwitchListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  value: _compact,
-                  onChanged: (bool v) => setState(() => _compact = v),
-                  title: const Text('Filas compactas', style: TextStyle(fontSize: 13)),
-                ),
+                const SizedBox(height: 8),
+                _DensitySelector(value: _density, onChanged: (GestionGridDensity? d) => setState(() => _density = d)),
                 const SizedBox(height: 8),
                 // Si no caben en una línea, los botones bajan a la siguiente
                 OverflowBar(
@@ -303,6 +298,45 @@ class _PinnedStepper extends StatelessWidget {
           visualDensity: VisualDensity.compact,
           onPressed: value < max ? () => onChanged(value + 1) : null,
           icon: const Icon(Icons.add_circle_outline, size: 20),
+        ),
+      ],
+    );
+  }
+}
+
+/// Densidad de filas: la de la pantalla (por defecto) o una elegida
+class _DensitySelector extends StatelessWidget {
+  const _DensitySelector({required this.value, required this.onChanged});
+
+  final GestionGridDensity? value;
+  final ValueChanged<GestionGridDensity?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget chip(String label, GestionGridDensity? d) => ChoiceChip(
+      label: Text(label, style: const TextStyle(fontSize: 12)),
+      selected: value == d,
+      // En una sola línea: sin marca de selección y sin margen de toque extra
+      showCheckmark: false,
+      labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: VisualDensity.compact,
+      selectedColor: AppColors.primarySurface,
+      onSelected: (_) => onChanged(d),
+    );
+    return Row(
+      children: <Widget>[
+        const Text('Filas', style: TextStyle(fontSize: 13, color: AppColors.gray900)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: <Widget>[
+              chip('Por defecto', null),
+              for (final GestionGridDensity d in GestionGridDensity.values) chip(d.label, d),
+            ],
+          ),
         ),
       ],
     );

@@ -13,8 +13,9 @@ class _GridHeader<T> extends StatelessWidget {
     final GestionGrid<T> grid = view.grid;
     final List<Widget> leading = <Widget>[
       _GridCell(
-        width: _kNumberWidth,
+        width: grid.numberWidth,
         alignment: Alignment.center,
+        padding: grid.showRowNumbers ? const EdgeInsets.symmetric(horizontal: 8) : EdgeInsets.zero,
         child: _NumberHeader<T>(
           view: view,
           filterRowVisible: filterRowVisible,
@@ -34,7 +35,7 @@ class _GridHeader<T> extends StatelessWidget {
         if (c.pinned == pinned) _HeaderCell<T>(view: view, col: c),
     ];
     return Container(
-      height: _kHeaderHeight,
+      height: view.density.headerHeight,
       decoration: const BoxDecoration(
         color: AppColors.tableHeaderBg,
         border: Border(bottom: BorderSide(color: AppColors.gray300)),
@@ -92,8 +93,15 @@ class _HeaderCell<T> extends StatelessWidget {
       alignment: c.alignment,
       icon: c.headerIcon,
       iconOnly: c.headerIconOnly,
+      title: c.shortLabel,
     );
-    final Widget cell = _GridCell(flex: c.flex, width: col.width, alignment: c.alignment, child: label);
+    final Widget cell = _GridCell(
+      flex: c.flex,
+      width: col.width,
+      alignment: c.alignment,
+      padding: view.cellPadding,
+      child: label,
+    );
     if (!grid.customizable) {
       return cell;
     }
@@ -115,9 +123,9 @@ class _HeaderCell<T> extends StatelessWidget {
                   feedback: _ColumnDragFeedback(label: c.label),
                   childWhenDragging: Opacity(
                     opacity: 0.35,
-                    child: _HeaderPadding(alignment: c.alignment, child: label),
+                    child: _HeaderPadding(alignment: c.alignment, padding: view.cellPadding, child: label),
                   ),
-                  child: _HeaderPadding(alignment: c.alignment, child: label),
+                  child: _HeaderPadding(alignment: c.alignment, padding: view.cellPadding, child: label),
                 ),
               ),
               Positioned(
@@ -143,14 +151,21 @@ class _ColumnDrag {
 }
 
 class _HeaderPadding extends StatelessWidget {
-  const _HeaderPadding({required this.alignment, required this.child});
+  const _HeaderPadding({required this.alignment, required this.padding, required this.child});
 
   final Alignment alignment;
+
+  /// Margen de las celdas (según la densidad); a la derecha, 2px más para el borde
+  final EdgeInsets padding;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return Container(alignment: alignment, padding: const EdgeInsets.only(left: 8, right: 10), child: child);
+    return Container(
+      alignment: alignment,
+      padding: EdgeInsets.only(left: padding.left, right: padding.right + 2),
+      child: child,
+    );
   }
 }
 

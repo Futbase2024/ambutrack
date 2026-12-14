@@ -20,6 +20,7 @@ class _HeaderLabel extends StatelessWidget {
     this.alignment = Alignment.centerLeft,
     this.icon,
     this.iconOnly = false,
+    this.title,
   });
 
   final String label;
@@ -33,6 +34,9 @@ class _HeaderLabel extends StatelessWidget {
   final Alignment alignment;
   final IconData? icon;
   final bool iconOnly;
+
+  /// Título abreviado (null = [label]); [label] queda en el tooltip
+  final String? title;
 
   /// Espacio fijo del embudo (separación + botón con padding)
   static const double _kFilterSpace = 20;
@@ -89,7 +93,7 @@ class _HeaderSortPart extends StatelessWidget {
     final _HeaderLabel l = label;
     final Color color = l.filtered ? AppColors.primary : AppColors.tableHeaderText;
     final Widget title = _HeaderTitle(
-      label: l.label,
+      label: l.title ?? l.label,
       color: color,
       icon: l.icon,
       iconOnly: l.iconOnly && l.icon != null,

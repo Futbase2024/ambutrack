@@ -48,18 +48,26 @@ class _GridRowState<T> extends State<_GridRow<T>> {
   List<Widget> _cells({required bool pinned}) => <Widget>[
     for (final _Col<T> c in widget.view.cols)
       if (c.pinned == pinned)
-        _GridCell(flex: c.column.flex, width: c.width, alignment: c.column.alignment, child: _content(c)),
+        _GridCell(
+          flex: c.column.flex,
+          width: c.width,
+          alignment: c.column.alignment,
+          padding: widget.view.cellPadding,
+          child: _content(c),
+        ),
   ];
 
   @override
   Widget build(BuildContext context) {
     final GestionGrid<T> grid = widget.view.grid;
     final bool marcado = widget.checked ?? false;
+    final Color base = widget.striped ? AppColors.gray50 : Colors.white;
+    final Color? tint = grid.rowTint?.call(widget.item);
     final Color bg = widget.selected || marcado
         ? AppColors.primarySurface
-        : widget.striped
-        ? AppColors.gray50
-        : Colors.white;
+        : tint == null
+        ? base
+        : Color.alphaBlend(tint, base);
     final Color accent = widget.selected ? AppColors.primary : grid.rowAccent?.call(widget.item) ?? Colors.transparent;
     final Widget Function(T)? actions = grid.rowActions;
 
@@ -76,12 +84,12 @@ class _GridRowState<T> extends State<_GridRow<T>> {
           child: DefaultTextStyle(
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: widget.view.controller.layout.compact ? 12 : 13, color: AppColors.gray900),
+            style: TextStyle(fontSize: widget.view.density.fontSize, color: AppColors.gray900),
             child: _PinnedRow<T>(
               view: widget.view,
               background: bg,
               leading: <Widget>[
-                _RowNumber(number: widget.number, accent: accent),
+                _RowNumber(number: widget.number, accent: accent, width: grid.numberWidth, visible: grid.showRowNumbers),
                 if (widget.checked != null)
                   _GridCell(
                     width: _kCheckWidth,
@@ -120,15 +128,19 @@ class _GridRowState<T> extends State<_GridRow<T>> {
 
 /// Nº de fila con el borde izquierdo de color (selección o aviso)
 class _RowNumber extends StatelessWidget {
-  const _RowNumber({required this.number, required this.accent});
+  const _RowNumber({required this.number, required this.accent, required this.width, required this.visible});
 
   final int number;
   final Color accent;
+  final double width;
+
+  /// false = solo la marca de color (sin el número)
+  final bool visible;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: _kNumberWidth,
+      width: width,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         border: Border(
@@ -136,7 +148,7 @@ class _RowNumber extends StatelessWidget {
           right: const BorderSide(color: AppColors.gray200, width: 0.5),
         ),
       ),
-      child: Text('$number', style: const TextStyle(fontSize: 11.5, color: AppColors.gray500)),
+      child: visible ? Text('$number', style: const TextStyle(fontSize: 11.5, color: AppColors.gray500)) : null,
     );
   }
 }

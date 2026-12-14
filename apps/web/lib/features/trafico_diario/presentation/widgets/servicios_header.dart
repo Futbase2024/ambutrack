@@ -4,138 +4,41 @@ import 'package:ambutrack_web/core/widgets/gestion_frame/gestion_frame.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_bloc.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_event.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_state.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_vista_prefs.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/generate_traslados_button.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_barra_boton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
-/// Barra de herramientas compacta de la planificación de servicios
-///
-/// Incluye:
-/// - Generar traslados (14 días) con confirmación
-/// - Mostrar/ocultar vista de 14 días
-/// - Ir a HOY
-/// - Actualizar los traslados del día (conserva filtros)
-/// - Navegación de día (anterior/siguiente) y DatePicker al pulsar la fecha
-class ServiciosHeader extends StatelessWidget {
-  const ServiciosHeader({
-    required this.selectedDay,
-    required this.onDayChanged,
-    this.show14DaysView = false,
-    this.onToggle14DaysView,
-    this.cronograma = false,
-    this.onToggleCronograma,
-    this.mapa = false,
-    this.onToggleMapa,
-    this.recursosVisibles = true,
-    this.onToggleRecursos,
-    super.key,
-  });
+/// Inicio de la barra de la planificación: día (anterior/siguiente,
+/// calendario al pulsar la fecha) y "Hoy"
+class PlanificarBarraFecha extends StatelessWidget {
+  const PlanificarBarraFecha({required this.selectedDay, required this.onDayChanged, super.key});
 
   final DateTime selectedDay;
   final ValueChanged<DateTime> onDayChanged;
-  final bool show14DaysView;
-  final VoidCallback? onToggle14DaysView;
-
-  /// Vista de cronograma (por conductor) en lugar de la tabla
-  final bool cronograma;
-  final VoidCallback? onToggleCronograma;
-
-  /// Vista de mapa (orígenes de los traslados del día)
-  final bool mapa;
-  final VoidCallback? onToggleMapa;
-
-  /// Panel lateral de conductores de turno
-  final bool recursosVisibles;
-  final VoidCallback? onToggleRecursos;
 
   @override
   Widget build(BuildContext context) {
-    final (bool isGenerating, bool isRefreshing) = context.select<TraficoDiarioBloc, (bool, bool)>(
-      (TraficoDiarioBloc bloc) => bloc.state.maybeWhen(
-        loaded:
-            (
-              List<TrasladoEntity> traslados,
-              String searchQuery,
-              String? estadoFilter,
-              String? centroFilter,
-              bool isRefreshing,
-              bool isGenerating,
-              DateTime? trasladosGeneradosHasta,
-              String? errorAccion,
-            ) => (isGenerating, isRefreshing),
-        orElse: () => (false, false),
-      ),
-    );
-
-    return GestionToolbar(
-      title: 'Asignación de Servicios',
-      icon: Icons.calendar_month,
-      groups: <List<GestionToolbarAction>>[
-        <GestionToolbarAction>[
-          GestionToolbarAction(
-            icon: Icons.event_repeat_rounded,
-            label: isGenerating ? 'Generando...' : 'Generar traslados (14 días)',
-            primary: true,
-            onPressed: isGenerating ? null : () => _generar(context),
-          ),
-        ],
-        <GestionToolbarAction>[
-          if (onToggle14DaysView != null)
-            GestionToolbarAction(
-              icon: show14DaysView ? Icons.calendar_view_month : Icons.calendar_view_week,
-              label: show14DaysView ? 'Ocultar 14 días' : 'Ver 14 días',
-              onPressed: onToggle14DaysView,
-            ),
-          GestionToolbarAction(icon: Icons.today, label: 'Hoy', onPressed: () => onDayChanged(DateTime.now())),
-          GestionToolbarAction(
-            icon: Icons.refresh,
-            label: isRefreshing ? 'Actualizando...' : 'Actualizar',
-            onPressed: isRefreshing || isGenerating
-                ? null
-                : () => context.read<TraficoDiarioBloc>().add(const TraficoDiarioEvent.refreshRequested()),
-          ),
-        ],
-        <GestionToolbarAction>[
-          if (onToggleCronograma != null)
-            GestionToolbarAction(
-              icon: cronograma ? Icons.table_rows_outlined : Icons.view_timeline_outlined,
-              label: cronograma ? 'Ver tabla' : 'Ver cronograma',
-              onPressed: onToggleCronograma,
-            ),
-          if (onToggleMapa != null)
-            GestionToolbarAction(
-              icon: mapa ? Icons.table_rows_outlined : Icons.map_outlined,
-              label: mapa ? 'Cerrar mapa' : 'Ver mapa',
-              onPressed: onToggleMapa,
-            ),
-          if (onToggleRecursos != null)
-            GestionToolbarAction(
-              icon: recursosVisibles ? Icons.group_off_outlined : Icons.groups_outlined,
-              label: recursosVisibles ? 'Ocultar conductores' : 'Conductores de turno',
-              onPressed: onToggleRecursos,
-            ),
-        ],
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        GestionPeriodNavigator(
+          label: DateFormat('EEE dd/MM/yyyy', 'es_ES').format(selectedDay).toUpperCase(),
+          previousTooltip: 'Día anterior',
+          nextTooltip: 'Día siguiente',
+          onPrevious: () => onDayChanged(selectedDay.subtract(const Duration(days: 1))),
+          onNext: () => onDayChanged(selectedDay.add(const Duration(days: 1))),
+          onLabelTap: () => _mostrarSelectorFecha(context),
+        ),
+        const SizedBox(width: 2),
+        PlanificarBarraBoton(icon: Icons.today, tooltip: 'Ir a hoy', onPressed: () => onDayChanged(DateTime.now())),
+        const PlanificarBarraSeparador(),
       ],
-      trailing: GestionPeriodNavigator(
-        label: DateFormat('EEEE, dd MMMM yyyy', 'es_ES').format(selectedDay),
-        previousTooltip: 'Día anterior',
-        nextTooltip: 'Día siguiente',
-        onPrevious: () => onDayChanged(selectedDay.subtract(const Duration(days: 1))),
-        onNext: () => onDayChanged(selectedDay.add(const Duration(days: 1))),
-        onLabelTap: () => _mostrarSelectorFecha(context),
-      ),
     );
   }
 
-  Future<void> _generar(BuildContext context) async {
-    final bool confirmado = await confirmarGeneracionTraslados(context);
-    if (confirmado && context.mounted) {
-      context.read<TraficoDiarioBloc>().add(const TraficoDiarioEvent.generarTrasladosRequested());
-    }
-  }
-
-  /// Muestra un diálogo DatePicker para seleccionar fecha
   Future<void> _mostrarSelectorFecha(BuildContext context) async {
     final DateTime? fecha = await showDatePicker(
       context: context,
@@ -152,54 +55,200 @@ class ServiciosHeader extends StatelessWidget {
         );
       },
     );
-
     if (fecha != null) {
       onDayChanged(fecha);
     }
   }
 }
 
-/// Barra de estado de la planificación: traslados del día y estado de la
-/// generación
-class PlanificarServiciosStatusBar extends StatelessWidget {
-  const PlanificarServiciosStatusBar({
-    required this.trasladosDelDia,
-    required this.seleccionados,
-    this.sinAsignar = 0,
-    this.urgentes = 0,
-    this.conflictos = 0,
-    this.trasladosGeneradosHasta,
+/// Final de la barra de la planificación: vistas, panel de conductores,
+/// pantalla completa y "Generar traslados" (con aviso si quedan pocos días)
+class PlanificarBarraAcciones extends StatelessWidget {
+  const PlanificarBarraAcciones({
+    required this.show14DaysView,
+    required this.onToggle14DaysView,
+    required this.cronograma,
+    required this.onToggleCronograma,
+    required this.mapa,
+    required this.onToggleMapa,
+    required this.posicionPanel,
+    required this.onPosicionPanel,
+    required this.pantallaCompleta,
+    required this.onTogglePantallaCompleta,
     super.key,
   });
 
-  final int trasladosDelDia;
-  final int seleccionados;
-  final int sinAsignar;
-  final int urgentes;
-  final int conflictos;
-  final DateTime? trasladosGeneradosHasta;
+  final bool show14DaysView;
+  final VoidCallback onToggle14DaysView;
+  final bool cronograma;
+  final VoidCallback onToggleCronograma;
+  final bool mapa;
+  final VoidCallback onToggleMapa;
+  final PosicionPanelRecursos posicionPanel;
+  final ValueChanged<PosicionPanelRecursos> onPosicionPanel;
+  final bool pantallaCompleta;
+  final VoidCallback onTogglePantallaCompleta;
 
   @override
   Widget build(BuildContext context) {
-    return GestionStatusBar(
-      items: <String>[
-        'Traslados del día: $trasladosDelDia',
-        'Sin asignar: $sinAsignar',
-        if (urgentes > 0) '⏰ Urgentes: $urgentes',
-        if (conflictos > 0) '⚠ Conflictos: $conflictos',
-        if (seleccionados > 0) 'Seleccionados: $seleccionados',
-        if (trasladosGeneradosHasta != null) _estadoGeneracion(trasladosGeneradosHasta!),
+    final (bool generando, bool refrescando, DateTime? hasta) = context
+        .select<TraficoDiarioBloc, (bool, bool, DateTime?)>(
+          (TraficoDiarioBloc bloc) => bloc.state.maybeWhen(
+            loaded:
+                (
+                  List<TrasladoEntity> t,
+                  String q,
+                  String? e,
+                  String? c,
+                  bool isRefreshing,
+                  bool isGenerating,
+                  DateTime? generadosHasta,
+                  String? x,
+                ) => (isGenerating, isRefreshing, generadosHasta),
+            orElse: () => (false, false, null),
+          ),
+        );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        const PlanificarBarraSeparador(),
+        PlanificarBarraBoton(
+          icon: Icons.refresh,
+          tooltip: refrescando ? 'Actualizando…' : 'Actualizar traslados del día',
+          onPressed: refrescando || generando
+              ? null
+              : () => context.read<TraficoDiarioBloc>().add(const TraficoDiarioEvent.refreshRequested()),
+        ),
+        PlanificarBarraBoton(
+          icon: Icons.calendar_view_week,
+          tooltip: show14DaysView ? 'Ocultar vista de 14 días' : 'Ver 14 días',
+          activo: show14DaysView,
+          onPressed: onToggle14DaysView,
+        ),
+        PlanificarBarraBoton(
+          icon: Icons.view_timeline_outlined,
+          tooltip: cronograma ? 'Volver a la tabla' : 'Ver cronograma por conductor',
+          activo: cronograma,
+          onPressed: onToggleCronograma,
+        ),
+        PlanificarBarraBoton(
+          icon: Icons.map_outlined,
+          tooltip: mapa ? 'Cerrar mapa' : 'Ver mapa',
+          activo: mapa,
+          onPressed: onToggleMapa,
+        ),
+        _MenuPanel(posicion: posicionPanel, onChanged: onPosicionPanel),
+        PlanificarBarraBoton(
+          icon: pantallaCompleta ? Icons.fullscreen_exit : Icons.fullscreen,
+          tooltip: pantallaCompleta ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa',
+          activo: pantallaCompleta,
+          onPressed: onTogglePantallaCompleta,
+        ),
+        const PlanificarBarraSeparador(),
+        if (hasta != null) _AvisoGeneracion(hasta: hasta),
+        _BotonGenerar(generando: generando, hasta: hasta),
       ],
     );
   }
+}
 
-  String _estadoGeneracion(DateTime hasta) {
+/// Elige dónde va el panel de conductores (derecha, abajo u oculto)
+class _MenuPanel extends StatelessWidget {
+  const _MenuPanel({required this.posicion, required this.onChanged});
+
+  final PosicionPanelRecursos posicion;
+  final ValueChanged<PosicionPanelRecursos> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<PosicionPanelRecursos>(
+      tooltip: 'Conductores de turno: ${posicion.label.toLowerCase()}',
+      position: PopupMenuPosition.under,
+      onSelected: onChanged,
+      itemBuilder: (BuildContext context) => <PopupMenuEntry<PosicionPanelRecursos>>[
+        for (final PosicionPanelRecursos p in PosicionPanelRecursos.values)
+          PopupMenuItem<PosicionPanelRecursos>(
+            value: p,
+            height: 34,
+            child: Row(
+              children: <Widget>[
+                Icon(p.icon, size: 17, color: p == posicion ? AppColors.primary : AppColors.gray600),
+                const SizedBox(width: 10),
+                Text(p.label, style: const TextStyle(fontSize: 13)),
+                if (p == posicion) ...<Widget>[
+                  const SizedBox(width: 10),
+                  const Icon(Icons.check, size: 16, color: AppColors.primary),
+                ],
+              ],
+            ),
+          ),
+      ],
+      child: PlanificarBarraBoton(
+        icon: Icons.groups_outlined,
+        activo: posicion != PosicionPanelRecursos.oculto,
+        conFlecha: true,
+      ),
+    );
+  }
+}
+
+/// Icono de aviso si los traslados generados caducan en menos de 3 días
+class _AvisoGeneracion extends StatelessWidget {
+  const _AvisoGeneracion({required this.hasta});
+
+  final DateTime hasta;
+
+  @override
+  Widget build(BuildContext context) {
     final int dias = hasta.difference(DateTime.now()).inDays;
-    final String fecha = DateFormat('dd/MM/yyyy').format(hasta);
-    if (dias < 3) {
-      return '⚠ Traslados desactualizados: generados hasta el $fecha '
-          '(quedan ${dias < 0 ? 0 : dias} días, se recomienda regenerar)';
+    if (dias >= 3) {
+      return const SizedBox.shrink();
     }
-    return 'Traslados generados hasta el $fecha ($dias días restantes)';
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: Tooltip(
+        message:
+            'Traslados generados solo hasta el ${DateFormat('dd/MM/yyyy').format(hasta)} '
+            '(quedan ${dias < 0 ? 0 : dias} días): se recomienda regenerar',
+        child: const Icon(Icons.warning_amber_rounded, size: 18, color: AppColors.warning),
+      ),
+    );
+  }
+}
+
+/// "Generar 14 días" con confirmación; el tooltip dice hasta cuándo hay generados
+class _BotonGenerar extends StatelessWidget {
+  const _BotonGenerar({required this.generando, required this.hasta});
+
+  final bool generando;
+  final DateTime? hasta;
+
+  Future<void> _generar(BuildContext context) async {
+    final bool confirmado = await confirmarGeneracionTraslados(context);
+    if (confirmado && context.mounted) {
+      context.read<TraficoDiarioBloc>().add(const TraficoDiarioEvent.generarTrasladosRequested());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final DateTime? h = hasta;
+    return Tooltip(
+      message: h == null
+          ? 'Generar los traslados de los próximos 14 días'
+          : 'Traslados generados hasta el ${DateFormat('dd/MM/yyyy').format(h)}',
+      child: FilledButton.icon(
+        onPressed: generando ? null : () => _generar(context),
+        icon: const Icon(Icons.event_repeat_rounded, size: 15),
+        label: Text(generando ? 'Generando…' : 'Generar 14 días'),
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          minimumSize: const Size(0, 28),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        ),
+      ),
+    );
   }
 }

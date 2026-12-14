@@ -45,12 +45,7 @@ class RecursosPanel extends StatelessWidget {
     final Map<String, TrasladoEntity> porId = <String, TrasladoEntity>{
       for (final TrasladoEntity t in traslados) t.id: t,
     };
-    // Primero los que están trabajando; después por hora de inicio del turno
-    final List<RecursoTurno> orden = List<RecursoTurno>.of(recursos)
-      ..sort((RecursoTurno a, RecursoTurno b) {
-        final int p = a.presencia(ahora).estado.prioridad.compareTo(b.presencia(ahora).estado.prioridad);
-        return p != 0 ? p : (a.inicio ?? DateTime(0)).compareTo(b.inicio ?? DateTime(0));
-      });
+    final List<RecursoTurno> orden = ordenarRecursos(recursos, ahora);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -73,13 +68,7 @@ class RecursosPanel extends StatelessWidget {
                     itemBuilder: (BuildContext context, int i) => _RecursoTile(
                       recurso: orden[i],
                       ahora: ahora,
-                      asignados: traslados
-                          .where(
-                            (TrasladoEntity t) =>
-                                t.idConductor == orden[i].idConductor &&
-                                GrupoPlanificacion.of(t) != GrupoPlanificacion.cancelados,
-                          )
-                          .toList(),
+                      asignados: trasladosDeRecurso(orden[i], traslados),
                       porId: porId,
                       onAsignar: onAsignar,
                       onAbrir: () => onAbrirJornada(orden[i]),
@@ -175,14 +164,7 @@ class _RecursoTile extends StatelessWidget {
   final void Function(List<String> ids, RecursoTurno recurso) onAsignar;
   final VoidCallback onAbrir;
 
-  /// Motivo por el que no se pueden soltar aquí (null = se puede)
-  String? _rechazo(TrasladosArrastrados data) {
-    final bool camilla = data.ids.any((String id) => porId[id]?.requiereCamilla ?? false);
-    if (camilla && recurso.sinCamilla) {
-      return 'El vehículo ${recurso.matricula} no lleva camilla';
-    }
-    return null;
-  }
+  String? _rechazo(TrasladosArrastrados data) => motivoRechazoArrastre(recurso, data, porId);
 
   @override
   Widget build(BuildContext context) {
@@ -243,12 +225,7 @@ class _RecursoInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<TrasladoEntity> orden = List<TrasladoEntity>.of(asignados)
-      ..sort(
-        (TrasladoEntity a, TrasladoEntity b) =>
-            (a.horaProgramada ?? DateTime(0)).compareTo(b.horaProgramada ?? DateTime(0)),
-      );
-    final String horas = orden.map((TrasladoEntity t) => _hhmm(t.horaProgramada?.toLocal())).join(' · ');
+    final String horas = asignados.map((TrasladoEntity t) => _hhmm(t.horaProgramada?.toLocal())).join(' · ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[

@@ -98,8 +98,8 @@ class _Tab extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+        height: 37,
+        padding: const EdgeInsets.symmetric(horizontal: 9),
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: activo ? AppColors.primary : Colors.transparent, width: 2)),
         ),

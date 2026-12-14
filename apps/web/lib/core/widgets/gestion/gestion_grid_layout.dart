@@ -1,6 +1,28 @@
 import 'package:ambutrack_web/core/widgets/gestion/gestion_column_filters.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_grid_column.dart';
 
+/// Densidad de las filas de la rejilla
+enum GestionGridDensity {
+  normal('Normal', 32, 34, 13, 8),
+  compacta('Compacta', 26, 30, 12, 6),
+
+  /// Máxima densidad, para pantallas de tráfico con muchas filas
+  trafico('Tráfico', 28, 30, 12.5, 5);
+
+  const GestionGridDensity(this.label, this.rowHeight, this.headerHeight, this.fontSize, this.cellPadding);
+
+  final String label;
+  final double rowHeight;
+  final double headerHeight;
+  final double fontSize;
+
+  /// Margen horizontal de cada celda
+  final double cellPadding;
+
+  static GestionGridDensity? fromName(Object? name) =>
+      GestionGridDensity.values.where((GestionGridDensity d) => d.name == name).firstOrNull;
+}
+
 /// Configuración de columnas de una rejilla elegida por el usuario.
 ///
 /// La configuración se guarda por **título de columna** (no por posición), así que si en
@@ -13,7 +35,7 @@ class GestionGridLayout {
     this.shown = const <String>{},
     this.widths = const <String, double>{},
     this.pinned = 0,
-    this.compact = false,
+    this.density,
   });
 
   factory GestionGridLayout.fromJson(Map<String, dynamic>? json) {
@@ -32,7 +54,10 @@ class GestionGridLayout {
             }
           : const <String, double>{},
       pinned: (json['pinned'] as num?)?.toInt() ?? 0,
-      compact: json['compact'] == true,
+      // `compact` es el formato antiguo (solo había normal/compacta)
+      density:
+          GestionGridDensity.fromName(json['density']) ??
+          (json['compact'] == true ? GestionGridDensity.compacta : null),
     );
   }
 
@@ -54,10 +79,11 @@ class GestionGridLayout {
   /// Nº de columnas visibles fijadas a la izquierda (no se desplazan)
   final int pinned;
 
-  /// Filas compactas
-  final bool compact;
+  /// Densidad elegida por el usuario (null = la de la rejilla por defecto)
+  final GestionGridDensity? density;
 
-  bool get isDefault => order.isEmpty && hidden.isEmpty && shown.isEmpty && widths.isEmpty && pinned == 0 && !compact;
+  bool get isDefault =>
+      order.isEmpty && hidden.isEmpty && shown.isEmpty && widths.isEmpty && pinned == 0 && density == null;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
     'order': order,
@@ -65,7 +91,8 @@ class GestionGridLayout {
     'shown': shown.toList(),
     'widths': widths,
     'pinned': pinned,
-    'compact': compact,
+    if (density != null) 'density': density!.name,
+    'compact': density == GestionGridDensity.compacta || density == GestionGridDensity.trafico,
   };
 
   GestionGridLayout copyWith({
@@ -74,7 +101,6 @@ class GestionGridLayout {
     Set<String>? shown,
     Map<String, double>? widths,
     int? pinned,
-    bool? compact,
   }) {
     return GestionGridLayout(
       order: order ?? this.order,
@@ -82,9 +108,19 @@ class GestionGridLayout {
       shown: shown ?? this.shown,
       widths: widths ?? this.widths,
       pinned: pinned ?? this.pinned,
-      compact: compact ?? this.compact,
+      density: density,
     );
   }
+
+  /// Copia con otra densidad (null = la de la rejilla por defecto)
+  GestionGridLayout withDensity(GestionGridDensity? value) => GestionGridLayout(
+    order: order,
+    hidden: hidden,
+    shown: shown,
+    widths: widths,
+    pinned: pinned,
+    density: value,
+  );
 
   /// Índices (de [columns]) de todas las columnas en el orden elegido,
   /// visibles u ocultas. Las columnas que no están en [order] van al final

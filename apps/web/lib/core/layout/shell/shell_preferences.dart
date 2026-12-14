@@ -2,7 +2,7 @@ import 'package:ambutrack_web/core/preferencias_rejilla/preferencias_rejilla_sto
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Preferencias del shell (menú lateral).
+/// Preferencias del shell (menú lateral y modo pantalla completa).
 ///
 /// - Plegado y grupos abiertos: solo en este navegador.
 /// - Favoritos: por usuario en Supabase (`user_grid_preferences`), con copia
@@ -26,6 +26,20 @@ class ShellPreferences extends ChangeNotifier {
   Set<String> _expanded = <String>{};
 
   bool get collapsed => _collapsed;
+
+  /// Modo pantalla completa: sin menú lateral ni barra superior (no se
+  /// guarda; lo activa una pantalla y lo quita al salir de ella)
+  bool _pantallaCompleta = false;
+
+  bool get pantallaCompleta => _pantallaCompleta;
+
+  void setPantallaCompleta({required bool value}) {
+    if (_pantallaCompleta == value) {
+      return;
+    }
+    _pantallaCompleta = value;
+    notifyListeners();
+  }
 
   /// Rutas marcadas como favoritas (orden de inserción)
   List<String> get favoritos => List<String>.unmodifiable(_favoritos);

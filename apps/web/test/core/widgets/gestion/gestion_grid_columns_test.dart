@@ -107,7 +107,8 @@ void main() {
     await tester.pumpAndSettle();
     // "Extra" es la última de la lista
     await tester.tap(find.byType(Checkbox).last);
-    await tester.tap(find.text('Filas compactas'));
+    await tester.ensureVisible(find.text('Compacta'));
+    await tester.tap(find.text('Compacta'));
     await tester.pump();
     await tester.tap(find.text('Aplicar'));
     await tester.pumpAndSettle();

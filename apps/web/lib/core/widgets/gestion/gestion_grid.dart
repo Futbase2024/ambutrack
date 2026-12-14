@@ -26,10 +26,10 @@ part 'gestion_grid_layout_controller.dart';
 part 'gestion_grid_menu.dart';
 part 'gestion_grid_parts.dart';
 
-const double _kRowHeight = 32;
-const double _kCompactRowHeight = 26;
-const double _kHeaderHeight = 34;
 const double _kNumberWidth = 44;
+
+/// Columna "#" sin número de fila (solo el menú y la marca de color)
+const double _kNarrowNumberWidth = 26;
 const double _kCheckWidth = 36;
 
 /// Grosor de las barras de desplazamiento (fáciles de coger con el ratón)
@@ -37,7 +37,7 @@ const double _kScrollbarThickness = 10;
 
 /// Rejilla densa estilo programa de gestión.
 ///
-/// - Filas de 32px (26px en modo compacto) con líneas de rejilla y filas alternas
+/// - Filas de 32px (26px compactas, 28px "tráfico") con líneas de rejilla y filas alternas
 /// - Selección de fila (clic), activación (doble clic / Intro), flechas ↑ ↓
 /// - Cabeceras ordenables y filtro estilo Excel por columna
 /// - Fila de buscadores bajo la cabecera (Ctrl+Shift+F)
@@ -72,6 +72,10 @@ class GestionGrid<T> extends StatefulWidget {
     this.rowDragData,
     this.rowDragLabel,
     this.onRowKey,
+    this.defaultDensity = GestionGridDensity.normal,
+    this.showRowNumbers = true,
+    this.rowTint,
+    this.filterRowByDefault = true,
     super.key,
   });
 
@@ -131,6 +135,23 @@ class GestionGrid<T> extends StatefulWidget {
   /// escribe en un filtro. Devuelve true si la tecla se ha usado.
   final bool Function(LogicalKeyboardKey key, T row)? onRowKey;
 
+  /// Densidad de filas si el usuario no ha elegido otra
+  final GestionGridDensity defaultDensity;
+
+  /// Muestra el nº de cada fila. Si es false, la columna "#" se estrecha y
+  /// solo conserva el menú de la rejilla y la marca de color de la fila.
+  final bool showRowNumbers;
+
+  /// Color de fondo de toda la fila (p. ej. según su estado). Conviene un
+  /// color suave (alpha 0.06–0.12): se mezcla con el fondo de la fila.
+  final Color? Function(T item)? rowTint;
+
+  /// La fila de buscadores bajo la cabecera empieza visible (el usuario
+  /// puede cambiarlo y se recuerda)
+  final bool filterRowByDefault;
+
+  double get numberWidth => showRowNumbers ? _kNumberWidth : _kNarrowNumberWidth;
+
   bool get showChecks => checkedIds != null;
 
   String get effectiveLayoutKey => layoutKey ?? 'grid:${columns.map((GestionColumn<T> c) => c.label).join('|')}';
@@ -147,14 +168,16 @@ class _GestionGridState<T> extends State<GestionGrid<T>> {
   late final _LayoutController<T> _layout = _LayoutController<T>(() => widget);
 
   /// Fila de buscadores por columna visible
-  bool _filterRow = true;
+  late bool _filterRow = widget.filterRowByDefault;
 
   bool get _canFilterRow => widget.onFiltersChanged != null && widget.columns.any((GestionColumn<T> c) => c.filterable);
 
   /// Preferencia por pantalla (identificada por sus columnas)
   String get _prefsKey => 'gestion_fila_filtros:${widget.columns.map((GestionColumn<T> c) => c.label).join('|')}';
 
-  double get _rowHeight => _layout.layout.compact ? _kCompactRowHeight : _kRowHeight;
+  GestionGridDensity get _density => _layout.layout.density ?? widget.defaultDensity;
+
+  double get _rowHeight => _density.rowHeight;
 
   @override
   void initState() {
@@ -289,7 +312,7 @@ class _GestionGridState<T> extends State<GestionGrid<T>> {
     final _GridView<T> view = _GridView<T>(
       grid: widget,
       cols: cols,
-      rowHeight: _rowHeight,
+      density: _density,
       controller: _layout,
       // Columnas fijadas: se pintan desplazadas lo mismo que la rejilla
       hScroll: fits ? null : _hScroll,

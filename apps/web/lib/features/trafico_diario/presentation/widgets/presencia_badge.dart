@@ -8,57 +8,9 @@ class PresenciaBadge extends StatelessWidget {
 
   final PresenciaTurno presencia;
 
-  static String _hhmm(DateTime? d) =>
-      d == null ? '--:--' : '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
-
-  (String, String, Color, IconData) get _datos => switch (presencia.estado) {
-    EstadoPresencia.enTurno => (
-      'En turno · ${_hhmm(presencia.hora)}',
-      'Fichó la entrada a las ${_hhmm(presencia.hora)}',
-      AppColors.success,
-      Icons.check_circle,
-    ),
-    EstadoPresencia.pendienteValidar => (
-      'Pendiente de validar',
-      'Inició turno a las ${_hhmm(presencia.hora)}; falta validar el inicio',
-      AppColors.warning,
-      Icons.hourglass_top,
-    ),
-    EstadoPresencia.rechazado => (
-      'Inicio rechazado',
-      'Se rechazó su inicio de turno de las ${_hhmm(presencia.hora)}',
-      AppColors.error,
-      Icons.block,
-    ),
-    EstadoPresencia.sinFichar => (
-      'Sin fichar',
-      presencia.hora == null ? 'Aún no ha fichado' : 'Su turno empieza a las ${_hhmm(presencia.hora)}',
-      AppColors.gray500,
-      Icons.schedule,
-    ),
-    EstadoPresencia.retraso => (
-      'Retraso · ${presencia.minutosRetraso ?? 0} min',
-      'Su turno ya ha empezado y no ha fichado la entrada',
-      AppColors.error,
-      Icons.warning_amber_rounded,
-    ),
-    EstadoPresencia.noFicho => (
-      'No fichó',
-      'El turno ha terminado sin fichaje de entrada',
-      AppColors.error,
-      Icons.person_off_outlined,
-    ),
-    EstadoPresencia.terminado => (
-      'Turno terminado · ${_hhmm(presencia.hora)}',
-      'Fichó la salida a las ${_hhmm(presencia.hora)}',
-      AppColors.gray700,
-      Icons.logout,
-    ),
-  };
-
   @override
   Widget build(BuildContext context) {
-    final (String texto, String ayuda, Color color, IconData icono) = _datos;
+    final (String texto, String ayuda, Color color, IconData icono) = presencia.visual;
     return Tooltip(
       message: ayuda,
       child: Align(
@@ -114,4 +66,55 @@ class VehiculoCambiadoAviso extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Texto, ayuda, color e icono con que se pinta la presencia del conductor
+extension PresenciaVisual on PresenciaTurno {
+  static String _hhmm(DateTime? d) =>
+      d == null ? '--:--' : '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
+  (String, String, Color, IconData) get visual => switch (estado) {
+    EstadoPresencia.enTurno => (
+      'En turno · ${_hhmm(hora)}',
+      'Fichó la entrada a las ${_hhmm(hora)}',
+      AppColors.success,
+      Icons.check_circle,
+    ),
+    EstadoPresencia.pendienteValidar => (
+      'Pendiente de validar',
+      'Inició turno a las ${_hhmm(hora)}; falta validar el inicio',
+      AppColors.warning,
+      Icons.hourglass_top,
+    ),
+    EstadoPresencia.rechazado => (
+      'Inicio rechazado',
+      'Se rechazó su inicio de turno de las ${_hhmm(hora)}',
+      AppColors.error,
+      Icons.block,
+    ),
+    EstadoPresencia.sinFichar => (
+      'Sin fichar',
+      hora == null ? 'Aún no ha fichado' : 'Su turno empieza a las ${_hhmm(hora)}',
+      AppColors.gray500,
+      Icons.schedule,
+    ),
+    EstadoPresencia.retraso => (
+      'Retraso · ${minutosRetraso ?? 0} min',
+      'Su turno ya ha empezado y no ha fichado la entrada',
+      AppColors.error,
+      Icons.warning_amber_rounded,
+    ),
+    EstadoPresencia.noFicho => (
+      'No fichó',
+      'El turno ha terminado sin fichaje de entrada',
+      AppColors.error,
+      Icons.person_off_outlined,
+    ),
+    EstadoPresencia.terminado => (
+      'Turno terminado · ${_hhmm(hora)}',
+      'Fichó la salida a las ${_hhmm(hora)}',
+      AppColors.gray700,
+      Icons.logout,
+    ),
+  };
 }

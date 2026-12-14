@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.dart';
+import 'package:ambutrack_web/core/layout/shell/shell_preferences.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion_frame/gestion_frame.dart';
 import 'package:ambutrack_web/features/servicios/servicios/domain/entities/servicio_entity.dart';
@@ -15,6 +16,7 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_acciones.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_datos_auxiliares.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_vista_prefs.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recurso_turno.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recursos_turno_loader.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_servicios_contenido.dart';
@@ -24,7 +26,6 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/trafi
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// Página de planificación de servicios: asignar, desasignar, cambiar hora,
 /// cancelar… los traslados del día
@@ -55,10 +56,6 @@ class _PlanificarServiciosView extends StatefulWidget {
 }
 
 class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
-  static const String _prefCronograma = 'planificar_vista_cronograma';
-  static const String _prefMapa = 'planificar_vista_mapa';
-  static const String _prefRecursos = 'planificar_panel_recursos';
-
   DateTime _selectedDay = DateTime.now();
   final Set<String> _seleccionados = <String>{};
   final Map<String, ServicioEntity> _serviciosPorTraslado = <String, ServicioEntity>{};
@@ -67,9 +64,7 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
   /// Evita pedir los traslados en cada reconstrucción
   bool _trasladosSolicitados = false;
   bool _show14DaysView = false;
-  bool _cronograma = false;
-  bool _mapa = false;
-  bool _recursosVisibles = true;
+  PlanificarVistaPrefs _vista = const PlanificarVistaPrefs();
 
   List<RecursoTurno> _recursos = <RecursoTurno>[];
   bool _cargandoRecursos = true;
@@ -86,7 +81,7 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
     super.initState();
     _aux.cargar().then((_) => mounted ? setState(() {}) : null);
     _cargarRecursos();
-    _cargarPreferencias();
+    PlanificarVistaPrefs.cargar().then((PlanificarVistaPrefs v) => mounted ? setState(() => _vista = v) : null);
     // Cada minuto: hora actual (urgencias, retrasos) y fichajes de los conductores
     _reloj = Timer.periodic(const Duration(minutes: 1), (_) {
       setState(() => _ahora = DateTime.now());
@@ -98,22 +93,25 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
   void dispose() {
     _reloj?.cancel();
     _deshacerTimer?.cancel();
+    // La pantalla completa es solo de esta pantalla: se quita al salir (tras
+    // el frame, porque el shell se reconstruye al cambiar)
+    if (ShellPreferences.instance.pantallaCompleta) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => ShellPreferences.instance.setPantallaCompleta(value: false),
+      );
+    }
     super.dispose();
   }
 
-  Future<void> _cargarPreferencias() async {
-    final SharedPreferences p = await SharedPreferences.getInstance();
-    if (mounted) {
-      setState(() {
-        _cronograma = p.getBool(_prefCronograma) ?? false;
-        _mapa = p.getBool(_prefMapa) ?? false;
-        _recursosVisibles = p.getBool(_prefRecursos) ?? true;
-      });
+  void _togglePantallaCompleta() => setState(
+    () => ShellPreferences.instance.setPantallaCompleta(value: !ShellPreferences.instance.pantallaCompleta),
+  );
+
+  void _salirPantallaCompleta() {
+    if (ShellPreferences.instance.pantallaCompleta) {
+      _togglePantallaCompleta();
     }
   }
-
-  void _guardarPreferencia(String key, {required bool value}) =>
-      unawaited(SharedPreferences.getInstance().then((SharedPreferences p) => p.setBool(key, value)));
 
   /// [silencioso]: refresco periódico, sin spinner en el panel
   Future<void> _cargarRecursos({bool silencioso = false}) async {
@@ -228,11 +226,6 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
         return BlocBuilder<TraficoDiarioBloc, TraficoDiarioState>(
           builder: (BuildContext context, TraficoDiarioState state) {
             final List<TrasladoEntity> traslados = _trasladosDelDia(state, _servicios(serviciosState));
-            final DateTime? generadosHasta = state.maybeWhen(
-              loaded: (List<TrasladoEntity> t, String q, String? e, String? c, bool r, bool g, DateTime? h, String? x) =>
-                  h,
-              orElse: () => null,
-            );
             final PlanificacionAnalisis analisis = PlanificacionAnalisis(
               traslados: traslados,
               recursos: _recursos,
@@ -258,44 +251,22 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
               bindings: <ShortcutActivator, VoidCallback>{
                 const SingleActivator(LogicalKeyboardKey.keyZ, control: true): () => _deshacer?.deshacer(),
                 const SingleActivator(LogicalKeyboardKey.keyZ, meta: true): () => _deshacer?.deshacer(),
+                const SingleActivator(LogicalKeyboardKey.escape): _salirPantallaCompleta,
               },
               child: Scaffold(
                 backgroundColor: AppColors.backgroundLight,
                 body: GestionFrame(
-                  toolbar: ServiciosHeader(
-                    selectedDay: _selectedDay,
-                    show14DaysView: _show14DaysView,
-                    onToggle14DaysView: () => setState(() => _show14DaysView = !_show14DaysView),
-                    onDayChanged: (DateTime dia) => _cambiarDia(context, serviciosState, dia),
-                    cronograma: _cronograma,
-                    onToggleCronograma: () {
-                      setState(() => _cronograma = !_cronograma);
-                      _guardarPreferencia(_prefCronograma, value: _cronograma);
-                    },
-                    mapa: _mapa,
-                    onToggleMapa: () {
-                      setState(() => _mapa = !_mapa);
-                      _guardarPreferencia(_prefMapa, value: _mapa);
-                    },
-                    recursosVisibles: _recursosVisibles,
-                    onToggleRecursos: _toggleRecursos,
-                  ),
-                  statusBar: PlanificarServiciosStatusBar(
-                    trasladosDelDia: traslados.length,
-                    seleccionados: _seleccionados.length,
-                    sinAsignar: analisis.conteo[GrupoPlanificacion.sinAsignar] ?? 0,
-                    urgentes: analisis.urgentes.length,
-                    conflictos: analisis.totalConflictos,
-                    trasladosGeneradosHasta: generadosHasta,
-                  ),
+                  margin: const EdgeInsets.all(6),
+                  contentPadding: const EdgeInsets.all(4),
                   content: PlanificarServiciosContenido(
                     traslados: traslados,
                     selectedDay: _selectedDay,
                     ahora: _ahora,
                     show14DaysView: _show14DaysView,
-                    cronograma: _cronograma,
-                    mapa: _mapa,
-                    recursosVisibles: _recursosVisibles,
+                    cronograma: _vista.cronograma,
+                    mapa: _vista.mapa,
+                    posicionPanel: _vista.posicionPanel,
+                    alturaPanel: _vista.alturaPanel,
                     recursos: _recursos,
                     cargandoRecursos: _cargandoRecursos,
                     seleccionados: _seleccionados,
@@ -304,11 +275,17 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
                     analisis: analisis,
                     acciones: acciones,
                     deshacer: _deshacer,
+                    barraInicio: PlanificarBarraFecha(
+                      selectedDay: _selectedDay,
+                      onDayChanged: (DateTime dia) => _cambiarDia(context, serviciosState, dia),
+                    ),
+                    barraFin: _barraAcciones(),
                     onCerrarDeshacer: () => _registrarDeshacer(null),
                     onSelectionChanged: _setSeleccion,
                     onDaySelected: (DateTime dia) => _cambiarDia(context, serviciosState, dia),
                     onRecargarRecursos: _cargarRecursos,
-                    onToggleRecursos: _toggleRecursos,
+                    onPosicionPanel: (PosicionPanelRecursos p) => setState(() => _vista = _vista.conPosicionPanel(p)),
+                    onAlturaPanel: (double h) => setState(() => _vista = _vista.conAlturaPanel(h)),
                     onEditarServicio: (ServicioEntity s) => _editarServicio(context, s),
                   ),
                 ),
@@ -327,8 +304,18 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
       ..addAll(ids);
   });
 
-  void _toggleRecursos() {
-    setState(() => _recursosVisibles = !_recursosVisibles);
-    _guardarPreferencia(_prefRecursos, value: _recursosVisibles);
-  }
+  /// Acciones de la barra (vistas, panel, pantalla completa, generar)
+  PlanificarBarraAcciones _barraAcciones() => PlanificarBarraAcciones(
+    show14DaysView: _show14DaysView,
+    onToggle14DaysView: () => setState(() => _show14DaysView = !_show14DaysView),
+    cronograma: _vista.cronograma,
+    onToggleCronograma: () => setState(() => _vista = _vista.conCronograma(value: !_vista.cronograma)),
+    mapa: _vista.mapa,
+    onToggleMapa: () => setState(() => _vista = _vista.conMapa(value: !_vista.mapa)),
+    posicionPanel: _vista.posicionPanel,
+    onPosicionPanel: (PosicionPanelRecursos p) => setState(() => _vista = _vista.conPosicionPanel(p)),
+    pantallaCompleta: ShellPreferences.instance.pantallaCompleta,
+    onTogglePantallaCompleta: _togglePantallaCompleta,
+  );
+
 }
