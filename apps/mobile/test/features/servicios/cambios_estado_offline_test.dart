@@ -27,7 +27,7 @@ void main() {
     cola = ColaOfflineService();
     await cola.init();
     ds = _MockDataSource();
-    offline = CambiosEstadoOffline(dataSource: ds, cola: cola);
+    offline = CambiosEstadoOffline(dataSource: ds, cola: cola, esperaReintento: Duration.zero);
   });
 
   tearDown(() => cerrarHiveTemporal(dir));
@@ -73,6 +73,25 @@ void main() {
     expect(op.payload['estado'], 'en_origen');
     expect(DateTime.parse(op.payload['fecha_cambio'] as String).isBefore(antes), isFalse);
     expect(op.payload['ubicacion'], isNotNull);
+  });
+
+  test('fallo de red puntual: reintenta al momento con la misma hora y no encola', () async {
+    final List<DateTime> fechas = <DateTime>[];
+    stubCambiarEstado((Invocation i) async {
+      fechas.add(i.namedArguments[#fechaCambio] as DateTime);
+      if (fechas.length == 1) {
+        throw Exception('ClientException: Connection closed before full header was received');
+      }
+      return traslado.copyWith(estado: 'en_origen');
+    });
+
+    final CambioEstadoResultadoTest r = await cambiar(EstadoTraslado.enOrigen);
+
+    expect(r.pendiente, isFalse);
+    expect(r.traslado.estado, 'en_origen');
+    expect(cola.total, 0);
+    expect(fechas, hasLength(2));
+    expect(fechas.last, fechas.first);
   });
 
   test('error de servidor (no de red): se propaga y no encola', () async {

@@ -14,8 +14,10 @@ class CambiosEstadoOffline {
   CambiosEstadoOffline({
     required TrasladoDataSource dataSource,
     required ColaOfflineService cola,
+    Duration esperaReintento = const Duration(seconds: 1),
   })  : _dataSource = dataSource,
-        _cola = cola;
+        _cola = cola,
+        _esperaReintento = esperaReintento;
 
   static const String tipo = 'cambio_estado_traslado';
 
@@ -24,6 +26,9 @@ class CambiosEstadoOffline {
 
   final TrasladoDataSource _dataSource;
   final ColaOfflineService _cola;
+
+  /// Pausa antes del reintento inmediato tras un error de red
+  final Duration _esperaReintento;
   bool _sincronizando = false;
 
   int get pendientes => _cola.pendientesDeTipo(tipo).length;
@@ -39,20 +44,28 @@ class CambiosEstadoOffline {
 
     // Si ya hay cambios en cola para este traslado, se encola para no desordenar
     if (!_cola.tienePendientesPara(tipo, traslado.id)) {
-      try {
-        final TrasladoEntity remoto = await _dataSource.cambiarEstado(
-          idTraslado: traslado.id,
-          nuevoEstado: nuevoEstado,
-          idUsuario: idUsuario,
-          ubicacion: ubicacion,
-          observaciones: observaciones,
-          fechaCambio: fechaCambio,
-        );
-        return CambioEstadoResultado(traslado: remoto, pendienteSincronizar: false);
-      } catch (e) {
-        if (!ErrorMapper.esErrorDeRed(e)) rethrow;
-        debugPrint('📴 [CambiosEstadoOffline] Sin red, se guarda en el dispositivo');
+      Future<TrasladoEntity> enviar() => _dataSource.cambiarEstado(
+            idTraslado: traslado.id,
+            nuevoEstado: nuevoEstado,
+            idUsuario: idUsuario,
+            ubicacion: ubicacion,
+            observaciones: observaciones,
+            fechaCambio: fechaCambio,
+          );
+      // 2 intentos: un fallo de red puntual (p. ej. conexión reutilizada que
+      // Android ya cerró) se resuelve al reintentar con conexión nueva. Es
+      // idempotente: se reenvía el mismo estado con la misma hora real.
+      for (int intento = 1; intento <= 2; intento++) {
+        try {
+          final TrasladoEntity remoto = await enviar();
+          return CambioEstadoResultado(traslado: remoto, pendienteSincronizar: false);
+        } catch (e) {
+          if (!ErrorMapper.esErrorDeRed(e)) rethrow;
+          debugPrint('📴 [CambiosEstadoOffline] Error de red (intento $intento/2): $e');
+          if (intento == 1) await Future<void>.delayed(_esperaReintento);
+        }
       }
+      debugPrint('📴 [CambiosEstadoOffline] Sin red, se guarda en el dispositivo');
     }
 
     await _cola.encolar(OperacionPendiente(
