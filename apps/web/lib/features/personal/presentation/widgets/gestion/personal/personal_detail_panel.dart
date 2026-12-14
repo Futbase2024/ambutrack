@@ -1,5 +1,7 @@
+import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/historial/registro_historial_tab.dart';
+import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/pages/calendario_laboral_page.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/situacion_personal.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/common/personal_gestion_common.dart';
@@ -13,6 +15,7 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/per
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_situacion_dot.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_situacion_resumen.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// Ficha lateral del empleado seleccionado
 class PersonalDetailPanel extends StatelessWidget {
@@ -83,9 +86,31 @@ class PersonalDetailPanel extends StatelessWidget {
         GestionDetailTab(label: 'Cambios', child: RegistroHistorialTab(tabla: 'tpersonal', registroId: p.id)),
       ],
       actions: <Widget>[
+        _CalendarioButton(personaId: p.id),
         if (onEdit != null) GestionDetailEditButton(onPressed: onEdit!),
         if (onDelete != null) GestionDetailDeleteButton(onPressed: onDelete!),
       ],
+    );
+  }
+}
+
+/// Abre el calendario laboral (mes/año) de la persona
+class _CalendarioButton extends StatelessWidget {
+  const _CalendarioButton({required this.personaId});
+
+  final String personaId;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: () => context.go(CalendarioLaboralPage.rutaDe(personaId)),
+      icon: const Icon(Icons.calendar_month_outlined, size: 16),
+      label: const Text('Calendario'),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.primary,
+        minimumSize: const Size(0, 34),
+        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      ),
     );
   }
 }

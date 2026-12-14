@@ -42,6 +42,7 @@ import 'package:ambutrack_web/features/informes/presentation/pages/servicios_rea
 import 'package:ambutrack_web/features/itv_revisiones/presentation/pages/itv_revisiones_page.dart';
 import 'package:ambutrack_web/features/mantenimiento/presentation/pages/mantenimiento_preventivo_page_v2.dart';
 import 'package:ambutrack_web/features/perfil/presentation/pages/perfil_page.dart';
+import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/pages/calendario_laboral_page.dart';
 import 'package:ambutrack_web/features/personal/control_horario/presentation/pages/control_horario_page.dart';
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/control_horario_barras.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/pages/fichajes_page.dart';
@@ -563,6 +564,15 @@ final GoRouter appRouter = GoRouter(
               _buildPageWithTransition(
             key: state.pageKey,
             child: const ControlHorarioPage(),
+          ),
+        ),
+        // Calendario laboral por trabajador (mes/año, horas fichadas, PDF)
+        GoRoute(
+          path: '/personal/calendario-laboral',
+          name: 'personal_calendario_laboral',
+          pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
+            key: state.pageKey,
+            child: CalendarioLaboralPage(personaId: state.uri.queryParameters['persona']),
           ),
         ),
         // Inicios de turno (validación por coordinación de inicios fuera de base)
