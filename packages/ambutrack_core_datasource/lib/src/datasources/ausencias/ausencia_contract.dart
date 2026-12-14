@@ -19,6 +19,18 @@ abstract class AusenciaDataSource {
     required DateTime fechaFin,
   });
 
+  /// Ausencias pendientes o aprobadas que cubren el día [fecha]
+  /// (empiezan ese día o antes y terminan ese día o después)
+  Future<List<AusenciaEntity>> getVigentesEn(DateTime fecha);
+
+  /// Turnos (activos y no iniciados) de [idPersonal] entre [desde] y [hasta] que se
+  /// anularán al aprobar una ausencia o vacaciones en esas fechas
+  Future<int> contarTurnosQueAnula({
+    required String idPersonal,
+    required DateTime desde,
+    required DateTime hasta,
+  });
+
   /// Obtiene una ausencia por ID
   Future<AusenciaEntity> getById(String id);
 

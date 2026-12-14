@@ -53,12 +53,10 @@ class PersonalGestionFilters extends StatelessWidget {
           onChanged: onCategoriaChanged,
         ),
         GestionFilterDropdown<PersonalEstadoFiltro>(
-          label: 'Estado',
+          label: 'Situación',
           value: estado,
-          options: const <PersonalEstadoFiltro, String>{
-            PersonalEstadoFiltro.todos: 'Todos',
-            PersonalEstadoFiltro.activos: 'Activos',
-            PersonalEstadoFiltro.inactivos: 'Inactivos',
+          options: <PersonalEstadoFiltro, String>{
+            for (final PersonalEstadoFiltro f in PersonalEstadoFiltro.values) f: f.label,
           },
           onChanged: onEstadoChanged,
         ),

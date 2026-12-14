@@ -42,6 +42,7 @@ class CrudOperationHandler {
     required String entityName,
     int? durationMs,
     VoidCallback? onClose,
+    bool femenino = false,
   }) async {
     if (!context.mounted) {
       return;
@@ -74,7 +75,9 @@ class CrudOperationHandler {
     if (context.mounted) {
       await showResultDialog(
         context: context,
-        title: isEditing ? '$entityName Actualizado' : '$entityName Creado',
+        title: isEditing
+            ? '$entityName ${femenino ? 'Actualizada' : 'Actualizado'}'
+            : '$entityName ${femenino ? 'Creada' : 'Creado'}',
         message: isEditing
             ? 'El registro de $entityName se ha actualizado exitosamente.'
             : 'El nuevo registro de $entityName se ha creado exitosamente.',

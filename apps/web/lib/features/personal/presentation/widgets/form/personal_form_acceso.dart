@@ -23,6 +23,9 @@ class PersonalFormAcceso extends StatelessWidget {
     if (clave.isEmpty) {
       return null;
     }
+    if (!data.activo) {
+      return 'Ya no trabaja en la empresa: reactívala para darle acceso';
+    }
     if (clave.length < _claveMinima) {
       return 'Mínimo $_claveMinima caracteres';
     }

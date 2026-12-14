@@ -17,6 +17,16 @@ abstract class AusenciaRepository {
     required DateTime fechaFin,
   });
 
+  /// Ausencias pendientes o aprobadas que cubren el día [fecha]
+  Future<List<AusenciaEntity>> getVigentesEn(DateTime fecha);
+
+  /// Turnos que se anularán al aprobar una ausencia/vacaciones de [idPersonal] en esas fechas
+  Future<int> contarTurnosQueAnula({
+    required String idPersonal,
+    required DateTime desde,
+    required DateTime hasta,
+  });
+
   /// Obtiene una ausencia por ID
   Future<AusenciaEntity> getById(String id);
 

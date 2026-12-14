@@ -142,6 +142,7 @@ class PersonalBloc extends Bloc<PersonalEvent, PersonalState> {
           persona: event.persona,
           clave: event.clave,
           rol: event.rolAcceso ?? _rolPorDefecto,
+          actualizarEstado: event.estadoCambiado,
         );
       } on Exception catch (e) {
         debugPrint('❌ PersonalBloc: Ficha guardada pero falló el acceso - $e');

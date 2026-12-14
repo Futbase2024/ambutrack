@@ -50,9 +50,8 @@ class AusenciaFormBody extends StatelessWidget {
             options: data.personalList
                 .map((PersonalEntity p) => GestionOption<String>(p.id, '${p.nombreCompleto} - ${p.dni}'))
                 .toList(),
-            onChanged: (String? id) => _set(
-              () => data.personal = data.personalList.where((PersonalEntity p) => p.id == id).firstOrNull,
-            ),
+            onChanged: (String? id) =>
+                _set(() => data.personal = data.personalList.where((PersonalEntity p) => p.id == id).firstOrNull),
           ),
         ),
         GestionFormColumns(
@@ -69,9 +68,13 @@ class AusenciaFormBody extends StatelessWidget {
                           GestionOption<String>(t.id, t.nombre, color: AusenciaFormOptions.colorTipo(t.color)),
                     )
                     .toList(),
-                onChanged: (String? id) => _set(
-                  () => data.tipo = data.tipos.where((TipoAusenciaEntity t) => t.id == id).firstOrNull,
-                ),
+                onChanged: (String? id) => _set(() {
+                  data.tipo = data.tipos.where((TipoAusenciaEntity t) => t.id == id).firstOrNull;
+                  if (!data.admiteHastaElAlta && data.hastaElAlta) {
+                    data.cambiarHastaElAlta(valor: false);
+                    data.diasCalculados = data.calcularDias();
+                  }
+                }),
               ),
             ),
             GestionFormRow(
@@ -105,21 +108,41 @@ class AusenciaFormBody extends StatelessWidget {
                 ),
                 GestionFormRow(
                   label: 'Días',
-                  child: GestionFormReadOnly(value: '${data.diasCalculados} días'),
+                  child: GestionFormReadOnly(
+                    value: data.hastaElAlta ? '${data.diasCalculados} días hasta hoy' : '${data.diasCalculados} días',
+                  ),
                 ),
               ],
             ),
-            GestionFormRow(
-              label: 'Hasta',
-              required: true,
-              child: GestionDateField(
-                key: ValueKey<DateTime?>(data.fechaFin),
-                value: data.fechaFin,
-                required: true,
-                firstDate: DateTime(2020),
-                lastDate: DateTime(2030),
-                onChanged: onFechaFin,
-              ),
+            Column(
+              children: <Widget>[
+                GestionFormRow(
+                  label: 'Hasta',
+                  required: !data.hastaElAlta,
+                  child: data.hastaElAlta
+                      ? const GestionFormReadOnly(value: 'Hasta el alta (sin fecha de fin)')
+                      : GestionDateField(
+                          key: ValueKey<DateTime?>(data.fechaFin),
+                          value: data.fechaFin,
+                          required: true,
+                          firstDate: DateTime(2020),
+                          lastDate: DateTime(2030),
+                          onChanged: onFechaFin,
+                        ),
+                ),
+                if (data.admiteHastaElAlta || data.hastaElAlta)
+                  GestionFormRow(
+                    label: '',
+                    child: GestionCheckField(
+                      value: data.hastaElAlta,
+                      text: 'Hasta el alta (aún sin fecha de fin)',
+                      onChanged: (bool v) => _set(() {
+                        data.cambiarHastaElAlta(valor: v);
+                        data.diasCalculados = data.calcularDias();
+                      }),
+                    ),
+                  ),
+              ],
             ),
           ],
         ),

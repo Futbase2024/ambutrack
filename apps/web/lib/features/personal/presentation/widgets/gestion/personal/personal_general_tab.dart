@@ -3,6 +3,7 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/personal/data/services/tablas_maestras_service.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/poblacion_entity.dart';
+import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/common/personal_gestion_common.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_gestion_columns.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_lookups.dart';
 import 'package:flutter/material.dart';
@@ -117,7 +118,12 @@ class _LaboralSection extends StatelessWidget {
           label: 'TES',
           value: p.tesSiNo == null ? null : (p.tesSiNo! ? 'Sí' : 'No'),
         ),
-        GestionDetailField(label: 'Estado', child: PersonalEstadoDot(activo: p.activo)),
+        GestionDetailField(label: 'Fin contrato', value: _fecha(p.fechaFinContrato) ?? 'Indefinido'),
+        GestionDetailField(label: 'Estado', child: CatalogoEstadoDot(activo: p.activo)),
+        if (!p.activo) ...<Widget>[
+          GestionDetailField(label: 'Fecha salida', value: _fecha(p.fechaBajaEmpresa)),
+          GestionDetailField(label: 'Motivo salida', value: p.motivoBajaEmpresa?.label),
+        ],
       ],
     );
   }

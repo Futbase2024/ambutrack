@@ -33,11 +33,14 @@ class AccesoPersonalService {
   /// - Con cuenta enlazada: actualiza nombre, apellidos y DNI; si hay [clave], la cambia.
   /// - Sin cuenta: la crea solo si hay [clave] (con el email de la ficha y [rol]).
   ///
+  /// - Con [actualizarEstado]: bloquea la cuenta si la ficha pasa a inactiva o la reactiva.
+  ///
   /// Lanza [CuentaUsuarioException] con un mensaje apto para el usuario.
   Future<void> sincronizar({
     required PersonalEntity persona,
     String? clave,
     String rol = rolPorDefecto,
+    bool actualizarEstado = false,
   }) async {
     final String? usuarioId = await _buscarCuenta(persona);
     final bool hayClave = clave != null && clave.isNotEmpty;
@@ -48,6 +51,10 @@ class AccesoPersonalService {
         await _actualizar(actual, persona);
         if (hayClave) {
           await _cuentas.restablecerClave(usuarioId, clave);
+        }
+        if (actualizarEstado) {
+          debugPrint('🔐 AccesoPersonal: ${persona.activo ? 'Reactivando' : 'Bloqueando'} cuenta $usuarioId');
+          await _cuentas.cambiarEstado(usuarioId, activo: persona.activo);
         }
         await _enlazar(persona, usuarioId);
         return;

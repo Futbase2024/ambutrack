@@ -8,6 +8,7 @@ import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
+import 'package:ambutrack_web/features/ausencias/presentation/widgets/confirmar_anulacion_turnos.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/solicitud_documento_storage.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/personal_repository.dart';
@@ -166,6 +167,17 @@ class _VacacionFormDialogState extends State<VacacionFormDialog> {
       await _aviso('Datos incompletos', error);
       return;
     }
+    if (_data.estado == 'aprobada') {
+      final bool seguir = await confirmarAnulacionTurnos(
+        context,
+        idPersonal: _data.personal!.id,
+        desde: _data.fechaInicio!,
+        hasta: _data.fechaFin!,
+      );
+      if (!seguir || !mounted) {
+        return;
+      }
+    }
 
     setState(() => _isSaving = true);
     _showSavingOverlay();
@@ -256,6 +268,7 @@ class _VacacionFormDialogState extends State<VacacionFormDialog> {
         isSaving: _isSaving,
         isEditing: _isEditing,
         entityName: 'Vacación',
+        femenino: true,
         onClose: () => setState(() => _isSaving = false),
       );
     } else if (state is VacacionesError) {

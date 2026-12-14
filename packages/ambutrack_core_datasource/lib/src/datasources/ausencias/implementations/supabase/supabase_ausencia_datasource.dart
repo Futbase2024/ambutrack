@@ -126,6 +126,54 @@ class SupabaseAusenciaDataSource implements AusenciaDataSource {
   }
 
   @override
+  Future<List<AusenciaEntity>> getVigentesEn(DateTime fecha) async {
+    // Las fechas de ausencia se guardan a medianoche: se compara solo el día
+    final String dia = '${fecha.year.toString().padLeft(4, '0')}-'
+        '${fecha.month.toString().padLeft(2, '0')}-${fecha.day.toString().padLeft(2, '0')}';
+    try {
+      debugPrint('📦 SupabaseAusenciaDS: Obteniendo ausencias vigentes el $dia');
+      final response = await _supabase
+          .from(_tableName)
+          .select()
+          .eq('activo', true)
+          .inFilter('estado', <String>[
+            EstadoAusencia.pendiente.toJson(),
+            EstadoAusencia.aprobada.toJson(),
+          ])
+          .lte('fecha_inicio', dia)
+          .gte('fecha_fin', dia);
+
+      final List<AusenciaEntity> ausencias = (response as List)
+          .map((json) => AusenciaSupabaseModel.fromJson(json as Map<String, dynamic>).toEntity())
+          .toList();
+      debugPrint('📦 SupabaseAusenciaDS: ✅ ${ausencias.length} ausencias vigentes');
+      return ausencias;
+    } catch (e, stack) {
+      debugPrint('📦 SupabaseAusenciaDS: ❌ Error: $e');
+      debugPrint('Stack: $stack');
+      rethrow;
+    }
+  }
+
+  @override
+  Future<int> contarTurnosQueAnula({
+    required String idPersonal,
+    required DateTime desde,
+    required DateTime hasta,
+  }) async {
+    debugPrint('📦 SupabaseAusenciaDS: Contando turnos que anula la ausencia de $idPersonal');
+    final dynamic n = await _supabase.rpc('fn_turnos_que_anula_ausencia', params: <String, dynamic>{
+      'p_id_personal': idPersonal,
+      'p_desde': _dia(desde),
+      'p_hasta': _dia(hasta),
+    });
+    return (n as num?)?.toInt() ?? 0;
+  }
+
+  static String _dia(DateTime f) => '${f.year.toString().padLeft(4, '0')}-'
+      '${f.month.toString().padLeft(2, '0')}-${f.day.toString().padLeft(2, '0')}';
+
+  @override
   Future<AusenciaEntity> getById(String id) async {
     try {
       debugPrint('📦 SupabaseAusenciaDS: Obteniendo ausencia ID: $id');

@@ -6,6 +6,7 @@ import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/bloc/ausencias_bloc.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/bloc/ausencias_event.dart';
+import 'package:ambutrack_web/features/ausencias/presentation/widgets/confirmar_anulacion_turnos.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/eliminar_dias_parcial_dialog.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/ausencia_form_data.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/solicitud_gestion_body.dart';
@@ -103,6 +104,15 @@ class _GestionarAusenciaDialogState extends State<GestionarAusenciaDialog> {
   }
 
   Future<void> _aprobar() async {
+    final bool seguir = await confirmarAnulacionTurnos(
+      context,
+      idPersonal: widget.ausencia.idPersonal,
+      desde: widget.ausencia.fechaInicio,
+      hasta: widget.ausencia.fechaFin,
+    );
+    if (!seguir || !mounted) {
+      return;
+    }
     setState(() => _isProcessing = true);
 
     debugPrint('✅ Aprobando ausencia ${widget.ausencia.id}');

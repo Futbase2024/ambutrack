@@ -1,5 +1,6 @@
 import 'package:ambutrack_web/features/personal/domain/entities/categoria_servicio.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/configuracion_validacion_entity.dart';
+import 'package:ambutrack_web/features/personal/domain/entities/motivo_baja_empresa.dart';
 import 'package:equatable/equatable.dart';
 
 /// Entidad de personal del dominio
@@ -26,6 +27,9 @@ class PersonalEntity extends Equatable {
     this.categoriaServicio = CategoriaServicio.programado,
     this.configuracionValidaciones,
     this.activo = true,
+    this.fechaBajaEmpresa,
+    this.motivoBajaEmpresa,
+    this.fechaFinContrato,
     this.poblacionId,
     this.provinciaId,
     this.puestoTrabajoId,
@@ -80,6 +84,9 @@ class PersonalEntity extends Equatable {
               )
             : null,
         activo: map['activo'] as bool? ?? true,
+        fechaBajaEmpresa: _fecha(map['fecha_baja_empresa']),
+        motivoBajaEmpresa: MotivoBajaEmpresa.fromString(map['motivo_baja_empresa']?.toString()),
+        fechaFinContrato: _fecha(map['fecha_fin_contrato']),
         poblacionId: map['poblacion_id']?.toString(),
         provinciaId: map['provincia_id']?.toString(),
         puestoTrabajoId: map['puesto_trabajo_id']?.toString(),
@@ -126,6 +133,13 @@ class PersonalEntity extends Equatable {
   final CategoriaServicio categoriaServicio;
   final ConfiguracionValidacionEntity? configuracionValidaciones;
   final bool activo;
+
+  /// Fecha en que deja la empresa (solo si no está activo)
+  final DateTime? fechaBajaEmpresa;
+  final MotivoBajaEmpresa? motivoBajaEmpresa;
+
+  /// Fin previsto del contrato laboral (null = indefinido)
+  final DateTime? fechaFinContrato;
   final String? poblacionId;
   final String? provinciaId;
   final String? puestoTrabajoId;
@@ -141,6 +155,10 @@ class PersonalEntity extends Equatable {
   final String? createdBy;
   final DateTime? updatedAt;
   final String? updatedBy;
+
+  static DateTime? _fecha(Object? v) => v == null ? null : DateTime.tryParse(v.toString());
+
+  static String? _dia(DateTime? d) => d?.toIso8601String().split('T')[0];
 
   /// Nombre completo
   String get nombreCompleto => '$nombre $apellidos';
@@ -166,6 +184,9 @@ class PersonalEntity extends Equatable {
       'categoria_servicio': categoriaServicio.name,
       'configuracion_validaciones': configuracionValidaciones?.toJson(),
       'activo': activo,
+      'fecha_baja_empresa': _dia(fechaBajaEmpresa),
+      'motivo_baja_empresa': motivoBajaEmpresa?.value,
+      'fecha_fin_contrato': _dia(fechaFinContrato),
       'poblacion_id': poblacionId,
       'provincia_id': provinciaId,
       'puesto_trabajo_id': puestoTrabajoId,
@@ -214,6 +235,9 @@ class PersonalEntity extends Equatable {
         categoriaServicio,
         configuracionValidaciones,
         activo,
+        fechaBajaEmpresa,
+        motivoBajaEmpresa,
+        fechaFinContrato,
         poblacionId,
         provinciaId,
         puestoTrabajoId,

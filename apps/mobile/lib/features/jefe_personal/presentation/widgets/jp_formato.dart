@@ -12,6 +12,9 @@ abstract final class JpFormato {
   static final DateFormat _diaSemana = DateFormat('EEE', 'es');
 
   static String dia(DateTime d) => _dia.format(d.toLocal());
+
+  /// Baja sin fecha de fin (se guarda con [AusenciaEntity.fechaFinIndefinida])
+  static bool _hastaElAlta(DateTime fin) => fin.year >= AusenciaEntity.fechaFinIndefinida.year;
   static String hora(DateTime d) => _hora.format(d.toLocal());
   static String diaHora(DateTime d) => '${_diaCorto.format(d.toLocal())} ${hora(d)}';
 
@@ -28,6 +31,9 @@ abstract final class JpFormato {
 
   /// "22–26 dic", "30 dic – 2 ene" o "12 dic"
   static String rangoCorto(DateTime ini, DateTime fin) {
+    if (_hastaElAlta(fin)) {
+      return 'desde ${diaMes(ini)} · hasta el alta';
+    }
     final DateTime a = ini.toLocal();
     final DateTime b = fin.toLocal();
     if (a.year == b.year && a.month == b.month) {
@@ -47,6 +53,9 @@ abstract final class JpFormato {
 
   /// "12/01/2027" o "12/01/2027 – 15/01/2027"
   static String rango(DateTime ini, DateTime fin) {
+    if (_hastaElAlta(fin)) {
+      return 'desde ${dia(ini)} · hasta el alta';
+    }
     final String a = dia(ini);
     final String b = dia(fin);
     return a == b ? a : '$a – $b';

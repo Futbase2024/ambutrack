@@ -121,7 +121,7 @@ class _AusenciaGeneralTab extends StatelessWidget {
         GestionDetailField(label: 'Personal', value: lookup.nombre(a.idPersonal)),
         GestionDetailField(label: 'Tipo', value: tipo?.nombre),
         GestionDetailField(label: 'Inicio', value: GestionFormatters.fecha(a.fechaInicio)),
-        GestionDetailField(label: 'Fin', value: GestionFormatters.fecha(a.fechaFin)),
+        GestionDetailField(label: 'Fin', value: a.fechaFinTexto(GestionFormatters.fecha)),
         GestionDetailField(label: 'Días', value: '${a.diasAusencia}'),
         GestionDetailField(label: 'Motivo', value: a.motivo),
         const GestionDetailSection(title: 'Aprobación'),

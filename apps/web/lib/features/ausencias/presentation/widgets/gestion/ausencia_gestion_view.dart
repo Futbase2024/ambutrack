@@ -158,7 +158,7 @@ class _AusenciaGestionViewState extends State<AusenciaGestionView> {
         'Personal': lookup.nombre(ausencia.idPersonal),
         'Tipo': lookup.tipoNombre(ausencia.idTipoAusencia),
         'Periodo': '${GestionFormatters.fecha(ausencia.fechaInicio)} - '
-            '${GestionFormatters.fecha(ausencia.fechaFin)}',
+            '${ausencia.fechaFinTexto(GestionFormatters.fecha)}',
         'Días': '${ausencia.diasAusencia}',
         'Estado': ausenciaEstadoLabel(ausencia.estado),
       },

@@ -128,7 +128,7 @@ List<GestionColumn<AusenciaEntity>> ausenciaGestionColumns(AusenciaLookup lookup
       label: 'Fin',
       width: 100,
       sortValue: (AusenciaEntity a) => a.fechaFin,
-      cell: (AusenciaEntity a) => AusenciaCellText(GestionFormatters.fecha(a.fechaFin)),
+      cell: (AusenciaEntity a) => AusenciaCellText(a.fechaFinTexto(GestionFormatters.fecha)),
     ),
     GestionColumn<AusenciaEntity>(
       label: 'Días',
@@ -168,7 +168,7 @@ List<AusenciaEntity> filtrarAusencias(
         lookup.tipoNombre(a.idTipoAusencia).toLowerCase().contains(q) ||
         (a.motivo?.toLowerCase().contains(q) ?? false) ||
         GestionFormatters.fecha(a.fechaInicio).contains(q) ||
-        GestionFormatters.fecha(a.fechaFin).contains(q);
+        a.fechaFinTexto(GestionFormatters.fecha).toLowerCase().contains(q);
     final bool matchesTipo = tipoId == null || a.idTipoAusencia == tipoId;
     final bool matchesEstado = estado == null || a.estado == estado;
     return matchesSearch && matchesTipo && matchesEstado;
@@ -202,7 +202,7 @@ Future<void> imprimirAusencias(List<AusenciaEntity> ausencias, AusenciaLookup lo
             lookup.nombre(a.idPersonal),
             lookup.tipoNombre(a.idTipoAusencia),
             GestionFormatters.fecha(a.fechaInicio),
-            GestionFormatters.fecha(a.fechaFin),
+            a.fechaFinTexto(GestionFormatters.fecha),
             '${a.diasAusencia}',
             ausenciaEstadoLabel(a.estado),
             GestionFormatters.texto(a.motivo),

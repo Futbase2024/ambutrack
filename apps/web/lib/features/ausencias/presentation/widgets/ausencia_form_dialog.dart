@@ -12,6 +12,7 @@ import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/bloc/ausencias_bloc.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/bloc/ausencias_event.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/bloc/ausencias_state.dart';
+import 'package:ambutrack_web/features/ausencias/presentation/widgets/confirmar_anulacion_turnos.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/ausencia_form_body.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/ausencia_form_data.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/solicitud_documento_storage.dart';
@@ -22,9 +23,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Diálogo para crear/editar ausencias
 class AusenciaFormDialog extends StatefulWidget {
-  const AusenciaFormDialog({super.key, this.ausencia});
+  const AusenciaFormDialog({super.key, this.ausencia, this.personalInicialId});
 
   final AusenciaEntity? ausencia;
+
+  /// Al crear, persona ya seleccionada (p. ej. al abrirlo desde la ficha de personal)
+  final String? personalInicialId;
 
   @override
   State<AusenciaFormDialog> createState() => _AusenciaFormDialogState();
@@ -138,6 +142,8 @@ class _AusenciaFormDialogState extends State<AusenciaFormDialog> {
   void _cargarSeleccionEdicion() {
     final AusenciaEntity? a = widget.ausencia;
     if (a == null) {
+      _data.personal =
+          _data.personalList.where((PersonalEntity p) => p.id == widget.personalInicialId).firstOrNull;
       return;
     }
     _data.personal = _data.personalList.firstWhere(
@@ -153,11 +159,8 @@ class _AusenciaFormDialogState extends State<AusenciaFormDialog> {
   }
 
   void _calcularDias() {
-    if (_data.fechaInicio != null && _data.fechaFin != null) {
-      final int dias = _data.fechaFin!.difference(_data.fechaInicio!).inDays + 1;
-      setState(() => _data.diasCalculados = dias > 0 ? dias : 0);
-      debugPrint('📅 Días calculados: ${_data.diasCalculados}');
-    }
+    setState(() => _data.diasCalculados = _data.calcularDias());
+    debugPrint('📅 Días calculados: ${_data.diasCalculados}');
   }
 
   void _onFechaInicio(DateTime? picked) {
@@ -193,8 +196,10 @@ class _AusenciaFormDialogState extends State<AusenciaFormDialog> {
     if (_data.personal == null) {
       return 'Debes seleccionar un personal';
     }
-    if (_data.fechaInicio == null || _data.fechaFin == null) {
-      return 'Debes seleccionar fecha de inicio y fin';
+    if (_data.fechaInicio == null || _data.fechaFinGuardar == null) {
+      return _data.admiteHastaElAlta
+          ? 'Indica la fecha de fin o marca "Hasta el alta"'
+          : 'Debes seleccionar fecha de inicio y fin';
     }
     if (_data.tipo == null) {
       return 'Debes seleccionar un tipo de ausencia';
@@ -213,6 +218,17 @@ class _AusenciaFormDialogState extends State<AusenciaFormDialog> {
     if (error != null) {
       await _aviso('Datos incompletos', error);
       return;
+    }
+    if (_data.estado == EstadoAusencia.aprobada) {
+      final bool seguir = await confirmarAnulacionTurnos(
+        context,
+        idPersonal: _data.personal!.id,
+        desde: _data.fechaInicio!,
+        hasta: _data.fechaFinGuardar!,
+      );
+      if (!seguir || !mounted) {
+        return;
+      }
     }
 
     setState(() => _isSaving = true);
@@ -259,7 +275,7 @@ class _AusenciaFormDialogState extends State<AusenciaFormDialog> {
       idPersonal: _data.personal!.id,
       idTipoAusencia: _data.tipo!.id,
       fechaInicio: _data.fechaInicio!,
-      fechaFin: _data.fechaFin!,
+      fechaFin: _data.fechaFinGuardar!,
       motivo: motivo.isEmpty ? null : motivo,
       estado: _data.estado,
       observaciones: observaciones.isEmpty ? null : observaciones,
@@ -288,12 +304,17 @@ class _AusenciaFormDialogState extends State<AusenciaFormDialog> {
   }
 
   void _onBlocState(BuildContext context, AusenciasState state) {
+    // Solo reaccionar al guardar: la carga inicial del bloc también emite AusenciasLoaded
+    if (!_isSaving) {
+      return;
+    }
     if (state is AusenciasLoaded) {
       CrudOperationHandler.handleSuccess(
         context: context,
         isSaving: _isSaving,
         isEditing: _isEditing,
         entityName: 'Ausencia',
+        femenino: true,
         onClose: () => setState(() => _isSaving = false),
       );
     } else if (state is AusenciasError) {

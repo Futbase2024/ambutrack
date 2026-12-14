@@ -2,11 +2,42 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/categoria_servicio.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
+import 'package:ambutrack_web/features/personal/domain/situacion_personal.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/common/personal_gestion_common.dart';
+import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_situacion_dot.dart';
 import 'package:flutter/material.dart';
 
-/// Filtro por estado del empleado
-enum PersonalEstadoFiltro { todos, activos, inactivos }
+/// Filtro por estado/situación del empleado
+enum PersonalEstadoFiltro {
+  todos('Todos'),
+  activos('Activos'),
+  disponibles('Disponibles hoy'),
+  ausentes('Ausentes hoy'),
+  inactivos('Inactivos');
+
+  const PersonalEstadoFiltro(this.label);
+
+  final String label;
+
+  bool acepta(PersonalEntity p, SituacionPersonal s) {
+    switch (this) {
+      case PersonalEstadoFiltro.todos:
+        return true;
+      case PersonalEstadoFiltro.activos:
+        return p.activo;
+      case PersonalEstadoFiltro.disponibles:
+        return s.tipo == TipoSituacion.disponible;
+      case PersonalEstadoFiltro.ausentes:
+        return s.esAusencia;
+      case PersonalEstadoFiltro.inactivos:
+        return !p.activo;
+    }
+  }
+}
+
+/// Situación de hoy de [p]; sin datos de ausencias, solo activo/inactivo
+SituacionPersonal situacionDe(PersonalEntity p, Map<String, SituacionPersonal> situaciones) =>
+    situaciones[p.id] ?? (p.activo ? SituacionPersonal.disponible : SituacionPersonal.inactivo);
 
 /// Color asociado a la categoría profesional
 Color personalCategoriaColor(String? categoria) {
@@ -68,20 +99,9 @@ class PersonalServicioDot extends StatelessWidget {
   }
 }
 
-/// Indicador de estado activo/inactivo del empleado
-class PersonalEstadoDot extends StatelessWidget {
-  const PersonalEstadoDot({required this.activo, super.key});
-
-  final bool activo;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatalogoEstadoDot(activo: activo);
-  }
-}
-
-/// Columnas de la rejilla de personal
-final List<GestionColumn<PersonalEntity>> personalGestionColumns = <GestionColumn<PersonalEntity>>[
+/// Columnas de la rejilla de personal ([situaciones]: id → situación de hoy)
+List<GestionColumn<PersonalEntity>> personalGestionColumns(Map<String, SituacionPersonal> situaciones) =>
+    <GestionColumn<PersonalEntity>>[
   GestionColumn<PersonalEntity>(
     label: 'Personal',
     flex: 4,
@@ -133,12 +153,12 @@ final List<GestionColumn<PersonalEntity>> personalGestionColumns = <GestionColum
     filterValue: (PersonalEntity p) => gestionFiltroTexto(GestionFormatters.fecha(p.fechaAlta)),
   ),
   GestionColumn<PersonalEntity>(
-    label: 'Estado',
-    filterValue: (PersonalEntity p) => p.activo ? 'Activo' : 'Inactivo',
+    label: 'Situación',
+    filterValue: (PersonalEntity p) => situacionDe(p, situaciones).etiqueta,
     filterKind: GestionFilterKind.lista,
-    width: 100,
-    sortValue: (PersonalEntity p) => p.activo ? 0 : 1,
-    cell: (PersonalEntity p) => PersonalEstadoDot(activo: p.activo),
+    width: 190,
+    sortValue: (PersonalEntity p) => situacionDe(p, situaciones).tipo.index,
+    cell: (PersonalEntity p) => PersonalSituacionDot(situacion: situacionDe(p, situaciones)),
   ),
 ];
 
@@ -148,6 +168,7 @@ List<PersonalEntity> filtrarPersonal(
   required String query,
   required String? categoriaId,
   required PersonalEstadoFiltro estado,
+  required Map<String, SituacionPersonal> situaciones,
 }) {
   final String q = query.trim().toLowerCase();
   final String qDigits = q.replaceAll(RegExp(r'\D'), '');
@@ -160,32 +181,40 @@ List<PersonalEntity> filtrarPersonal(
         phone(p.telefono) ||
         phone(p.movil);
     final bool matchesCategoria = categoriaId == null || p.categoriaId == categoriaId;
-    final bool matchesEstado = estado == PersonalEstadoFiltro.todos ||
-        (estado == PersonalEstadoFiltro.activos ? p.activo : !p.activo);
+    final bool matchesEstado = estado.acepta(p, situacionDe(p, situaciones));
     return matchesSearch && matchesCategoria && matchesEstado;
   }).toList();
 }
 
 /// Resumen para la barra de estado
-List<String> resumenPersonal(List<PersonalEntity> todos, int filtrados) {
+List<String> resumenPersonal(
+  List<PersonalEntity> todos,
+  int filtrados,
+  Map<String, SituacionPersonal> situaciones,
+) {
+  final DateTime hoy = DateTime.now();
   final int activos = todos.where((PersonalEntity p) => p.activo).length;
+  final int ausentes = todos.where((PersonalEntity p) => situacionDe(p, situaciones).esAusencia).length;
+  final int porVencer = todos.where((PersonalEntity p) => SituacionPersonal.contratoPorVencer(p, hoy)).length;
   final int urgencias =
       todos.where((PersonalEntity p) => p.categoriaServicio == CategoriaServicio.urgencias).length;
   return <String>[
     gestionResumenRegistros(todos.length, filtrados),
     '$activos activos',
     '${todos.length - activos} inactivos',
+    '$ausentes ausentes hoy',
+    if (porVencer > 0) '$porVencer contratos por vencer',
     'Urgencias $urgencias',
     'Programado ${todos.length - urgencias}',
   ];
 }
 
 /// Imprime el listado de personal (filtrado y ordenado)
-Future<void> imprimirPersonal(List<PersonalEntity> personal) {
+Future<void> imprimirPersonal(List<PersonalEntity> personal, Map<String, SituacionPersonal> situaciones) {
   return GestionPrint.listado(
     title: 'Personal',
     headers: const <String>[
-      'Apellidos', 'Nombre', 'DNI', 'Categoría', 'Servicio', 'Teléfono', 'Email', 'Fecha alta', 'Estado',
+      'Apellidos', 'Nombre', 'DNI', 'Categoría', 'Servicio', 'Teléfono', 'Email', 'Fecha alta', 'Situación',
     ],
     rows: personal
         .map(
@@ -198,7 +227,7 @@ Future<void> imprimirPersonal(List<PersonalEntity> personal) {
             GestionFormatters.telefono(personalTelefono(p)),
             GestionFormatters.texto(p.email),
             GestionFormatters.fecha(p.fechaAlta),
-            if (p.activo) 'Activo' else 'Inactivo',
+            situacionPersonalTexto(situacionDe(p, situaciones)),
           ],
         )
         .toList(),
