@@ -90,6 +90,9 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     // Observar el ciclo de vida de la app
     WidgetsBinding.instance.addObserver(this);
 
+    // Con la pantalla de desbloqueo delante, los avisos van a la notificación del sistema
+    _appLock.addListener(_sincronizarBloqueo);
+
     // Configurar callback para notificaciones in-app
     debugPrint('🔔 [App] Configurando callback onShowInAppNotification...');
     _notificationsService.onShowInAppNotification = _mostrarNotificacionInApp;
@@ -220,6 +223,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _appLock.removeListener(_sincronizarBloqueo);
     unawaited(_gpsService.dispose());
     _router.dispose();
     super.dispose();
@@ -248,6 +252,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     );
 
     debugPrint('📱 [App] Ciclo de vida: $state (${isInForeground ? "primer plano" : "segundo plano"})');
+  }
+
+  void _sincronizarBloqueo() {
+    _notificationsService.appBloqueada = _appLock.bloqueada;
   }
 
   /// Muestra la notificación in-app (diálogo en medio de la pantalla)

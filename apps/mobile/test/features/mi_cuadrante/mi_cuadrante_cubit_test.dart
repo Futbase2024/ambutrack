@@ -10,10 +10,12 @@ class _RepoFalso implements MiCuadranteRepository {
   final List<TurnoEntity> turnos;
   final bool falla;
   DateTime? desdePedido;
+  int pedidos = 0;
 
   @override
   Future<List<TurnoEntity>> getMisTurnos(String idPersonal, {required DateTime desde}) async {
     desdePedido = desde;
+    pedidos++;
     if (falla) {
       throw Exception('sin red');
     }
@@ -35,7 +37,7 @@ TurnoEntity _turno(String id, DateTime dia, {String hora = '07:00'}) => TurnoEnt
 void main() {
   final DateTime hoy = DateTime(2026, 12, 11, 10);
 
-  test('pide desde hace 7 días, descarta lo posterior a 5 semanas y ordena', () async {
+  test('semana actual: pide desde el lunes, filtra la semana y ordena', () async {
     final _RepoFalso repo = _RepoFalso(<TurnoEntity>[
       _turno('lejano', DateTime(2027, 2)),
       _turno('manana', DateTime(2026, 12, 12)),
@@ -46,10 +48,48 @@ void main() {
 
     await cubit.cargar();
 
-    expect(repo.desdePedido, DateTime(2026, 12, 4));
+    expect(repo.desdePedido, DateTime(2026, 12, 7));
     expect(cubit.state.status, MiCuadranteStatus.listo);
+    expect(cubit.state.vista, VistaCuadrante.semana);
     expect(cubit.state.turnos.map((TurnoEntity t) => t.id), <String>['hoy', 'hoy-tarde', 'manana']);
     expect(cubit.state.porDia.keys, <DateTime>[DateTime(2026, 12, 11), DateTime(2026, 12, 12)]);
+    expect(cubit.state.proximo?.id, 'hoy');
+    await cubit.close();
+  });
+
+  test('ir hacia delante reutiliza lo cargado; ir hacia atrás vuelve a pedir', () async {
+    final _RepoFalso repo = _RepoFalso(<TurnoEntity>[_turno('febrero', DateTime(2027, 2, 3))]);
+    final MiCuadranteCubit cubit = MiCuadranteCubit(repo, idPersonal: 'p1', ahora: () => hoy);
+    await cubit.cargar();
+    repo.pedidos = 0;
+
+    await cubit.cambiarVista(VistaCuadrante.mes);
+    expect(repo.pedidos, 1, reason: 'el 1 de diciembre es anterior al lunes 7 ya cargado');
+    expect(repo.desdePedido, DateTime(2026, 12));
+
+    await cubit.siguiente();
+    await cubit.siguiente();
+    expect(repo.pedidos, 1);
+    expect(cubit.state.ancla, DateTime(2027, 2));
+    expect(cubit.state.turnos.map((TurnoEntity t) => t.id), <String>['febrero']);
+
+    await cubit.cambiarVista(VistaCuadrante.anio);
+    expect(repo.pedidos, 1, reason: '2027 empieza después del 1 de diciembre ya cargado');
+
+    await cubit.anterior();
+    expect(repo.desdePedido, DateTime(2026));
+    expect(repo.pedidos, 2);
+    await cubit.close();
+  });
+
+  test('verMes abre la vista mensual del mes elegido', () async {
+    final MiCuadranteCubit cubit = MiCuadranteCubit(_RepoFalso(<TurnoEntity>[]), idPersonal: 'p1', ahora: () => hoy);
+    await cubit.cargar();
+
+    await cubit.verMes(DateTime(2027, 3, 15));
+
+    expect(cubit.state.vista, VistaCuadrante.mes);
+    expect(cubit.state.ancla, DateTime(2027, 3));
     await cubit.close();
   });
 

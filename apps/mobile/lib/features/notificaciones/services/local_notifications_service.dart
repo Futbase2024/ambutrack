@@ -29,8 +29,12 @@ class LocalNotificationsService {
   /// Indica si la app está en primer plano (abierta y visible)
   var _isAppInForeground = true;
 
-  /// App abierta y visible (los avisos se muestran como diálogo in-app)
-  bool get enPrimerPlano => _isAppInForeground;
+  /// La pantalla de desbloqueo de la app (PIN/huella) tapa la interfaz: un diálogo
+  /// in-app quedaría oculto debajo, así que el aviso va a la notificación del sistema
+  bool appBloqueada = false;
+
+  /// App abierta, visible y desbloqueada (los avisos se muestran como diálogo in-app)
+  bool get enPrimerPlano => _isAppInForeground && !appBloqueada;
 
   /// Actualiza el estado de la aplicación (primer plano o segundo plano)
   void setAppLifecycleState(bool isInForeground) {
@@ -48,10 +52,10 @@ class LocalNotificationsService {
       const notificationId = 999999; // ID temporal
 
       await _plugin.show(
-        notificationId,
-        '', // Sin título
-        '', // Sin mensaje
-        NotificationDetails(
+        id: notificationId,
+        title: '', // Sin título
+        body: '', // Sin mensaje
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             'sound_only', // Canal especial solo para sonido
             'Sonidos',
@@ -76,7 +80,7 @@ class LocalNotificationsService {
 
       // Cancelar la notificación después de 100ms
       await Future<void>.delayed(const Duration(milliseconds: 100));
-      await _plugin.cancel(notificationId);
+      await _plugin.cancel(id: notificationId);
 
       debugPrint('✅ [LocalNotifications] Sonido reproducido');
     } catch (e) {
@@ -104,7 +108,7 @@ class LocalNotificationsService {
     );
 
     await _plugin.initialize(
-      initSettings,
+      settings: initSettings,
       onDidReceiveNotificationResponse: _onNotificationResponse,
     );
 
@@ -163,12 +167,12 @@ class LocalNotificationsService {
     debugPrint('🔔 [LocalNotifications] ========================================');
     debugPrint('🔔 [LocalNotifications] Mostrando notificación: ${notificacion.titulo}');
     debugPrint('🔔 [LocalNotifications] Tipo: ${notificacion.tipo.value}');
-    debugPrint('🔔 [LocalNotifications] App en primer plano: $_isAppInForeground');
+    debugPrint('🔔 [LocalNotifications] App en primer plano: $_isAppInForeground (bloqueada: $appBloqueada)');
     debugPrint('🔔 [LocalNotifications] Callback configurado: ${onShowInAppNotification != null}');
     debugPrint('🔔 [LocalNotifications] ========================================');
 
-    // App abierta y visible: SIEMPRE diálogo in-app (nunca push del sistema)
-    if (_isAppInForeground) {
+    // App abierta, visible y desbloqueada: SIEMPRE diálogo in-app (nunca push del sistema)
+    if (enPrimerPlano) {
       debugPrint('📱 [LocalNotifications] App en primer plano - mostrando diálogo in-app');
       onShowInAppNotification?.call(notificacion);
       return;
@@ -208,10 +212,10 @@ class LocalNotificationsService {
 
     try {
       await _plugin.show(
-        id.hashCode,
-        titulo,
-        mensaje,
-        NotificationDetails(
+        id: id.hashCode,
+        title: titulo,
+        body: mensaje,
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             canal.id,
             canal.name,
@@ -276,7 +280,7 @@ class LocalNotificationsService {
 
   /// Cancela una notificación
   Future<void> cancelarNotificacion(String notificacionId) async {
-    await _plugin.cancel(notificacionId.hashCode);
+    await _plugin.cancel(id: notificacionId.hashCode);
     debugPrint('🚫 [LocalNotifications] Notificación cancelada: $notificacionId');
   }
 

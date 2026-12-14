@@ -9,9 +9,12 @@ import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../data/repositories/mi_cuadrante_repository_impl.dart';
 import '../cubit/mi_cuadrante_cubit.dart';
 import '../cubit/mi_cuadrante_state.dart';
-import '../widgets/mi_cuadrante_lista.dart';
+import '../widgets/mi_cuadrante_barra_periodo.dart';
+import '../widgets/mi_cuadrante_vista_anio.dart';
+import '../widgets/mi_cuadrante_vista_mes.dart';
+import '../widgets/mi_cuadrante_vista_semana.dart';
 
-/// Mi cuadrante: turnos del trabajador (última semana y próximas 5 semanas)
+/// Mi cuadrante: turnos del trabajador por semana, mes o año
 class MiCuadrantePage extends StatelessWidget {
   const MiCuadrantePage({super.key});
 
@@ -56,15 +59,31 @@ class _Contenido extends StatelessWidget {
   Widget build(BuildContext context) {
     final MiCuadranteCubit cubit = context.read<MiCuadranteCubit>();
     return BlocBuilder<MiCuadranteCubit, MiCuadranteState>(
-      builder: (BuildContext context, MiCuadranteState state) => switch (state.status) {
-        MiCuadranteStatus.cargando => const AppListSkeleton(itemHeight: 84),
-        MiCuadranteStatus.error => AppErrorState(
-            title: 'No se pudo cargar tu cuadrante',
-            message: state.error ?? 'Inténtalo de nuevo.',
-            onRetry: cubit.cargar,
+      builder: (BuildContext context, MiCuadranteState state) => Column(
+        children: <Widget>[
+          MiCuadranteBarraPeriodo(state: state),
+          const Divider(height: 1, color: AppColors.outline),
+          Expanded(
+            child: switch (state.status) {
+              MiCuadranteStatus.cargando => const AppListSkeleton(itemHeight: 84),
+              MiCuadranteStatus.error => AppErrorState(
+                  title: 'No se pudo cargar tu cuadrante',
+                  message: state.error ?? 'Inténtalo de nuevo.',
+                  onRetry: cubit.cargar,
+                ),
+              MiCuadranteStatus.listo => switch (state.vista) {
+                  VistaCuadrante.semana => MiCuadranteVistaSemana(state: state, onRefrescar: cubit.cargar),
+                  VistaCuadrante.mes => MiCuadranteVistaMes(state: state, onRefrescar: cubit.cargar),
+                  VistaCuadrante.anio => MiCuadranteVistaAnio(
+                      state: state,
+                      onRefrescar: cubit.cargar,
+                      onAbrirMes: cubit.verMes,
+                    ),
+                },
+            },
           ),
-        MiCuadranteStatus.listo => MiCuadranteLista(state: state, onRefrescar: cubit.cargar),
-      },
+        ],
+      ),
     );
   }
 }
