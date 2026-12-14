@@ -6,7 +6,7 @@ import '../../../../../../../core/theme/app_sizes.dart';
 import '../../../../../../../core/widgets/gestion/form/gestion_form.dart';
 import '../../../../../domain/entities/configuracion_dia.dart';
 import '../../../../../domain/entities/configuracion_modalidad.dart';
-import 'widgets/config_dias_alternos_tabla.dart';
+import 'widgets/config_dias_alternos_info.dart';
 import 'widgets/config_fechas_especificas_tabla.dart';
 import 'widgets/config_mensual_tabla.dart';
 import 'widgets/config_semanal_tabla.dart';
@@ -21,6 +21,8 @@ class Step2Modalidad extends StatefulWidget {
     required this.motivoTraslado,
     this.configuracionInicial,
     this.horaEnCentro,
+    this.fechaInicio,
+    this.fechaFin,
     required this.onTipoRecurrenciaChanged,
     required this.onConfiguracionChanged,
     super.key,
@@ -31,6 +33,8 @@ class Step2Modalidad extends StatefulWidget {
   final MotivoTrasladoEntity motivoTraslado;
   final Map<String, dynamic>? configuracionInicial;
   final TimeOfDay? horaEnCentro;
+  final DateTime? fechaInicio;
+  final DateTime? fechaFin;
   final void Function(TipoRecurrencia) onTipoRecurrenciaChanged;
   final void Function(Map<String, dynamic>) onConfiguracionChanged;
 
@@ -81,6 +85,8 @@ class _Step2ModalidadState extends State<Step2Modalidad> {
                   mostrarColumnaVuelta: _mostrarColumnaVuelta,
                   configuracionInicial: widget.configuracionInicial,
                   horaEnCentro: widget.horaEnCentro,
+                  fechaInicio: widget.fechaInicio,
+                  fechaFin: widget.fechaFin,
                   onConfiguracionChanged: widget.onConfiguracionChanged,
                 );
               },
@@ -149,6 +155,8 @@ class _ConfiguracionEspecificaWidget extends StatelessWidget {
     required this.mostrarColumnaVuelta,
     required this.configuracionInicial,
     this.horaEnCentro,
+    this.fechaInicio,
+    this.fechaFin,
     required this.onConfiguracionChanged,
   });
 
@@ -157,6 +165,8 @@ class _ConfiguracionEspecificaWidget extends StatelessWidget {
   final bool mostrarColumnaVuelta;
   final Map<String, dynamic>? configuracionInicial;
   final TimeOfDay? horaEnCentro;
+  final DateTime? fechaInicio;
+  final DateTime? fechaFin;
   final void Function(Map<String, dynamic>) onConfiguracionChanged;
 
   @override
@@ -182,22 +192,13 @@ class _ConfiguracionEspecificaWidget extends StatelessWidget {
         );
 
       case TipoRecurrencia.diasAlternos:
-        final Map<String, List<ConfiguracionDia>>? parsed = _parseDiasAlternos(configuracionInicial);
-        return ConfigDiasAlternosTabla(
-          tiempoEspera: tiempoEspera,
-          mostrarColumnaVuelta: mostrarColumnaVuelta,
-          diasParesIniciales: parsed?['pares'],
-          diasImparesIniciales: parsed?['impares'],
+        // Día sí, día no desde la fecha de inicio: sin días que elegir
+        return ConfigDiasAlternosInfo(
+          fechaInicio: fechaInicio,
+          fechaFin: fechaFin,
           horaEnCentro: horaEnCentro,
-          onConfigChanged: ({
-            required List<ConfiguracionDia> pares,
-            required List<ConfiguracionDia> impares,
-          }) {
-            onConfiguracionChanged(<String, dynamic>{
-              'pares': pares.map((ConfiguracionDia d) => d.toJson()).toList(),
-              'impares': impares.map((ConfiguracionDia d) => d.toJson()).toList(),
-            });
-          },
+          conVuelta: mostrarColumnaVuelta,
+          tiempoEspera: tiempoEspera,
         );
 
       case TipoRecurrencia.fechasEspecificas:
@@ -245,25 +246,6 @@ class _ConfiguracionEspecificaWidget extends StatelessWidget {
         // ignore: always_specify_types
         .map((json) => ConfiguracionDia.fromJson(json as Map<String, dynamic>))
         .toList();
-  }
-
-  /// Parsea configuración inicial para tipo días alternos
-  Map<String, List<ConfiguracionDia>>? _parseDiasAlternos(Map<String, dynamic>? config) {
-    if (config == null) {
-      return null;
-    }
-    return <String, List<ConfiguracionDia>>{
-      if (config['pares'] != null)
-        'pares': (config['pares'] as List<dynamic>)
-            // ignore: always_specify_types
-            .map((json) => ConfiguracionDia.fromJson(json as Map<String, dynamic>))
-            .toList(),
-      if (config['impares'] != null)
-        'impares': (config['impares'] as List<dynamic>)
-            // ignore: always_specify_types
-            .map((json) => ConfiguracionDia.fromJson(json as Map<String, dynamic>))
-            .toList(),
-    };
   }
 
   /// Parsea configuración inicial para fechas específicas

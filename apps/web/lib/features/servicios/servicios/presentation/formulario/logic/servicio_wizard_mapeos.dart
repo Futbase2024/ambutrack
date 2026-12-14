@@ -108,30 +108,6 @@ void extraerSeleccionesDeConfiguracion({
   }
 }
 
-/// Configuración del paso 2 para editar un servicio de **días alternos**.
-///
-/// En la BD esta modalidad es "cada N días" (`intervalo_dias`) desde la fecha de
-/// inicio, sin día de la semana: un traslado puede caer cualquier día. Por eso se
-/// reconstruye con los 7 días activos, en semanas pares e impares, a la hora guardada.
-Map<String, dynamic> configuracionDiasAlternosParaEdicion({
-  required TimeOfDay? horaIda,
-  required int tiempoEspera,
-  required bool vuelta,
-}) {
-  List<Map<String, dynamic>> semana() => DiaSemana.values
-      .map(
-        (DiaSemana dia) => ConfiguracionDia.semanal(
-          diaSemana: dia,
-          ida: true,
-          horaIda: horaIda,
-          tiempoEspera: tiempoEspera,
-          vuelta: vuelta,
-        ).toJson(),
-      )
-      .toList();
-  return <String, dynamic>{'pares': semana(), 'impares': semana()};
-}
-
 /// Configuración del paso 2 para editar un servicio **semanal o de semanas alternas**
 /// a partir de los días de la semana guardados (`dias_semana`).
 Map<String, dynamic> configuracionSemanalParaEdicion({
