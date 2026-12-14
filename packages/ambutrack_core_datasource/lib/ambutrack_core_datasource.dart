@@ -602,6 +602,11 @@ export 'src/datasources/ubicaciones_vehiculo/ubicaciones_vehiculo_contract.dart'
 export 'src/datasources/ubicaciones_vehiculo/ubicaciones_vehiculo_factory.dart' show UbicacionesVehiculoDataSourceFactory;
 
 // NO exportar implementaciones específicas (Firebase, REST)
+// ✅ IMPORTACIÓN DEL CUADRANTE - Excel mensual → turnos y ausencias
+export 'src/datasources/importacion_cuadrante/entities/importacion_cuadrante_entity.dart';
+export 'src/datasources/importacion_cuadrante/importacion_cuadrante_contract.dart';
+export 'src/datasources/importacion_cuadrante/importacion_cuadrante_factory.dart'
+    show ImportacionCuadranteDataSourceFactory;
 // NO exportar mixins internos
 // NO exportar barrels internos
 

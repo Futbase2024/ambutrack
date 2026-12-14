@@ -4,6 +4,8 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/b
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/bloc/cuadrante_event.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/bloc/cuadrante_state.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/copiar_semana_dialog.dart';
+import 'package:ambutrack_web/features/cuadrante/importacion/presentation/widgets/historial_importaciones_dialog.dart';
+import 'package:ambutrack_web/features/cuadrante/importacion/presentation/widgets/importar_cuadrante_dialog.dart';
 import 'package:ambutrack_web/features/turnos/presentation/widgets/generacion_automatica_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -35,6 +37,18 @@ class CuadranteHeader extends StatelessWidget {
             label: 'Copiar semana',
             onPressed: () => _mostrarDialogoCopiarSemana(context),
           ),
+          GestionToolbarAction(
+            icon: Icons.upload_file,
+            label: 'Importar mes',
+            tooltip: 'Importar el cuadrante mensual desde Excel',
+            onPressed: () => _importarMes(context),
+          ),
+          GestionToolbarAction(
+            icon: Icons.history,
+            label: 'Importaciones',
+            tooltip: 'Ver las importaciones del cuadrante y deshacer la última de cada mes',
+            onPressed: () => _historialImportaciones(context),
+          ),
         ],
         <GestionToolbarAction>[
           GestionToolbarAction(
@@ -53,8 +67,7 @@ class CuadranteHeader extends StatelessWidget {
               for (final CuadranteViewMode mode in CuadranteViewMode.values)
                 GestionSegmentOption<CuadranteViewMode>(value: mode, label: mode.displayText),
             ],
-            onChanged: (CuadranteViewMode mode) =>
-                context.read<CuadranteBloc>().add(CuadranteViewModeChanged(mode)),
+            onChanged: (CuadranteViewMode mode) => context.read<CuadranteBloc>().add(CuadranteViewModeChanged(mode)),
           ),
           const SizedBox(width: 10),
           if (state.viewMode == CuadranteViewMode.calendario)
@@ -84,10 +97,7 @@ class CuadranteHeader extends StatelessWidget {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) {
-        return CopiarSemanaDialog(
-          semanaActual: state.primerDiaSemana,
-          personalConTurnos: state.personalConTurnos,
-        );
+        return CopiarSemanaDialog(semanaActual: state.primerDiaSemana, personalConTurnos: state.personalConTurnos);
       },
     );
 
@@ -96,12 +106,12 @@ class CuadranteHeader extends StatelessWidget {
 
       // Disparar evento para copiar la semana
       context.read<CuadranteBloc>().add(
-            CuadranteCopiarSemanaRequested(
-              semanaOrigen: state.primerDiaSemana,
-              semanaDestino: semanaDestino,
-              idPersonal: resultado.idPersonal,
-            ),
-          );
+        CuadranteCopiarSemanaRequested(
+          semanaOrigen: state.primerDiaSemana,
+          semanaDestino: semanaDestino,
+          idPersonal: resultado.idPersonal,
+        ),
+      );
     }
   }
 
@@ -122,6 +132,22 @@ class CuadranteHeader extends StatelessWidget {
     if (result == true && context.mounted) {
       context.read<CuadranteBloc>().add(const CuadranteRefreshRequested());
     }
+  }
+}
+
+/// Abre el asistente de importación y refresca el cuadrante si se importó algo
+Future<void> _importarMes(BuildContext context) async {
+  final bool? importado = await mostrarImportarCuadranteDialog(context);
+  if (importado == true && context.mounted) {
+    context.read<CuadranteBloc>().add(const CuadranteRefreshRequested());
+  }
+}
+
+/// Abre el historial de importaciones y refresca el cuadrante si se deshizo alguna
+Future<void> _historialImportaciones(BuildContext context) async {
+  final bool? cambios = await mostrarHistorialImportacionesDialog(context);
+  if (cambios == true && context.mounted) {
+    context.read<CuadranteBloc>().add(const CuadranteRefreshRequested());
   }
 }
 

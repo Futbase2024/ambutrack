@@ -32,7 +32,9 @@ Future<bool?> showConfirmationDialog({
   String? warningMessage,
   IconData icon = Icons.warning_rounded,
   Color iconColor = AppColors.error,
-Color confirmButtonColor = AppColors.error, 
+  Color confirmButtonColor = AppColors.error,
+  // false = solo el diálogo con detalles (para acciones que se pueden deshacer)
+  bool dobleConfirmacion = true,
 }) async {
   debugPrint('🚨 showConfirmationDialog: Mostrando PRIMER diálogo (detallado)...');
   debugPrint('   Title: $title');
@@ -72,6 +74,9 @@ Color confirmButtonColor = AppColors.error,
   if (firstConfirmation != true) {
     debugPrint('❌ Usuario canceló en el PRIMER diálogo');
     return false;
+  }
+  if (!dobleConfirmacion) {
+    return true;
   }
 
   // SEGUNDO DIÁLOGO: Confirmación final simple

@@ -4,6 +4,10 @@ import 'package:ambutrack_web/features/almacen/data/repositories/reposicion_repo
 import 'package:ambutrack_web/features/almacen/domain/repositories/reposicion_repository.dart';
 import 'package:ambutrack_web/features/almacen/domain/repositories/stock_repository.dart';
 import 'package:ambutrack_web/features/almacen/presentation/cubit/transferencia/transferencia_vehiculo_cubit.dart';
+import 'package:ambutrack_web/features/cuadrante/importacion/data/repositories/importacion_cuadrante_repository_impl.dart';
+import 'package:ambutrack_web/features/cuadrante/importacion/domain/repositories/importacion_cuadrante_repository.dart';
+import 'package:ambutrack_web/features/cuadrante/importacion/presentation/cubit/historial_importaciones_cubit.dart';
+import 'package:ambutrack_web/features/cuadrante/importacion/presentation/cubit/importacion_cuadrante_cubit.dart';
 import 'package:ambutrack_web/features/home/presentation/bloc/flota_material/flota_material_cubit.dart';
 import 'package:ambutrack_web/features/informes/data/repositories/satisfaccion_repository_impl.dart';
 import 'package:ambutrack_web/features/informes/domain/repositories/satisfaccion_repository.dart';
@@ -88,6 +92,7 @@ Future<void> initializeDependencies() async {
   _registrarIts();
   _registrarRepuestosTaller();
   _registrarSatisfaccion();
+  _registrarImportacionCuadrante();
   if (!getIt.isRegistered<FlotaMaterialCubit>()) {
     // Dashboard: tarjetas de ITS y solicitudes de reposición
     getIt.registerFactory<FlotaMaterialCubit>(
@@ -108,6 +113,21 @@ Future<void> initializeDependencies() async {
     // Equipamiento de vehículo: pestaña de lotes de la línea
     getIt.registerFactory<LotesLineaCubit>(() => LotesLineaCubit(getIt<ReposicionRepository>()));
   }
+}
+
+/// Importación del cuadrante mensual desde Excel: repositorio y cubit (sin build_runner)
+void _registrarImportacionCuadrante() {
+  if (getIt.isRegistered<ImportacionCuadranteRepository>()) {
+    return;
+  }
+  getIt
+    ..registerLazySingleton<ImportacionCuadranteRepository>(ImportacionCuadranteRepositoryImpl.new)
+    ..registerFactory<ImportacionCuadranteCubit>(
+      () => ImportacionCuadranteCubit(getIt<ImportacionCuadranteRepository>()),
+    )
+    ..registerFactory<HistorialImportacionesCubit>(
+      () => HistorialImportacionesCubit(getIt<ImportacionCuadranteRepository>()),
+    );
 }
 
 /// Informe de satisfacción del paciente: repositorio y BLoC (sin build_runner)
