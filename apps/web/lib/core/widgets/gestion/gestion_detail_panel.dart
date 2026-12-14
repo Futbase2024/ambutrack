@@ -67,20 +67,50 @@ class GestionDetailPanel extends StatelessWidget {
                 children: <Widget>[
                   ?primaryAction,
                   if (primaryAction != null && actions.isNotEmpty) const SizedBox(height: 8),
-                  if (actions.isNotEmpty)
-                    Row(
-                      children: <Widget>[
-                        for (int i = 0; i < actions.length; i++) ...<Widget>[
-                          if (i > 0) const SizedBox(width: 8),
-                          Expanded(child: actions[i]),
-                        ],
-                      ],
-                    ),
+                  if (actions.isNotEmpty) _FilaAcciones(actions: actions),
                 ],
               ),
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Botones de la ficha en fila; si no caben a lo ancho se apilan
+class _FilaAcciones extends StatelessWidget {
+  const _FilaAcciones({required this.actions});
+
+  final List<Widget> actions;
+
+  /// Ancho mínimo de cada botón en la fila
+  static const double anchoMinimoBoton = 120;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) {
+        final bool caben = c.maxWidth >= actions.length * anchoMinimoBoton + (actions.length - 1) * 8;
+        if (!caben) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (int i = 0; i < actions.length; i++) ...<Widget>[
+                if (i > 0) const SizedBox(height: 8),
+                actions[i],
+              ],
+            ],
+          );
+        }
+        return Row(
+          children: <Widget>[
+            for (int i = 0; i < actions.length; i++) ...<Widget>[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(child: actions[i]),
+            ],
+          ],
+        );
+      },
     );
   }
 }

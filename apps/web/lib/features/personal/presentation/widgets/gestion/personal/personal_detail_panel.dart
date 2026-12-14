@@ -85,8 +85,8 @@ class PersonalDetailPanel extends StatelessWidget {
         ),
         GestionDetailTab(label: 'Cambios', child: RegistroHistorialTab(tabla: 'tpersonal', registroId: p.id)),
       ],
+      primaryAction: _CalendarioButton(personaId: p.id),
       actions: <Widget>[
-        _CalendarioButton(personaId: p.id),
         if (onEdit != null) GestionDetailEditButton(onPressed: onEdit!),
         if (onDelete != null) GestionDetailDeleteButton(onPressed: onDelete!),
       ],
