@@ -1,28 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/cronometro_arranque.dart';
 import '../../../../core/widgets/loading/app_skeleton.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../auth/presentation/utils/perfil_oficina.dart';
+import '../../../checklist_ambulancia/domain/repositories/checklist_repository.dart';
 import '../../../registro_horario/presentation/bloc/registro_horario_bloc.dart';
 import '../../../registro_horario/presentation/bloc/registro_horario_event.dart';
 import '../../../registro_horario/presentation/bloc/registro_horario_state.dart';
 import '../../../registro_horario/presentation/utils/turno_activo.dart';
+import '../cubit/checklist_hoy_cubit.dart';
 import '../models/home_datos_turno.dart';
 import '../widgets/alertas_caducidad_section.dart';
 import '../widgets/home_accesos_rapidos.dart';
 import '../widgets/home_header.dart';
-import '../widgets/home_inicia_turno_card.dart';
+import '../widgets/home_pendientes.dart';
 import '../widgets/home_proximo_servicio.dart';
 import '../widgets/home_resumen_jornada.dart';
 
 /// Pestaña Inicio de AmbuTrack Mobile (diseño Stitch 02_inicio)
 ///
-/// Cabecera fija con saludo, turno y notificaciones; debajo, avisos de
-/// caducidad, siguiente servicio, resumen del día y accesos rápidos.
+/// Cabecera fija con saludo, turno y notificaciones; debajo, pendientes de hoy,
+/// avisos de caducidad, siguiente servicio, resumen del día y accesos rápidos.
 class HomeAndroidPage extends StatefulWidget {
   const HomeAndroidPage({super.key});
 
@@ -133,6 +136,18 @@ class _HomeContenido extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: <Widget>[
+        // Turno sin iniciar / sin cerrar y checklist de hoy: no ocupa espacio si todo está al día
+        BlocProvider<ChecklistHoyCubit>(
+          key: ValueKey<String>('pendientes-$refreshCount-${turno.activo}'),
+          create: (_) {
+            final ChecklistHoyCubit cubit = ChecklistHoyCubit(getIt<ChecklistRepository>());
+            if (turno.activo && !oficina && personalId != null) {
+              cubit.cargar(personalId);
+            }
+            return cubit;
+          },
+          child: HomePendientes(turno: turno, oficina: oficina, personalId: personalId),
+        ),
         // Avisos de caducidad del vehículo: no ocupa espacio si todo está en orden
         if (!oficina) const AlertasCaducidadHomeSection(),
         if (turno.activo) ...<Widget>[
@@ -142,8 +157,7 @@ class _HomeContenido extends StatelessWidget {
             const SizedBox(height: 16),
             HomeResumenJornada(key: ValueKey<String>('resumen-$refreshCount'), personalId: personalId),
           ],
-        ] else
-          const HomeIniciaTurnoCard(),
+        ],
         const SizedBox(height: 24),
         HomeAccesosRapidos(turno: turno, oficina: oficina),
       ],

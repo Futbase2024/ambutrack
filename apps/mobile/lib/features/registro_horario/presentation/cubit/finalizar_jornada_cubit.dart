@@ -114,7 +114,9 @@ class FinalizarJornadaCubit extends Cubit<FinalizarJornadaState> {
       emit(state.copyWith(error: 'Indica los km finales del vehículo'));
       return false;
     }
-    final String? errorExceso = state.pideMotivoExceso ? exceso?.error ?? 'Indica por qué sales más tarde' : null;
+    // Sin declaración → falta el motivo; con declaración → su propia validación (null si está completa)
+    final String? errorExceso =
+        !state.pideMotivoExceso ? null : (exceso == null ? 'Indica por qué sales más tarde' : exceso.error);
     if (errorExceso != null) {
       emit(state.copyWith(error: errorExceso));
       return false;
