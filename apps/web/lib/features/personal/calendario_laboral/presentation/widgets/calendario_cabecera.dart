@@ -46,22 +46,26 @@ class CalendarioCabecera extends StatelessWidget {
                 cubit.seleccionar(state.personal.where((PersonalEntity p) => p.id == id).firstOrNull),
           ),
         ),
-        SegmentedButton<VistaCalendario>(
-          segments: const <ButtonSegment<VistaCalendario>>[
-            ButtonSegment<VistaCalendario>(
-              value: VistaCalendario.mes,
-              label: Text('Mes'),
-              icon: Icon(Icons.calendar_view_month),
-            ),
-            ButtonSegment<VistaCalendario>(
-              value: VistaCalendario.anio,
-              label: Text('Año'),
-              icon: Icon(Icons.calendar_today_outlined),
-            ),
-          ],
-          showSelectedIcon: false,
-          selected: <VistaCalendario>{state.vista},
-          onSelectionChanged: (Set<VistaCalendario> v) => cubit.cambiarVista(v.first),
+        // Ancho fijo: dentro del Wrap el botón calculaba mal su ancho y partía "Mes"
+        SizedBox(
+          width: 220,
+          child: SegmentedButton<VistaCalendario>(
+            segments: const <ButtonSegment<VistaCalendario>>[
+              ButtonSegment<VistaCalendario>(
+                value: VistaCalendario.mes,
+                label: Text('Mes', maxLines: 1, softWrap: false),
+                icon: Icon(Icons.calendar_view_month),
+              ),
+              ButtonSegment<VistaCalendario>(
+                value: VistaCalendario.anio,
+                label: Text('Año', maxLines: 1, softWrap: false),
+                icon: Icon(Icons.calendar_today_outlined),
+              ),
+            ],
+            showSelectedIcon: false,
+            selected: <VistaCalendario>{state.vista},
+            onSelectionChanged: (Set<VistaCalendario> v) => cubit.cambiarVista(v.first),
+          ),
         ),
         _Navegacion(state: state, enabled: hayPersona),
         FilledButton.icon(
