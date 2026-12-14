@@ -161,10 +161,8 @@ class _SaldoFila extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            s.diasPendientes > 0
-                ? 'Quedan ${s.diasDisponibles} · ${s.diasPendientes} pendientes de aprobar'
-                : 'Quedan ${s.diasDisponibles}',
-            style: const TextStyle(fontSize: 11, color: AppColors.gray500),
+            CalendarioEstilo.textoSaldo(s),
+            style: TextStyle(fontSize: 11, color: s.diasDisponibles < 0 ? AppColors.warning : AppColors.gray500),
           ),
         ],
       ),

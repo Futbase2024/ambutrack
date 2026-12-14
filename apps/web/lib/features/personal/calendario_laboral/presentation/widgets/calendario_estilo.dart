@@ -73,6 +73,20 @@ abstract final class CalendarioEstilo {
     return d.isNegative ? AppColors.error : AppColors.success;
   }
 
+  /// "Quedan 2 · 5 pendientes de aprobar (3 más del cupo)".
+  /// "Quedan" descuenta solo lo aprobado; lo pendiente se indica aparte.
+  static String textoSaldo(SaldoAusenciaEntity s) {
+    final int quedan = s.diasTotales - s.diasAprobados < 0 ? 0 : s.diasTotales - s.diasAprobados;
+    final StringBuffer t = StringBuffer('Quedan $quedan');
+    if (s.diasPendientes > 0) {
+      t.write(' · ${s.diasPendientes} pendiente${s.diasPendientes == 1 ? '' : 's'} de aprobar');
+    }
+    if (s.diasDisponibles < 0) {
+      t.write(' (${-s.diasDisponibles} más del cupo)');
+    }
+    return t.toString();
+  }
+
   /// Aviso de fichaje de un día pasado con turno: null si no aplica
   static EstadoFichajeDia? estadoFichaje(DiaLaboral d, DateTime hoy) {
     if (!d.fecha.isBefore(hoy) || (!d.conTurno && !d.conFichajes)) {

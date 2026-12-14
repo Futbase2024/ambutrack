@@ -141,7 +141,7 @@ abstract final class CalendarioPdfAnual {
           pw.Text('Sin cupos configurados', style: pw.TextStyle(fontSize: 7, color: CalendarioPdfBloques.gris500)),
         for (final SaldoAusenciaEntity s in saldos)
           pw.Text(
-            '${s.nombre}: ${s.diasAprobados} de ${s.diasTotales} · quedan ${s.diasDisponibles}',
+            '${s.nombre}: ${s.diasAprobados} de ${s.diasTotales} · ${CalendarioEstilo.textoSaldo(s).toLowerCase()}',
             style: const pw.TextStyle(fontSize: 7),
           ),
       ],
