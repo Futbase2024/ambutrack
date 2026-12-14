@@ -22,9 +22,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Diálogo para crear/editar ausencias
 class AusenciaFormDialog extends StatefulWidget {
-  const AusenciaFormDialog({super.key, this.ausencia});
+  const AusenciaFormDialog({super.key, this.ausencia, this.personalInicialId});
 
   final AusenciaEntity? ausencia;
+
+  /// Al crear, persona ya seleccionada (p. ej. al abrirlo desde la ficha de personal)
+  final String? personalInicialId;
 
   @override
   State<AusenciaFormDialog> createState() => _AusenciaFormDialogState();
@@ -138,6 +141,8 @@ class _AusenciaFormDialogState extends State<AusenciaFormDialog> {
   void _cargarSeleccionEdicion() {
     final AusenciaEntity? a = widget.ausencia;
     if (a == null) {
+      _data.personal =
+          _data.personalList.where((PersonalEntity p) => p.id == widget.personalInicialId).firstOrNull;
       return;
     }
     _data.personal = _data.personalList.firstWhere(

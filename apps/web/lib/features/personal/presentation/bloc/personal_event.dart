@@ -39,14 +39,22 @@ class PersonalCreateRequested extends PersonalEvent {
 /// [clave] (opcional) crea o cambia la clave de acceso; [rolAcceso] se usa solo
 /// si hay que crear la cuenta.
 class PersonalUpdateRequested extends PersonalEvent {
-  const PersonalUpdateRequested({required this.persona, this.clave, this.rolAcceso});
+  const PersonalUpdateRequested({
+    required this.persona,
+    this.clave,
+    this.rolAcceso,
+    this.estadoCambiado = false,
+  });
 
   final PersonalEntity persona;
   final String? clave;
   final String? rolAcceso;
 
+  /// Ha cambiado activo/inactivo: hay que bloquear o reactivar la cuenta de acceso
+  final bool estadoCambiado;
+
   @override
-  List<Object?> get props => <Object?>[persona, clave, rolAcceso];
+  List<Object?> get props => <Object?>[persona, clave, rolAcceso, estadoCambiado];
 }
 
 /// Solicita eliminar personal

@@ -70,6 +70,12 @@ class AusenciaRepositoryImpl implements AusenciaRepository {
   }
 
   @override
+  Future<List<AusenciaEntity>> getVigentesEn(DateTime fecha) async {
+    debugPrint('📦 AusenciaRepository: Solicitando ausencias vigentes el $fecha');
+    return _dataSource.getVigentesEn(fecha);
+  }
+
+  @override
   Future<AusenciaEntity> getById(String id) async {
     debugPrint('📦 AusenciaRepository: Solicitando ausencia ID: $id');
     try {

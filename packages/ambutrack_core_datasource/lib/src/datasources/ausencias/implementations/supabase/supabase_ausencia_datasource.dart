@@ -126,6 +126,36 @@ class SupabaseAusenciaDataSource implements AusenciaDataSource {
   }
 
   @override
+  Future<List<AusenciaEntity>> getVigentesEn(DateTime fecha) async {
+    // Las fechas de ausencia se guardan a medianoche: se compara solo el día
+    final String dia = '${fecha.year.toString().padLeft(4, '0')}-'
+        '${fecha.month.toString().padLeft(2, '0')}-${fecha.day.toString().padLeft(2, '0')}';
+    try {
+      debugPrint('📦 SupabaseAusenciaDS: Obteniendo ausencias vigentes el $dia');
+      final response = await _supabase
+          .from(_tableName)
+          .select()
+          .eq('activo', true)
+          .inFilter('estado', <String>[
+            EstadoAusencia.pendiente.toJson(),
+            EstadoAusencia.aprobada.toJson(),
+          ])
+          .lte('fecha_inicio', dia)
+          .gte('fecha_fin', dia);
+
+      final List<AusenciaEntity> ausencias = (response as List)
+          .map((json) => AusenciaSupabaseModel.fromJson(json as Map<String, dynamic>).toEntity())
+          .toList();
+      debugPrint('📦 SupabaseAusenciaDS: ✅ ${ausencias.length} ausencias vigentes');
+      return ausencias;
+    } catch (e, stack) {
+      debugPrint('📦 SupabaseAusenciaDS: ❌ Error: $e');
+      debugPrint('Stack: $stack');
+      rethrow;
+    }
+  }
+
+  @override
   Future<AusenciaEntity> getById(String id) async {
     try {
       debugPrint('📦 SupabaseAusenciaDS: Obteniendo ausencia ID: $id');

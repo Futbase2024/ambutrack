@@ -19,6 +19,10 @@ abstract class AusenciaDataSource {
     required DateTime fechaFin,
   });
 
+  /// Ausencias pendientes o aprobadas que cubren el día [fecha]
+  /// (empiezan ese día o antes y terminan ese día o después)
+  Future<List<AusenciaEntity>> getVigentesEn(DateTime fecha);
+
   /// Obtiene una ausencia por ID
   Future<AusenciaEntity> getById(String id);
 

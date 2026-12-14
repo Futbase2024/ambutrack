@@ -20,6 +20,7 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/form/person
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_body.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_data.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_laboral.dart';
+import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_situacion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -208,6 +209,7 @@ class _PersonalFormDialogState extends State<PersonalFormDialog> {
                   onProvinciaChanged: _onProvinciaChanged,
                 ),
                 PersonalFormLaboral(data: _data, onChanged: () => setState(() {})),
+                PersonalFormSituacion(data: _data, persona: p, onChanged: () => setState(() {})),
                 PersonalFormAcceso(data: _data, onChanged: () => setState(() {})),
                 ConfiguracionValidacionesWidget(
                   configuracion: _data.configuracionValidaciones,
@@ -261,9 +263,12 @@ class _PersonalFormDialogState extends State<PersonalFormDialog> {
         codigoPostal: _data.codigoPostal.text.isNotEmpty ? _data.codigoPostal.text.trim() : null,
         // Usuario = DNI. Las claves ya no se guardan en tpersonal (null limpia las antiguas en claro)
         usuario: _data.dni.text.isNotEmpty ? _data.dni.text.trim().toUpperCase() : null,
-        // Conservar enlace con la cuenta y estado (antes se perdían al editar)
+        // Conservar enlace con la cuenta (antes se perdía al editar)
         usuarioId: widget.persona?.usuarioId,
-        activo: widget.persona?.activo ?? true,
+        activo: _data.activo,
+        fechaBajaEmpresa: _data.activo ? null : _data.fechaBajaEmpresa,
+        motivoBajaEmpresa: _data.activo ? null : _data.motivoBajaEmpresa,
+        fechaFinContrato: _data.fechaFinContrato,
         tesSiNo: _data.tesSiNo,
         dataAnti: _data.dataAnti,
         fechaNacimiento: _data.fechaNacimiento,
@@ -312,7 +317,12 @@ class _PersonalFormDialogState extends State<PersonalFormDialog> {
 
       if (_isEditing) {
         debugPrint('👤 PersonalFormDialog: Enviando evento PersonalUpdateRequested al BLoC...');
-        context.read<PersonalBloc>().add(PersonalUpdateRequested(persona: persona, clave: clave, rolAcceso: rol));
+        context.read<PersonalBloc>().add(PersonalUpdateRequested(
+              persona: persona,
+              clave: clave,
+              rolAcceso: rol,
+              estadoCambiado: _data.estadoCambiado,
+            ));
       } else {
         debugPrint('👤 PersonalFormDialog: Enviando evento PersonalCreateRequested al BLoC...');
         context.read<PersonalBloc>().add(PersonalCreateRequested(persona: persona, clave: clave, rolAcceso: rol));

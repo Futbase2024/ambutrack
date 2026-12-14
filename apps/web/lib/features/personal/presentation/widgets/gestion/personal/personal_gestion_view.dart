@@ -3,6 +3,8 @@ import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
+import 'package:ambutrack_web/features/personal/domain/situacion_personal.dart';
+import 'package:ambutrack_web/features/personal/presentation/bloc/ausencias_hoy_cubit.dart';
 import 'package:ambutrack_web/features/personal/presentation/bloc/personal_bloc.dart';
 import 'package:ambutrack_web/features/personal/presentation/bloc/personal_event.dart';
 import 'package:ambutrack_web/features/personal/presentation/bloc/personal_state.dart';
@@ -11,6 +13,7 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/per
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_gestion_columns.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_gestion_filters.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_lookups.dart';
+import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_registrar_ausencia.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/personal_form_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,6 +49,11 @@ class _PersonalGestionViewState extends State<PersonalGestionView> {
   List<PersonalEntity>? _personal;
   PersonalLookups _lookups = const PersonalLookups();
 
+  /// Ausencias de hoy y situación calculada de cada persona (id → situación)
+  AusenciasHoyState _hoy = const AusenciasHoyState();
+  Map<String, SituacionPersonal> _situaciones = const <String, SituacionPersonal>{};
+  List<GestionColumn<PersonalEntity>> _columns = personalGestionColumns(const <String, SituacionPersonal>{});
+
   @override
   void initState() {
     super.initState();
@@ -53,6 +61,8 @@ class _PersonalGestionViewState extends State<PersonalGestionView> {
     if (state is PersonalLoaded) {
       _personal = state.personal;
     }
+    _hoy = context.read<AusenciasHoyCubit>().state;
+    _recalcularSituaciones();
     _loadLookups();
   }
 
@@ -60,6 +70,12 @@ class _PersonalGestionViewState extends State<PersonalGestionView> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  /// Llamar dentro de setState al cambiar el personal o las ausencias de hoy
+  void _recalcularSituaciones() {
+    _situaciones = SituacionPersonal.calcularTodas(_personal ?? <PersonalEntity>[], _hoy.vigentes, _hoy.tipos);
+    _columns = personalGestionColumns(_situaciones);
   }
 
   Future<void> _loadLookups() async {
@@ -88,7 +104,10 @@ class _PersonalGestionViewState extends State<PersonalGestionView> {
       _soloId == null ? items : items.where((PersonalEntity e) => e.id == _soloId).toList();
 
   bool get _hasFilters =>
-      _soloId != null || _query.isNotEmpty || _categoriaId != null || _estado != PersonalEstadoFiltro.todos ||
+      _soloId != null ||
+      _query.isNotEmpty ||
+      _categoriaId != null ||
+      _estado != PersonalEstadoFiltro.todos ||
       !_colFilters.isEmpty;
 
   PersonalEntity? get _selected {
@@ -102,35 +121,45 @@ class _PersonalGestionViewState extends State<PersonalGestionView> {
 
   /// Registros con búsqueda y filtros de la barra (base de los filtros de columna)
   List<PersonalEntity> get _base => filtrarPersonal(
-      _filtrarEnlace(_personal ?? <PersonalEntity>[]),
-      query: _query,
-      categoriaId: _categoriaId,
-      estado: _estado,
-    );
+    _filtrarEnlace(_personal ?? <PersonalEntity>[]),
+    query: _query,
+    categoriaId: _categoriaId,
+    estado: _estado,
+    situaciones: _situaciones,
+  );
 
-  List<PersonalEntity> get _visibles =>
-      _sort.apply(_colFilters.apply(_base, personalGestionColumns), personalGestionColumns);
+  List<PersonalEntity> get _visibles => _sort.apply(_colFilters.apply(_base, _columns), _columns);
 
   void _updateFilters(VoidCallback change) => setState(() {
-        change();
-        _page = 0;
-      });
+    change();
+    _page = 0;
+  });
 
   void _clearFilters() => _updateFilters(() {
-        _searchController.clear();
-        _soloId = null;
-        _query = '';
-        _categoriaId = null;
-        _estado = PersonalEstadoFiltro.todos;
-        _colFilters = const GestionColumnFilters();
-      });
+    _searchController.clear();
+    _soloId = null;
+    _query = '';
+    _categoriaId = null;
+    _estado = PersonalEstadoFiltro.todos;
+    _colFilters = const GestionColumnFilters();
+  });
 
   void _onColumnFiltersChanged(GestionColumnFilters f) => _updateFilters(() {
-        _soloId = null;
-        _colFilters = f;
-      });
+    _soloId = null;
+    _colFilters = f;
+  });
 
-  void _refresh() => context.read<PersonalBloc>().add(const PersonalLoadRequested());
+  void _refresh() {
+    context.read<PersonalBloc>().add(const PersonalLoadRequested());
+    context.read<AusenciasHoyCubit>().cargar();
+  }
+
+  Future<void> _registrarAusencia(PersonalEntity p) async {
+    await registrarAusenciaPara(context, p);
+    if (mounted) {
+      await context.read<AusenciasHoyCubit>().cargar();
+    }
+  }
 
   Future<void> _openForm([PersonalEntity? persona]) {
     debugPrint('🚀 PersonalGestionView: abriendo formulario (${persona == null ? 'nuevo' : persona.id})');
@@ -176,6 +205,7 @@ class _PersonalGestionViewState extends State<PersonalGestionView> {
       setState(() {
         _personal = state.personal;
         _deletingNombre = null;
+        _recalcularSituaciones();
       });
       if (eliminado != null) {
         GestionFeedback.eliminado(context, entidad: 'Personal', nombre: eliminado);
@@ -194,81 +224,91 @@ class _PersonalGestionViewState extends State<PersonalGestionView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<PersonalBloc, PersonalState>(
-      listener: _onStateChanged,
-      builder: (BuildContext context, PersonalState state) {
-        final List<PersonalEntity> visibles = _visibles;
-        final PersonalEntity? selected = _selected;
-        final GestionPermisos permisos = GestionPermisos.de(AppModule.personal);
-        return GestionLayout(
-          detailWidth: 400,
-          toolbar: GestionStandardToolbar(
-            title: 'Personal',
-            icon: Icons.people,
-            modulo: AppModule.personal,
-            hasSelection: selected != null,
-            onNew: _openForm,
-            onEdit: () => _openForm(selected),
-            onDelete: () => _confirmDelete(selected!),
-            onRefresh: _refresh,
-            onPrint: visibles.isEmpty ? null : () => imprimirPersonal(visibles),
-          ),
-          filterBar: PersonalGestionFilters(
-            searchController: _searchController,
-            onSearchChanged: (String v) => _updateFilters(() {
-              _soloId = null;
-              _query = v;
-            }),
-            categorias: _lookups.categorias,
-            categoriaId: _categoriaId,
-            onCategoriaChanged: (String? v) => _updateFilters(() => _categoriaId = v),
-            estado: _estado,
-            onEstadoChanged: (PersonalEstadoFiltro v) => _updateFilters(() => _estado = v),
-            columnFilters: _colFilters,
-            columns: personalGestionColumns,
-            onColumnFiltersChanged: _onColumnFiltersChanged,
-            onClear: _hasFilters ? _clearFilters : null,
-          ),
-          content: GestionGridContent<PersonalEntity>(
-            hasData: _personal != null,
-            isLoading: state is PersonalLoading,
-            errorMessage: state is PersonalError ? state.message : null,
-            errorTitle: 'Error al cargar personal',
-            columns: personalGestionColumns,
-            rows: gestionPageOf(visibles, _page, _pageSize),
-            filters: _colFilters,
-            onFiltersChanged: _onColumnFiltersChanged,
-            filterSource: _base,
-            rowId: (PersonalEntity p) => p.id,
-            firstRowNumber: _page * _pageSize + 1,
-            selectedId: _selectedId,
-            sort: _sort,
-            onSelect: (PersonalEntity p) => setState(() => _selectedId = p.id),
-            onActivate: permisos.si<ValueChanged<PersonalEntity>>(GestionCrud.editar, _openForm),
-            onSort: (GestionSort s) => setState(() => _sort = s),
-            onRetry: _refresh,
-            emptyMessage: _hasFilters
-                ? 'Ningún empleado coincide con los filtros'
-                : 'No hay personal registrado. Pulsa "Nuevo" para crear uno.',
-          ),
-          detailPanel: PersonalDetailPanel(
-            persona: selected,
-            lookups: _lookups,
-            onEdit: permisos.si<VoidCallback>(GestionCrud.editar, () => _openForm(selected)),
-            onDelete: permisos.si<VoidCallback>(GestionCrud.borrar, () => _confirmDelete(selected!)),
-          ),
-          statusBar: GestionStatusBar(
-            items: resumenPersonal(_personal ?? <PersonalEntity>[], visibles.length),
-            pagination: GestionPagination(
-              page: _page,
-              pageSize: _pageSize,
-              totalItems: visibles.length,
-              onPageChanged: (int p) => setState(() => _page = p),
-              onPageSizeChanged: (int s) => _updateFilters(() => _pageSize = s),
+    return BlocListener<AusenciasHoyCubit, AusenciasHoyState>(
+      listener: (BuildContext _, AusenciasHoyState hoy) => setState(() {
+        _hoy = hoy;
+        _recalcularSituaciones();
+      }),
+      child: BlocConsumer<PersonalBloc, PersonalState>(
+        listener: _onStateChanged,
+        builder: (BuildContext context, PersonalState state) {
+          final List<PersonalEntity> visibles = _visibles;
+          final PersonalEntity? selected = _selected;
+          final GestionPermisos permisos = GestionPermisos.de(AppModule.personal);
+          return GestionLayout(
+            detailWidth: 400,
+            toolbar: GestionStandardToolbar(
+              title: 'Personal',
+              icon: Icons.people,
+              modulo: AppModule.personal,
+              hasSelection: selected != null,
+              onNew: _openForm,
+              onEdit: () => _openForm(selected),
+              onDelete: () => _confirmDelete(selected!),
+              onRefresh: _refresh,
+              onPrint: visibles.isEmpty ? null : () => imprimirPersonal(visibles, _situaciones),
             ),
-          ),
-        );
-      },
+            filterBar: PersonalGestionFilters(
+              searchController: _searchController,
+              onSearchChanged: (String v) => _updateFilters(() {
+                _soloId = null;
+                _query = v;
+              }),
+              categorias: _lookups.categorias,
+              categoriaId: _categoriaId,
+              onCategoriaChanged: (String? v) => _updateFilters(() => _categoriaId = v),
+              estado: _estado,
+              onEstadoChanged: (PersonalEstadoFiltro v) => _updateFilters(() => _estado = v),
+              columnFilters: _colFilters,
+              columns: _columns,
+              onColumnFiltersChanged: _onColumnFiltersChanged,
+              onClear: _hasFilters ? _clearFilters : null,
+            ),
+            content: GestionGridContent<PersonalEntity>(
+              hasData: _personal != null,
+              isLoading: state is PersonalLoading,
+              errorMessage: state is PersonalError ? state.message : null,
+              errorTitle: 'Error al cargar personal',
+              columns: _columns,
+              rows: gestionPageOf(visibles, _page, _pageSize),
+              filters: _colFilters,
+              onFiltersChanged: _onColumnFiltersChanged,
+              filterSource: _base,
+              rowId: (PersonalEntity p) => p.id,
+              firstRowNumber: _page * _pageSize + 1,
+              selectedId: _selectedId,
+              sort: _sort,
+              onSelect: (PersonalEntity p) => setState(() => _selectedId = p.id),
+              onActivate: permisos.si<ValueChanged<PersonalEntity>>(GestionCrud.editar, _openForm),
+              onSort: (GestionSort s) => setState(() => _sort = s),
+              onRetry: _refresh,
+              emptyMessage: _hasFilters
+                  ? 'Ningún empleado coincide con los filtros'
+                  : 'No hay personal registrado. Pulsa "Nuevo" para crear uno.',
+            ),
+            detailPanel: PersonalDetailPanel(
+              persona: selected,
+              lookups: _lookups,
+              situacion: selected == null ? SituacionPersonal.disponible : situacionDe(selected, _situaciones),
+              onRegistrarAusencia: selected == null
+                  ? null
+                  : permisos.si<Future<void> Function()>(GestionCrud.editar, () => _registrarAusencia(selected)),
+              onEdit: permisos.si<VoidCallback>(GestionCrud.editar, () => _openForm(selected)),
+              onDelete: permisos.si<VoidCallback>(GestionCrud.borrar, () => _confirmDelete(selected!)),
+            ),
+            statusBar: GestionStatusBar(
+              items: resumenPersonal(_personal ?? <PersonalEntity>[], visibles.length, _situaciones),
+              pagination: GestionPagination(
+                page: _page,
+                pageSize: _pageSize,
+                totalItems: visibles.length,
+                onPageChanged: (int p) => setState(() => _page = p),
+                onPageSizeChanged: (int s) => _updateFilters(() => _pageSize = s),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

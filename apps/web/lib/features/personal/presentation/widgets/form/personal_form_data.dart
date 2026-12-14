@@ -4,6 +4,7 @@ import 'package:ambutrack_web/features/personal/domain/entities/categoria_person
 import 'package:ambutrack_web/features/personal/domain/entities/categoria_servicio.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/configuracion_validacion_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/empresa_entity.dart';
+import 'package:ambutrack_web/features/personal/domain/entities/motivo_baja_empresa.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/poblacion_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/puesto_entity.dart';
@@ -32,6 +33,11 @@ class PersonalFormData {
       dataAnti = p.dataAnti;
       categoriaServicio = p.categoriaServicio;
       configuracionValidaciones = p.configuracionValidaciones;
+      activo = p.activo;
+      activoOriginal = p.activo;
+      fechaBajaEmpresa = p.fechaBajaEmpresa;
+      motivoBajaEmpresa = p.motivoBajaEmpresa;
+      fechaFinContrato = p.fechaFinContrato;
     }
   }
 
@@ -55,6 +61,30 @@ class PersonalFormData {
   String rolAcceso = AccesoPersonalService.rolPorDefecto;
 
   bool tesSiNo = false;
+
+  // Situación laboral
+  bool activo = true;
+
+  /// Estado con el que se abrió la ficha (para saber si hay que (des)bloquear el acceso)
+  bool activoOriginal = true;
+  DateTime? fechaBajaEmpresa;
+  MotivoBajaEmpresa? motivoBajaEmpresa;
+  DateTime? fechaFinContrato;
+
+  /// true si al guardar cambia el estado activo/inactivo
+  bool get estadoCambiado => activo != activoOriginal;
+
+  /// Pasa a activo/inactivo; al desactivar propone la fecha de hoy, al reactivar limpia la baja
+  void cambiarActivo({required bool valor}) {
+    activo = valor;
+    if (valor) {
+      fechaBajaEmpresa = null;
+      motivoBajaEmpresa = null;
+    } else {
+      final DateTime hoy = DateTime.now();
+      fechaBajaEmpresa ??= DateTime(hoy.year, hoy.month, hoy.day);
+    }
+  }
   DateTime? fechaNacimiento;
   DateTime? fechaInicio;
   DateTime? fechaAlta;
