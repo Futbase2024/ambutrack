@@ -27,6 +27,9 @@ abstract final class CalendarioEstilo {
     if (d.turnos.isEmpty) {
       return colorLibre;
     }
+    if (d.esGuardia) {
+      return AppColors.turnoGuardia;
+    }
     return TurnoVisual.de(d.turnos.first).color;
   }
 
@@ -38,6 +41,9 @@ abstract final class CalendarioEstilo {
     }
     if (d.turnos.isEmpty) {
       return 'Libre';
+    }
+    if (d.esGuardia) {
+      return 'Guardia';
     }
     return d.turnos.map((TurnoEntity t) => TurnoVisual.de(t).etiqueta).toSet().join(' + ');
   }

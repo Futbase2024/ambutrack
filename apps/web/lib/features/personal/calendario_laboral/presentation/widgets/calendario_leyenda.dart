@@ -21,6 +21,7 @@ class CalendarioLeyenda extends StatelessWidget {
     ElementoLeyenda(AppColors.turnoTurquesa, '12h día'),
     ElementoLeyenda(AppColors.turnoMorado, '24 horas'),
     ElementoLeyenda(AppColors.turnoGris, 'Personalizado'),
+    ElementoLeyenda(AppColors.turnoGuardia, 'Guardia (sáb, dom y festivos)'),
     ElementoLeyenda(AppColors.info, 'Vacaciones'),
     ElementoLeyenda(AppColors.error, 'Baja'),
     ElementoLeyenda(AppColors.warning, 'Otras ausencias'),

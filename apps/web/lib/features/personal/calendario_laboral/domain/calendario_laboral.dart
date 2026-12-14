@@ -53,6 +53,11 @@ class DiaLaboral extends Equatable {
 
   bool get conTurno => tipo == TipoDiaLaboral.turno;
 
+  /// Sábados, domingos y festivos no hay mañana/tarde/noche: el turno es una guardia
+  bool get esDiaDeGuardia => esFestivo || fecha.weekday == DateTime.saturday || fecha.weekday == DateTime.sunday;
+
+  bool get esGuardia => conTurno && esDiaDeGuardia;
+
   bool get conFichajes => fichado > Duration.zero;
 
   /// Incidencias sin resolver (no fichó, sin salida…)
@@ -69,7 +74,7 @@ class ResumenCalendario extends Equatable {
   const ResumenCalendario({
     required this.diasTurno,
     required this.diasLibres,
-    required this.festivosTrabajados,
+    required this.guardias,
     required this.diasVacaciones,
     required this.ausenciasPorMotivo,
     required this.planificado,
@@ -84,7 +89,7 @@ class ResumenCalendario extends Equatable {
     final DateTime corte = DateTime(ahora.year, ahora.month, ahora.day);
     int turno = 0;
     int libres = 0;
-    int festivos = 0;
+    int guardias = 0;
     int vacaciones = 0;
     int incidencias = 0;
     final Map<String, int> ausencias = <String, int>{};
@@ -94,8 +99,11 @@ class ResumenCalendario extends Equatable {
     for (final DiaLaboral d in dias) {
       switch (d.tipo) {
         case TipoDiaLaboral.turno:
-          turno++;
-          festivos += d.esFestivo ? 1 : 0;
+          if (d.esGuardia) {
+            guardias++;
+          } else {
+            turno++;
+          }
         case TipoDiaLaboral.libre:
           libres++;
         case TipoDiaLaboral.vacaciones:
@@ -112,7 +120,7 @@ class ResumenCalendario extends Equatable {
     return ResumenCalendario(
       diasTurno: turno,
       diasLibres: libres,
-      festivosTrabajados: festivos,
+      guardias: guardias,
       diasVacaciones: vacaciones,
       ausenciasPorMotivo: ausencias,
       planificado: planificado,
@@ -122,9 +130,12 @@ class ResumenCalendario extends Equatable {
     );
   }
 
+  /// Días de turno de lunes a viernes laborables
   final int diasTurno;
+
+  /// Turnos en sábado, domingo o festivo
   final int diasLibres;
-  final int festivosTrabajados;
+  final int guardias;
   final int diasVacaciones;
 
   /// Días de ausencia por motivo ("Baja Médica" → 12)
@@ -142,7 +153,7 @@ class ResumenCalendario extends Equatable {
   List<Object?> get props => <Object?>[
     diasTurno,
     diasLibres,
-    festivosTrabajados,
+    guardias,
     diasVacaciones,
     ausenciasPorMotivo,
     planificado,

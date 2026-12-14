@@ -50,7 +50,7 @@ abstract final class CalendarioPdfAnual {
               ),
               pw.Spacer(),
               pw.Text(
-                '${r.diasTurno} t. · ${CalendarioEstilo.horas(r.planificado)}',
+                '${r.diasTurno} t. · ${r.guardias} g. · ${CalendarioEstilo.horas(r.planificado)}',
                 style: pw.TextStyle(fontSize: 6.5, color: CalendarioPdfBloques.gris500),
               ),
             ],

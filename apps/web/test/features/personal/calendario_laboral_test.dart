@@ -171,14 +171,31 @@ void main() {
         ),
       ];
       final ResumenCalendario r = ResumenCalendario.de(dias, hoy: DateTime(2026, 12, 14));
-      expect(r.diasTurno, 1);
-      expect(r.festivosTrabajados, 1);
+      expect(r.diasTurno, 0);
+      expect(r.guardias, 1);
       expect(r.diasLibres, 1);
       expect(r.diasVacaciones, 1);
       expect(r.ausenciasPorMotivo, <String, int>{'Asuntos Propios': 1});
       expect(r.diasAusencia, 1);
       expect(r.planificado, const Duration(hours: 8));
       expect(r.diferencia, const Duration(hours: -1));
+    });
+
+    test('sábados, domingos y festivos con turno son guardias', () {
+      DiaLaboral dia(DateTime f, {String? festivo}) =>
+          DiaLaboral(fecha: f, festivo: festivo, turnos: <TurnoEntity>[_turno(f)]);
+      final List<DiaLaboral> dias = <DiaLaboral>[
+        dia(DateTime(2026, 1, 5)), // lunes
+        dia(DateTime(2026, 1, 6), festivo: 'Reyes'), // martes festivo
+        dia(DateTime(2026, 1, 10)), // sábado
+        dia(DateTime(2026, 1, 11)), // domingo
+        DiaLaboral(fecha: DateTime(2026, 1, 17)), // sábado libre
+      ];
+      expect(dias.map((DiaLaboral d) => d.esGuardia), <bool>[false, true, true, true, false]);
+      final ResumenCalendario r = ResumenCalendario.de(dias, hoy: DateTime(2026, 2));
+      expect(r.diasTurno, 1);
+      expect(r.guardias, 3);
+      expect(r.diasLibres, 1);
     });
 
     test('la diferencia no cuenta los turnos de hoy en adelante', () {

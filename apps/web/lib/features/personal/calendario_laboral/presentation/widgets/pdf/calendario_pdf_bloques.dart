@@ -56,7 +56,8 @@ abstract final class CalendarioPdfBloques {
 
   static pw.Widget totales(ResumenCalendario r) {
     final List<(String, String)> datos = <(String, String)>[
-      ('Días con turno', '${r.diasTurno}'),
+      ('Turnos', '${r.diasTurno}'),
+      ('Guardias', '${r.guardias}'),
       ('Libres', '${r.diasLibres}'),
       ('Vacaciones', '${r.diasVacaciones}'),
       ('Ausencias', '${r.diasAusencia}'),

@@ -39,9 +39,9 @@ class CalendarioResumenPanel extends StatelessWidget {
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.gray900),
           ),
           const _Seccion('Jornada'),
-          _Dato('Días con turno', '${r.diasTurno}'),
+          _Dato('Turnos entre semana', '${r.diasTurno}'),
+          _Dato('Guardias (sáb, dom y festivos)', '${r.guardias}', color: AppColors.turnoGuardia),
           _Dato('Días libres', '${r.diasLibres}'),
-          if (r.festivosTrabajados > 0) _Dato('Festivos trabajados', '${r.festivosTrabajados}'),
           if (r.diasConIncidencias > 0)
             _Dato('Días con incidencias de fichaje', '${r.diasConIncidencias}', color: AppColors.warning),
           const _Seccion('Horas'),

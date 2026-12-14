@@ -120,6 +120,7 @@ class _TituloMes extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<String> partes = <String>[
       '${resumen.diasTurno} t.',
+      if (resumen.guardias > 0) '${resumen.guardias} g.',
       if (resumen.diasVacaciones > 0) '${resumen.diasVacaciones} vac.',
       if (resumen.diasAusencia > 0) '${resumen.diasAusencia} aus.',
     ];
