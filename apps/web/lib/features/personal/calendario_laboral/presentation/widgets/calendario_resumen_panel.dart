@@ -12,6 +12,7 @@ class CalendarioResumenPanel extends StatelessWidget {
     required this.anio,
     required this.resumen,
     required this.saldos,
+    this.compacto = false,
     super.key,
   });
 
@@ -21,17 +22,22 @@ class CalendarioResumenPanel extends StatelessWidget {
   final ResumenCalendario resumen;
   final List<SaldoAusenciaEntity> saldos;
 
+  /// Debajo del calendario: ancho completo y sin scroll propio
+  final bool compacto;
+
   @override
   Widget build(BuildContext context) {
     final ResumenCalendario r = resumen;
     return Container(
-      width: 290,
+      width: compacto ? null : 290,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.gray200),
       ),
       child: ListView(
+        shrinkWrap: compacto,
+        physics: compacto ? const NeverScrollableScrollPhysics() : null,
         padding: const EdgeInsets.all(16),
         children: <Widget>[
           Text(

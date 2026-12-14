@@ -11,6 +11,10 @@ class CalendarioDiaCelda extends StatelessWidget {
   final DiaLaboral dia;
   final DateTime hoy;
 
+  /// Por debajo de este tamaño la celda pasa a modo compacto
+  static const double anchoMinimo = 90;
+  static const double altoMinimo = 76;
+
   @override
   Widget build(BuildContext context) {
     final Color color = CalendarioEstilo.color(dia);
@@ -27,16 +31,22 @@ class CalendarioDiaCelda extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: esHoy ? AppColors.primary : AppColors.gray200, width: esHoy ? 2 : 1),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            _CabeceraDia(dia: dia, hoy: hoy),
-            const SizedBox(height: 2),
-            _Ocupacion(dia: dia, color: color),
-            if (dia.conTurno) _TextoPequeno(CalendarioEstilo.horario(dia)),
-            const Spacer(),
-            if (dia.conFichajes) _TextoPequeno('Fichado ${CalendarioEstilo.horas(dia.fichado)}'),
-          ],
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints c) {
+            // Celda estrecha o baja: solo número y una etiqueta corta (el detalle va en el tooltip)
+            final bool compacta = c.maxWidth < anchoMinimo || c.maxHeight < altoMinimo;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                _CabeceraDia(dia: dia, hoy: hoy, compacta: compacta),
+                const SizedBox(height: 2),
+                _Ocupacion(dia: dia, color: color, compacta: compacta),
+                if (!compacta && dia.conTurno) _TextoPequeno(CalendarioEstilo.horario(dia)),
+                if (!compacta) const Spacer(),
+                if (!compacta && dia.conFichajes) _TextoPequeno('Fichado ${CalendarioEstilo.horas(dia.fichado)}'),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -57,10 +67,11 @@ class CalendarioDiaCelda extends StatelessWidget {
 }
 
 class _CabeceraDia extends StatelessWidget {
-  const _CabeceraDia({required this.dia, required this.hoy});
+  const _CabeceraDia({required this.dia, required this.hoy, required this.compacta});
 
   final DiaLaboral dia;
   final DateTime hoy;
+  final bool compacta;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +87,7 @@ class _CabeceraDia extends StatelessWidget {
             color: rojo ? CalendarioEstilo.colorFestivo : AppColors.gray800,
           ),
         ),
-        if (dia.esFestivo) ...<Widget>[
+        if (dia.esFestivo && !compacta) ...<Widget>[
           const SizedBox(width: 4),
           Expanded(
             child: Text(
@@ -96,16 +107,18 @@ class _CabeceraDia extends StatelessWidget {
 
 /// Franja de color con el turno, la ausencia o "Libre"
 class _Ocupacion extends StatelessWidget {
-  const _Ocupacion({required this.dia, required this.color});
+  const _Ocupacion({required this.dia, required this.color, required this.compacta});
 
   final DiaLaboral dia;
   final Color color;
+  final bool compacta;
 
   @override
   Widget build(BuildContext context) {
     if (dia.tipo == TipoDiaLaboral.libre) {
-      return const _TextoPequeno('Libre');
+      return compacta ? const SizedBox.shrink() : const _TextoPequeno('Libre');
     }
+    final String texto = CalendarioEstilo.etiqueta(dia);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -115,7 +128,7 @@ class _Ocupacion extends StatelessWidget {
         border: Border(left: BorderSide(color: color, width: 3)),
       ),
       child: Text(
-        CalendarioEstilo.etiqueta(dia),
+        compacta && texto.length > 3 ? texto.substring(0, 3) : texto,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color),

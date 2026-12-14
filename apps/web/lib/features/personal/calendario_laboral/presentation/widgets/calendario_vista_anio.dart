@@ -3,7 +3,7 @@ import 'package:ambutrack_web/features/personal/calendario_laboral/domain/calend
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_estilo.dart';
 import 'package:flutter/material.dart';
 
-/// Año completo: 12 mini-meses (4 × 3) con un color por día. Clic en un mes → vista mensual.
+/// Año completo: 12 mini-meses (4, 3, 2 o 1 por fila según el ancho) con un color por día. Clic en un mes → vista mensual.
 class CalendarioVistaAnio extends StatelessWidget {
   const CalendarioVistaAnio({
     required this.anio,
@@ -18,28 +18,32 @@ class CalendarioVistaAnio extends StatelessWidget {
   final DateTime hoy;
   final ValueChanged<int> onMes;
 
+  /// Alto mínimo de un mini-mes para que se lean los días
+  static const double altoMinimoMes = 190;
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: <Widget>[
-        for (int fila = 0; fila < 3; fila++)
-          Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                for (int col = 0; col < 4; col++)
-                  Expanded(
-                    child: _MiniMes(
-                      mes: fila * 4 + col + 1,
-                      dias: CalendarioLaboralCalculator.delMes(dias, anio, fila * 4 + col + 1),
-                      hoy: hoy,
-                      onTap: () => onMes(fila * 4 + col + 1),
-                    ),
-                  ),
-              ],
-            ),
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) {
+        final int columnas = c.maxWidth >= 900 ? 4 : (c.maxWidth >= 640 ? 3 : (c.maxWidth >= 420 ? 2 : 1));
+        final int filas = (12 / columnas).ceil();
+        // Con altura acotada se reparte el alto (mínimo legible); dentro de un scroll, alto fijo
+        final double alto = c.hasBoundedHeight
+            ? (c.maxHeight / filas).clamp(altoMinimoMes, double.infinity).toDouble()
+            : altoMinimoMes;
+        return GridView.builder(
+          itemCount: 12,
+          shrinkWrap: !c.hasBoundedHeight,
+          physics: c.hasBoundedHeight ? null : const NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: columnas, mainAxisExtent: alto),
+          itemBuilder: (BuildContext context, int i) => _MiniMes(
+            mes: i + 1,
+            dias: CalendarioLaboralCalculator.delMes(dias, anio, i + 1),
+            hoy: hoy,
+            onTap: () => onMes(i + 1),
           ),
-      ],
+        );
+      },
     );
   }
 }

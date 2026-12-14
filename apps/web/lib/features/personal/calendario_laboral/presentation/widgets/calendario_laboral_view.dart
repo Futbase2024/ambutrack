@@ -16,13 +16,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class CalendarioLaboralView extends StatelessWidget {
   const CalendarioLaboralView({super.key});
 
+  /// Por debajo de este ancho el panel de totales pasa debajo del calendario
+  static const double anchoCompacto = 1000;
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<CalendarioLaboralCubit, CalendarioLaboralState>(
       builder: (BuildContext context, CalendarioLaboralState state) {
         final bool listo = state.persona != null && !state.cargando && state.dias.isNotEmpty;
+        final bool estrecha = MediaQuery.sizeOf(context).width < CalendarioLaboralView.anchoCompacto;
         return Padding(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(estrecha ? 12 : 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
@@ -77,35 +81,50 @@ class _Contenido extends StatelessWidget {
     final DateTime ahora = DateTime.now();
     final DateTime hoy = DateTime(ahora.year, ahora.month, ahora.day);
     final bool mes = s.vista == VistaCalendario.mes;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.gray200),
+    final Widget calendario = Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.gray200),
+      ),
+      child: mes
+          ? CalendarioVistaMes(dias: s.diasDelMes, hoy: hoy)
+          : CalendarioVistaAnio(
+              anio: s.anio,
+              dias: s.dias,
+              hoy: hoy,
+              onMes: context.read<CalendarioLaboralCubit>().abrirMes,
             ),
-            child: mes
-                ? CalendarioVistaMes(dias: s.diasDelMes, hoy: hoy)
-                : CalendarioVistaAnio(
-                    anio: s.anio,
-                    dias: s.dias,
-                    hoy: hoy,
-                    onMes: context.read<CalendarioLaboralCubit>().abrirMes,
-                  ),
-          ),
-        ),
-        const SizedBox(width: 16),
-        CalendarioResumenPanel(
-          periodo: mes ? '${CalendarioEstilo.meses[s.mes - 1]} ${s.anio}' : 'Año ${s.anio}',
-          anio: s.anio,
-          resumen: s.resumen,
-          saldos: s.saldos,
-        ),
-      ],
+    );
+    final String periodo = mes ? '${CalendarioEstilo.meses[s.mes - 1]} ${s.anio}' : 'Año ${s.anio}';
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) {
+        if (c.maxWidth < CalendarioLaboralView.anchoCompacto) {
+          // Estrecho: todo en una columna con scroll, totales debajo
+          return ListView(
+            children: <Widget>[
+              calendario,
+              const SizedBox(height: 12),
+              CalendarioResumenPanel(
+                periodo: periodo,
+                anio: s.anio,
+                resumen: s.resumen,
+                saldos: s.saldos,
+                compacto: true,
+              ),
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Expanded(child: calendario),
+            const SizedBox(width: 16),
+            CalendarioResumenPanel(periodo: periodo, anio: s.anio, resumen: s.resumen, saldos: s.saldos),
+          ],
+        );
+      },
     );
   }
 }

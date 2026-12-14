@@ -85,8 +85,8 @@ abstract final class CalendarioPdfBloques {
                   child: pw.Column(
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: <pw.Widget>[
-                      pw.Text(d.$1, style: pw.TextStyle(fontSize: 6.5, color: gris500)),
-                      pw.Text(d.$2, style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
+                      pw.Text(d.$1, maxLines: 1, style: pw.TextStyle(fontSize: 6.5, color: gris500)),
+                      pw.Text(d.$2, maxLines: 1, style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
                     ],
                   ),
                 ),

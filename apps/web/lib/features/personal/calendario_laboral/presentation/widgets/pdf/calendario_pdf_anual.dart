@@ -115,14 +115,19 @@ abstract final class CalendarioPdfAnual {
     required List<SaldoAusenciaEntity> saldos,
     required int anio,
   }) {
-    return pw.Row(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
+    // Totales a todo el ancho (cajas legibles); debajo saldos y leyenda
+    return pw.Column(
       children: <pw.Widget>[
-        pw.Expanded(flex: 5, child: CalendarioPdfBloques.totales(resumen)),
-        pw.SizedBox(width: 10),
-        pw.Expanded(flex: 3, child: _saldos(saldos, anio)),
-        pw.SizedBox(width: 10),
-        pw.Expanded(flex: 4, child: _leyenda()),
+        CalendarioPdfBloques.totales(resumen),
+        pw.SizedBox(height: 6),
+        pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: <pw.Widget>[
+            pw.Expanded(flex: 2, child: _saldos(saldos, anio)),
+            pw.SizedBox(width: 12),
+            pw.Expanded(flex: 3, child: _leyenda()),
+          ],
+        ),
       ],
     );
   }
@@ -153,7 +158,7 @@ abstract final class CalendarioPdfAnual {
           runSpacing: 3,
           children: <pw.Widget>[
             for (final ElementoLeyenda e in CalendarioLeyenda.elementos) _elementoLeyenda(pdfColor(e.color), e.texto),
-            _elementoLeyenda(CalendarioPdfBloques.rojo, 'Festivo (borde CalendarioPdfBloques.rojo)', borde: true),
+            _elementoLeyenda(CalendarioPdfBloques.rojo, 'Festivo (borde rojo)', borde: true),
           ],
         ),
       ],

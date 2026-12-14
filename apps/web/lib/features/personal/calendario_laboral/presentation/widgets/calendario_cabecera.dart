@@ -25,8 +25,8 @@ class CalendarioCabecera extends StatelessWidget {
       runSpacing: 12,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
-        SizedBox(
-          width: 340,
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 340, minWidth: 240),
           child: AppSearchableDropdown<String>(
             value: state.persona?.id,
             label: 'Trabajador',
@@ -59,6 +59,7 @@ class CalendarioCabecera extends StatelessWidget {
               icon: Icon(Icons.calendar_today_outlined),
             ),
           ],
+          showSelectedIcon: false,
           selected: <VistaCalendario>{state.vista},
           onSelectionChanged: (Set<VistaCalendario> v) => cubit.cambiarVista(v.first),
         ),
