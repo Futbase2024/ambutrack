@@ -260,6 +260,12 @@ class MenuRepositoryImpl implements MenuRepository {
           route: '/personal/solicitudes-vestuario',
         ),
         MenuItem(
+          key: 'personal_calendario_laboral',
+          label: 'Calendario laboral',
+          icon: Icons.calendar_month_outlined,
+          route: '/personal/calendario-laboral',
+        ),
+        MenuItem(
           key: 'personal_control_horario',
           label: 'Control Horario',
           icon: Icons.access_time,

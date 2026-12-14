@@ -227,6 +227,9 @@ class AppColors {
   /// Color para turnos tipo Naranja (Especiales)
   static const Color turnoNaranja = Color(0xFFF97316);
 
+  /// Color para guardias (turnos en sábado, domingo o festivo)
+  static const Color turnoGuardia = Color(0xFFDB2777);
+
   /// Color para turnos tipo Gris (Inactivos)
   static const Color turnoGris = Color(0xFF6B7280);
 
