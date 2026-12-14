@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 
 /// Sección "Situación laboral" del formulario de Personal.
 ///
-/// Activo/inactivo = pertenece o no a la empresa (con fecha y motivo de baja).
+/// Activo/inactivo = trabaja o no en la empresa (con fecha y motivo de salida).
 /// Las bajas temporales (médica, vacaciones…) se registran como ausencias:
 /// al editar se muestra el resumen con el botón "Registrar ausencia".
 class PersonalFormSituacion extends StatelessWidget {
@@ -41,7 +41,7 @@ class PersonalFormSituacion extends StatelessWidget {
               label: 'Estado',
               child: GestionSwitchField(
                 value: data.activo,
-                text: data.activo ? 'Activo en la empresa' : 'De baja en la empresa',
+                text: data.activo ? 'Trabaja en la empresa' : 'Ya no trabaja en la empresa',
                 enabled: p != null,
                 onChanged: (bool v) => _set(() => data.cambiarActivo(valor: v)),
               ),
@@ -56,6 +56,7 @@ class PersonalFormSituacion extends StatelessWidget {
             ),
           ],
         ),
+        const _NotaAusencias(),
         if (!data.activo) _BajaEmpresaCampos(data: data, onChanged: onChanged),
         if (data.estadoCambiado && data.tieneAcceso) _AvisoAcceso(activo: data.activo),
         if (p != null) ...<Widget>[
@@ -67,7 +68,7 @@ class PersonalFormSituacion extends StatelessWidget {
   }
 }
 
-/// Fecha y motivo de la baja en la empresa (obligatorios si está inactivo)
+/// Fecha y motivo de salida de la empresa (obligatorios si ya no trabaja en ella)
 class _BajaEmpresaCampos extends StatelessWidget {
   const _BajaEmpresaCampos({required this.data, required this.onChanged});
 
@@ -79,7 +80,7 @@ class _BajaEmpresaCampos extends StatelessWidget {
     return GestionFormColumns(
       children: <Widget>[
         GestionFormRow(
-          label: 'Fecha baja',
+          label: 'Fecha salida',
           required: true,
           child: GestionDateField(
             value: data.fechaBajaEmpresa,
@@ -92,7 +93,7 @@ class _BajaEmpresaCampos extends StatelessWidget {
           ),
         ),
         GestionFormRow(
-          label: 'Motivo baja',
+          label: 'Motivo salida',
           required: true,
           child: GestionDropdownField<MotivoBajaEmpresa>(
             value: data.motivoBajaEmpresa,
@@ -108,6 +109,31 @@ class _BajaEmpresaCampos extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Recordatorio: las bajas médicas y vacaciones no se ponen aquí
+class _NotaAusencias extends StatelessWidget {
+  const _NotaAusencias();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.info_outline, size: 16, color: AppColors.info),
+          SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '¿Baja médica, vacaciones o un permiso? No quites "Trabaja en la empresa": '
+              'usa «Registrar ausencia» en Situación actual.',
+              style: TextStyle(fontSize: 12.5, color: AppColors.gray600),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

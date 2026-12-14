@@ -93,6 +93,8 @@ class TramiteItem {
   /// "14–20 dic 2026" / "11 dic 2026"
   static String periodo(DateTime inicio, DateTime fin) {
     final DateFormat completo = DateFormat('d MMM yyyy', 'es');
+    // Baja sin fecha de fin (se guarda con AusenciaEntity.fechaFinIndefinida)
+    if (fin.year >= AusenciaEntity.fechaFinIndefinida.year) return 'Desde ${completo.format(inicio)} · hasta el alta';
     if (DateUtils.isSameDay(inicio, fin)) return completo.format(inicio);
     if (inicio.year == fin.year && inicio.month == fin.month) return '${inicio.day}–${completo.format(fin)}';
     final String desde = inicio.year == fin.year ? DateFormat('d MMM', 'es').format(inicio) : completo.format(inicio);
@@ -106,6 +108,7 @@ class TramiteItem {
       return 'Horario parcial · ${h.format(inicio)}–${h.format(fin)}';
     }
     if (DateUtils.isSameDay(inicio, fin)) return '1 día completo';
+    if (fin.year >= AusenciaEntity.fechaFinIndefinida.year) return 'Hasta el alta';
     final ComputoDias? c = computo;
     if (c != null) {
       final int n = calendario.diasSegun(inicio, fin, c);

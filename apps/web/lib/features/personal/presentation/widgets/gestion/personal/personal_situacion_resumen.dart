@@ -129,7 +129,7 @@ class _Proximas extends StatelessWidget {
 
 /// "Vacaciones · 01/01/2027 – 12/01/2027 (pendiente)"
 String situacionAusenciaTexto(AusenciaEntity a, TipoAusenciaEntity? tipo) {
-  final String rango = SituacionFechas.rango(a.fechaInicio, a.fechaFin);
+  final String rango = SituacionFechas.rangoAusencia(a);
   final String pendiente = a.estado == EstadoAusencia.pendiente ? ' (pendiente de aprobar)' : '';
   return '${tipo?.nombre ?? 'Ausencia'} · $rango$pendiente';
 }

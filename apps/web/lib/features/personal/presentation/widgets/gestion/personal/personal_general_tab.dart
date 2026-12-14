@@ -121,8 +121,8 @@ class _LaboralSection extends StatelessWidget {
         GestionDetailField(label: 'Fin contrato', value: _fecha(p.fechaFinContrato) ?? 'Indefinido'),
         GestionDetailField(label: 'Estado', child: CatalogoEstadoDot(activo: p.activo)),
         if (!p.activo) ...<Widget>[
-          GestionDetailField(label: 'Baja empresa', value: _fecha(p.fechaBajaEmpresa)),
-          GestionDetailField(label: 'Motivo baja', value: p.motivoBajaEmpresa?.label),
+          GestionDetailField(label: 'Fecha salida', value: _fecha(p.fechaBajaEmpresa)),
+          GestionDetailField(label: 'Motivo salida', value: p.motivoBajaEmpresa?.label),
         ],
       ],
     );

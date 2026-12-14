@@ -158,11 +158,8 @@ class _AusenciaFormDialogState extends State<AusenciaFormDialog> {
   }
 
   void _calcularDias() {
-    if (_data.fechaInicio != null && _data.fechaFin != null) {
-      final int dias = _data.fechaFin!.difference(_data.fechaInicio!).inDays + 1;
-      setState(() => _data.diasCalculados = dias > 0 ? dias : 0);
-      debugPrint('📅 Días calculados: ${_data.diasCalculados}');
-    }
+    setState(() => _data.diasCalculados = _data.calcularDias());
+    debugPrint('📅 Días calculados: ${_data.diasCalculados}');
   }
 
   void _onFechaInicio(DateTime? picked) {
@@ -198,8 +195,10 @@ class _AusenciaFormDialogState extends State<AusenciaFormDialog> {
     if (_data.personal == null) {
       return 'Debes seleccionar un personal';
     }
-    if (_data.fechaInicio == null || _data.fechaFin == null) {
-      return 'Debes seleccionar fecha de inicio y fin';
+    if (_data.fechaInicio == null || _data.fechaFinGuardar == null) {
+      return _data.admiteHastaElAlta
+          ? 'Indica la fecha de fin o marca "Hasta el alta"'
+          : 'Debes seleccionar fecha de inicio y fin';
     }
     if (_data.tipo == null) {
       return 'Debes seleccionar un tipo de ausencia';
@@ -264,7 +263,7 @@ class _AusenciaFormDialogState extends State<AusenciaFormDialog> {
       idPersonal: _data.personal!.id,
       idTipoAusencia: _data.tipo!.id,
       fechaInicio: _data.fechaInicio!,
-      fechaFin: _data.fechaFin!,
+      fechaFin: _data.fechaFinGuardar!,
       motivo: motivo.isEmpty ? null : motivo,
       estado: _data.estado,
       observaciones: observaciones.isEmpty ? null : observaciones,

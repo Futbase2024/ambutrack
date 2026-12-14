@@ -75,10 +75,25 @@ class AusenciaEntity extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  /// Calcula los días de ausencia (incluyendo inicio y fin)
+  /// Fecha de fin con la que se guarda una ausencia "hasta el alta" (sin fecha de fin
+  /// conocida, p. ej. una baja médica). Así sigue cubriendo los días en cuadrante y turnos.
+  static final DateTime fechaFinIndefinida = DateTime(2099, 12, 31);
+
+  /// true si no tiene fecha de fin conocida (baja "hasta el alta")
+  bool get finIndefinido => fechaFin.year >= fechaFinIndefinida.year;
+
+  /// Calcula los días de ausencia (incluyendo inicio y fin).
+  /// Si es "hasta el alta", cuenta los días transcurridos hasta hoy.
   int get diasAusencia {
-    return fechaFin.difference(fechaInicio).inDays + 1;
+    final DateTime ahora = DateTime.now();
+    final DateTime fin = finIndefinido ? DateTime(ahora.year, ahora.month, ahora.day) : fechaFin;
+    final int dias = fin.difference(fechaInicio).inDays + 1;
+    return dias < 1 ? 1 : dias;
   }
+
+  /// Texto de la fecha de fin con [formato], o "Hasta el alta" si no tiene
+  String fechaFinTexto(String Function(DateTime fecha) formato) =>
+      finIndefinido ? 'Hasta el alta' : formato(fechaFin);
 
   /// Verifica si la ausencia está pendiente de aprobación
   bool get isPendiente => estado == EstadoAusencia.pendiente;

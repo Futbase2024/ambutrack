@@ -1,9 +1,9 @@
-/// Motivo por el que una persona deja la empresa (`tpersonal.motivo_baja_empresa`).
+/// Motivo de salida de la empresa (`tpersonal.motivo_baja_empresa`).
 ///
 /// No confundir con las bajas temporales (médica, vacaciones…), que son ausencias.
 enum MotivoBajaEmpresa {
   finContrato('fin_contrato', 'Fin de contrato'),
-  voluntaria('voluntaria', 'Baja voluntaria'),
+  voluntaria('voluntaria', 'Renuncia voluntaria'),
   despido('despido', 'Despido'),
   excedencia('excedencia', 'Excedencia'),
   jubilacion('jubilacion', 'Jubilación'),

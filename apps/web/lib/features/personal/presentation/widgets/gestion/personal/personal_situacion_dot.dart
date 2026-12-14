@@ -28,6 +28,9 @@ String situacionPersonalTexto(SituacionPersonal s) {
   if (!s.esAusencia || hasta == null) {
     return s.etiqueta;
   }
+  if (s.ausencia?.finIndefinido ?? false) {
+    return '${s.etiqueta} · hasta el alta';
+  }
   return '${s.etiqueta} · hasta ${_diaMes.format(hasta)}';
 }
 

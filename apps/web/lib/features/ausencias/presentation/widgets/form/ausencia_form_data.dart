@@ -8,13 +8,14 @@ import 'package:flutter/material.dart';
 /// Estado editable del formulario de ausencia (crear y editar)
 class AusenciaFormData {
   AusenciaFormData({AusenciaEntity? original})
-      : motivo = TextEditingController(text: original?.motivo ?? ''),
-        observaciones = TextEditingController(text: original?.observaciones ?? ''),
-        documentoAdjunto = TextEditingController(text: original?.documentoAdjunto ?? ''),
-        fechaInicio = original?.fechaInicio,
-        fechaFin = original?.fechaFin,
-        estado = original?.estado ?? EstadoAusencia.pendiente,
-        nombreArchivoExistente = original?.documentoAdjunto;
+    : motivo = TextEditingController(text: original?.motivo ?? ''),
+      observaciones = TextEditingController(text: original?.observaciones ?? ''),
+      documentoAdjunto = TextEditingController(text: original?.documentoAdjunto ?? ''),
+      fechaInicio = original?.fechaInicio,
+      hastaElAlta = original?.finIndefinido ?? false,
+      fechaFin = (original?.finIndefinido ?? false) ? null : original?.fechaFin,
+      estado = original?.estado ?? EstadoAusencia.pendiente,
+      nombreArchivoExistente = original?.documentoAdjunto;
 
   final TextEditingController motivo;
   final TextEditingController observaciones;
@@ -22,6 +23,9 @@ class AusenciaFormData {
 
   DateTime? fechaInicio;
   DateTime? fechaFin;
+
+  /// Baja sin fecha de fin conocida: se guarda con [AusenciaEntity.fechaFinIndefinida]
+  bool hastaElAlta;
   EstadoAusencia estado;
   TipoAusenciaEntity? tipo;
   List<TipoAusenciaEntity> tipos = <TipoAusenciaEntity>[];
@@ -35,6 +39,39 @@ class AusenciaFormData {
   /// Documento ya guardado (URL) en edición
   String? nombreArchivoExistente;
 
+  /// Solo los motivos de baja (médica, maternidad…) pueden ser "hasta el alta"
+  bool get admiteHastaElAlta => tipo?.nombre.toLowerCase().contains('baja') ?? false;
+
+  /// Fecha de fin que se guarda
+  DateTime? get fechaFinGuardar => hastaElAlta ? AusenciaEntity.fechaFinIndefinida : fechaFin;
+
+  /// Marca o desmarca "hasta el alta"
+  void cambiarHastaElAlta({required bool valor}) {
+    hastaElAlta = valor;
+    if (valor) {
+      fechaFin = null;
+    }
+  }
+
+  /// Días de la ausencia (si es "hasta el alta", los transcurridos hasta hoy)
+  int calcularDias() {
+    final DateTime? inicio = fechaInicio;
+    if (inicio == null) {
+      return 0;
+    }
+    if (hastaElAlta) {
+      final DateTime ahora = DateTime.now();
+      final int dias = DateTime(ahora.year, ahora.month, ahora.day).difference(inicio).inDays + 1;
+      return dias < 1 ? 1 : dias;
+    }
+    final DateTime? fin = fechaFin;
+    if (fin == null) {
+      return 0;
+    }
+    final int dias = fin.difference(inicio).inDays + 1;
+    return dias > 0 ? dias : 0;
+  }
+
   String? get nombreArchivo => archivo?.name ?? nombreArchivoExistente;
 
   /// Personal activo de la empresa del usuario actual (o todo el activo si no
@@ -44,8 +81,9 @@ class AusenciaFormData {
     String? empresaIdFiltro;
     if (currentUserId != null) {
       try {
-        final PersonalEntity personalActual =
-            todosPersonal.firstWhere((PersonalEntity p) => p.usuarioId == currentUserId);
+        final PersonalEntity personalActual = todosPersonal.firstWhere(
+          (PersonalEntity p) => p.usuarioId == currentUserId,
+        );
         empresaIdFiltro = personalActual.empresaId;
         debugPrint('👤 Personal actual: ${personalActual.nombreCompleto} (Empresa: $empresaIdFiltro)');
       } catch (e) {

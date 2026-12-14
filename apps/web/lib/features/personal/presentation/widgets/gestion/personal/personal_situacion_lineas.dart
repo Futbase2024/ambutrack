@@ -14,6 +14,10 @@ abstract final class SituacionFechas {
   static String dia(DateTime d) => _fmt.format(d);
 
   static String rango(DateTime desde, DateTime hasta) => desde == hasta ? dia(desde) : '${dia(desde)} – ${dia(hasta)}';
+
+  /// Rango de una ausencia; si no tiene fecha de fin: "desde 02/12/2026, hasta el alta"
+  static String rangoAusencia(AusenciaEntity a) =>
+      a.finIndefinido ? 'desde ${dia(a.fechaInicio)}, hasta el alta' : rango(a.fechaInicio, a.fechaFin);
 }
 
 /// Línea del resumen: icono de color, título opcional y texto
@@ -68,8 +72,8 @@ class SituacionHoyLinea extends StatelessWidget {
         color: AppColors.gray500,
         titulo: 'Hoy',
         texto: fecha == null
-            ? 'Inactivo ($motivo)'
-            : 'Baja en la empresa desde ${SituacionFechas.dia(fecha)} ($motivo)',
+            ? 'Ya no trabaja en la empresa ($motivo)'
+            : 'Ya no trabaja en la empresa (salida el ${SituacionFechas.dia(fecha)}, $motivo)',
       );
     }
     final AusenciaEntity? a = estado.actual;
@@ -87,7 +91,7 @@ class SituacionHoyLinea extends StatelessWidget {
       icon: Icons.event_busy_outlined,
       color: a.estado == EstadoAusencia.pendiente ? AppColors.warning : tipoAusenciaColor(tipo),
       titulo: 'Hoy',
-      texto: '${tipo?.nombre ?? 'Ausente'} · ${SituacionFechas.rango(a.fechaInicio, a.fechaFin)}$pendiente',
+      texto: '${tipo?.nombre ?? 'Ausente'} · ${SituacionFechas.rangoAusencia(a)}$pendiente',
     );
   }
 }

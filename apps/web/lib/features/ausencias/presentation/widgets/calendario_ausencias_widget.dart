@@ -905,7 +905,7 @@ class _DayCell extends StatelessWidget {
             : AppColors.gray400;
 
         return Tooltip(
-          message: '$estadoTooltip\n${tipoAusencia?.nombre ?? "Tipo desconocido"}\n${ausencia.fechaInicio.day}/${ausencia.fechaInicio.month} - ${ausencia.fechaFin.day}/${ausencia.fechaFin.month}',
+          message: '$estadoTooltip\n${tipoAusencia?.nombre ?? "Tipo desconocido"}\n${ausencia.fechaInicio.day}/${ausencia.fechaInicio.month} - ${ausencia.fechaFinTexto((DateTime f) => '${f.day}/${f.month}')}',
           child: InkWell(
             onTap: onTap,
             child: Container(
