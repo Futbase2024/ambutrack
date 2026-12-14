@@ -12,6 +12,7 @@ import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/bloc/ausencias_bloc.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/bloc/ausencias_event.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/bloc/ausencias_state.dart';
+import 'package:ambutrack_web/features/ausencias/presentation/widgets/confirmar_anulacion_turnos.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/ausencia_form_body.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/ausencia_form_data.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/solicitud_documento_storage.dart';
@@ -218,6 +219,17 @@ class _AusenciaFormDialogState extends State<AusenciaFormDialog> {
       await _aviso('Datos incompletos', error);
       return;
     }
+    if (_data.estado == EstadoAusencia.aprobada) {
+      final bool seguir = await confirmarAnulacionTurnos(
+        context,
+        idPersonal: _data.personal!.id,
+        desde: _data.fechaInicio!,
+        hasta: _data.fechaFinGuardar!,
+      );
+      if (!seguir || !mounted) {
+        return;
+      }
+    }
 
     setState(() => _isSaving = true);
     _showSavingOverlay();
@@ -292,12 +304,17 @@ class _AusenciaFormDialogState extends State<AusenciaFormDialog> {
   }
 
   void _onBlocState(BuildContext context, AusenciasState state) {
+    // Solo reaccionar al guardar: la carga inicial del bloc también emite AusenciasLoaded
+    if (!_isSaving) {
+      return;
+    }
     if (state is AusenciasLoaded) {
       CrudOperationHandler.handleSuccess(
         context: context,
         isSaving: _isSaving,
         isEditing: _isEditing,
         entityName: 'Ausencia',
+        femenino: true,
         onClose: () => setState(() => _isSaving = false),
       );
     } else if (state is AusenciasError) {

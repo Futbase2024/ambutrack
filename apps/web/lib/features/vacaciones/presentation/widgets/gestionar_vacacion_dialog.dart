@@ -4,6 +4,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
+import 'package:ambutrack_web/features/ausencias/presentation/widgets/confirmar_anulacion_turnos.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/solicitud_gestion_body.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/solicitud_gestion_utils.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
@@ -102,6 +103,15 @@ class _GestionarVacacionDialogState extends State<GestionarVacacionDialog> {
   }
 
   Future<void> _aprobar() async {
+    final bool seguir = await confirmarAnulacionTurnos(
+      context,
+      idPersonal: widget.vacacion.idPersonal,
+      desde: widget.vacacion.fechaInicio,
+      hasta: widget.vacacion.fechaFin,
+    );
+    if (!seguir || !mounted) {
+      return;
+    }
     setState(() => _isProcessing = true);
 
     debugPrint('✅ Aprobando vacación ${widget.vacacion.id}');

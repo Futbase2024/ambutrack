@@ -2,21 +2,26 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/entities/personal_con_turnos_entity.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/bloc/cuadrante_state.dart';
+import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_ausencia_chip.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_acciones.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_utils.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_turno_drop.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/turno_chip_compacto.dart';
+import 'package:ambutrack_web/features/turnos/domain/services/turno_ausencias_checker.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Celda de un día para una persona: vacía (⊕ en hover) o con sus turnos.
 /// Acepta turnos arrastrados para copiarlos.
 class CuadranteDiaCell extends StatefulWidget {
-  const CuadranteDiaCell({required this.persona, required this.dia, required this.state, super.key});
+  const CuadranteDiaCell({required this.persona, required this.dia, required this.state, this.ausencia, super.key});
 
   final PersonalConTurnosEntity persona;
   final DateTime dia;
   final CuadranteLoaded state;
+
+  /// Ausencia o vacaciones aprobadas que cubren este día (null si está disponible)
+  final PeriodoIndisponibilidad? ausencia;
 
   @override
   State<CuadranteDiaCell> createState() => _CuadranteDiaCellState();
@@ -29,6 +34,7 @@ class _CuadranteDiaCellState extends State<CuadranteDiaCell> {
   @override
   Widget build(BuildContext context) {
     final List<TurnoEntity> turnos = widget.persona.getTurnosParaFecha(widget.dia);
+    final PeriodoIndisponibilidad? ausencia = widget.ausencia;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
@@ -47,16 +53,28 @@ class _CuadranteDiaCellState extends State<CuadranteDiaCell> {
           return Container(
             decoration: _decoracion(aceptando: candidatos.isNotEmpty, rechazando: rechazados.isNotEmpty),
             padding: const EdgeInsets.fromLTRB(4, 4, 4, 2),
-            child: turnos.isEmpty
-                ? _CeldaVacia(hover: _hover, aplicando: _aplicando, onTap: _crear, onHabitual: _aplicarHabitual)
-                : _CeldaConTurnos(
-                    turnos: turnos,
-                    dia: widget.dia,
-                    persona: widget.persona,
-                    vehiculos: widget.state.vehiculos,
-                    hover: _hover,
-                    onAdd: _crear,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (ausencia != null && turnos.isEmpty)
+                  Expanded(child: CuadranteAusenciaChip(periodo: ausencia))
+                else ...<Widget>[
+                  if (ausencia != null) CuadranteAusenciaChip(periodo: ausencia, conTurnos: true),
+                  Expanded(
+                    child: turnos.isEmpty
+                        ? _CeldaVacia(hover: _hover, aplicando: _aplicando, onTap: _crear, onHabitual: _aplicarHabitual)
+                        : _CeldaConTurnos(
+                            turnos: turnos,
+                            dia: widget.dia,
+                            persona: widget.persona,
+                            vehiculos: widget.state.vehiculos,
+                            hover: _hover,
+                            onAdd: _crear,
+                          ),
                   ),
+                ],
+              ],
+            ),
           );
         },
       ),
@@ -67,12 +85,7 @@ class _CuadranteDiaCellState extends State<CuadranteDiaCell> {
 
   Future<void> _aplicarHabitual() async {
     setState(() => _aplicando = true);
-    await CuadranteTablaAcciones.aplicarHabitual(
-      context,
-      widget.persona.personal,
-      widget.dia,
-      widget.state.vehiculos,
-    );
+    await CuadranteTablaAcciones.aplicarHabitual(context, widget.persona.personal, widget.dia, widget.state.vehiculos);
     if (mounted) {
       setState(() => _aplicando = false);
     }
@@ -82,10 +95,10 @@ class _CuadranteDiaCellState extends State<CuadranteDiaCell> {
     final Color? fondo = rechazando
         ? AppColors.error.withValues(alpha: 0.08)
         : aceptando
-            ? AppColors.primary.withValues(alpha: 0.08)
-            : esHoy(widget.dia)
-                ? AppColors.primary.withValues(alpha: 0.03)
-                : null;
+        ? AppColors.primary.withValues(alpha: 0.08)
+        : esHoy(widget.dia)
+        ? AppColors.primary.withValues(alpha: 0.03)
+        : null;
     final BorderSide lateral = (aceptando || rechazando)
         ? BorderSide(color: rechazando ? AppColors.error : AppColors.primary, width: 1.5)
         : const BorderSide(color: AppColors.gray100);
@@ -98,12 +111,7 @@ class _CuadranteDiaCellState extends State<CuadranteDiaCell> {
 
 /// Celda sin turnos: limpia; en hover muestra ⊕ (formulario) y ⚡ (turno habitual)
 class _CeldaVacia extends StatelessWidget {
-  const _CeldaVacia({
-    required this.hover,
-    required this.aplicando,
-    required this.onTap,
-    required this.onHabitual,
-  });
+  const _CeldaVacia({required this.hover, required this.aplicando, required this.onTap, required this.onHabitual});
 
   final bool hover;
 
@@ -169,10 +177,7 @@ class _BotonHabitual extends StatelessWidget {
         customBorder: const CircleBorder(),
         child: Container(
           padding: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            color: AppColors.warning.withValues(alpha: 0.12),
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: 0.12), shape: BoxShape.circle),
           child: const Icon(Icons.bolt, size: 16, color: AppColors.warning),
         ),
       ),

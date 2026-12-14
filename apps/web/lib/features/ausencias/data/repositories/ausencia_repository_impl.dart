@@ -76,6 +76,16 @@ class AusenciaRepositoryImpl implements AusenciaRepository {
   }
 
   @override
+  Future<int> contarTurnosQueAnula({
+    required String idPersonal,
+    required DateTime desde,
+    required DateTime hasta,
+  }) {
+    debugPrint('📦 AusenciaRepository: Contando turnos que anula la ausencia de $idPersonal');
+    return _dataSource.contarTurnosQueAnula(idPersonal: idPersonal, desde: desde, hasta: hasta);
+  }
+
+  @override
   Future<AusenciaEntity> getById(String id) async {
     debugPrint('📦 AusenciaRepository: Solicitando ausencia ID: $id');
     try {

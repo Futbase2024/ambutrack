@@ -12,6 +12,8 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/w
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_header.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_utils.dart';
 import 'package:ambutrack_web/features/cuadrante/dotaciones/domain/repositories/dotaciones_repository.dart';
+import 'package:ambutrack_web/features/turnos/data/services/indisponibilidad_personal_loader.dart';
+import 'package:ambutrack_web/features/turnos/domain/services/turno_ausencias_checker.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_bloc.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_state.dart';
 import 'package:flutter/material.dart';
@@ -34,10 +36,41 @@ class CuadranteTablaView extends StatefulWidget {
 class _CuadranteTablaViewState extends State<CuadranteTablaView> {
   List<DotacionEntity>? _dotaciones;
 
+  /// Ausencias y vacaciones aprobadas de la semana visible, por persona
+  Map<String, List<PeriodoIndisponibilidad>> _ausencias = const <String, List<PeriodoIndisponibilidad>>{};
+
   @override
   void initState() {
     super.initState();
     _cargarDotaciones();
+    _cargarAusencias();
+  }
+
+  @override
+  void didUpdateWidget(CuadranteTablaView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.state.primerDiaSemana != widget.state.primerDiaSemana) {
+      _cargarAusencias();
+    }
+  }
+
+  Future<void> _cargarAusencias() async {
+    final DateTime lunes = widget.state.primerDiaSemana;
+    try {
+      final List<PeriodoIndisponibilidad> periodos = await IndisponibilidadPersonalLoader().cargarEnRango(
+        desde: lunes,
+        hasta: lunes.add(const Duration(days: 6)),
+      );
+      if (mounted && widget.state.primerDiaSemana == lunes) {
+        final Map<String, List<PeriodoIndisponibilidad>> porPersona = <String, List<PeriodoIndisponibilidad>>{};
+        for (final PeriodoIndisponibilidad p in periodos) {
+          porPersona.putIfAbsent(p.idPersonal, () => <PeriodoIndisponibilidad>[]).add(p);
+        }
+        setState(() => _ausencias = porPersona);
+      }
+    } catch (e) {
+      debugPrint('❌ CuadranteTabla: error al cargar ausencias de la semana: $e');
+    }
   }
 
   Future<void> _cargarDotaciones() async {
@@ -69,16 +102,17 @@ class _CuadranteTablaViewState extends State<CuadranteTablaView> {
       },
       child: widget.state.personalConTurnos.isEmpty
           ? const _TablaVacia()
-          : _Tabla(state: widget.state, dotaciones: _dotaciones),
+          : _Tabla(state: widget.state, dotaciones: _dotaciones, ausencias: _ausencias),
     );
   }
 }
 
 class _Tabla extends StatelessWidget {
-  const _Tabla({required this.state, required this.dotaciones});
+  const _Tabla({required this.state, required this.dotaciones, required this.ausencias});
 
   final CuadranteLoaded state;
   final List<DotacionEntity>? dotaciones;
+  final Map<String, List<PeriodoIndisponibilidad>> ausencias;
 
   @override
   Widget build(BuildContext context) {
@@ -108,6 +142,7 @@ class _Tabla extends StatelessWidget {
                   persona: state.personalConTurnos[i],
                   state: state,
                   nombresDotacion: nombresDotacion,
+                  ausencias: ausencias[state.personalConTurnos[i].personal.id] ?? const <PeriodoIndisponibilidad>[],
                 ),
               ),
             ),
@@ -119,16 +154,26 @@ class _Tabla extends StatelessWidget {
 }
 
 class _FilaPersona extends StatelessWidget {
-  const _FilaPersona({required this.persona, required this.state, required this.nombresDotacion});
+  const _FilaPersona({
+    required this.persona,
+    required this.state,
+    required this.nombresDotacion,
+    required this.ausencias,
+  });
 
   final PersonalConTurnosEntity persona;
   final CuadranteLoaded state;
   final Map<String, String> nombresDotacion;
 
+  /// Ausencias de esta persona en la semana
+  final List<PeriodoIndisponibilidad> ausencias;
+
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.gray200))),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.gray200)),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -137,7 +182,14 @@ class _FilaPersona extends StatelessWidget {
             child: CuadrantePersonaCell(persona: persona, nombresDotacion: nombresDotacion),
           ),
           for (final DateTime dia in diasDeSemana(state.primerDiaSemana))
-            Expanded(child: CuadranteDiaCell(persona: persona, dia: dia, state: state)),
+            Expanded(
+              child: CuadranteDiaCell(
+                persona: persona,
+                dia: dia,
+                state: state,
+                ausencia: ausencias.where((PeriodoIndisponibilidad p) => p.contieneDia(dia)).firstOrNull,
+              ),
+            ),
           SizedBox(
             width: CuadranteTablaMedidas.anchoSemana,
             child: CuadranteResumenSemanaCell(persona: persona, lunes: state.primerDiaSemana),

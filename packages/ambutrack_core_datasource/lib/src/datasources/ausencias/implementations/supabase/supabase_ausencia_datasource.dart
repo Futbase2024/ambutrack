@@ -156,6 +156,24 @@ class SupabaseAusenciaDataSource implements AusenciaDataSource {
   }
 
   @override
+  Future<int> contarTurnosQueAnula({
+    required String idPersonal,
+    required DateTime desde,
+    required DateTime hasta,
+  }) async {
+    debugPrint('📦 SupabaseAusenciaDS: Contando turnos que anula la ausencia de $idPersonal');
+    final dynamic n = await _supabase.rpc('fn_turnos_que_anula_ausencia', params: <String, dynamic>{
+      'p_id_personal': idPersonal,
+      'p_desde': _dia(desde),
+      'p_hasta': _dia(hasta),
+    });
+    return (n as num?)?.toInt() ?? 0;
+  }
+
+  static String _dia(DateTime f) => '${f.year.toString().padLeft(4, '0')}-'
+      '${f.month.toString().padLeft(2, '0')}-${f.day.toString().padLeft(2, '0')}';
+
+  @override
   Future<AusenciaEntity> getById(String id) async {
     try {
       debugPrint('📦 SupabaseAusenciaDS: Obteniendo ausencia ID: $id');
