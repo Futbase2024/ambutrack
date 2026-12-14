@@ -12,6 +12,7 @@ class _RepositorioFalso implements ImportacionCuadranteRepository {
   SolicitudImportacionCuadrante? enviada;
   List<ImagenCuadrante>? imagenesLeidas;
   Exception? errorLectura;
+  List<DateTime>? consultaVehiculos;
 
   @override
   Future<DatosImportacionCuadrante> getDatosReferencia() async => const DatosImportacionCuadrante(
@@ -39,6 +40,11 @@ class _RepositorioFalso implements ImportacionCuadranteRepository {
       PersonaImportableEntity(id: 'p4', nombreCompleto: 'Miguel Ángel Fernández Barrios'),
       PersonaImportableEntity(id: 'p5', nombreCompleto: 'Manuel Núñez Feria', activo: false),
     ],
+    vehiculos: <VehiculoImportableEntity>[
+      VehiculoImportableEntity(id: 'v1', matricula: '1111AAA', estado: 'activo'),
+      VehiculoImportableEntity(id: 'v2', matricula: '2222BBB', estado: 'activo'),
+      VehiculoImportableEntity(id: 'v9', matricula: '9999ZZZ', estado: 'baja'),
+    ],
   );
 
   @override
@@ -59,6 +65,22 @@ class _RepositorioFalso implements ImportacionCuadranteRepository {
       ],
       avisos: <String>['La esquina inferior está cortada'],
     );
+  }
+
+  @override
+  Future<List<TurnoVehiculoEntity>> getTurnosConVehiculo({
+    required List<String> personalIds,
+    required DateTime desde,
+    required DateTime hasta,
+  }) async {
+    consultaVehiculos = <DateTime>[desde, hasta];
+    return <TurnoVehiculoEntity>[
+      TurnoVehiculoEntity(idPersonal: 'p2', idVehiculo: 'v1', fechaInicio: DateTime(2026, 12)),
+      TurnoVehiculoEntity(idPersonal: 'p2', idVehiculo: 'v1', fechaInicio: DateTime(2026, 12, 2)),
+      TurnoVehiculoEntity(idPersonal: 'p2', idVehiculo: 'v2', fechaInicio: DateTime(2026, 12, 3)),
+      // Su vehículo habitual está de baja: no se propone
+      TurnoVehiculoEntity(idPersonal: 'p3', idVehiculo: 'v9', fechaInicio: DateTime(2026, 12)),
+    ];
   }
 
   @override
@@ -191,6 +213,51 @@ void main() {
       expect(cubit.state.operacion, OperacionImportacion.ninguna);
       expect(cubit.state.error, contains('saturado'));
       expect(cubit.state.puedeAvanzar, isFalse);
+    });
+  });
+
+  group('paso de vehículos', () {
+    test('propone el habitual, no el de baja, y se puede cambiar', () async {
+      cubit.seleccionarArchivo('enero.xlsx', crearCuadranteEnero2027());
+      await cubit.irAPaso(PasoImportacion.vehiculos);
+      final ImportacionCuadranteState s = cubit.state;
+
+      expect(repo.consultaVehiculos, <DateTime>[DateTime(2026, 11, 2), DateTime(2027, 2)]);
+      // MORA (p1) solo tiene bajas: no aparece
+      expect(s.personasConTurnos, isNot(contains('p1')));
+      expect(s.habituales['p2']!.idVehiculo, 'v1');
+      expect(s.habituales['p2']!.otros, <String>['v2']);
+      expect(s.vehiculos, <String, String>{'p2': 'v1'});
+
+      cubit
+        ..elegirVehiculo('p2', 'v2')
+        ..elegirVehiculo('p4', 'v1');
+      expect(cubit.state.vehiculos, <String, String>{'p2': 'v2', 'p4': 'v1'});
+
+      // Volver al paso no pisa lo elegido
+      await cubit.irAPaso(PasoImportacion.vehiculos);
+      expect(cubit.state.vehiculos, <String, String>{'p2': 'v2', 'p4': 'v1'});
+    });
+
+    test('el vehículo elegido viaja en cada turno de la persona', () async {
+      cubit.seleccionarArchivo('enero.xlsx', crearCuadranteEnero2027());
+      await cubit.irAPaso(PasoImportacion.vehiculos);
+      await cubit.irAPaso(PasoImportacion.vistaPrevia);
+      cubit.asignarCodigo('XX', const CeldaLibre());
+      await cubit.importar();
+
+      final List<Map<String, dynamic>> turnos = repo.enviada!.turnos;
+      bool de(Map<String, dynamic> t, String id) => t['id_personal'] == id;
+      expect(
+        turnos.where((Map<String, dynamic> t) => de(t, 'p2')).map((Map<String, dynamic> t) => t['id_vehiculo']).toSet(),
+        <String>{'v1'},
+      );
+      expect(
+        turnos
+            .where((Map<String, dynamic> t) => de(t, 'p3'))
+            .any((Map<String, dynamic> t) => t.containsKey('id_vehiculo')),
+        isFalse,
+      );
     });
   });
 }
