@@ -79,7 +79,7 @@ class CambiosEstadoOffline {
         'id_usuario': idUsuario,
         'fecha_cambio': fechaCambio.toIso8601String(),
         if (ubicacion != null) 'ubicacion': ubicacion.toJson(),
-        if (observaciones != null) 'observaciones': observaciones,
+        'observaciones': ?observaciones,
       },
     ));
 

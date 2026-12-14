@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/utils/storage_subida.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
@@ -12,7 +13,6 @@ import 'package:ambutrack_web/features/itv_revisiones/presentation/bloc/itv_revi
 import 'package:ambutrack_web/features/itv_revisiones/presentation/bloc/itv_revision_state.dart';
 import 'package:ambutrack_web/features/itv_revisiones/presentation/widgets/form/itv_revision_form_body.dart';
 import 'package:ambutrack_web/features/itv_revisiones/presentation/widgets/form/itv_revision_form_data.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -135,7 +135,7 @@ class _ItvRevisionFormDialogState extends State<ItvRevisionFormDialog> {
   }
 
   /// Sube [nuevo] si se ha elegido; si no, conserva [actual] (null si se quitó)
-  Future<String?> _resolverArchivo(PlatformFile? nuevo, String? actual, String empresaId) async {
+  Future<String?> _resolverArchivo(ArchivoElegido? nuevo, String? actual, String empresaId) async {
     if (nuevo == null) {
       return actual;
     }

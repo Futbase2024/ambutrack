@@ -5,7 +5,6 @@ import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/utils/storage_documento.dart';
 import 'package:ambutrack_web/core/utils/storage_subida.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 /// Campo compacto para adjuntar un documento (JPG, PNG o PDF de hasta 10 MB).
@@ -23,9 +22,9 @@ class ArchivoAdjuntoField extends StatelessWidget {
     super.key,
   });
 
-  final PlatformFile? archivoNuevo;
+  final ArchivoElegido? archivoNuevo;
   final String? urlExistente;
-  final ValueChanged<PlatformFile> onSeleccionado;
+  final ValueChanged<ArchivoElegido> onSeleccionado;
   final VoidCallback onQuitar;
   final bool enabled;
 
@@ -99,11 +98,11 @@ class ArchivoAdjuntoField extends StatelessWidget {
 
   Future<void> _seleccionar(BuildContext context) async {
     try {
-      final FilePickerResult? result = await SelectorArchivo.elegir(extensiones: StorageSubida.extensiones);
+      final SeleccionArchivos? result = await SelectorArchivo.elegir(extensiones: StorageSubida.extensiones);
       if (result == null || result.files.isEmpty) {
         return;
       }
-      final PlatformFile file = result.files.first;
+      final ArchivoElegido file = result.files.first;
       if (file.size > StorageSubida.maxBytes) {
         if (context.mounted) {
           await showResultDialog(

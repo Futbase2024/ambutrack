@@ -78,7 +78,7 @@ class _FotoBody extends StatelessWidget {
               fit: BoxFit.contain,
               loadingBuilder: (BuildContext _, Widget child, ImageChunkEvent? progress) =>
                   progress == null ? child : _cargando,
-              errorBuilder: (BuildContext _, Object error, StackTrace? __) =>
+              errorBuilder: (BuildContext _, Object error, StackTrace? _) =>
                   const _FotoError(mensaje: 'No se pudo cargar la imagen'),
             ),
           ),

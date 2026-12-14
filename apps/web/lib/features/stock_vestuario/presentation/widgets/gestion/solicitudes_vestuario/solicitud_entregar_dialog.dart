@@ -204,7 +204,7 @@ class _StockOpciones extends StatelessWidget {
       child: ListView.separated(
         shrinkWrap: true,
         itemCount: opciones.length,
-        separatorBuilder: (BuildContext _, int __) => const Divider(height: 1, color: AppColors.gray100),
+        separatorBuilder: (BuildContext _, int _) => const Divider(height: 1, color: AppColors.gray100),
         itemBuilder: (BuildContext _, int i) {
           final StockVestuarioEntity st = opciones[i];
           final bool habilitada = st.cantidadDisponible >= cantidad;

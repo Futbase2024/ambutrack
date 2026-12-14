@@ -530,7 +530,7 @@ class _NotificacionesContent extends StatelessWidget {
                             shrinkWrap: true,
                             padding: const EdgeInsets.all(16),
                             itemCount: totalCount,
-                            separatorBuilder: (_, __) => const SizedBox(height: 8),
+                            separatorBuilder: (_, _) => const SizedBox(height: 8),
                             itemBuilder: (BuildContext context, int index) {
                               // Si el índice está dentro del rango de alertas críticas
                               if (index < alertasCount) {

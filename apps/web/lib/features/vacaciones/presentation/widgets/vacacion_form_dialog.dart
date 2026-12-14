@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart';
@@ -15,7 +16,6 @@ import 'package:ambutrack_web/features/vacaciones/presentation/bloc/vacaciones_e
 import 'package:ambutrack_web/features/vacaciones/presentation/bloc/vacaciones_state.dart';
 import 'package:ambutrack_web/features/vacaciones/presentation/widgets/form/vacacion_form_body.dart';
 import 'package:ambutrack_web/features/vacaciones/presentation/widgets/form/vacacion_form_data.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
@@ -103,7 +103,7 @@ class _VacacionFormDialogState extends State<VacacionFormDialog> {
   /// Selecciona un archivo para adjuntar
   Future<void> _seleccionarArchivo() async {
     try {
-      final PlatformFile? file = await SolicitudDocumentoStorage.pickFile();
+      final ArchivoElegido? file = await SolicitudDocumentoStorage.pickFile();
       if (file == null) {
         return;
       }

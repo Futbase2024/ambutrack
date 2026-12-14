@@ -136,7 +136,7 @@ class _DialogContent extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 shrinkWrap: true,
                 itemCount: criticas.length,
-                separatorBuilder: (_, __) => const Divider(height: 1),
+                separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (BuildContext context, int index) {
                   final AlertaCaducidadEntity alerta = criticas[index];
                   return _AlertaCriticaTile(alerta: alerta);

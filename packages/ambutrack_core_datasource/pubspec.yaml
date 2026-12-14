@@ -15,7 +15,7 @@ dependencies:
   supabase_flutter: ^2.18.3
 
   # Utils
-  equatable: ^2.1.0
+  equatable: ">=2.1.0 <4.0.0" # excel (web) aún exige equatable 2
   json_annotation: ^4.12.0
   freezed_annotation: ^3.1.0
   collection: ^1.19.1
@@ -24,7 +24,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
   build_runner: ^2.16.2
   json_serializable: ^6.15.2
   freezed: ^4.0.3

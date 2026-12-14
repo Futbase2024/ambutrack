@@ -93,7 +93,7 @@ class SidebarTile extends StatelessWidget {
                               Expanded(
                                 child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
                               ),
-                              if (trailing != null) trailing!,
+                              ?trailing,
                             ],
                           ),
                   ),

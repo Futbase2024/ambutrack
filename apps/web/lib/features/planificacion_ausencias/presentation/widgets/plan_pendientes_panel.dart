@@ -64,7 +64,7 @@ class PlanPendientesPanel extends StatelessWidget {
                 : ListView.separated(
                     padding: const EdgeInsets.all(16),
                     itemCount: pendientes.length,
-                    separatorBuilder: (BuildContext _, int __) => const SizedBox(height: 12),
+                    separatorBuilder: (BuildContext _, int _) => const SizedBox(height: 12),
                     itemBuilder: (BuildContext _, int i) => _SolicitudCard(
                       pendiente: pendientes[i],
                       onAprobar: () => onAprobar(pendientes[i]),

@@ -151,9 +151,9 @@ class AuthService {
         password: password,
         data: <String, dynamic>{
           'full_name': fullName.isNotEmpty ? fullName : null,
-          if (nombre != null) 'nombre': nombre,
-          if (apellidos != null) 'apellidos': apellidos,
-          if (dni != null) 'dni': dni,
+          'nombre': ?nombre,
+          'apellidos': ?apellidos,
+          'dni': ?dni,
         },
       );
       debugPrint('✅ AuthService: SignUp exitoso - User: ${response.user?.email}');
@@ -191,9 +191,9 @@ class AuthService {
           password: password,
           emailConfirm: true,
           userMetadata: <String, dynamic>{
-            if (nombre != null) 'nombre': nombre,
-            if (apellidos != null) 'apellidos': apellidos,
-            if (dni != null) 'dni': dni,
+            'nombre': ?nombre,
+            'apellidos': ?apellidos,
+            'dni': ?dni,
           },
         ),
       );

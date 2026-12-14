@@ -88,7 +88,7 @@ class _NotificacionesViewState extends State<_NotificacionesView> {
   /// Selecciona todo o, si ya estaba todo seleccionado, lo deselecciona
   void _toggleSelectAll() {
     _bloc.state.maybeWhen(
-      loaded: (notificaciones, _, __) {
+      loaded: (notificaciones, _, _) {
         setState(() {
           final bool todas = _selectedIds.length == notificaciones.length;
           _selectedIds.clear();

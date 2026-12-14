@@ -160,7 +160,7 @@ class JornadaAuditoria extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.all(14),
       itemCount: acciones.length,
-      separatorBuilder: (BuildContext _, int __) => const Divider(height: 16),
+      separatorBuilder: (BuildContext _, int _) => const Divider(height: 16),
       itemBuilder: (BuildContext context, int i) {
         final ControlHorarioAccionEntity a = acciones[acciones.length - 1 - i];
         final DateTime? cuando = a.createdAt?.toLocal();

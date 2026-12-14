@@ -2,7 +2,6 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/cubit/its_edicion_cubit.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 /// Selector del certificado de la ITS (PDF o imagen, máx. 10 MB)
@@ -24,8 +23,8 @@ class ItsCertificadoPicker extends StatelessWidget {
   static const int _maxBytes = 10 * 1024 * 1024;
 
   Future<void> _elegir(BuildContext context) async {
-    final FilePickerResult? result = await SelectorArchivo.elegir(extensiones: <String>['pdf', 'jpg', 'jpeg', 'png']);
-    final PlatformFile? file = result?.files.firstOrNull;
+    final SeleccionArchivos? result = await SelectorArchivo.elegir(extensiones: <String>['pdf', 'jpg', 'jpeg', 'png']);
+    final ArchivoElegido? file = result?.files.firstOrNull;
     if (file == null || file.bytes == null) {
       return;
     }

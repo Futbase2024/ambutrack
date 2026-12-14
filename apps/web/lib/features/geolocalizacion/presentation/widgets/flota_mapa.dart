@@ -63,7 +63,7 @@ class FlotaMapa extends StatelessWidget {
               ),
           ],
         ),
-        const RichAttributionWidget(attributions: <SourceAttribution>[TextSourceAttribution('OpenStreetMap')]),
+        SimpleAttributionLayer.singleLink(text: '© OpenStreetMap'),
       ],
     );
   }

@@ -3,12 +3,38 @@ import 'dart:async';
 import 'dart:html' as html;
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
+
+/// Archivo elegido con [SelectorArchivo], ya leído en memoria.
+class ArchivoElegido {
+  const ArchivoElegido({required this.name, required this.size, this.bytes});
+
+  /// Nombre del archivo, con extensión
+  final String name;
+
+  /// Tamaño en bytes
+  final int size;
+
+  /// Contenido del archivo
+  final Uint8List? bytes;
+
+  /// Extensión sin el punto, o null si el nombre no tiene
+  String? get extension {
+    final int punto = name.lastIndexOf('.');
+    return punto < 0 || punto == name.length - 1 ? null : name.substring(punto + 1);
+  }
+}
+
+/// Resultado de [SelectorArchivo.elegir]: los archivos elegidos.
+class SeleccionArchivos {
+  const SeleccionArchivos(this.files);
+
+  final List<ArchivoElegido> files;
+}
 
 /// Selector de archivos para la web.
 ///
-/// Sustituye a `FilePicker.platform.pickFiles`: en web, file_picker 8.x da la
+/// Sustituye a `FilePicker.platform.pickFiles` (ya no se usa file_picker): en web, file_picker 8.x da la
 /// selección por cancelada si el evento `change` no llega en el primer segundo
 /// después de que la ventana recupera el foco, y entonces devuelve `null` sin
 /// avisar (pasa con archivos de iCloud o red, en Safari o con el diálogo lento).
@@ -18,15 +44,16 @@ class SelectorArchivo {
 
   /// Abre el selector y devuelve el archivo elegido con sus bytes, o null si se cancela.
   ///
-  /// Se devuelve como [FilePickerResult] para mantener la misma forma que file_picker.
-  static Future<FilePickerResult?> elegir({required List<String> extensiones}) {
-    final Completer<FilePickerResult?> completer = Completer<FilePickerResult?>();
+  /// Con [multiple] se pueden elegir varios archivos a la vez.
+  static Future<SeleccionArchivos?> elegir({required List<String> extensiones, bool multiple = false}) {
+    final Completer<SeleccionArchivos?> completer = Completer<SeleccionArchivos?>();
     final html.FileUploadInputElement input = html.FileUploadInputElement()
       ..accept = extensiones.map((String e) => '.$e').join(',')
+      ..multiple = multiple
       ..style.display = 'none';
     html.document.body?.append(input);
 
-    void terminar(FilePickerResult? resultado, [Object? error]) {
+    void terminar(SeleccionArchivos? resultado, [Object? error]) {
       input.remove();
       if (completer.isCompleted) {
         return;
@@ -44,13 +71,16 @@ class SelectorArchivo {
         terminar(null);
         return;
       }
-      final html.File file = files.first;
       try {
-        final Uint8List bytes = await _leer(file);
-        debugPrint('📎 SelectorArchivo: ${file.name} (${bytes.length} bytes)');
-        terminar(FilePickerResult(<PlatformFile>[PlatformFile(name: file.name, size: bytes.length, bytes: bytes)]));
+        final List<ArchivoElegido> leidos = <ArchivoElegido>[];
+        for (final html.File file in multiple ? files : files.take(1)) {
+          final Uint8List bytes = await _leer(file);
+          debugPrint('📎 SelectorArchivo: ${file.name} (${bytes.length} bytes)');
+          leidos.add(ArchivoElegido(name: file.name, size: bytes.length, bytes: bytes));
+        }
+        terminar(SeleccionArchivos(leidos));
       } catch (e) {
-        debugPrint('❌ SelectorArchivo: no se pudo leer ${file.name}: $e');
+        debugPrint('❌ SelectorArchivo: no se pudo leer el archivo: $e');
         terminar(null, e);
       }
     });

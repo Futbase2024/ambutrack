@@ -67,7 +67,7 @@ class _PanelContenido extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              if (avisos != null) avisos!,
+              ?avisos,
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.all(24),
@@ -114,7 +114,7 @@ class _PanelCuerpo extends StatelessWidget {
     final List<Widget> derecha = <Widget>[
       EstadoFlotaCard(flota: datos.flota),
       const AlertasCaducidadCard(),
-      if (extra != null) extra!,
+      ?extra,
       CoberturaCuadranteCard(cobertura: datos.cobertura),
     ];
     return Column(

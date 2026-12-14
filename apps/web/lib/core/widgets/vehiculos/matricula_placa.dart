@@ -50,7 +50,7 @@ class MatriculaPlaca extends StatelessWidget {
                 const Expanded(child: CustomPaint(size: Size.infinite, painter: _EstrellasUePainter())),
                 Text(
                   'E',
-                  style: GoogleFonts.robotoCondensed(
+                  style: GoogleFonts.barlowSemiCondensed(
                     fontSize: alto * 0.3,
                     height: 1,
                     fontWeight: FontWeight.w700,
@@ -65,7 +65,7 @@ class MatriculaPlaca extends StatelessWidget {
             child: Text(
               formatear(matricula),
               maxLines: 1,
-              style: GoogleFonts.robotoCondensed(
+              style: GoogleFonts.barlowSemiCondensed(
                 fontSize: alto * 0.62,
                 height: 1,
                 fontWeight: FontWeight.w600,

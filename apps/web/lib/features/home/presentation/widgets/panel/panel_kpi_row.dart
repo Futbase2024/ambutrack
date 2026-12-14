@@ -161,7 +161,7 @@ class PanelKpiCard extends StatelessWidget {
                 runSpacing: 4,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: <Widget>[
-                  if (pill != null) pill!,
+                  ?pill,
                   Text(detalle, style: AppTypography.tableCell.copyWith(color: AppColors.onSurfaceMuted)),
                 ],
               ),

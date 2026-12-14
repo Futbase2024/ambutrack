@@ -1,5 +1,4 @@
 import 'package:ambutrack_web/core/utils/selector_archivo.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -14,8 +13,8 @@ class SolicitudDocumentoStorage {
   static const List<String> extensiones = <String>['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx', 'xls', 'xlsx'];
 
   /// Abre el selector de archivos; null si se cancela
-  static Future<PlatformFile?> pickFile() async {
-    final FilePickerResult? result = await SelectorArchivo.elegir(extensiones: extensiones);
+  static Future<ArchivoElegido?> pickFile() async {
+    final SeleccionArchivos? result = await SelectorArchivo.elegir(extensiones: extensiones);
     if (result == null || result.files.isEmpty) {
       return null;
     }
@@ -25,7 +24,7 @@ class SolicitudDocumentoStorage {
   /// Sube el archivo al bucket 'documentos' en `{carpeta}/{personalId}/{timestamp}.{ext}`
   /// y devuelve su URL pública. Lanza excepción si falla.
   static Future<String> subir({
-    required PlatformFile file,
+    required ArchivoElegido file,
     required String carpeta,
     required String personalId,
   }) async {

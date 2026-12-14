@@ -1,4 +1,4 @@
-import 'package:file_picker/file_picker.dart';
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -21,7 +21,7 @@ class StorageSubida {
   ///
   /// [carpeta] debe empezar por la carpeta raíz que permiten las políticas de
   /// Storage (p. ej. `itv/{empresaId}/{vehiculoId}`).
-  static Future<String> subir({required String carpeta, required PlatformFile archivo}) async {
+  static Future<String> subir({required String carpeta, required ArchivoElegido archivo}) async {
     final Uint8List? bytes = archivo.bytes;
     if (bytes == null) {
       throw Exception('No se pudo leer el archivo ${archivo.name}');

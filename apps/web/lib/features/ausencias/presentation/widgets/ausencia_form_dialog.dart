@@ -4,6 +4,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/services/auth_service.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart';
@@ -16,7 +17,6 @@ import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/ausen
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/solicitud_documento_storage.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/personal_repository.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -57,7 +57,7 @@ class _AusenciaFormDialogState extends State<AusenciaFormDialog> {
   /// Seleccionar archivo (imagen o documento)
   Future<void> _seleccionarArchivo() async {
     try {
-      final PlatformFile? file = await SolicitudDocumentoStorage.pickFile();
+      final ArchivoElegido? file = await SolicitudDocumentoStorage.pickFile();
       if (file == null) {
         return;
       }

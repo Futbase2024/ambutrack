@@ -27,12 +27,12 @@ dependencies:
 
   # UI/Design
   flutter_svg: ^2.4.0
-  google_fonts: ^6.3.3
+  google_fonts: ^8.2.1 # 9.x migra a material_ui (TextTheme incompatible con flutter/material)
 
   # DI and Routing
   get_it: ^9.3.0
   injectable: ^3.0.0
-  go_router: ^14.8.1
+  go_router: ^18.2.0
 
   # Serialization
   freezed_annotation: ^3.1.0
@@ -45,7 +45,6 @@ dependencies:
   # Utilities
   uuid: ^4.6.0
   intl: ^0.20.3
-  file_picker: ^8.3.7
   table_calendar: ^3.3.0
   shared_preferences: ^2.5.6
 
@@ -54,8 +53,8 @@ dependencies:
   printing: ^5.14.3
 
   # Maps (para visualización de fichajes con GPS)
-  flutter_map: ^7.0.2
-  latlong2: ^0.9.1
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
 
   # Core Datasource (paquete local del proyecto)
   # ===== CORE SHARED PACKAGE (Monorepo) =====
@@ -82,7 +81,7 @@ dev_dependencies:
   # bloc_test: ^10.0.0
   build_runner: ^2.16.1
   flutter_flavorizr: ^2.2.3
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
   freezed: ^4.0.3
   injectable_generator: ^3.1.3
   json_serializable: ^6.15.2

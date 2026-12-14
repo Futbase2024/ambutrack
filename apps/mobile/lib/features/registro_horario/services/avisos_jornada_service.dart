@@ -38,13 +38,12 @@ class AvisosJornadaService {
           CalculadorAvisosJornada.calcular(finPrevisto: finPrevisto, config: cfg, ahora: DateTime.now());
       for (final AvisoJornada aviso in avisos) {
         await _plugin.zonedSchedule(
-          _idBase + aviso.indice,
-          aviso.titulo,
-          aviso.mensaje,
-          tz.TZDateTime.from(aviso.cuando, tz.UTC),
-          _detalles(aviso.mensaje),
+          id: _idBase + aviso.indice,
+          title: aviso.titulo,
+          body: aviso.mensaje,
+          scheduledDate: tz.TZDateTime.from(aviso.cuando, tz.UTC),
+          notificationDetails: _detalles(aviso.mensaje),
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
           payload: jsonEncode(<String, String>{'id': payloadId, 'tipo': NotificacionTipo.alerta.value}),
         );
       }
@@ -59,7 +58,7 @@ class AvisosJornadaService {
   Future<void> cancelar() async {
     try {
       for (int i = 0; i < CalculadorAvisosJornada.maxAvisosTotales; i++) {
-        await _plugin.cancel(_idBase + i);
+        await _plugin.cancel(id: _idBase + i);
       }
     } catch (e) {
       debugPrint('⚠️ [AvisosJornada] No se pudieron cancelar los avisos: $e');

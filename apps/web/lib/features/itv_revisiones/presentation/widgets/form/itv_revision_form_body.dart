@@ -1,5 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/widgets/forms/archivo_adjunto_field.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/itv_revisiones/presentation/widgets/form/itv_revision_form_data.dart';
@@ -7,7 +8,6 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/taller_bloc.dart
 import 'package:ambutrack_web/features/taller/presentation/bloc/taller_state.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_bloc.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_state.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -129,7 +129,7 @@ class ItvRevisionFormBody extends StatelessWidget {
           child: ArchivoAdjuntoField(
             archivoNuevo: data.certificadoNuevo,
             urlExistente: data.certificadoUrl,
-            onSeleccionado: (PlatformFile f) => _set(() => data.certificadoNuevo = f),
+            onSeleccionado: (ArchivoElegido f) => _set(() => data.certificadoNuevo = f),
             onQuitar: () => _set(() {
               data.certificadoNuevo = null;
               data.certificadoUrl = null;
@@ -141,7 +141,7 @@ class ItvRevisionFormBody extends StatelessWidget {
           child: ArchivoAdjuntoField(
             archivoNuevo: data.informeNuevo,
             urlExistente: data.informeUrl,
-            onSeleccionado: (PlatformFile f) => _set(() => data.informeNuevo = f),
+            onSeleccionado: (ArchivoElegido f) => _set(() => data.informeNuevo = f),
             onQuitar: () => _set(() {
               data.informeNuevo = null;
               data.informeUrl = null;

@@ -1,7 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 /// Estado editable del formulario de ITV/Revisión (crear y editar)
@@ -36,8 +36,8 @@ class ItvRevisionFormData {
   String? informeUrl;
 
   /// Archivos nuevos elegidos, pendientes de subir al guardar
-  PlatformFile? certificadoNuevo;
-  PlatformFile? informeNuevo;
+  ArchivoElegido? certificadoNuevo;
+  ArchivoElegido? informeNuevo;
 
   final TextEditingController km;
   final TextEditingController coste;

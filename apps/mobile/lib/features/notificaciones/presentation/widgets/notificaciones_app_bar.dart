@@ -141,7 +141,7 @@ class _TextoSeleccionarTodo extends StatelessWidget {
     return BlocBuilder<NotificacionesBloc, NotificacionesState>(
       builder: (BuildContext context, NotificacionesState state) {
         return state.maybeWhen(
-          loaded: (notificaciones, _, __) {
+          loaded: (notificaciones, _, _) {
             final bool allSelected = selectedCount == notificaciones.length;
             return Text(allSelected ? 'Deseleccionar todo' : 'Seleccionar todo');
           },

@@ -79,13 +79,13 @@ class ServicioCreator {
       if (fechaFin != null) 'fecha_servicio_fin': fechaFin.toIso8601String().split('T')[0],
       'hora_recogida': horaRecogida,
       'requiere_vuelta': requiereVuelta, // ✅ Dinámico: true si hay más de 1 trayecto
-      if (horaVuelta != null) 'hora_vuelta': horaVuelta, // ✅ Solo si hay segundo trayecto
+      'hora_vuelta': ?horaVuelta, // ✅ Solo si hay segundo trayecto
 
       // ✅ NUEVO: Campos normalizados de origen/destino
       'tipo_origen': tipoOrigen,
-      if (origen != null) 'origen': origen,
+      'origen': ?origen,
       'tipo_destino': tipoDestino,
-      if (destino != null) 'destino': destino,
+      'destino': ?destino,
 
       // ✅ NUEVO: Ubicación en centro (opcional)
       if (primerTrayecto.origenUbicacionEnCentro != null && primerTrayecto.origenUbicacionEnCentro!.isNotEmpty)
@@ -93,7 +93,7 @@ class ServicioCreator {
       if (primerTrayecto.destinoUbicacionEnCentro != null && primerTrayecto.destinoUbicacionEnCentro!.isNotEmpty)
         'destino_ubicacion_centro': primerTrayecto.destinoUbicacionEnCentro,
 
-      if (tipoAmbulancia != null) 'tipo_ambulancia': tipoAmbulancia,
+      'tipo_ambulancia': ?tipoAmbulancia,
       'requiere_ayuda': requiereAyudante,
       'requiere_acompanante': acompanantes > 0,
       'requiere_silla_ruedas': movilidad == 'silla_ruedas' || movilidad == 'silla_electrica',

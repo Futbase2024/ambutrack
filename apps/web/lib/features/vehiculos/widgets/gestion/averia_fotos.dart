@@ -95,7 +95,7 @@ class _MiniaturaState extends State<_Miniatura> {
               return Image.network(
                 snap.data!,
                 fit: BoxFit.cover,
-                errorBuilder: (BuildContext _, Object __, StackTrace? ___) => const _IconoFallo(),
+                errorBuilder: (BuildContext _, Object _, StackTrace? _) => const _IconoFallo(),
               );
             },
           ),

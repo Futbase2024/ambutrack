@@ -115,7 +115,7 @@ class _NotificacionesListenerWrapperState
 
         // Detectar primera carga: estado previo no era loaded
         final bool wasNotLoaded = previous.maybeWhen(
-          loaded: (_, __) => false,
+          loaded: (_, _) => false,
           orElse: () => true,
         );
         if (wasNotLoaded && !_dialogShown) {

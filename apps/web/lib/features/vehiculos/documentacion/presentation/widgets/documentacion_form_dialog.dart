@@ -9,7 +9,6 @@ import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/vehiculos/documentacion/presentation/widgets/form/documentacion_form_body.dart';
 import 'package:ambutrack_web/features/vehiculos/documentacion/presentation/widgets/form/documentacion_form_data.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -101,7 +100,7 @@ class _DocumentacionFormDialogState extends State<DocumentacionFormDialog> {
   /// URL final del documento [numero]: sube el nuevo archivo o conserva la existente.
   /// Devuelve [_uploadFailed] si la subida falla (cerrando el overlay).
   Future<String?> _resolverUrl(int numero, String? urlOriginal) async {
-    final PlatformFile? archivo = _data.archivo(numero);
+    final ArchivoElegido? archivo = _data.archivo(numero);
     if (archivo == null) {
       return _isEditing ? urlOriginal : null;
     }
@@ -148,10 +147,10 @@ class _DocumentacionFormDialogState extends State<DocumentacionFormDialog> {
   /// Seleccionar archivo (imagen o documento)
   Future<void> _seleccionarArchivo(int numero) async {
     try {
-      final FilePickerResult? result = await SelectorArchivo.elegir(extensiones: <String>['jpg', 'jpeg', 'png', 'pdf']);
+      final SeleccionArchivos? result = await SelectorArchivo.elegir(extensiones: <String>['jpg', 'jpeg', 'png', 'pdf']);
 
       if (result != null && result.files.isNotEmpty) {
-        final PlatformFile file = result.files.first;
+        final ArchivoElegido file = result.files.first;
 
         // Validar tamaño (máximo 10 MB)
         if (file.size > 10 * 1024 * 1024) {
@@ -191,7 +190,7 @@ class _DocumentacionFormDialogState extends State<DocumentacionFormDialog> {
   }
 
   /// Sube el archivo seleccionado a Supabase Storage
-  Future<String?> _subirArchivoStorage(PlatformFile file, int numero) async {
+  Future<String?> _subirArchivoStorage(ArchivoElegido file, int numero) async {
     try {
       final String vehiculoId = widget.vehiculoId;
       final String timestamp = DateTime.now().millisecondsSinceEpoch.toString();

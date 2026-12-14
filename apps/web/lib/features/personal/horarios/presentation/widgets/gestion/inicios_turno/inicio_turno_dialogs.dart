@@ -87,7 +87,7 @@ class _FotoKmBody extends StatelessWidget {
               loadingBuilder: (BuildContext _, Widget child, ImageChunkEvent? progress) => progress == null
                   ? child
                   : const SizedBox(height: 240, child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
-              errorBuilder: (BuildContext _, Object error, StackTrace? __) =>
+              errorBuilder: (BuildContext _, Object error, StackTrace? _) =>
                   const _FotoError(mensaje: 'No se pudo cargar la imagen'),
             ),
           ),

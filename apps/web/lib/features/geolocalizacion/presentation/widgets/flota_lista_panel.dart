@@ -22,7 +22,7 @@ class FlotaListaPanel extends StatelessWidget {
     }
     return ListView.separated(
       itemCount: ultimas.length,
-      separatorBuilder: (BuildContext _, int __) => const Divider(height: 1, color: AppColors.gray200),
+      separatorBuilder: (BuildContext _, int _) => const Divider(height: 1, color: AppColors.gray200),
       itemBuilder: (BuildContext _, int i) {
         final UbicacionVehiculoEntity u = ultimas[i];
         final bool sel = u.vehiculoId == seleccionadoId;

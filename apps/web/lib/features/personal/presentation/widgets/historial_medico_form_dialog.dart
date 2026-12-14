@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart';
@@ -14,7 +15,6 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/form/histor
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/historial_medico_form_body.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/historial_medico_form_helpers.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_options.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
@@ -48,7 +48,7 @@ class _HistorialMedicoFormDialogState extends State<HistorialMedicoFormDialog> {
   List<PersonalEntity> _personalList = <PersonalEntity>[];
 
   // Variables para manejo de archivos
-  PlatformFile? _archivoSeleccionado;
+  ArchivoElegido? _archivoSeleccionado;
   String? _nombreArchivoExistente;
 
   bool get _isEditing => widget.item != null;
@@ -111,7 +111,7 @@ class _HistorialMedicoFormDialogState extends State<HistorialMedicoFormDialog> {
 
   /// Seleccionar archivo (imagen o documento)
   Future<void> _seleccionarArchivo() async {
-    final PlatformFile? file = await HistorialMedicoFormHelpers.elegirArchivo(context);
+    final ArchivoElegido? file = await HistorialMedicoFormHelpers.elegirArchivo(context);
     if (file != null && mounted) {
       setState(() => _archivoSeleccionado = file);
     }

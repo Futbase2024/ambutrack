@@ -21,13 +21,13 @@ class AlertasProximasBanner extends StatelessWidget {
     return BlocBuilder<AlertasCaducidadBloc, AlertasCaducidadState>(
       buildWhen: (AlertasCaducidadState previous, AlertasCaducidadState current) {
         return current.maybeWhen(
-          loaded: (List<AlertaCaducidadEntity> alertas, _, __, ___, ____) => true,
+          loaded: (List<AlertaCaducidadEntity> alertas, _, _, _, _) => true,
           orElse: () => false,
         );
       },
       builder: (BuildContext context, AlertasCaducidadState state) {
         return state.maybeWhen(
-          loaded: (List<AlertaCaducidadEntity> alertas, _, __, ___, ____) {
+          loaded: (List<AlertaCaducidadEntity> alertas, _, _, _, _) {
             final List<AlertaCaducidadEntity> proximas = alertas
                 .where((AlertaCaducidadEntity a) => a.diasRestantes == 1)
                 .toList();

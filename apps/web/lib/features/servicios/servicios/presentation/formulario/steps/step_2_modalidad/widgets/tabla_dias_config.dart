@@ -548,7 +548,7 @@ class _TablaDiasConfigState extends State<TablaDiasConfig> {
                               child: ListView.separated(
                                 shrinkWrap: true,
                                 itemCount: targetIndices.length,
-                                separatorBuilder: (_, __) => const Divider(
+                                separatorBuilder: (_, _) => const Divider(
                                   height: 1,
                                   color: AppColors.gray200,
                                 ),

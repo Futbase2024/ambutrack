@@ -53,7 +53,7 @@ class ContratoFormFields extends StatelessWidget {
 
   List<GestionOption<String>> get _tipos => <String>{
         ...kTiposContrato,
-        if (tipoContrato != null) tipoContrato!,
+        ?tipoContrato,
       }.map((String t) => GestionOption<String>(t, t)).toList();
 
   @override

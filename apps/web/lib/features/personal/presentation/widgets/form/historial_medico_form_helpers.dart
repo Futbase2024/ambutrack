@@ -7,7 +7,6 @@ import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/personal_repository.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -25,15 +24,15 @@ class HistorialMedicoFormHelpers {
 
   /// Selecciona un archivo (imagen o documento) de máximo 10 MB.
   /// Devuelve null si se cancela o no es válido (mostrando el aviso).
-  static Future<PlatformFile?> elegirArchivo(BuildContext context) async {
+  static Future<ArchivoElegido?> elegirArchivo(BuildContext context) async {
     try {
-      final FilePickerResult? result = await SelectorArchivo.elegir(
+      final SeleccionArchivos? result = await SelectorArchivo.elegir(
         extensiones: <String>['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'],
       );
       if (result == null || result.files.isEmpty) {
         return null;
       }
-      final PlatformFile file = result.files.first;
+      final ArchivoElegido file = result.files.first;
 
       // Validar tamaño (máximo 10 MB)
       if (file.size > 10 * 1024 * 1024) {
@@ -69,7 +68,7 @@ class HistorialMedicoFormHelpers {
   }
 
   /// Sube [file] y devuelve su URL pública. Lanza excepción si falla.
-  static Future<String> subir(PlatformFile file, String personalId) async {
+  static Future<String> subir(ArchivoElegido file, String personalId) async {
     final String timestamp = DateTime.now().millisecondsSinceEpoch.toString();
     final String extension = file.name.split('.').last;
 

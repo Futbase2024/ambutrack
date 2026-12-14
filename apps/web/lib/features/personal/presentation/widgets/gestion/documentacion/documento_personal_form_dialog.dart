@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/utils/storage_subida.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/forms/archivo_adjunto_field.dart';
@@ -15,7 +16,6 @@ import 'package:ambutrack_web/features/personal/presentation/bloc/documento_pers
 import 'package:ambutrack_web/features/personal/presentation/bloc/documento_personal_event.dart';
 import 'package:ambutrack_web/features/personal/presentation/bloc/documento_personal_state.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_options.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
@@ -45,7 +45,7 @@ class _DocumentoPersonalFormDialogState extends State<DocumentoPersonalFormDialo
   late String? _archivoUrl = widget.item?.archivoUrl;
 
   /// Archivo nuevo elegido, pendiente de subir al guardar
-  PlatformFile? _archivoNuevo;
+  ArchivoElegido? _archivoNuevo;
 
   List<PersonalEntity> _personal = <PersonalEntity>[];
   bool _isLoading = true;
@@ -180,7 +180,7 @@ class _DocumentoPersonalFormDialogState extends State<DocumentoPersonalFormDialo
               archivoNuevo: _archivoNuevo,
               urlExistente: _archivoUrl,
               enabled: !_isSaving,
-              onSeleccionado: (PlatformFile f) => setState(() => _archivoNuevo = f),
+              onSeleccionado: (ArchivoElegido f) => setState(() => _archivoNuevo = f),
               onQuitar: () => setState(() {
                 _archivoNuevo = null;
                 _archivoUrl = null;
@@ -254,7 +254,7 @@ class _DocumentoPersonalFormDialogState extends State<DocumentoPersonalFormDialo
   /// Sube el archivo nuevo (si lo hay) y devuelve la URL final del documento.
   /// Devuelve [_subidaFallida] si falla, tras cerrar el overlay y avisar.
   Future<String?> _subirArchivo() async {
-    final PlatformFile? nuevo = _archivoNuevo;
+    final ArchivoElegido? nuevo = _archivoNuevo;
     if (nuevo == null) {
       return _archivoUrl;
     }

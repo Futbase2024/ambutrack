@@ -86,7 +86,7 @@ class AdminUsuariosList extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
       itemCount: ordenados.length,
-      separatorBuilder: (BuildContext _, int __) => const Divider(height: 1, color: AppColors.gray100),
+      separatorBuilder: (BuildContext _, int _) => const Divider(height: 1, color: AppColors.gray100),
       itemBuilder: (BuildContext _, int i) => _UsuarioTile(usuario: ordenados[i], showRol: showRol),
     );
   }

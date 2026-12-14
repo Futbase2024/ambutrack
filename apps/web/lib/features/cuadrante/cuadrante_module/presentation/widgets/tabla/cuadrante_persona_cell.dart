@@ -54,7 +54,7 @@ class CuadrantePersonaCell extends StatelessWidget {
     final String? dotacion = nombresDotacion[_dotacionId()];
     return <String>[
       if (categoria != null && categoria.isNotEmpty) categoria,
-      if (dotacion != null) dotacion,
+      ?dotacion,
     ].join(' · ');
   }
 

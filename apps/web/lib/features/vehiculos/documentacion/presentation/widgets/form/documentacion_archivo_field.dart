@@ -1,5 +1,5 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:flutter/material.dart';
 
 /// Selector compacto de documento adjunto (ver, cambiar y quitar)
@@ -16,7 +16,7 @@ class DocumentacionArchivoField extends StatelessWidget {
   });
 
   final int numero;
-  final PlatformFile? archivoSeleccionado;
+  final ArchivoElegido? archivoSeleccionado;
   final String? nombreArchivoExistente;
   final bool enabled;
   final VoidCallback onSeleccionar;

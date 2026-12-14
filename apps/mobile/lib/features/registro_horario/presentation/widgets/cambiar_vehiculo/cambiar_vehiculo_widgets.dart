@@ -123,7 +123,7 @@ class VehiculosDisponiblesContenido extends StatelessWidget {
     return ListView.separated(
       shrinkWrap: true,
       itemCount: vehiculos.length,
-      separatorBuilder: (_, __) => const SizedBox(height: AppSizes.spacingSmall),
+      separatorBuilder: (_, _) => const SizedBox(height: AppSizes.spacingSmall),
       itemBuilder: (BuildContext context, int index) {
         final vehiculo = vehiculos[index];
         return VehiculoSeleccionableTile(

@@ -1,7 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 /// Estado editable del formulario de documentación de vehículo
@@ -32,8 +32,8 @@ class DocumentacionFormData {
   int diasAlerta;
 
   // Archivos adjuntos (nuevos seleccionados / URLs existentes)
-  PlatformFile? archivoSeleccionado1;
-  PlatformFile? archivoSeleccionado2;
+  ArchivoElegido? archivoSeleccionado1;
+  ArchivoElegido? archivoSeleccionado2;
   String? nombreArchivoExistente1;
   String? nombreArchivoExistente2;
 
@@ -46,10 +46,10 @@ class DocumentacionFormData {
   double? get costeAnualValue => GestionFormParse.decimal(costeAnual.text);
   String? get observacionesValue => observaciones.text.trim().isEmpty ? null : observaciones.text.trim();
 
-  PlatformFile? archivo(int numero) => numero == 1 ? archivoSeleccionado1 : archivoSeleccionado2;
+  ArchivoElegido? archivo(int numero) => numero == 1 ? archivoSeleccionado1 : archivoSeleccionado2;
   String? existente(int numero) => numero == 1 ? nombreArchivoExistente1 : nombreArchivoExistente2;
 
-  void setArchivo(int numero, PlatformFile file) {
+  void setArchivo(int numero, ArchivoElegido file) {
     if (numero == 1) {
       archivoSeleccionado1 = file;
     } else {
