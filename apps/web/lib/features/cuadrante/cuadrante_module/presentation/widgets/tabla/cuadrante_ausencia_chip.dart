@@ -27,18 +27,25 @@ String cuadranteAusenciaTexto(PeriodoIndisponibilidad p) {
 ///
 /// Sin turnos ocupa la celda; con turnos ([conTurnos]) es una franja fina encima
 /// para avisar del conflicto (tiene turno ese día pese a la ausencia).
+/// Con [fichado] se marca en rojo: fichó la entrada ese día y coordinación debe decidir.
 class CuadranteAusenciaChip extends StatelessWidget {
-  const CuadranteAusenciaChip({required this.periodo, this.conTurnos = false, super.key});
+  const CuadranteAusenciaChip({required this.periodo, this.conTurnos = false, this.fichado = false, super.key});
 
   final PeriodoIndisponibilidad periodo;
   final bool conTurnos;
+  final bool fichado;
 
   @override
   Widget build(BuildContext context) {
-    final Color color = cuadranteAusenciaColor(periodo);
+    final Color color = fichado ? AppColors.error : cuadranteAusenciaColor(periodo);
     final String motivo = periodo.esVacaciones ? 'Vacaciones' : periodo.motivo;
+    final bool aviso = conTurnos || fichado;
     return Tooltip(
-      message: conTurnos
+      message: fichado
+          ? '${cuadranteAusenciaTexto(periodo)}\n⛔ Fichó la entrada este día pese a la ausencia.\n'
+                'Si trabajó: anula o acorta la ausencia (recupera el día).\n'
+                'Si no trabajó: elimina el turno y revisa el fichaje.'
+          : conTurnos
           ? '${cuadranteAusenciaTexto(periodo)}\n⚠️ Tiene turno este día pese a la ausencia'
           : cuadranteAusenciaTexto(periodo),
       child: Container(
@@ -47,20 +54,24 @@ class CuadranteAusenciaChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: color.withValues(alpha: conTurnos ? 0.8 : 0.35)),
+          border: Border.all(color: color.withValues(alpha: aviso ? 0.8 : 0.35)),
         ),
         child: Row(
           mainAxisAlignment: conTurnos ? MainAxisAlignment.start : MainAxisAlignment.center,
           children: <Widget>[
             Icon(
-              conTurnos ? Icons.warning_amber_rounded : Icons.event_busy_outlined,
+              fichado
+                  ? Icons.report_rounded
+                  : conTurnos
+                  ? Icons.warning_amber_rounded
+                  : Icons.event_busy_outlined,
               size: conTurnos ? 12 : 14,
               color: color,
             ),
             const SizedBox(width: 4),
             Flexible(
               child: Text(
-                motivo,
+                fichado ? 'Fichó · $motivo' : motivo,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.inter(fontSize: conTurnos ? 10 : 11.5, fontWeight: FontWeight.w600, color: color),

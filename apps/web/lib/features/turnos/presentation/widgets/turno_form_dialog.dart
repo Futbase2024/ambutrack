@@ -10,6 +10,7 @@ import 'package:ambutrack_web/features/cuadrante/dotaciones/domain/repositories/
 import 'package:ambutrack_web/features/personal/data/services/tablas_maestras_service.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/categoria_personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
+import 'package:ambutrack_web/features/personal/domain/entities/puesto_entity.dart';
 import 'package:ambutrack_web/features/turnos/data/services/sugerencia_turno_loader.dart';
 import 'package:ambutrack_web/features/turnos/domain/repositories/plantilla_turno_repository.dart';
 import 'package:ambutrack_web/features/turnos/domain/services/categoria_vehiculo.dart';
@@ -29,6 +30,7 @@ part 'turno_form/turno_form_asignacion.dart';
 part 'turno_form/turno_form_body.dart';
 part 'turno_form/turno_form_catalogos.dart';
 part 'turno_form/turno_form_horario.dart';
+part 'turno_form/turno_form_puestos.dart';
 part 'turno_form/turno_form_sugerencias.dart';
 
 /// Diálogo de formulario para crear/editar turnos.
@@ -51,7 +53,7 @@ class TurnoFormDialog extends StatefulWidget {
 }
 
 class _TurnoFormDialogState extends State<TurnoFormDialog>
-    with _TurnoFormCatalogos, _TurnoFormHorario, _TurnoFormSugerencias {
+    with _TurnoFormCatalogos, _TurnoFormHorario, _TurnoFormPuestos, _TurnoFormSugerencias {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   late TextEditingController _observacionesController;
@@ -90,6 +92,7 @@ class _TurnoFormDialogState extends State<TurnoFormDialog>
       _idBase = t.idBase;
       _categoriaPersonal = t.categoriaPersonal;
       _idDotacion = t.idDotacion;
+      _idPuesto = t.idPuesto;
       _masOpciones = true;
     } else {
       // Valores por defecto de la ficha del personal (las sugerencias los sustituyen)
@@ -99,11 +102,13 @@ class _TurnoFormDialogState extends State<TurnoFormDialog>
       _idDotacion = p?.dotacionId;
       _idContrato = p?.contratoAsignadoId;
       _idBase = p?.baseId;
+      _idPuesto = p?.puestoTrabajoId;
       final DateTime f = widget.fechaInicio ?? DateTime.now();
       _fechaInicio = DateTime(f.year, f.month, f.day);
     }
 
     _loadCatalogos();
+    _loadPuestos();
     if (t == null && _idPersonal.isNotEmpty) {
       _loadSugerencias(_idPersonal);
     }
@@ -243,6 +248,7 @@ class _TurnoFormDialogState extends State<TurnoFormDialog>
       categoriaPersonal: _categoriaPersonal,
       idVehiculo: _muestraVehiculo ? _idVehiculo : null,
       idDotacion: _idDotacion,
+      idPuesto: _muestraVehiculo ? null : _idPuesto,
       observaciones: observaciones.isNotEmpty ? observaciones : null,
       activo: _activo,
       origen: widget.turno?.origen ?? OrigenTurno.cuadrante,

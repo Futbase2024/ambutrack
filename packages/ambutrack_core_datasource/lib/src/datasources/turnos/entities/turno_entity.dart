@@ -64,6 +64,7 @@ class TurnoEntity extends Equatable {
     this.categoriaPersonal,
     this.idVehiculo,
     this.idDotacion,
+    this.idPuesto,
     this.observaciones,
     this.activo = true,
     this.origen = OrigenTurno.cuadrante,
@@ -108,6 +109,10 @@ class TurnoEntity extends Equatable {
 
   /// ID de la dotación asociada al turno (FK → dotaciones)
   final String? idDotacion;
+
+  /// Puesto de trabajo en este turno (FK → tpuestos), solo para categorías
+  /// sin vehículo. Null = el puesto de la ficha del trabajador.
+  final String? idPuesto;
 
   /// Observaciones adicionales del turno
   final String? observaciones;
@@ -161,6 +166,7 @@ class TurnoEntity extends Equatable {
         categoriaPersonal,
         idVehiculo,
         idDotacion,
+        idPuesto,
         observaciones,
         activo,
         origen,
@@ -182,6 +188,7 @@ class TurnoEntity extends Equatable {
     String? categoriaPersonal,
     String? idVehiculo,
     String? idDotacion,
+    String? idPuesto,
     String? observaciones,
     bool? activo,
     OrigenTurno? origen,
@@ -201,6 +208,7 @@ class TurnoEntity extends Equatable {
       categoriaPersonal: categoriaPersonal ?? this.categoriaPersonal,
       idVehiculo: idVehiculo ?? this.idVehiculo,
       idDotacion: idDotacion ?? this.idDotacion,
+      idPuesto: idPuesto ?? this.idPuesto,
       observaciones: observaciones ?? this.observaciones,
       activo: activo ?? this.activo,
       origen: origen ?? this.origen,
@@ -224,6 +232,7 @@ class TurnoEntity extends Equatable {
       'categoriaPersonal': categoriaPersonal,
       'idVehiculo': idVehiculo,
       'idDotacion': idDotacion,
+      'idPuesto': idPuesto,
       'observaciones': observaciones,
       'activo': activo,
       'origen': origen.name,
@@ -247,6 +256,7 @@ class TurnoEntity extends Equatable {
       categoriaPersonal: json['categoriaPersonal'] as String?,
       idVehiculo: json['idVehiculo'] as String?,
       idDotacion: json['idDotacion'] as String?,
+      idPuesto: json['idPuesto'] as String?,
       observaciones: json['observaciones'] as String?,
       activo: json['activo'] as bool? ?? true,
       origen: OrigenTurno.fromValue(json['origen'] as String?),

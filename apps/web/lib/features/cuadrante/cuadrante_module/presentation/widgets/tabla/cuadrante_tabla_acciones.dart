@@ -6,6 +6,7 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/w
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_utils.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/turnos/data/services/sugerencia_turno_loader.dart';
+import 'package:ambutrack_web/features/turnos/domain/services/categoria_vehiculo.dart';
 import 'package:ambutrack_web/features/turnos/domain/services/sugerencia_turno.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_bloc.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_event.dart';
@@ -69,6 +70,7 @@ abstract final class CuadranteTablaAcciones {
     }
 
     final TurnoFechas f = TurnoFechas.de(fecha, h.horaInicio, h.horaFin);
+    final String? categoria = h.categoriaPersonal ?? personal.categoria;
     debugPrint('⚡ Turno habitual para ${personal.nombreCompleto} el $fecha: ${h.huella}');
     bloc.add(
       TurnoCreateRequested(
@@ -83,9 +85,10 @@ abstract final class CuadranteTablaAcciones {
           horaFin: h.horaFin,
           idContrato: personal.contratoAsignadoId ?? h.idContrato,
           idBase: h.idBase,
-          categoriaPersonal: h.categoriaPersonal ?? personal.categoria,
+          categoriaPersonal: categoria,
           idVehiculo: idVehiculo,
           idDotacion: h.idDotacion,
+          idPuesto: categoriaLlevaVehiculo(categoria) ? null : h.idPuesto ?? personal.puestoTrabajoId,
         ),
       ),
     );

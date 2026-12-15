@@ -1,5 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/repeticion/repetir_turno.dart';
+import 'package:ambutrack_web/features/turnos/domain/services/sugerencia_turno.dart';
 import 'package:ambutrack_web/features/turnos/domain/services/turno_ausencias_checker.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -207,6 +208,24 @@ void main() {
           DateTime(2027, 1, 5, 6),
         ],
       );
+    });
+  });
+
+  group('Puesto del turno', () {
+    test('las copias conservan el puesto del turno original', () {
+      final TurnoEntity jefe = _turno(dia: DateTime(2026, 12)).copyWith(idPuesto: 'puesto-trafico');
+      final TurnoEntity copia = RepetirTurno.copiaEn(jefe, DateTime(2026, 12, 2), const <TurnoEntity>[]);
+      expect(copia.idPuesto, 'puesto-trafico');
+      expect(copia.id, isNot(jefe.id));
+    });
+
+    test('la sugerencia habitual distingue el puesto', () {
+      final TurnoEntity base = _turno(dia: DateTime(2026, 12));
+      final SugerenciaTurno a = SugerenciaTurno.desde(base.copyWith(idPuesto: 'trafico'));
+      final SugerenciaTurno b = SugerenciaTurno.desde(base.copyWith(idPuesto: 'admin'));
+      expect(a.idPuesto, 'trafico');
+      expect(a.huella, isNot(b.huella));
+      expect(a.conVehiculoOcupado(ocupado: true).idPuesto, 'trafico');
     });
   });
 

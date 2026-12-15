@@ -31,6 +31,10 @@ abstract class AusenciaDataSource {
     required DateTime hasta,
   });
 
+  /// Motivo de la ausencia o vacaciones APROBADA del usuario autenticado hoy
+  /// (hora de Madrid), o null si hoy trabaja. Se consulta antes de iniciar turno.
+  Future<String?> getMotivoAusenciaHoy();
+
   /// Obtiene una ausencia por ID
   Future<AusenciaEntity> getById(String id);
 

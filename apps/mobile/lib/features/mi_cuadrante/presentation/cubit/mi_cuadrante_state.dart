@@ -18,6 +18,7 @@ class MiCuadranteState extends Equatable {
     this.turnos = const <TurnoEntity>[],
     this.proximo,
     this.fichajes = const <String, FichajeTurno>{},
+    this.sinFichaje = const <String>{},
     this.ausencias = const <PeriodoAusencia>[],
     this.festivos = const <FestivoCalendario>[],
     this.error,
@@ -38,7 +39,10 @@ class MiCuadranteState extends Equatable {
   /// Entrada/salida reales por id de turno
   final Map<String, FichajeTurno> fichajes;
 
-  /// Ausencias y vacaciones aprobadas (motivo de los días libres)
+  /// Ids de turnos ya terminados sin ningún fichaje (vacío si no se pudieron cargar)
+  final Set<String> sinFichaje;
+
+  /// Ausencias y vacaciones aprobadas o pendientes (motivo de los días libres)
   final List<PeriodoAusencia> ausencias;
 
   /// Festivos de la empresa (sus turnos, como los de fin de semana, son guardias)
@@ -54,11 +58,17 @@ class MiCuadranteState extends Equatable {
   /// Motivo por el que no se trabaja el [dia] (baja, vacaciones...) o null
   String? motivoDe(DateTime dia) => motivoAusenciaEn(ausencias, dia);
 
-  /// Turnos agrupados por día de inicio (claves en orden cronológico)
+  /// Solicitud de ausencia o vacaciones sin aprobar que cubre el [dia], o null
+  String? pendienteDe(DateTime dia) => solicitudPendienteEn(ausencias, dia);
+
+  /// Turnos agrupados por día de inicio en hora local (claves en orden
+  /// cronológico). En hora local: un turno de las 00:00 en Madrid se guarda
+  /// a las 23:00 UTC del día anterior
   Map<DateTime, List<TurnoEntity>> get porDia {
     final Map<DateTime, List<TurnoEntity>> dias = <DateTime, List<TurnoEntity>>{};
     for (final TurnoEntity t in turnos) {
-      final DateTime dia = DateTime(t.fechaInicio.year, t.fechaInicio.month, t.fechaInicio.day);
+      final DateTime inicio = t.inicioReal;
+      final DateTime dia = DateTime(inicio.year, inicio.month, inicio.day);
       dias.putIfAbsent(dia, () => <TurnoEntity>[]).add(t);
     }
     return dias;
@@ -79,6 +89,7 @@ class MiCuadranteState extends Equatable {
       turnos: turnos ?? this.turnos,
       proximo: proximo ?? this.proximo,
       fichajes: fichajes,
+      sinFichaje: sinFichaje,
       ausencias: ausencias,
       festivos: festivos,
       error: error,
@@ -86,5 +97,6 @@ class MiCuadranteState extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[status, vista, ancla, turnos, proximo, fichajes, ausencias, festivos, error];
+  List<Object?> get props =>
+      <Object?>[status, vista, ancla, turnos, proximo, fichajes, sinFichaje, ausencias, festivos, error];
 }

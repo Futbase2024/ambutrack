@@ -2,6 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/widgets/gestion/fichajes/fichajes_gestion_columns.dart';
+import 'package:ambutrack_web/features/personal/horarios/presentation/widgets/gestion/inicios_turno/inicio_salida_declarada.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/widgets/gestion/inicios_turno/inicios_turno_gestion_columns.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,6 +46,14 @@ class InicioTurnoGeneralTab extends StatelessWidget {
           label: 'Salida declarada',
           value: i.horaSalidaDeclarada == null ? null : fichajeFechaHora(i.horaSalidaDeclarada!),
         ),
+        if (i.salidaEstado != null) ...<Widget>[
+          GestionDetailField(label: 'Revisión salida', child: InicioSalidaBadge(inicio: i, inCell: false)),
+          GestionDetailField(
+            label: 'Revisada el',
+            value: i.salidaRevisadaAt == null ? null : fichajeFechaHora(i.salidaRevisadaAt!),
+          ),
+          GestionDetailField(label: 'Motivo rechazo', value: i.salidaMotivoRechazo),
+        ],
         const GestionDetailSection(title: 'Ubicación'),
         GestionDetailField(
           label: 'Situación',

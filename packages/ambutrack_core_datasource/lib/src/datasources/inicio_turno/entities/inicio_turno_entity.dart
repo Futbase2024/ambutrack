@@ -66,6 +66,27 @@ enum EstadoValidacionInicio {
   }
 }
 
+/// Revisión por coordinación de la hora de salida declarada (olvido de fichaje)
+enum EstadoSalidaDeclarada {
+  pendiente('pendiente', 'Pendiente de revisar'),
+  aceptada('aceptada', 'Aceptada'),
+  rechazada('rechazada', 'Rechazada');
+
+  const EstadoSalidaDeclarada(this.value, this.label);
+
+  final String value;
+  final String label;
+
+  static EstadoSalidaDeclarada? fromString(String? value) {
+    for (final EstadoSalidaDeclarada e in EstadoSalidaDeclarada.values) {
+      if (e.value == value) {
+        return e;
+      }
+    }
+    return null;
+  }
+}
+
 /// Resultado de un punto del checklist corto de inicio de turno
 class ChecklistInicioItem extends Equatable {
   const ChecklistInicioItem({
@@ -134,6 +155,10 @@ class InicioTurnoEntity extends Equatable {
     this.motivoExceso,
     this.motivoExcesoDetalle,
     this.horaSalidaDeclarada,
+    this.salidaEstado,
+    this.salidaRevisadaPor,
+    this.salidaRevisadaAt,
+    this.salidaMotivoRechazo,
   });
 
   final String id;
@@ -185,6 +210,18 @@ class InicioTurnoEntity extends Equatable {
   /// Hora real de salida declarada si el trabajador olvidó fichar
   final DateTime? horaSalidaDeclarada;
 
+  /// Revisión de [horaSalidaDeclarada] por coordinación (null si no se declaró)
+  final EstadoSalidaDeclarada? salidaEstado;
+  final String? salidaRevisadaPor;
+  final DateTime? salidaRevisadaAt;
+  final String? salidaMotivoRechazo;
+
+  /// Salida que cuenta: la declarada salvo que coordinación la rechace (entonces
+  /// la hora del cierre). null si el turno sigue abierto
+  DateTime? get salidaEfectiva => salidaEstado == EstadoSalidaDeclarada.rechazada
+      ? finTurnoAt
+      : (horaSalidaDeclarada ?? finTurnoAt);
+
   /// Km recorridos en el turno (null si falta algún km)
   int? get kmRecorridos {
     final int? ini = kmInicial;
@@ -235,6 +272,10 @@ class InicioTurnoEntity extends Equatable {
         motivoExceso,
         motivoExcesoDetalle,
         horaSalidaDeclarada,
+        salidaEstado,
+        salidaRevisadaPor,
+        salidaRevisadaAt,
+        salidaMotivoRechazo,
       ];
 }
 

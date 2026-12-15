@@ -43,6 +43,11 @@ enum NotificacionTipo {
   inicioTurnoAprobado('inicio_turno_aprobado', 'Inicio de Turno Validado'),
   inicioTurnoRechazado('inicio_turno_rechazado', 'Inicio de Turno Rechazado'),
 
+  // Salida declarada por olvido de fichaje (revisión por coordinación)
+  salidaDeclaradaPendiente('salida_declarada_pendiente', 'Salida Declarada por Revisar'),
+  salidaDeclaradaAceptada('salida_declarada_aceptada', 'Salida Declarada Aceptada'),
+  salidaDeclaradaRechazada('salida_declarada_rechazada', 'Salida Declarada Rechazada'),
+
   // Vestuario
   vestuarioSolicitado('vestuario_solicitado', 'Solicitud de Vestuario'),
   vestuarioAprobado('vestuario_aprobado', 'Vestuario Aprobado'),

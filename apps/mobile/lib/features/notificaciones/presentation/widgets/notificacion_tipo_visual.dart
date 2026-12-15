@@ -82,12 +82,15 @@ enum PrioridadMensajeTrafico {
     case NotificacionTipo.agendaPendiente:
       return (Icons.event_note_rounded, AppColors.primary);
     case NotificacionTipo.inicioTurnoPendiente:
+    case NotificacionTipo.salidaDeclaradaPendiente:
       return (Icons.pending_actions_rounded, AppColors.warning);
     case NotificacionTipo.inicioTurnoAprobado:
+    case NotificacionTipo.salidaDeclaradaAceptada:
     case NotificacionTipo.vestuarioAprobado:
     case NotificacionTipo.vestuarioEntregado:
       return (Icons.check_circle_rounded, AppColors.success);
     case NotificacionTipo.inicioTurnoRechazado:
+    case NotificacionTipo.salidaDeclaradaRechazada:
     case NotificacionTipo.vestuarioRechazado:
       return (Icons.cancel_rounded, AppColors.error);
     case NotificacionTipo.vestuarioSolicitado:

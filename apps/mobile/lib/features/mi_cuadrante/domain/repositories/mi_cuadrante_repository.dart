@@ -31,4 +31,7 @@ abstract class MiCuadranteRepository {
 
   /// Festivos y excepciones activos del calendario de la empresa
   Future<List<ExcepcionFestivoEntity>> getFestivos();
+
+  /// Empresa del trabajador (cabecera del registro de jornada en PDF)
+  Future<EmpresaTenantEntity?> getEmpresa(String empresaId);
 }

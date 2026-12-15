@@ -81,4 +81,7 @@ abstract class TurnoActualRepository {
 
   /// Configuración de avisos de exceso de jornada de la empresa
   Future<ConfigJornadaEntity> obtenerConfigJornada();
+
+  /// Motivo de la ausencia o vacaciones aprobada de hoy (null si hoy trabaja)
+  Future<String?> obtenerMotivoAusenciaHoy();
 }

@@ -3,6 +3,7 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/entitie
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/bloc/cuadrante_state.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/conflicto_vehiculo_dialog.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_utils.dart';
+import 'package:ambutrack_web/features/turnos/domain/services/sugerencia_turno.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_bloc.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_event.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,7 +14,7 @@ import 'package:uuid/uuid.dart';
 abstract final class CuadranteTurnoDrop {
   /// Rechaza soltar el turno en su misma celda (mismo personal y día)
   static bool aceptaDrop(TurnoEntity turno, PersonalConTurnosEntity destino, DateTime dia) {
-    return !(turno.idPersonal == destino.personal.id && mismaFecha(turno.fechaInicio, dia));
+    return !(turno.idPersonal == destino.personal.id && mismaFecha(turno.fechaInicio.toLocal(), dia));
   }
 
   /// Copia [original] a [destino] en [dia], resolviendo conflictos de vehículo
@@ -60,19 +61,21 @@ abstract final class CuadranteTurnoDrop {
     DateTime dia,
     String? idVehiculo,
   ) {
+    final TurnoFechas f = TurnoFechas.de(dia, original.horaInicio, original.horaFin);
     return TurnoEntity(
       id: const Uuid().v4(),
       idPersonal: destino.personal.id,
       nombrePersonal: destino.personal.nombreCompleto,
       categoriaPersonal: original.categoriaPersonal,
       tipoTurno: original.tipoTurno,
-      fechaInicio: dia,
-      fechaFin: cruzaMedianoche(original) ? dia.add(const Duration(days: 1)) : dia,
+      fechaInicio: f.inicio,
+      fechaFin: f.fin,
       horaInicio: original.horaInicio,
       horaFin: original.horaFin,
       idBase: original.idBase,
       idVehiculo: idVehiculo,
       idDotacion: original.idDotacion,
+      idPuesto: original.idPuesto,
       idContrato: original.idContrato,
       observaciones: original.observaciones,
     );
@@ -83,7 +86,7 @@ abstract final class CuadranteTurnoDrop {
     for (final PersonalConTurnosEntity pc in state.allPersonalConTurnos) {
       for (final TurnoEntity t in pc.turnos) {
         if (t.idVehiculo == original.idVehiculo &&
-            mismaFecha(t.fechaInicio, dia) &&
+            mismaFecha(t.fechaInicio.toLocal(), dia) &&
             _seSolapan(original.horaInicio, original.horaFin, t.horaInicio, t.horaFin)) {
           debugPrint('⚠️ Conflicto de vehículo con el turno de ${t.nombrePersonal} (${t.horaInicio}-${t.horaFin})');
           return true;

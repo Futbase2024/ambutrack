@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../cubit/mi_cuadrante_agenda.dart';
 import '../cubit/mi_cuadrante_jornada.dart';
+import 'mi_cuadrante_dia_libre.dart';
 import 'mi_turno_tarjeta.dart';
 
 /// Fila de un día: columna de fecha tipo calendario + turnos o "Libre"
@@ -15,8 +16,11 @@ class MiCuadranteDiaFila extends StatelessWidget {
     required this.dia,
     required this.hoy,
     this.fichajes = const <String, FichajeTurno>{},
+    this.sinFichaje = const <String>{},
     this.guardia = false,
     this.festivo,
+    this.pendiente,
+    this.onAcciones,
   });
 
   final DiaCuadrante dia;
@@ -25,11 +29,20 @@ class MiCuadranteDiaFila extends StatelessWidget {
   /// Entrada/salida reales por id de turno
   final Map<String, FichajeTurno> fichajes;
 
+  /// Ids de turnos terminados sin ningún fichaje
+  final Set<String> sinFichaje;
+
   /// Sábado, domingo o festivo: sus turnos son guardias
   final bool guardia;
 
   /// Nombre del festivo del día (si lo es)
   final String? festivo;
+
+  /// Solicitud de ausencia o vacaciones sin aprobar que cubre el día
+  final String? pendiente;
+
+  /// Abre las acciones del día (solicitar ausencia...). null = sin acciones
+  final VoidCallback? onAcciones;
 
   @override
   Widget build(BuildContext context) {
@@ -40,11 +53,24 @@ class MiCuadranteDiaFila extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          _ColumnaFecha(fecha: dia.fecha, esHoy: esHoy, pasado: pasado, festivo: festivo != null),
+          InkWell(
+            onTap: onAcciones,
+            borderRadius: BorderRadius.circular(12),
+            child: _ColumnaFecha(fecha: dia.fecha, esHoy: esHoy, pasado: pasado, festivo: festivo != null),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: dia.libre
-                ? _Libre(esHoy: esHoy, motivo: dia.motivoAusencia)
+                ? GestureDetector(
+                    onTap: onAcciones,
+                    behavior: HitTestBehavior.opaque,
+                    child: MiCuadranteDiaLibre(
+                      esHoy: esHoy,
+                      motivo: dia.motivoAusencia,
+                      pendiente: pendiente,
+                      festivo: festivo,
+                    ),
+                  )
                 : Column(
                     children: <Widget>[
                       for (final TurnoEntity t in dia.turnos)
@@ -54,6 +80,7 @@ class MiCuadranteDiaFila extends StatelessWidget {
                             turno: t,
                             atenuado: pasado,
                             fichaje: fichajes[t.id],
+                            sinFichaje: sinFichaje.contains(t.id),
                             guardia: guardia,
                             festivo: festivo,
                           ),
@@ -103,86 +130,6 @@ class _ColumnaFecha extends StatelessWidget {
             child: Text(
               '${fecha.day}',
               style: AppTextStyles.titleSmall.copyWith(color: esHoy ? Colors.white : colorTexto),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Libre extends StatelessWidget {
-  const _Libre({required this.esHoy, this.motivo});
-
-  final bool esHoy;
-  final String? motivo;
-
-  @override
-  Widget build(BuildContext context) {
-    final String? m = motivo;
-    if (m != null) {
-      return _Ausente(motivo: m, esHoy: esHoy);
-    }
-    return Container(
-      height: 48,
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      alignment: Alignment.centerLeft,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceSubtle,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: <Widget>[
-          const Icon(Icons.weekend_outlined, size: 18, color: AppColors.gray400),
-          const SizedBox(width: 8),
-          Text(
-            esHoy ? 'Hoy libras' : 'Libre',
-            style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurfaceMuted),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Día sin turno por una ausencia: muestra el motivo (baja, vacaciones...)
-class _Ausente extends StatelessWidget {
-  const _Ausente({required this.motivo, required this.esHoy});
-
-  final String motivo;
-  final bool esHoy;
-
-  static IconData iconoDe(String motivo) {
-    final String m = motivo.toLowerCase();
-    if (m.contains('vacacion')) {
-      return Icons.beach_access_outlined;
-    }
-    if (m.contains('baja') || m.contains('enfermedad') || m.contains('médic') || m.contains('medic')) {
-      return Icons.local_hospital_outlined;
-    }
-    return Icons.event_busy_outlined;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: 48),
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: MiTurnoTarjeta.colorAusencia.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: MiTurnoTarjeta.colorAusencia.withValues(alpha: 0.25)),
-      ),
-      child: Row(
-        children: <Widget>[
-          Icon(iconoDe(motivo), size: 18, color: MiTurnoTarjeta.colorAusencia),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              esHoy ? 'Hoy no trabajas · $motivo' : motivo,
-              style: AppTextStyles.bodySmall.copyWith(color: MiTurnoTarjeta.colorAusencia, fontWeight: FontWeight.w600),
             ),
           ),
         ],

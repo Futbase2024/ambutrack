@@ -123,18 +123,23 @@ class _FotoError extends StatelessWidget {
 }
 
 /// Pide el motivo (obligatorio) del rechazo. Devuelve null si se cancela.
-Future<String?> pedirMotivoRechazo(BuildContext context, {required String tecnico}) {
+Future<String?> pedirMotivoRechazo(
+  BuildContext context, {
+  required String tecnico,
+  String titulo = 'Rechazar inicio de turno',
+}) {
   return showDialog<String>(
     context: context,
     barrierDismissible: false,
-    builder: (BuildContext _) => _MotivoRechazoDialog(tecnico: tecnico),
+    builder: (BuildContext _) => _MotivoRechazoDialog(tecnico: tecnico, titulo: titulo),
   );
 }
 
 class _MotivoRechazoDialog extends StatefulWidget {
-  const _MotivoRechazoDialog({required this.tecnico});
+  const _MotivoRechazoDialog({required this.tecnico, required this.titulo});
 
   final String tecnico;
+  final String titulo;
 
   @override
   State<_MotivoRechazoDialog> createState() => _MotivoRechazoDialogState();
@@ -174,10 +179,10 @@ class _MotivoRechazoDialogState extends State<_MotivoRechazoDialog> {
               children: <Widget>[
                 const _CirculoIcono(),
                 const SizedBox(height: 20),
-                const Text(
-                  'Rechazar inicio de turno',
+                Text(
+                  widget.titulo,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.gray900),
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.gray900),
                 ),
                 const SizedBox(height: 12),
                 Text(

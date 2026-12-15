@@ -46,7 +46,7 @@ CoberturaDia calcularCobertura({
   final String? filtroDotacion = state.filter.dotacionId;
   final List<TurnoEntity> turnosDelDia = <TurnoEntity>[
     for (final PersonalConTurnosEntity pc in state.allPersonalConTurnos)
-      ...pc.turnos.where((TurnoEntity t) => mismaFecha(t.fechaInicio, dia)),
+      ...pc.turnos.where((TurnoEntity t) => mismaFecha(t.fechaInicio.toLocal(), dia)),
   ];
 
   final List<CoberturaDotacion> cobertura = <CoberturaDotacion>[

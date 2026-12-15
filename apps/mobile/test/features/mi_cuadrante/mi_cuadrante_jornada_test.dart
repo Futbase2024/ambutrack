@@ -24,6 +24,16 @@ RegistroHorarioEntity _fichaje(String tipo, DateTime cuando) => RegistroHorarioE
       fechaHora: cuando,
     );
 
+InicioTurnoEntity _inicio(String entradaId, DateTime declarada, EstadoSalidaDeclarada estado) => InicioTurnoEntity(
+      id: 'i-$entradaId',
+      personalId: 'p1',
+      registroEntradaId: entradaId,
+      vehiculoMatricula: '1234-ABC',
+      companeroNombre: 'Juan Pérez',
+      horaSalidaDeclarada: declarada,
+      salidaEstado: estado,
+    );
+
 void main() {
   group('emparejarFichajes', () {
     test('asocia entrada y salida a su turno, aunque se entre antes de hora', () {
@@ -55,11 +65,30 @@ void main() {
       final Map<String, FichajeTurno> r = emparejarFichajes(
         <TurnoEntity>[_turno('t1', DateTime(2026, 12, 14), '07:00', '15:00')],
         <RegistroHorarioEntity>[entrada, _fichaje('salida', DateTime(2026, 12, 14, 18, 55))],
-        salidasDeclaradas: <String, DateTime>{entrada.id: DateTime(2026, 12, 14, 14, 55)},
+        inicios: <String, InicioTurnoEntity>{
+          entrada.id: _inicio(entrada.id, DateTime(2026, 12, 14, 14, 55), EstadoSalidaDeclarada.pendiente),
+        },
       );
 
       expect(r['t1']?.salida, DateTime(2026, 12, 14, 14, 55));
       expect(r['t1']?.salidaDeclarada, isTrue);
+      expect(r['t1']?.vehiculoMatricula, '1234-ABC');
+      expect(r['t1']?.companeroNombre, 'Juan Pérez');
+    });
+
+    test('salida declarada rechazada: cuenta la hora del cierre', () {
+      final RegistroHorarioEntity entrada = _fichaje('entrada', DateTime(2026, 12, 14, 6, 50));
+      final Map<String, FichajeTurno> r = emparejarFichajes(
+        <TurnoEntity>[_turno('t1', DateTime(2026, 12, 14), '07:00', '15:00')],
+        <RegistroHorarioEntity>[entrada, _fichaje('salida', DateTime(2026, 12, 14, 18, 55))],
+        inicios: <String, InicioTurnoEntity>{
+          entrada.id: _inicio(entrada.id, DateTime(2026, 12, 14, 14, 55), EstadoSalidaDeclarada.rechazada),
+        },
+      );
+
+      expect(r['t1']?.salida, DateTime(2026, 12, 14, 18, 55));
+      expect(r['t1']?.salidaDeclarada, isFalse);
+      expect(r['t1']?.declarada?.rechazada, isTrue);
     });
 
     test('no asocia fichajes de otro día', () {
@@ -73,6 +102,19 @@ void main() {
 
       expect(r, isEmpty);
     });
+  });
+
+  test('turnosSinFichaje: solo los ya terminados y sin fichaje', () {
+    final List<TurnoEntity> turnos = <TurnoEntity>[
+      _turno('fichado', DateTime(2026, 12, 13), '07:00', '15:00'),
+      _turno('olvidado', DateTime(2026, 12, 13), '15:00', '23:00'),
+      _turno('futuro', DateTime(2026, 12, 15), '07:00', '15:00'),
+    ];
+    final Map<String, FichajeTurno> fichajes = <String, FichajeTurno>{
+      'fichado': FichajeTurno(entrada: DateTime(2026, 12, 13, 7)),
+    };
+
+    expect(turnosSinFichaje(turnos, fichajes, DateTime(2026, 12, 14, 10)), <String>{'olvidado'});
   });
 
   group('periodosAusencia', () {
@@ -131,6 +173,27 @@ void main() {
       expect(motivoAusenciaEn(p, DateTime(2026, 12, 13)), isNull);
       expect(motivoAusenciaEn(p, DateTime(2026, 12, 20)), isNull);
       expect(motivoAusenciaEn(p, DateTime(2026, 12, 25)), 'Vacaciones');
+    });
+  });
+
+  group('resumenHoras', () {
+    test('suma lo planificado de todos y lo real solo de los turnos cerrados', () {
+      final DateTime dia = DateTime(2026, 12, 14);
+      final List<TurnoEntity> turnos = <TurnoEntity>[
+        _turno('t1', dia, '07:00', '15:00'),
+        _turno('t2', DateTime(2026, 12, 15), '07:00', '15:00'),
+        _turno('t3', DateTime(2026, 12, 16), '07:00', '15:00'),
+      ];
+      final Map<String, FichajeTurno> fichajes = <String, FichajeTurno>{
+        't1': FichajeTurno(entrada: DateTime(2026, 12, 14, 6, 50), salida: DateTime(2026, 12, 14, 15, 20)),
+        't2': FichajeTurno(entrada: DateTime(2026, 12, 15, 7)),
+      };
+      final ResumenHoras r = resumenHoras(turnos, fichajes);
+      expect(r.planificadas, const Duration(hours: 24));
+      expect(r.reales, const Duration(hours: 8, minutes: 30));
+      expect(r.diferencia, const Duration(minutes: 30));
+      expect(r.turnos, 3);
+      expect(r.turnosCerrados, 1);
     });
   });
 }

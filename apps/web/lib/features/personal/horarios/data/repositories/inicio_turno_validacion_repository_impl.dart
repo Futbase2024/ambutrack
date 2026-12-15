@@ -28,6 +28,12 @@ class InicioTurnoValidacionRepositoryImpl implements InicioTurnoValidacionReposi
   }
 
   @override
+  Future<void> revisarSalidaDeclarada({required String id, required bool aceptar, String? motivo}) {
+    debugPrint('📦 InicioTurnoValidacionRepository: revisar salida declarada $id (aceptar: $aceptar)');
+    return _dataSource.revisarSalidaDeclarada(id: id, aceptar: aceptar, motivo: motivo);
+  }
+
+  @override
   Future<String> getUrlFotoKm(String ruta) {
     return _dataSource.getUrlFotoKm(ruta);
   }

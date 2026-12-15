@@ -1,26 +1,33 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/di/injection.dart';
+import '../../../registro_horario/domain/repositories/registro_horario_repository.dart';
 import '../../domain/repositories/mi_cuadrante_repository.dart';
 
-/// Implementación pass-through de [MiCuadranteRepository]
+/// Implementación pass-through de [MiCuadranteRepository].
+///
+/// Los fichajes se piden al repositorio de registro horario: sin conexión usa
+/// la copia local y suma los fichajes guardados pendientes de enviar.
 class MiCuadranteRepositoryImpl implements MiCuadranteRepository {
-  MiCuadranteRepositoryImpl()
+  MiCuadranteRepositoryImpl({RegistroHorarioRepository? registroHorario})
       : _turnos = TurnoDataSourceFactory.createSupabase(),
-        _fichajes = RegistroHorarioDataSourceFactory.createSupabase(),
+        _fichajes = registroHorario ?? getIt<RegistroHorarioRepository>(),
         _inicios = InicioTurnoDataSourceFactory.createSupabase(),
         _ausencias = AusenciaDataSourceFactory.createSupabase(),
         _vacaciones = VacacionesDataSourceFactory.createSupabase(),
         _tiposAusencia = TipoAusenciaDataSourceFactory.createSupabase(),
-        _festivos = ExcepcionesFestivosDataSourceFactory.createSupabase();
+        _festivos = ExcepcionesFestivosDataSourceFactory.createSupabase(),
+        _empresas = EmpresasTenantDataSourceFactory.createSupabase();
 
   final TurnoDataSource _turnos;
-  final RegistroHorarioDataSource _fichajes;
+  final RegistroHorarioRepository _fichajes;
   final InicioTurnoDataSource _inicios;
   final AusenciaDataSource _ausencias;
   final VacacionesDataSource _vacaciones;
   final TipoAusenciaDataSource _tiposAusencia;
   final ExcepcionesFestivosDataSource _festivos;
+  final EmpresasTenantDataSource _empresas;
 
   @override
   Future<List<TurnoEntity>> getMisTurnos(String idPersonal, {required DateTime desde}) {
@@ -35,7 +42,7 @@ class MiCuadranteRepositoryImpl implements MiCuadranteRepository {
     required DateTime hasta,
   }) {
     debugPrint('📦 [MiCuadranteRepository] Fichajes de $idPersonal entre $desde y $hasta');
-    return _fichajes.getByPersonalIdAndDateRange(idPersonal, desde, hasta);
+    return _fichajes.obtenerPorRangoFechas(idPersonal, desde, hasta);
   }
 
   @override
@@ -70,5 +77,11 @@ class MiCuadranteRepositoryImpl implements MiCuadranteRepository {
   Future<List<ExcepcionFestivoEntity>> getFestivos() {
     debugPrint('📦 [MiCuadranteRepository] Festivos');
     return _festivos.getActivas();
+  }
+
+  @override
+  Future<EmpresaTenantEntity?> getEmpresa(String empresaId) {
+    debugPrint('📦 [MiCuadranteRepository] Empresa $empresaId');
+    return _empresas.getById(empresaId);
   }
 }

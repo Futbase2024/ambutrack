@@ -39,6 +39,10 @@ abstract class InicioTurnoDataSource {
     String? motivoRechazo,
   });
 
+  /// Coordinación acepta o rechaza la hora de salida declarada por olvido de
+  /// fichaje (RPC `fn_revisar_salida_declarada`; [motivo] obligatorio al rechazar)
+  Future<void> revisarSalidaDeclarada({required String id, required bool aceptar, String? motivo});
+
   /// Inicios de turno de una persona en un rango (más antiguos primero)
   Future<List<InicioTurnoEntity>> getByPersonal({
     required String personalId,

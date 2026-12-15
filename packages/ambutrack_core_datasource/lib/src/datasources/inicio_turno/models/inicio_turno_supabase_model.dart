@@ -51,6 +51,10 @@ class InicioTurnoSupabaseModel {
       motivoExceso: MotivoExcesoJornada.fromString(json['motivo_exceso'] as String?),
       motivoExcesoDetalle: json['motivo_exceso_detalle'] as String?,
       horaSalidaDeclarada: _date(json['hora_salida_declarada']),
+      salidaEstado: EstadoSalidaDeclarada.fromString(json['salida_estado'] as String?),
+      salidaRevisadaPor: json['salida_revisada_por'] as String?,
+      salidaRevisadaAt: _date(json['salida_revisada_at']),
+      salidaMotivoRechazo: json['salida_motivo_rechazo'] as String?,
     );
   }
 

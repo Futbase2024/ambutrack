@@ -51,14 +51,15 @@ class CuadranteLoaded extends CuadranteState {
   /// Lista de vehículos (para mostrar matrículas en turnos)
   final List<VehiculoEntity> vehiculos;
 
-  /// Primer día de la semana actual (lunes)
+  /// Primer día de la semana actual (lunes a las 00:00). Sin la hora de
+  /// `fechaActual`: estos días se usan como fecha de los turnos que se crean
   DateTime get primerDiaSemana {
     final int diasDesdeLunes = fechaActual.weekday - 1;
-    return fechaActual.subtract(Duration(days: diasDesdeLunes));
+    return DateTime(fechaActual.year, fechaActual.month, fechaActual.day - diasDesdeLunes);
   }
 
-  /// Último día de la semana actual (domingo)
-  DateTime get ultimoDiaSemana => primerDiaSemana.add(const Duration(days: 6));
+  /// Último día de la semana actual (domingo a las 00:00)
+  DateTime get ultimoDiaSemana => DateTime(primerDiaSemana.year, primerDiaSemana.month, primerDiaSemana.day + 6);
 
   /// Primer día del mes actual
   DateTime get primerDiaMes => DateTime(fechaActual.year, fechaActual.month);
