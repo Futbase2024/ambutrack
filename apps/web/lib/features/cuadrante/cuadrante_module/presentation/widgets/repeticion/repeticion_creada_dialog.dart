@@ -1,21 +1,26 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
-/// Resultado de repetir un turno en el mes con opción de deshacer.
+/// Resultado de repetir un turno o copiar semanas, con opción de deshacer.
 /// Devuelve true si el usuario pulsa "Deshacer".
-Future<bool> showRepeticionCreadaDialog({required BuildContext context, required int creados}) async {
+Future<bool> showRepeticionCreadaDialog({
+  required BuildContext context,
+  required int creados,
+  String titulo = 'Turno repetido',
+}) async {
   final bool? deshacer = await showDialog<bool>(
     context: context,
     barrierDismissible: false,
-    builder: (BuildContext dialogContext) => _RepeticionCreadaDialog(creados: creados),
+    builder: (BuildContext dialogContext) => _RepeticionCreadaDialog(creados: creados, titulo: titulo),
   );
   return deshacer ?? false;
 }
 
 class _RepeticionCreadaDialog extends StatelessWidget {
-  const _RepeticionCreadaDialog({required this.creados});
+  const _RepeticionCreadaDialog({required this.creados, required this.titulo});
 
   final int creados;
+  final String titulo;
 
   @override
   Widget build(BuildContext context) {
@@ -35,10 +40,10 @@ class _RepeticionCreadaDialog extends StatelessWidget {
                   child: const Icon(Icons.check_circle_outline, size: 48, color: AppColors.success),
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  'Turno repetido',
+                Text(
+                  titulo,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.gray900),
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.gray900),
                 ),
                 const SizedBox(height: 12),
                 Text(

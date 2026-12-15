@@ -1,6 +1,5 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_sizes.dart';
-import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion_frame/gestion_frame.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/entities/cuadrante_view_mode.dart';
@@ -43,23 +42,6 @@ class _CuadranteViewState extends State<CuadranteView> {
   Widget build(BuildContext context) {
     return MultiBlocListener(
       listeners: <BlocListener<dynamic, dynamic>>[
-        BlocListener<CuadranteBloc, CuadranteState>(
-          listener: (BuildContext context, CuadranteState state) {
-            // Mostrar diálogo cuando se copia una semana exitosamente
-            if (state is CuadranteCopiaExitosa && mounted) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) {
-                  showResultDialog(
-                    context: context,
-                    title: 'Semana Copiada',
-                    message: state.message,
-                    type: ResultType.success,
-                  );
-                }
-              });
-            }
-          },
-        ),
         BlocListener<TurnosBloc, TurnosState>(
           listener: (BuildContext context, TurnosState state) {
             if (!mounted) {

@@ -114,13 +114,3 @@ class CuadranteError extends CuadranteState {
   @override
   List<Object?> get props => <Object?>[message];
 }
-
-/// Copia de semana exitosa
-class CuadranteCopiaExitosa extends CuadranteState {
-  const CuadranteCopiaExitosa(this.message);
-
-  final String message;
-
-  @override
-  List<Object?> get props => <Object?>[message];
-}

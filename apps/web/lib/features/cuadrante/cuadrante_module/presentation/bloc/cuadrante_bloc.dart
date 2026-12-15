@@ -24,7 +24,6 @@ class CuadranteBloc extends Bloc<CuadranteEvent, CuadranteState> {
     on<CuadranteFilterChanged>(_onFilterChanged);
     on<CuadranteFilterCleared>(_onFilterCleared);
     on<CuadranteRefreshRequested>(_onRefreshRequested);
-    on<CuadranteCopiarSemanaRequested>(_onCopiarSemanaRequested);
     on<CuadranteTurnoCreated>(_onTurnoCreated);
     on<CuadranteTurnoUpdated>(_onTurnoUpdated);
     on<CuadranteTurnoDeleted>(_onTurnoDeleted);
@@ -327,45 +326,6 @@ class CuadranteBloc extends Bloc<CuadranteEvent, CuadranteState> {
     } catch (e) {
       debugPrint('❌ CuadranteBloc: Error al refrescar - $e');
       emit(CuadranteError('Error al refrescar el cuadrante: $e'));
-    }
-  }
-
-  Future<void> _onCopiarSemanaRequested(
-    CuadranteCopiarSemanaRequested event,
-    Emitter<CuadranteState> emit,
-  ) async {
-    if (state is! CuadranteLoaded) {
-      return;
-    }
-
-    try {
-      debugPrint('📋 CuadranteBloc: Copiando semana...');
-      debugPrint('   Origen: ${event.semanaOrigen}');
-      debugPrint('   Destino: ${event.semanaDestino}');
-      debugPrint('   Personal: ${event.idPersonal ?? "TODOS"}');
-
-      await _repository.copiarSemanaTurnos(
-        semanaOrigen: event.semanaOrigen,
-        semanaDestino: event.semanaDestino,
-        idPersonal: event.idPersonal,
-      );
-
-      final String mensaje = event.idPersonal == null
-          ? 'Semana copiada exitosamente (todos los trabajadores)'
-          : event.idPersonal!.length == 1
-              ? 'Semana del trabajador copiada exitosamente'
-              : 'Semana de ${event.idPersonal!.length} trabajadores copiada exitosamente';
-
-      debugPrint('✅ CuadranteBloc: $mensaje');
-
-      // Emitir estado de éxito
-      emit(CuadranteCopiaExitosa(mensaje));
-
-      // Refrescar cuadrante
-      add(const CuadranteRefreshRequested());
-    } catch (e) {
-      debugPrint('❌ CuadranteBloc: Error al copiar semana - $e');
-      emit(CuadranteError('Error al copiar la semana: $e'));
     }
   }
 

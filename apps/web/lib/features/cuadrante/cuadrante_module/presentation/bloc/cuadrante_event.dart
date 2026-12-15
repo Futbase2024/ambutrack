@@ -68,27 +68,6 @@ class CuadranteRefreshRequested extends CuadranteEvent {
   const CuadranteRefreshRequested();
 }
 
-/// Copiar todos los turnos de una semana a otra
-class CuadranteCopiarSemanaRequested extends CuadranteEvent {
-  const CuadranteCopiarSemanaRequested({
-    required this.semanaOrigen,
-    required this.semanaDestino,
-    this.idPersonal,
-  });
-
-  /// Fecha de inicio de la semana origen
-  final DateTime semanaOrigen;
-
-  /// Fecha de inicio de la semana destino
-  final DateTime semanaDestino;
-
-  /// IDs del personal a copiar (null = todos, lista con IDs = selección específica)
-  final List<String>? idPersonal;
-
-  @override
-  List<Object?> get props => <Object?>[semanaOrigen, semanaDestino, idPersonal];
-}
-
 /// Actualizar turno específico en cuadrante (sin recargar todo)
 class CuadranteTurnoCreated extends CuadranteEvent {
   const CuadranteTurnoCreated(this.turno);

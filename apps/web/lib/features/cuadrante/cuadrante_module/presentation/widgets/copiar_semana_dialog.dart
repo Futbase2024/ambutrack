@@ -1,6 +1,6 @@
-import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/entities/personal_con_turnos_entity.dart';
+import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/form/copiar_semana_destinos.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/form/copiar_semana_form_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -8,15 +8,18 @@ import 'package:intl/intl.dart';
 /// Resultado del diálogo de copiar semana
 class CopiarSemanaResult {
   const CopiarSemanaResult({
-    required this.semanaDestino,
+    required this.semanasDestino,
+    required this.saltarFestivos,
     this.idPersonal,
   });
 
-  final String semanaDestino;
+  /// Lunes de cada semana destino
+  final List<DateTime> semanasDestino;
+  final bool saltarFestivos;
   final List<String>? idPersonal; // null = todos, lista = varios seleccionados
 }
 
-/// Diálogo para copiar turnos de la semana actual a otra semana
+/// Diálogo para copiar los turnos de la semana actual a una o varias semanas
 class CopiarSemanaDialog extends StatefulWidget {
   const CopiarSemanaDialog({
     required this.semanaActual,
@@ -38,30 +41,16 @@ class _CopiarSemanaDialogState extends State<CopiarSemanaDialog> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final DateFormat _formatter = DateFormat('d MMM', 'es_ES');
 
-  String? _semanaDestinoSeleccionada;
+  Set<DateTime> _destinos = <DateTime>{};
+  bool _saltarFestivos = true;
   CopiarSemanaModo _modoSeleccion = CopiarSemanaModo.todos;
   String? _personalSeleccionado; // Para modo "uno"
   final Set<String> _personalSeleccionadoVarios = <String>{}; // Para modo "varios"
-  final List<GestionOption<String>> _semanasDisponibles = <GestionOption<String>>[];
-
-  @override
-  void initState() {
-    super.initState();
-    _generarSemanasDisponibles();
-  }
-
-  /// Genera lista de las próximas 8 semanas disponibles
-  void _generarSemanasDisponibles() {
-    for (int i = 1; i <= 8; i++) {
-      final DateTime inicioSemana = widget.semanaActual.add(Duration(days: 7 * i));
-      _semanasDisponibles.add(
-        GestionOption<String>(inicioSemana.toIso8601String(), _rango(inicioSemana), color: AppColors.primary),
-      );
-    }
-  }
+  DateTime get _lunesOrigen =>
+      DateTime(widget.semanaActual.year, widget.semanaActual.month, widget.semanaActual.day);
 
   String _rango(DateTime inicio) =>
-      '${_formatter.format(inicio)} - ${_formatter.format(inicio.add(const Duration(days: 6)))}';
+      '${_formatter.format(inicio)} - ${_formatter.format(DateTime(inicio.year, inicio.month, inicio.day + 6))}';
 
   void _cambiarModo(CopiarSemanaModo modo) {
     setState(() {
@@ -80,7 +69,7 @@ class _CopiarSemanaDialogState extends State<CopiarSemanaDialog> {
       icon: Icons.content_copy,
       size: GestionFormSize.small,
       formKey: _formKey,
-      saveLabel: 'Copiar semana',
+      saveLabel: 'Continuar',
       onSave: _confirmar,
       children: <Widget>[
         const GestionFormSection(title: 'Origen y destino', first: true),
@@ -89,14 +78,21 @@ class _CopiarSemanaDialogState extends State<CopiarSemanaDialog> {
           child: GestionFormReadOnly(value: _rango(widget.semanaActual)),
         ),
         GestionFormRow(
-          label: 'Semana destino',
+          label: 'Copiar a',
           required: true,
-          child: GestionDropdownField<String>(
-            value: _semanaDestinoSeleccionada,
-            options: _semanasDisponibles,
-            required: true,
-            hint: 'Selecciona la semana destino',
-            onChanged: (String? value) => setState(() => _semanaDestinoSeleccionada = value),
+          multiline: true,
+          child: CopiarSemanaDestinos(
+            lunesOrigen: _lunesOrigen,
+            seleccionadas: _destinos,
+            onChanged: (Set<DateTime> v) => setState(() => _destinos = v),
+          ),
+        ),
+        GestionFormRow(
+          label: 'Festivos',
+          child: GestionCheckField(
+            value: _saltarFestivos,
+            text: 'Saltar festivos',
+            onChanged: (bool v) => setState(() => _saltarFestivos = v),
           ),
         ),
         const GestionFormSection(title: 'Trabajadores'),
@@ -129,13 +125,13 @@ class _CopiarSemanaDialogState extends State<CopiarSemanaDialog> {
               onChanged: () => setState(() {}),
             ),
           ),
-        if (_semanaDestinoSeleccionada != null) const CopiarSemanaAviso(),
+        const CopiarSemanaAviso(),
       ],
     );
   }
 
   bool _puedeConfirmar() {
-    if (_semanaDestinoSeleccionada == null) {
+    if (_destinos.isEmpty) {
       return false;
     }
 
@@ -166,12 +162,11 @@ class _CopiarSemanaDialogState extends State<CopiarSemanaDialog> {
         idPersonal = _personalSeleccionadoVarios.toList();
     }
 
-    debugPrint(
-      '📋 CopiarSemanaDialog: destino $_semanaDestinoSeleccionada, personal: ${idPersonal?.length ?? 'todos'}',
-    );
+    debugPrint('📋 CopiarSemanaDialog: ${_destinos.length} semanas, personal: ${idPersonal?.length ?? 'todos'}');
     Navigator.of(context).pop(
       CopiarSemanaResult(
-        semanaDestino: _semanaDestinoSeleccionada!,
+        semanasDestino: _destinos.toList()..sort(),
+        saltarFestivos: _saltarFestivos,
         idPersonal: idPersonal,
       ),
     );

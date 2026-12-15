@@ -3,7 +3,7 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/entitie
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/bloc/cuadrante_bloc.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/bloc/cuadrante_event.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/bloc/cuadrante_state.dart';
-import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/copiar_semana_dialog.dart';
+import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/repeticion/copiar_semana_accion.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/presentation/widgets/historial_importaciones_dialog.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/presentation/widgets/importar_cuadrante_dialog.dart';
 import 'package:ambutrack_web/features/turnos/presentation/widgets/generacion_automatica_dialog.dart';
@@ -35,7 +35,8 @@ class CuadranteHeader extends StatelessWidget {
           GestionToolbarAction(
             icon: Icons.content_copy,
             label: 'Copiar semana',
-            onPressed: () => _mostrarDialogoCopiarSemana(context),
+            tooltip: 'Copiar los turnos de esta semana a otras semanas',
+            onPressed: () => CopiarSemanaAccion.ejecutar(context, state),
           ),
           GestionToolbarAction(
             icon: Icons.upload_file,
@@ -89,30 +90,6 @@ class CuadranteHeader extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  /// Muestra el diálogo para copiar la semana actual a otra fecha
-  Future<void> _mostrarDialogoCopiarSemana(BuildContext context) async {
-    final CopiarSemanaResult? resultado = await showDialog<CopiarSemanaResult>(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext dialogContext) {
-        return CopiarSemanaDialog(semanaActual: state.primerDiaSemana, personalConTurnos: state.personalConTurnos);
-      },
-    );
-
-    if (resultado != null && context.mounted) {
-      final DateTime semanaDestino = DateTime.parse(resultado.semanaDestino);
-
-      // Disparar evento para copiar la semana
-      context.read<CuadranteBloc>().add(
-        CuadranteCopiarSemanaRequested(
-          semanaOrigen: state.primerDiaSemana,
-          semanaDestino: semanaDestino,
-          idPersonal: resultado.idPersonal,
-        ),
-      );
-    }
   }
 
   /// Muestra el diálogo para generar cuadrante automáticamente

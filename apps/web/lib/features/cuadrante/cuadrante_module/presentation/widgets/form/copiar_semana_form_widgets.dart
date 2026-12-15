@@ -162,7 +162,7 @@ class _ChecklistBody extends StatelessWidget {
   }
 }
 
-/// Aviso compacto: los turnos existentes no se eliminan
+/// Aviso: qué se salta al copiar
 class CopiarSemanaAviso extends StatelessWidget {
   const CopiarSemanaAviso({super.key});
 
@@ -172,17 +172,18 @@ class CopiarSemanaAviso extends StatelessWidget {
       margin: const EdgeInsets.only(top: 4),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.08),
+        color: AppColors.info.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
+        border: Border.all(color: AppColors.info.withValues(alpha: 0.3)),
       ),
       child: const Row(
         children: <Widget>[
-          Icon(Icons.warning_amber, color: AppColors.warning, size: 16),
+          Icon(Icons.info_outline, color: AppColors.info, size: 16),
           SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Los turnos existentes en la semana destino no se eliminarán.',
+              'No se duplican turnos que ya existan ni se crean en días de ausencia o vacaciones. '
+              'Antes de crear nada verás un resumen y después podrás deshacerlo.',
               style: TextStyle(fontSize: 12, color: AppColors.gray700),
             ),
           ),

@@ -28,15 +28,4 @@ abstract class CuadranteRepository {
     required int anio,
     CuadranteFilter? filter,
   });
-
-  /// Copia todos los turnos de una semana a otra
-  ///
-  /// [semanaOrigen] - Fecha de inicio de la semana origen
-  /// [semanaDestino] - Fecha de inicio de la semana destino
-  /// [idPersonal] - ID del personal a copiar (null = todos)
-  Future<void> copiarSemanaTurnos({
-    required DateTime semanaOrigen,
-    required DateTime semanaDestino,
-    List<String>? idPersonal, // null = todos, lista con IDs = selección específica
-  });
 }

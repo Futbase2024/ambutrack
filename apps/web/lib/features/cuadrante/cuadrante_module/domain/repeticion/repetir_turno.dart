@@ -95,7 +95,7 @@ abstract final class RepetirTurno {
     int sinVehiculo = 0;
 
     for (final DateTime dia in _dias(origen, opciones)) {
-      final String? festivo = opciones.saltarFestivos ? _festivo(dia, festivos) : null;
+      final String? festivo = opciones.saltarFestivos ? festivoEn(dia, festivos) : null;
       if (festivo != null) {
         festivosOmitidos.add('${_dd(dia.day)}/${_dd(dia.month)} $festivo');
       } else if (_conAusencia(origen.idPersonal, dia, ausencias)) {
@@ -163,7 +163,8 @@ abstract final class RepetirTurno {
     }
   }
 
-  static String? _festivo(DateTime dia, List<ExcepcionFestivoEntity> festivos) {
+  /// Nombre del festivo activo que aplica en [dia] (null si no es festivo)
+  static String? festivoEn(DateTime dia, List<ExcepcionFestivoEntity> festivos) {
     for (final ExcepcionFestivoEntity f in festivos) {
       if (f.esFestivoActivo && f.aplicaEn(dia)) {
         return f.nombre;
