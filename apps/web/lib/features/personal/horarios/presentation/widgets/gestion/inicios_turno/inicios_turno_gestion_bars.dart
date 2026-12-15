@@ -112,6 +112,7 @@ class IniciosTurnoGestionFilters extends StatelessWidget {
     required this.filtro,
     required this.onFiltroChanged,
     required this.pendientes,
+    required this.salidasPendientes,
     required this.columnFilters,
     required this.onColumnFiltersChanged,
     required this.onClear,
@@ -125,6 +126,9 @@ class IniciosTurnoGestionFilters extends StatelessWidget {
 
   /// Nº de inicios pendientes (se muestra en la opción del filtro)
   final int pendientes;
+
+  /// Nº de salidas declaradas por revisar
+  final int salidasPendientes;
   final GestionColumnFilters columnFilters;
   final ValueChanged<GestionColumnFilters> onColumnFiltersChanged;
   final VoidCallback? onClear;
@@ -144,6 +148,7 @@ class IniciosTurnoGestionFilters extends StatelessWidget {
           value: filtro,
           options: <InicioTurnoFiltro, String>{
             InicioTurnoFiltro.pendientes: 'Pendientes ($pendientes)',
+            InicioTurnoFiltro.salidasPorRevisar: 'Salidas por revisar ($salidasPendientes)',
             InicioTurnoFiltro.todos: 'Todos',
           },
           onChanged: onFiltroChanged,

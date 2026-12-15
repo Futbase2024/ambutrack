@@ -2,11 +2,12 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/widgets/gestion/fichajes/fichajes_gestion_columns.dart';
+import 'package:ambutrack_web/features/personal/horarios/presentation/widgets/gestion/inicios_turno/inicio_salida_declarada.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/common/personal_gestion_common.dart';
 import 'package:flutter/material.dart';
 
-/// Filtro rápido por estado de validación
-enum InicioTurnoFiltro { pendientes, todos }
+/// Filtro rápido: inicios pendientes de validar, salidas declaradas por revisar o todo
+enum InicioTurnoFiltro { pendientes, salidasPorRevisar, todos }
 
 bool esPendiente(InicioTurnoEntity i) => i.estadoValidacion == EstadoValidacionInicio.pendiente;
 
@@ -154,6 +155,7 @@ final List<GestionColumn<InicioTurnoEntity>> iniciosTurnoColumns = <GestionColum
     sortValue: (InicioTurnoEntity i) => i.minutosExceso ?? -1,
     cell: (InicioTurnoEntity i) => InicioJornadaBadge(inicio: i),
   ),
+  salidaDeclaradaColumn,
   GestionColumn<InicioTurnoEntity>(
     label: 'Validación',
     width: 120,
@@ -179,7 +181,11 @@ List<InicioTurnoEntity> filtrarIniciosTurno(
           i.vehiculoMatricula,
           i.companeroNombre,
         ].any((String? v) => v?.toLowerCase().contains(q) ?? false);
-    final bool matchesFiltro = filtro == InicioTurnoFiltro.todos || esPendiente(i);
+    final bool matchesFiltro = switch (filtro) {
+      InicioTurnoFiltro.todos => true,
+      InicioTurnoFiltro.pendientes => esPendiente(i),
+      InicioTurnoFiltro.salidasPorRevisar => esSalidaPendiente(i),
+    };
     return matchesSearch && matchesFiltro;
   }).toList();
 }
@@ -191,6 +197,7 @@ List<String> resumenIniciosTurno(List<InicioTurnoEntity> todos, int filtrados) {
   return <String>[
     if (filtrados == todos.length) '${todos.length} inicios' else '$filtrados de ${todos.length} inicios',
     'Pendientes $pendientes',
+    'Salidas por revisar ${todos.where(esSalidaPendiente).length}',
     'Fuera de base $fuera',
     'Últimos 30 días',
   ];
@@ -209,6 +216,7 @@ Future<void> imprimirIniciosTurno(List<InicioTurnoEntity> inicios) {
       'Combustible',
       'Ubicación',
       'Jornada',
+      'Salida declarada',
       'Validación',
     ],
     rows: inicios
@@ -222,6 +230,10 @@ Future<void> imprimirIniciosTurno(List<InicioTurnoEntity> inicios) {
             GestionFormatters.texto(i.combustible?.label),
             if (i.fueraDeBase) 'Fuera de base' else 'En base',
             inicioJornadaEstado(i)?.$1 ?? GestionFormatters.vacio,
+            if (i.salidaEstado == null)
+              GestionFormatters.vacio
+            else
+              '${salidaDeclaradaTexto(i)} · ${i.salidaEstado!.label}',
             i.estadoValidacion.label,
           ],
         )

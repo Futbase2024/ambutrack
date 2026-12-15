@@ -1,13 +1,18 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/tarjetas/app_tarjeta.dart';
 import '../cubit/mi_cuadrante_agenda.dart';
+import '../cubit/mi_cuadrante_jornada.dart';
 import '../cubit/mi_cuadrante_state.dart';
+import 'mi_cuadrante_acciones_dia.dart';
 import 'mi_cuadrante_calendario.dart';
 import 'mi_cuadrante_dia_fila.dart';
 import 'mi_cuadrante_leyenda.dart';
+import 'mi_cuadrante_registro_pdf_boton.dart';
+import 'mi_cuadrante_resumen_horas.dart';
 
 /// Vista mensual: calendario + detalle del día seleccionado
 class MiCuadranteVistaMes extends StatefulWidget {
@@ -51,8 +56,19 @@ class _MiCuadranteVistaMesState extends State<MiCuadranteVistaMes> {
             ),
           ),
           const Padding(
-            padding: EdgeInsets.fromLTRB(4, 12, 4, 16),
+            padding: EdgeInsets.fromLTRB(4, 12, 4, 12),
             child: MiCuadranteLeyenda(),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: MiCuadranteResumenHoras(
+              titulo: DateFormat('MMMM yyyy', 'es_ES').format(mes),
+              resumen: resumenHoras(widget.state.turnos, widget.state.fichajes),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: MiCuadranteRegistroPdfBoton(state: widget.state, mes: mes),
           ),
           const Divider(color: AppColors.outline, height: 1),
           const SizedBox(height: 12),
@@ -64,8 +80,13 @@ class _MiCuadranteVistaMesState extends State<MiCuadranteVistaMes> {
             ),
             hoy: hoy,
             fichajes: widget.state.fichajes,
+            sinFichaje: widget.state.sinFichaje,
             guardia: widget.state.esDiaDeGuardia(seleccionado),
             festivo: widget.state.festivoDe(seleccionado),
+            pendiente: widget.state.pendienteDe(seleccionado),
+            onAcciones: seleccionado.isBefore(hoy)
+                ? null
+                : () => mostrarAccionesDia(context, fecha: seleccionado, onVuelta: widget.onRefrescar),
           ),
         ],
       ),

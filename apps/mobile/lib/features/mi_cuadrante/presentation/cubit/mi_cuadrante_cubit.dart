@@ -1,4 +1,5 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_pdf/ambutrack_pdf.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -22,8 +23,9 @@ class MiCuadranteCubit extends Cubit<MiCuadranteState> {
   final DateTime Function() _ahora;
 
   List<TurnoEntity> _todos = const <TurnoEntity>[];
-  List<RegistroHorarioEntity> _registros = const <RegistroHorarioEntity>[];
-  Map<String, DateTime> _salidasDeclaradas = const <String, DateTime>{};
+  /// null = no se pudieron cargar los fichajes (no se avisa de "sin fichaje")
+  List<RegistroHorarioEntity>? _registros;
+  Map<String, InicioTurnoEntity> _inicios = const <String, InicioTurnoEntity>{};
   List<PeriodoAusencia> _ausencias = const <PeriodoAusencia>[];
   List<FestivoCalendario> _festivos = const <FestivoCalendario>[];
   DateTime? _cargadoDesde;
@@ -51,13 +53,13 @@ class MiCuadranteCubit extends Cubit<MiCuadranteState> {
     }
     emit(state.copyWith(status: MiCuadranteStatus.cargando, vista: vista, ancla: ancla));
     try {
-      final Future<List<RegistroHorarioEntity>> registros = _cargarFichajes(rango.desde);
-      final Future<Map<String, DateTime>> declaradas = _cargarSalidasDeclaradas(rango.desde);
+      final Future<List<RegistroHorarioEntity>?> registros = _cargarFichajes(rango.desde);
+      final Future<Map<String, InicioTurnoEntity>> inicios = _cargarInicios(rango.desde);
       final Future<List<PeriodoAusencia>> ausencias = _cargarAusencias();
       final Future<List<FestivoCalendario>> festivos = _cargarFestivos();
       final List<TurnoEntity> turnos = await _repository.getMisTurnos(idPersonal, desde: rango.desde);
       _registros = await registros;
-      _salidasDeclaradas = await declaradas;
+      _inicios = await inicios;
       _ausencias = await ausencias;
       _festivos = await festivos;
       _todos = List<TurnoEntity>.of(turnos)
@@ -70,8 +72,8 @@ class MiCuadranteCubit extends Cubit<MiCuadranteState> {
     }
   }
 
-  /// Fichajes desde [desde] hasta ahora. Si fallan, el cuadrante se muestra igual
-  Future<List<RegistroHorarioEntity>> _cargarFichajes(DateTime desde) async {
+  /// Fichajes desde [desde] hasta ahora. Si fallan (null), el cuadrante se muestra igual
+  Future<List<RegistroHorarioEntity>?> _cargarFichajes(DateTime desde) async {
     final DateTime ahora = _ahora();
     if (desde.isAfter(ahora)) {
       return const <RegistroHorarioEntity>[];
@@ -84,15 +86,15 @@ class MiCuadranteCubit extends Cubit<MiCuadranteState> {
       );
     } catch (e) {
       debugPrint('⚠️ [MiCuadranteCubit] Sin fichajes: $e');
-      return const <RegistroHorarioEntity>[];
+      return null;
     }
   }
 
-  /// Horas de salida declaradas al cerrar turno (olvido de fichaje)
-  Future<Map<String, DateTime>> _cargarSalidasDeclaradas(DateTime desde) async {
+  /// Inicios de turno (vehículo, compañero y salida declarada) por fichaje de entrada
+  Future<Map<String, InicioTurnoEntity>> _cargarInicios(DateTime desde) async {
     final DateTime ahora = _ahora();
     if (desde.isAfter(ahora)) {
-      return const <String, DateTime>{};
+      return const <String, InicioTurnoEntity>{};
     }
     try {
       final List<InicioTurnoEntity> inicios = await _repository.getMisIniciosTurno(
@@ -100,10 +102,10 @@ class MiCuadranteCubit extends Cubit<MiCuadranteState> {
         desde: desde.subtract(margenEntradaAnticipada),
         hasta: ahora,
       );
-      return salidasDeclaradasDe(inicios);
+      return iniciosPorEntrada(inicios);
     } catch (e) {
-      debugPrint('⚠️ [MiCuadranteCubit] Sin salidas declaradas: $e');
-      return const <String, DateTime>{};
+      debugPrint('⚠️ [MiCuadranteCubit] Sin inicios de turno: $e');
+      return const <String, InicioTurnoEntity>{};
     }
   }
 
@@ -133,16 +135,36 @@ class MiCuadranteCubit extends Cubit<MiCuadranteState> {
     }
   }
 
+  /// Cabecera de empresa para el registro de jornada en PDF (vacía si falla)
+  Future<EmpresaParte> empresaParaPdf(String? empresaId) async {
+    if (empresaId == null) {
+      return const EmpresaParte(nombre: '');
+    }
+    try {
+      return await ParteDiarioPdf.empresaDesde(await _repository.getEmpresa(empresaId));
+    } catch (e) {
+      debugPrint('⚠️ [MiCuadranteCubit] Sin datos de empresa: $e');
+      return const EmpresaParte(nombre: '');
+    }
+  }
+
   void _emitirPeriodo(VistaCuadrante vista, DateTime ancla, RangoCuadrante rango) {
     final List<TurnoEntity> enRango =
-        _todos.where((TurnoEntity t) => rango.contiene(soloDia(t.fechaInicio.toLocal()))).toList();
+        _todos.where((TurnoEntity t) => rango.contiene(soloDia(t.inicioReal))).toList();
+    final List<RegistroHorarioEntity>? registros = _registros;
+    final Map<String, FichajeTurno> fichajes = emparejarFichajes(
+      enRango,
+      registros ?? const <RegistroHorarioEntity>[],
+      inicios: _inicios,
+    );
     emit(MiCuadranteState(
       status: MiCuadranteStatus.listo,
       vista: vista,
       ancla: ancla,
       turnos: enRango,
       proximo: turnoActualOProximo(_todos, _ahora()),
-      fichajes: emparejarFichajes(enRango, _registros, salidasDeclaradas: _salidasDeclaradas),
+      fichajes: fichajes,
+      sinFichaje: registros == null ? const <String>{} : turnosSinFichaje(enRango, fichajes, _ahora()),
       ausencias: _ausencias,
       festivos: _festivos,
     ));

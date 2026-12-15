@@ -15,12 +15,16 @@ class MiTurnoTarjeta extends StatelessWidget {
     required this.turno,
     this.atenuado = false,
     this.fichaje,
+    this.sinFichaje = false,
     this.guardia = false,
     this.festivo,
   });
 
   final TurnoEntity turno;
   final bool atenuado;
+
+  /// Turno ya terminado sin ningún fichaje
+  final bool sinFichaje;
 
   /// Turno en sábado, domingo o festivo: se muestra como guardia
   final bool guardia;
@@ -82,6 +86,7 @@ class MiTurnoTarjeta extends StatelessWidget {
                     turno: turno,
                     color: color,
                     fichaje: fichaje,
+                    sinFichaje: sinFichaje,
                     icono: iconoTurno(turno, guardia: guardia),
                     nombre: nombreTurno(turno, guardia: guardia, festivo: festivo),
                   ),
@@ -102,6 +107,7 @@ class _Detalle extends StatelessWidget {
     required this.icono,
     required this.nombre,
     this.fichaje,
+    this.sinFichaje = false,
   });
 
   final TurnoEntity turno;
@@ -109,6 +115,7 @@ class _Detalle extends StatelessWidget {
   final IconData icono;
   final String nombre;
   final FichajeTurno? fichaje;
+  final bool sinFichaje;
 
   @override
   Widget build(BuildContext context) {
@@ -147,6 +154,9 @@ class _Detalle extends StatelessWidget {
         if (fichaje case final FichajeTurno f) ...<Widget>[
           const SizedBox(height: 6),
           MiTurnoHorasReales(fichaje: f, finPrevisto: turno.finReal),
+        ] else if (sinFichaje) ...<Widget>[
+          const SizedBox(height: 6),
+          const MiTurnoSinFichaje(),
         ],
         if (turno.pendienteValidacion) ...<Widget>[
           const SizedBox(height: 8),

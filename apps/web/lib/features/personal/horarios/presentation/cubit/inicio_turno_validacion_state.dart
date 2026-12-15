@@ -3,11 +3,19 @@ import 'package:equatable/equatable.dart';
 
 /// Resultado de la última aprobación / rechazo (evento puntual para la UI)
 class InicioTurnoValidacionResultado extends Equatable {
-  const InicioTurnoValidacionResultado({required this.secuencia, required this.aprobado, this.error});
+  const InicioTurnoValidacionResultado({
+    required this.secuencia,
+    required this.aprobado,
+    this.esSalida = false,
+    this.error,
+  });
 
   /// Contador para distinguir resultados consecutivos iguales
   final int secuencia;
   final bool aprobado;
+
+  /// true = revisión de una salida declarada; false = validación del inicio
+  final bool esSalida;
 
   /// null = operación correcta
   final String? error;
@@ -15,7 +23,7 @@ class InicioTurnoValidacionResultado extends Equatable {
   bool get ok => error == null;
 
   @override
-  List<Object?> get props => <Object?>[secuencia, aprobado, error];
+  List<Object?> get props => <Object?>[secuencia, aprobado, esSalida, error];
 }
 
 /// Estado de la pantalla de validación de inicios de turno
@@ -39,6 +47,11 @@ class InicioTurnoValidacionState extends Equatable {
 
   int get pendientes => (inicios ?? const <InicioTurnoEntity>[])
       .where((InicioTurnoEntity i) => i.estadoValidacion == EstadoValidacionInicio.pendiente)
+      .length;
+
+  /// Salidas declaradas (olvido de fichaje) pendientes de revisar
+  int get salidasPendientes => (inicios ?? const <InicioTurnoEntity>[])
+      .where((InicioTurnoEntity i) => i.salidaEstado == EstadoSalidaDeclarada.pendiente)
       .length;
 
   InicioTurnoValidacionState copyWith({

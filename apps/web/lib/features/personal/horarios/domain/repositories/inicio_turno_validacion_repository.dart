@@ -13,6 +13,10 @@ abstract class InicioTurnoValidacionRepository {
   /// Aprueba o rechaza un inicio de turno pendiente
   Future<InicioTurnoEntity> validar({required String id, required bool aprobado, String? motivoRechazo});
 
+  /// Acepta o rechaza la hora de salida declarada por olvido de fichaje
+  /// ([motivo] obligatorio al rechazar)
+  Future<void> revisarSalidaDeclarada({required String id, required bool aceptar, String? motivo});
+
   /// URL firmada temporal (1 h) de la foto del cuentakilómetros
   Future<String> getUrlFotoKm(String ruta);
 

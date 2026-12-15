@@ -22,6 +22,12 @@ class RegistroJornadaPdf {
     await Printing.layoutPdf(name: nombreArchivo, onLayout: (PdfPageFormat _) async => bytes);
   }
 
+  /// Abre la hoja de compartir del sistema con el PDF (móvil)
+  static Future<void> compartir(List<RegistroJornadaData> registros, {required String nombreArchivo}) async {
+    final Uint8List bytes = await generar(registros);
+    await Printing.sharePdf(bytes: bytes, filename: '$nombreArchivo.pdf');
+  }
+
   static Future<Uint8List> generar(List<RegistroJornadaData> registros) async {
     debugPrint('📄 RegistroJornadaPdf: ${registros.length} registro(s)');
     final String generado = DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now());

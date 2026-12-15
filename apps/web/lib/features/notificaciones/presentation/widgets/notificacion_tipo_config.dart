@@ -27,6 +27,25 @@ NotificacionTipoConfig getNotificacionTipoConfig(NotificacionTipo tipo) {
         label: 'Inicio de Turno Fuera de Base',
         routeName: 'personal_inicios_turno',
       );
+    case NotificacionTipo.salidaDeclaradaPendiente:
+      return const NotificacionTipoConfig(
+        icon: Icons.timer_outlined,
+        color: AppColors.warning,
+        label: 'Salida Declarada por Revisar',
+        routeName: 'personal_inicios_turno',
+      );
+    case NotificacionTipo.salidaDeclaradaAceptada:
+      return const NotificacionTipoConfig(
+        icon: Icons.task_alt,
+        color: AppColors.success,
+        label: 'Salida Declarada Aceptada',
+      );
+    case NotificacionTipo.salidaDeclaradaRechazada:
+      return const NotificacionTipoConfig(
+        icon: Icons.timer_off_outlined,
+        color: AppColors.error,
+        label: 'Salida Declarada Rechazada',
+      );
     case NotificacionTipo.inicioTurnoAprobado:
       return const NotificacionTipoConfig(
         icon: Icons.check_circle_outline,

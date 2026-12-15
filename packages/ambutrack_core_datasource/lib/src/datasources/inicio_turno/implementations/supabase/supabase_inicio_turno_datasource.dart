@@ -184,6 +184,18 @@ class SupabaseInicioTurnoDataSource implements InicioTurnoDataSource {
   }
 
   @override
+  Future<void> revisarSalidaDeclarada({required String id, required bool aceptar, String? motivo}) async {
+    try {
+      await _supabase.rpc<void>(
+        'fn_revisar_salida_declarada',
+        params: <String, dynamic>{'p_inicio_id': id, 'p_aceptar': aceptar, 'p_motivo': motivo},
+      );
+    } catch (e) {
+      throw Exception('Error al revisar la salida declarada: $e');
+    }
+  }
+
+  @override
   Future<List<InicioTurnoEntity>> getByPersonal({
     required String personalId,
     required DateTime desde,

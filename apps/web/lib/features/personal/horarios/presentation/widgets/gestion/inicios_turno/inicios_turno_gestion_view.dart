@@ -83,7 +83,11 @@ class _IniciosTurnoGestionViewState extends State<IniciosTurnoGestionView>
   void _onStateChanged(BuildContext context, InicioTurnoValidacionState state) {
     final InicioTurnoValidacionResultado? resultado = state.resultado;
     if (_filtro == null && state.inicios != null) {
-      setState(() => _filtro = state.pendientes > 0 ? InicioTurnoFiltro.pendientes : InicioTurnoFiltro.todos);
+      setState(
+        () => _filtro = state.pendientes > 0
+            ? InicioTurnoFiltro.pendientes
+            : (state.salidasPendientes > 0 ? InicioTurnoFiltro.salidasPorRevisar : InicioTurnoFiltro.todos),
+      );
     }
     if (resultado != null && resultado.secuencia != _resultadoMostrado) {
       _resultadoMostrado = resultado.secuencia;
@@ -132,6 +136,7 @@ class _IniciosTurnoGestionViewState extends State<IniciosTurnoGestionView>
             filtro: _filtroEfectivo,
             onFiltroChanged: (InicioTurnoFiltro v) => _updateFilters(() => _filtro = v),
             pendientes: state.pendientes,
+            salidasPendientes: state.salidasPendientes,
             columnFilters: _colFilters,
             onColumnFiltersChanged: _onColumnFiltersChanged,
             onClear: _hasFilters ? _clearFilters : null,
@@ -157,6 +162,8 @@ class _IniciosTurnoGestionViewState extends State<IniciosTurnoGestionView>
             onAprobar: () => aprobarInicio(selected!),
             onRechazar: () => rechazarInicio(selected!),
             onFoto: () => verFotoKm(selected!),
+            onAceptarSalida: () => aceptarSalida(selected!),
+            onRechazarSalida: () => rechazarSalida(selected!),
           ),
           statusBar: GestionStatusBar(
             items: resumenIniciosTurno(todos, visibles.length),
@@ -177,9 +184,11 @@ class _IniciosTurnoGestionViewState extends State<IniciosTurnoGestionView>
     if (_hasFilters) {
       return 'Ningún inicio de turno coincide con los filtros';
     }
-    return _filtroEfectivo == InicioTurnoFiltro.pendientes
-        ? 'No hay inicios de turno pendientes de validar'
-        : 'No hay inicios de turno en los últimos 30 días';
+    return switch (_filtroEfectivo) {
+      InicioTurnoFiltro.pendientes => 'No hay inicios de turno pendientes de validar',
+      InicioTurnoFiltro.salidasPorRevisar => 'No hay salidas declaradas por revisar',
+      InicioTurnoFiltro.todos => 'No hay inicios de turno en los últimos 30 días',
+    };
   }
 
   List<InicioTurnoEntity> _pageOf(List<InicioTurnoEntity> rows) {

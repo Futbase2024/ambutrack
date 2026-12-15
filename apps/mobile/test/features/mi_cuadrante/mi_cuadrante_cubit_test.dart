@@ -39,6 +39,9 @@ class _RepoFalso implements MiCuadranteRepository {
       const <InicioTurnoEntity>[];
 
   @override
+  Future<EmpresaTenantEntity?> getEmpresa(String empresaId) async => null;
+
+  @override
   Future<List<AusenciaEntity>> getMisAusencias(String idPersonal) async => const <AusenciaEntity>[];
 
   @override

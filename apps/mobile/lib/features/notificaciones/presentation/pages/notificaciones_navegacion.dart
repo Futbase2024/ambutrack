@@ -65,7 +65,12 @@ void navegarSegunTipoNotificacion(BuildContext context, NotificacionEntity notif
     case NotificacionTipo.inicioTurnoPendiente:
     case NotificacionTipo.inicioTurnoAprobado:
     case NotificacionTipo.inicioTurnoRechazado:
+    case NotificacionTipo.salidaDeclaradaPendiente:
       context.push('/registro-horario');
+
+    case NotificacionTipo.salidaDeclaradaAceptada:
+    case NotificacionTipo.salidaDeclaradaRechazada:
+      context.push('/mi-cuadrante');
 
     case NotificacionTipo.vestuarioSolicitado:
     case NotificacionTipo.vestuarioAprobado:

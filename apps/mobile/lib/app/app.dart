@@ -337,7 +337,11 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       case NotificacionTipo.inicioTurnoPendiente:
       case NotificacionTipo.inicioTurnoAprobado:
       case NotificacionTipo.inicioTurnoRechazado:
+      case NotificacionTipo.salidaDeclaradaPendiente:
         return '/registro-horario';
+      case NotificacionTipo.salidaDeclaradaAceptada:
+      case NotificacionTipo.salidaDeclaradaRechazada:
+        return '/mi-cuadrante';
       case NotificacionTipo.vestuarioSolicitado:
       case NotificacionTipo.vestuarioAprobado:
       case NotificacionTipo.vestuarioRechazado:

@@ -17,9 +17,10 @@ abstract final class CuadranteTablaMedidas {
   static const Duration referenciaSemana = Duration(hours: 40);
 }
 
-/// Los 7 días de la semana que empieza en [lunes]
+/// Los 7 días de la semana que empieza en [lunes], siempre a las 00:00
+/// (se usan como fecha de los turnos creados en la celda)
 List<DateTime> diasDeSemana(DateTime lunes) {
-  return List<DateTime>.generate(7, (int i) => lunes.add(Duration(days: i)));
+  return List<DateTime>.generate(7, (int i) => DateTime(lunes.year, lunes.month, lunes.day + i));
 }
 
 /// Compara dos fechas ignorando la hora
@@ -52,7 +53,7 @@ String formatearHoras(Duration d) {
 }
 
 /// Indica si el turno termina en un día distinto al que empieza
-bool cruzaMedianoche(TurnoEntity turno) => !mismaFecha(turno.fechaInicio, turno.fechaFin);
+bool cruzaMedianoche(TurnoEntity turno) => !mismaFecha(turno.fechaInicio.toLocal(), turno.fechaFin.toLocal());
 
 /// Horario visible del turno en [dia]: los turnos que cruzan medianoche
 /// se parten (primer día hasta 00:00, segundo desde 00:00)

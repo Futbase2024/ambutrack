@@ -16,7 +16,10 @@ import '../widgets/form/tramite_boton_enviar.dart';
 
 /// Solicitud de ausencia (asuntos propios, baja médica, permisos...)
 class SolicitarAusenciaPage extends StatefulWidget {
-  const SolicitarAusenciaPage({super.key});
+  const SolicitarAusenciaPage({super.key, this.fecha});
+
+  /// Día con el que se abre el formulario ya relleno (p. ej. desde Mi cuadrante)
+  final DateTime? fecha;
 
   @override
   State<SolicitarAusenciaPage> createState() => _SolicitarAusenciaPageState();
@@ -28,7 +31,7 @@ class _SolicitarAusenciaPageState extends State<SolicitarAusenciaPage> {
 
   /// Se guardan aparte para no perderlos mientras el bloc recarga
   List<TipoAusenciaEntity> _tipos = <TipoAusenciaEntity>[];
-  AusenciaFormDatos _datos = const AusenciaFormDatos();
+  late AusenciaFormDatos _datos = AusenciaFormDatos(inicio: widget.fecha, fin: widget.fecha);
   bool _enviando = false;
 
   @override

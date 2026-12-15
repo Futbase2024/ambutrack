@@ -1,6 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
+import 'package:ambutrack_web/features/personal/horarios/presentation/widgets/gestion/inicios_turno/inicio_salida_declarada.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/widgets/gestion/inicios_turno/inicio_turno_detail_tabs.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/widgets/gestion/inicios_turno/inicios_turno_gestion_columns.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +14,8 @@ class IniciosTurnoDetailPanel extends StatelessWidget {
     required this.onAprobar,
     required this.onRechazar,
     required this.onFoto,
+    required this.onAceptarSalida,
+    required this.onRechazarSalida,
     super.key,
   });
 
@@ -23,6 +26,8 @@ class IniciosTurnoDetailPanel extends StatelessWidget {
   final VoidCallback onAprobar;
   final VoidCallback onRechazar;
   final VoidCallback onFoto;
+  final VoidCallback onAceptarSalida;
+  final VoidCallback onRechazarSalida;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +42,7 @@ class IniciosTurnoDetailPanel extends StatelessWidget {
       badges: <Widget>[
         InicioEstadoBadge(estado: i.estadoValidacion, inCell: false),
         InicioFueraBaseBadge(fueraDeBase: i.fueraDeBase, inCell: false),
+        if (i.salidaEstado != null) InicioSalidaBadge(inicio: i, inCell: false),
       ],
       tabs: <GestionDetailTab>[
         GestionDetailTab(
@@ -67,6 +73,20 @@ class IniciosTurnoDetailPanel extends StatelessWidget {
             label: 'Rechazar',
             color: AppColors.error,
             onPressed: validando ? null : onRechazar,
+          ),
+        ],
+        if (esSalidaPendiente(i)) ...<Widget>[
+          _PanelButton(
+            icon: Icons.task_alt,
+            label: 'Aceptar salida',
+            color: AppColors.success,
+            onPressed: validando ? null : onAceptarSalida,
+          ),
+          _PanelButton(
+            icon: Icons.timer_off_outlined,
+            label: 'Rechazar salida',
+            color: AppColors.error,
+            onPressed: validando ? null : onRechazarSalida,
           ),
         ],
       ],

@@ -67,6 +67,39 @@ class InicioTurnoValidacionCubit extends Cubit<InicioTurnoValidacionState> {
     }
   }
 
+  /// Acepta o rechaza una salida declarada y recarga la lista
+  Future<void> revisarSalida({required String id, required bool aceptar, String? motivo}) async {
+    emit(state.copyWith(validando: true));
+    _secuencia++;
+    try {
+      await _repository.revisarSalidaDeclarada(id: id, aceptar: aceptar, motivo: motivo);
+      await cargar();
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            validando: false,
+            resultado: InicioTurnoValidacionResultado(secuencia: _secuencia, aprobado: aceptar, esSalida: true),
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('❌ InicioTurnoValidacionCubit.revisarSalida: $e');
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            validando: false,
+            resultado: InicioTurnoValidacionResultado(
+              secuencia: _secuencia,
+              aprobado: aceptar,
+              esSalida: true,
+              error: e.toString(),
+            ),
+          ),
+        );
+      }
+    }
+  }
+
   /// URL firmada temporal de la foto del cuentakilómetros
   Future<String> urlFotoKm(String ruta) => _repository.getUrlFotoKm(ruta);
 
