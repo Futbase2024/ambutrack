@@ -3,6 +3,7 @@ import 'package:ambutrack_web/features/personal/calendario_laboral/domain/calend
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_estilo.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/pdf/calendario_pdf_anual.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/pdf/calendario_pdf_bloques.dart';
+import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/pdf/calendario_pdf_mensual.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
@@ -12,7 +13,7 @@ import 'package:printing/printing.dart';
 
 /// PDF del calendario laboral (A4 apaisado):
 /// - anual: los 12 meses en una página con totales, saldos y leyenda;
-/// - mensual: tabla día a día con turno, horario, horas planificadas/fichadas e incidencias.
+/// - mensual: el mes en rejilla con panel de resumen, en una sola página.
 class CalendarioLaboralPdf {
   CalendarioLaboralPdf({required this.persona, required this.anio, required this.dias, required this.saldos, this.mes});
 
@@ -67,22 +68,36 @@ class CalendarioLaboralPdf {
         ),
       );
     } else {
-      doc.addPage(
-        pw.MultiPage(
-          pageFormat: PdfPageFormat.a4.landscape,
-          margin: const pw.EdgeInsets.all(24),
-          header: (pw.Context _) => cabecera,
-          footer: _pie,
-          build: (pw.Context _) => <pw.Widget>[
-            CalendarioPdfBloques.totales(resumen),
-            pw.SizedBox(height: 10),
-            CalendarioPdfBloques.tablaMes(diasPeriodo),
-          ],
-        ),
-      );
+      doc.addPage(_paginaMes(cabecera, diasPeriodo, resumen));
     }
     return doc.save();
   }
+
+  /// Página 1 del informe mensual: el mes como en pantalla (rejilla + panel de resumen)
+  pw.Page _paginaMes(pw.Widget cabecera, List<DiaLaboral> diasMes, ResumenCalendario resumen) => pw.Page(
+    pageFormat: PdfPageFormat.a4.landscape,
+    margin: const pw.EdgeInsets.all(20),
+    build: (pw.Context ctx) => pw.Column(
+      children: <pw.Widget>[
+        cabecera,
+        pw.Expanded(
+          child: pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+            children: <pw.Widget>[
+              pw.Expanded(child: CalendarioPdfMensual.rejilla(diasMes)),
+              pw.SizedBox(width: 8),
+              pw.SizedBox(
+                width: 170,
+                child: CalendarioPdfMensual.panel(periodo: _periodo, resumen: resumen, saldos: saldos, anio: anio),
+              ),
+            ],
+          ),
+        ),
+        pw.SizedBox(height: 4),
+        _pie(ctx),
+      ],
+    ),
+  );
 
   static Future<pw.ThemeData> _tema() async {
     try {
