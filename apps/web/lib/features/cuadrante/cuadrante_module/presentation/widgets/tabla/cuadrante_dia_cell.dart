@@ -36,6 +36,11 @@ class _CuadranteDiaCellState extends State<CuadranteDiaCell> {
   Widget build(BuildContext context) {
     final List<TurnoEntity> turnos = widget.persona.getTurnosParaFecha(widget.dia);
     final PeriodoIndisponibilidad? ausencia = widget.ausencia;
+    // Fichó una entrada este día pese a la ausencia aprobada: coordinación debe decidir
+    final bool fichado = ausencia != null &&
+        widget.persona.fichajes.any(
+          (RegistroHorarioEntity f) => f.tipo.toLowerCase() == 'entrada' && mismaFecha(f.fechaHora.toLocal(), widget.dia),
+        );
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
@@ -58,9 +63,9 @@ class _CuadranteDiaCellState extends State<CuadranteDiaCell> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 if (ausencia != null && turnos.isEmpty)
-                  Expanded(child: CuadranteAusenciaChip(periodo: ausencia))
+                  Expanded(child: CuadranteAusenciaChip(periodo: ausencia, fichado: fichado))
                 else ...<Widget>[
-                  if (ausencia != null) CuadranteAusenciaChip(periodo: ausencia, conTurnos: true),
+                  if (ausencia != null) CuadranteAusenciaChip(periodo: ausencia, conTurnos: true, fichado: fichado),
                   Expanded(
                     child: turnos.isEmpty
                         ? _CeldaVacia(hover: _hover, aplicando: _aplicando, onTap: _crear, onHabitual: _aplicarHabitual)

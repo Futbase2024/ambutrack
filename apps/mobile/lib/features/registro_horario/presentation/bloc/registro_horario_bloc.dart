@@ -16,6 +16,7 @@ import '../../domain/services/registrador_inicio_turno.dart';
 import '../../domain/services/registro_horario_builder.dart';
 import '../../domain/services/turno_app_factory.dart';
 import '../../services/avisos_jornada_service.dart';
+import '../utils/mensaje_error_inicio_turno.dart';
 import 'registro_horario_event.dart';
 import 'registro_horario_state.dart';
 
@@ -128,7 +129,7 @@ class RegistroHorarioBloc
       add(const ObtenerContextoTurno());
     } catch (e) {
       debugPrint('❌ [RegistroHorarioBloc] Error al iniciar turno: $e');
-      emit(RegistroHorarioError('Error al iniciar turno: $e'));
+      emit(RegistroHorarioError(mensajeErrorInicioTurno(e)));
     }
   }
 

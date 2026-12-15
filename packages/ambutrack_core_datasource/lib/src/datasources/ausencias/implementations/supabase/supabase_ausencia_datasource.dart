@@ -170,6 +170,13 @@ class SupabaseAusenciaDataSource implements AusenciaDataSource {
     return (n as num?)?.toInt() ?? 0;
   }
 
+  @override
+  Future<String?> getMotivoAusenciaHoy() async {
+    debugPrint('📦 SupabaseAusenciaDS: Comprobando ausencia aprobada hoy');
+    final dynamic motivo = await _supabase.rpc('fn_mi_ausencia_hoy');
+    return motivo is String && motivo.isNotEmpty ? motivo : null;
+  }
+
   static String _dia(DateTime f) => '${f.year.toString().padLeft(4, '0')}-'
       '${f.month.toString().padLeft(2, '0')}-${f.day.toString().padLeft(2, '0')}';
 

@@ -12,7 +12,8 @@ class TurnoActualRepositoryImpl implements TurnoActualRepository {
         _inicioDataSource = InicioTurnoDataSourceFactory.createSupabase(),
         _documentosDataSource = DocumentosPersonalDataSourceFactory.createSupabase(),
         _personalDataSource = TPersonalDataSourceFactory.createSupabase(),
-        _stockDataSource = StockDataSourceFactory.createSupabase();
+        _stockDataSource = StockDataSourceFactory.createSupabase(),
+        _ausenciaDataSource = AusenciaDataSourceFactory.createSupabase();
 
   final TurnoDataSource _turnoDataSource;
   final PlantillaTurnoDataSource _plantillaDataSource;
@@ -21,6 +22,7 @@ class TurnoActualRepositoryImpl implements TurnoActualRepository {
   final DocumentosPersonalDataSource _documentosDataSource;
   final TPersonalDataSource _personalDataSource;
   final StockDataSource _stockDataSource;
+  final AusenciaDataSource _ausenciaDataSource;
 
   static const Duration _margen = Duration(hours: 1);
 
@@ -173,5 +175,10 @@ class TurnoActualRepositoryImpl implements TurnoActualRepository {
   @override
   Future<ConfigJornadaEntity> obtenerConfigJornada() async {
     return _inicioDataSource.getConfigJornada();
+  }
+
+  @override
+  Future<String?> obtenerMotivoAusenciaHoy() async {
+    return _ausenciaDataSource.getMotivoAusenciaHoy();
   }
 }
