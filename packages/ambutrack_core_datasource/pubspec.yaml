@@ -12,7 +12,7 @@ dependencies:
     sdk: flutter
 
   # Supabase
-  supabase_flutter: ^2.18.3
+  supabase_flutter: ^2.18.5
 
   # Utils
   equatable: ">=2.1.0 <4.0.0" # excel (web) aún exige equatable 2
@@ -20,13 +20,13 @@ dependencies:
   freezed_annotation: ^3.1.0
   collection: ^1.19.1
   injectable: ^3.0.0
-  uuid: ^4.6.0
+  uuid: ^4.7.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  build_runner: ^2.16.2
+  build_runner: ^2.17.1
   json_serializable: ^6.15.2
   freezed: ^4.0.3
-  mockito: ^5.8.1
-  fake_cloud_firestore: ^4.4.0
+  mockito: ^5.9.0
+  fake_cloud_firestore: ^4.5.0

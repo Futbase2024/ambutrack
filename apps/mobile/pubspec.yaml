@@ -1,7 +1,7 @@
 name: ambutrack_mobile
 description: AmbuTrack Mobile - App Android/iOS para personal de campo
 publish_to: 'none'
-version: 1.0.0+24
+version: 1.0.0+25
 
 environment:
   sdk: ^3.9.2
@@ -21,15 +21,15 @@ dependencies:
     path: ../../packages/ambutrack_pdf
 
   # ===== STATE MANAGEMENT =====
-  flutter_bloc: ^9.1.1
-  bloc: ^9.2.1
+  flutter_bloc: ^9.1.2
+  bloc: ^9.2.2
   equatable: ^3.0.0
 
   # ===== ROUTING =====
-  go_router: ^18.2.0
+  go_router: ^18.2.1
 
   # ===== BACKEND =====
-  supabase_flutter: ^2.18.3
+  supabase_flutter: ^2.18.5
 
 
   # ===== DEPENDENCY INJECTION =====
@@ -61,15 +61,15 @@ dependencies:
 
   # ===== UTILS =====
   intl: ^0.20.3
-  uuid: ^4.6.0
+  uuid: ^4.7.0
   url_launcher: ^6.3.3
-  local_auth: ^3.0.2
-  mobile_scanner: ^7.5.0
+  local_auth: ^3.0.3
+  mobile_scanner: ^7.5.1
   image_picker: ^1.2.4
-  firebase_core: ^5.2.0
-  firebase_messaging: ^17.1.0
+  firebase_core: ^5.3.0
+  firebase_messaging: ^17.2.0
   package_info_plus: ^10.2.2
-  file_picker: ^13.6.1
+  file_picker: ^13.6.3
 
 dev_dependencies:
   flutter_test:
@@ -79,10 +79,10 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
   # ===== CODE GENERATION =====
-  build_runner: ^2.16.1
+  build_runner: ^2.16.2
   freezed: ^4.0.3
   json_serializable: ^6.15.2
-  injectable_generator: ^3.1.3
+  injectable_generator: ^3.1.4
 
   # ===== TESTING =====
   mocktail: ^1.0.5
