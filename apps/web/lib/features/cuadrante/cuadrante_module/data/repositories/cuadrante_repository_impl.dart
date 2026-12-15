@@ -29,7 +29,7 @@ class CuadranteRepositoryImpl implements CuadranteRepository {
       // Construir query de personal con filtros
       PostgrestFilterBuilder<dynamic> query = _supabase
           .from('tpersonal')
-          .select('*, tcategorias(categoria)');
+          .select('*, tcategorias(categoria), tpuestos!puesto_trabajo_id(nombre)');
 
       // IMPORTANTE: Solo personal activo
       query = query.eq('activo', true);
@@ -45,16 +45,22 @@ class CuadranteRepositoryImpl implements CuadranteRepository {
 
       debugPrint('✅ Personal obtenido: ${responseList.length}');
 
-      // Convertir a entidades extrayendo categoría del JOIN
+      // Convertir a entidades extrayendo categoría y puesto de los JOIN
+      final Map<String, String> puestos = <String, String>{};
       final List<PersonalEntity> personalList = responseList.cast<Map<String, dynamic>>().map((Map<String, dynamic> itemMap) {
         final dynamic categoriaData = itemMap['tcategorias'];
         String? categoriaNombre;
         if (categoriaData is Map && categoriaData.isNotEmpty) {
           categoriaNombre = categoriaData['categoria']?.toString();
         }
+        final dynamic puestoData = itemMap['tpuestos'];
+        if (puestoData is Map && puestoData['nombre'] != null) {
+          puestos[itemMap['id'].toString()] = puestoData['nombre'].toString();
+        }
         final Map<String, dynamic> itemWithCategoria = Map<String, dynamic>.from(itemMap)
           ..['categoria'] = categoriaNombre
-          ..remove('tcategorias');
+          ..remove('tcategorias')
+          ..remove('tpuestos');
         return PersonalEntity.fromMap(itemWithCategoria);
       }).toList();
 
@@ -81,6 +87,7 @@ class CuadranteRepositoryImpl implements CuadranteRepository {
           personal: persona,
           turnos: turnosPersona,
           fichajes: fichajesList.where((RegistroHorarioEntity f) => f.personalId == persona.id).toList(),
+          puesto: puestos[persona.id],
         );
       }).toList();
 

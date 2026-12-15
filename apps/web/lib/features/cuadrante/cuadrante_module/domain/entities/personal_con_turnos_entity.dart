@@ -9,6 +9,7 @@ class PersonalConTurnosEntity extends Equatable {
     required this.personal,
     required this.turnos,
     this.fichajes = const <RegistroHorarioEntity>[],
+    this.puesto,
   });
 
   /// Información del personal
@@ -19,6 +20,9 @@ class PersonalConTurnosEntity extends Equatable {
 
   /// Fichajes (entrada/salida) del personal en el rango del cuadrante
   final List<RegistroHorarioEntity> fichajes;
+
+  /// Puesto de trabajo de la ficha (tpuestos.nombre)
+  final String? puesto;
 
   /// Obtiene turnos para una fecha específica
   List<TurnoEntity> getTurnosParaFecha(DateTime fecha) {
@@ -51,7 +55,7 @@ class PersonalConTurnosEntity extends Equatable {
   int get totalTurnos => turnos.length;
 
   @override
-  List<Object?> get props => <Object?>[personal, turnos, fichajes];
+  List<Object?> get props => <Object?>[personal, turnos, fichajes, puesto];
 
   /// Copia con modificaciones
   PersonalConTurnosEntity copyWith({
@@ -63,6 +67,7 @@ class PersonalConTurnosEntity extends Equatable {
       personal: personal ?? this.personal,
       turnos: turnos ?? this.turnos,
       fichajes: fichajes ?? this.fichajes,
+      puesto: puesto,
     );
   }
 }

@@ -12,6 +12,7 @@ import 'package:ambutrack_web/features/personal/domain/entities/categoria_person
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/turnos/data/services/sugerencia_turno_loader.dart';
 import 'package:ambutrack_web/features/turnos/domain/repositories/plantilla_turno_repository.dart';
+import 'package:ambutrack_web/features/turnos/domain/services/categoria_vehiculo.dart';
 import 'package:ambutrack_web/features/turnos/domain/services/sugerencia_turno.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_bloc.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_event.dart';
@@ -240,7 +241,7 @@ class _TurnoFormDialogState extends State<TurnoFormDialog>
       idContrato: _idContrato,
       idBase: _idBase,
       categoriaPersonal: _categoriaPersonal,
-      idVehiculo: _idVehiculo,
+      idVehiculo: _muestraVehiculo ? _idVehiculo : null,
       idDotacion: _idDotacion,
       observaciones: observaciones.isNotEmpty ? observaciones : null,
       activo: _activo,

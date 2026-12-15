@@ -78,6 +78,19 @@ mixin _TurnoFormSugerencias on State<TurnoFormDialog>, _TurnoFormCatalogos, _Tur
     });
   }
 
+  /// Solo conductor, técnico y TES llevan vehículo; el resto trabaja en su puesto
+  bool get _muestraVehiculo => categoriaLlevaVehiculo(_categoriaPersonal);
+
+  /// Cambio de función: si la nueva no lleva vehículo se quita el asignado
+  void _setFuncion(String? funcion) {
+    _setCatalogo(() {
+      _categoriaPersonal = funcion;
+      if (!categoriaLlevaVehiculo(funcion)) {
+        _idVehiculo = null;
+      }
+    });
+  }
+
   /// [id] si el catálogo aún carga (el loader lo incluirá) o si está en la lista
   String? _siExiste(String? id, bool cargando, Iterable<String> ids) {
     if (id == null || cargando) {
@@ -121,7 +134,7 @@ mixin _TurnoFormSugerencias on State<TurnoFormDialog>, _TurnoFormCatalogos, _Tur
   /// Datos actuales de la asignación para [TurnoResumenCard]
   List<TurnoResumenDato> get _resumenAsignacion => <TurnoResumenDato>[
         TurnoResumenDato(Icons.place_outlined, 'Base', _nombreBase(_idBase)),
-        TurnoResumenDato(Icons.local_shipping_outlined, 'Vehículo', _matricula(_idVehiculo)),
+        if (_muestraVehiculo) TurnoResumenDato(Icons.local_shipping_outlined, 'Vehículo', _matricula(_idVehiculo)),
         TurnoResumenDato(Icons.badge_outlined, 'Función', _categoriaPersonal, required: true),
         TurnoResumenDato(Icons.description_outlined, 'Contrato', _codigoContrato(_idContrato), required: true),
         TurnoResumenDato(Icons.groups_outlined, 'Dotación', _nombreDotacion(_idDotacion)),

@@ -7,6 +7,7 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/w
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_utils.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_turno_drop.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/turno_chip_compacto.dart';
+import 'package:ambutrack_web/features/turnos/domain/services/categoria_vehiculo.dart';
 import 'package:ambutrack_web/features/turnos/domain/services/turno_ausencias_checker.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -224,6 +225,8 @@ class _CeldaConTurnos extends StatelessWidget {
                     vehiculos: vehiculos,
                     fichajes: persona.fichajes,
                     mini: mini,
+                    llevaVehiculo: categoriaLlevaVehiculo(t.categoriaPersonal ?? persona.personal.categoria),
+                    puesto: persona.puesto,
                   ),
                 ),
               if (turnos.length > 2) _MasTurnos(resto: turnos.sublist(1)),

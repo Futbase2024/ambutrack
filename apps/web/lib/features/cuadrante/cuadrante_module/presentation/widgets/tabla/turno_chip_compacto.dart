@@ -1,18 +1,21 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/bloc/bloc.dart';
+import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_repetir_mes_accion.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_acciones.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_utils.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/turno_estado_iconos.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Altura de línea fija: evita saltos de métricas entre fuentes
 const StrutStyle _strut = StrutStyle(fontSize: 12, height: 1.25, forceStrutHeight: true);
 
 /// Tarjeta de turno compacta con barra lateral de color.
-/// - Completa (2 líneas): horario + vehículo + estado
+/// - Completa (2 líneas): horario + vehículo (o puesto si no va en vehículo) + estado
 /// - Mini (1 línea): para celdas con varios turnos
-/// Clic → editar · Arrastrar → copiar · Hover → botón eliminar
+/// Clic → editar · Arrastrar → copiar · Hover → repetir en el mes / eliminar
 class TurnoChipCompacto extends StatefulWidget {
   const TurnoChipCompacto({
     required this.turno,
@@ -20,6 +23,8 @@ class TurnoChipCompacto extends StatefulWidget {
     required this.vehiculos,
     required this.fichajes,
     this.mini = false,
+    this.llevaVehiculo = true,
+    this.puesto,
     super.key,
   });
 
@@ -28,6 +33,12 @@ class TurnoChipCompacto extends StatefulWidget {
   final List<VehiculoEntity> vehiculos;
   final List<RegistroHorarioEntity> fichajes;
   final bool mini;
+
+  /// Conductores, técnicos y TES: muestran vehículo; el resto, su [puesto]
+  final bool llevaVehiculo;
+
+  /// Puesto de trabajo (solo se muestra si no [llevaVehiculo])
+  final String? puesto;
 
   @override
   State<TurnoChipCompacto> createState() => _TurnoChipCompactoState();
@@ -45,6 +56,7 @@ class _TurnoChipCompactoState extends State<TurnoChipCompacto> {
       dia: widget.dia,
       visual: visual,
       matricula: matricula,
+      puesto: widget.llevaVehiculo ? null : (widget.puesto ?? 'Sin puesto'),
       fichajes: widget.fichajes,
       mini: widget.mini,
     );
@@ -69,13 +81,42 @@ class _TurnoChipCompactoState extends State<TurnoChipCompacto> {
             child: Stack(
               children: <Widget>[
                 _ChipMarco(color: visual.color, resaltado: _hover, child: contenido),
+                if (_hover && !widget.mini)
+                  Positioned(
+                    top: 2,
+                    right: 20,
+                    child: _BotonHover(
+                      tooltip: 'Repetir de lunes a viernes el resto del mes (sin festivos)',
+                      icono: Icons.event_repeat,
+                      color: AppColors.primary,
+                      onTap: () => _repetirEnMes(context),
+                    ),
+                  ),
                 if (_hover)
-                  Positioned(top: 2, right: 2, child: _BotonEliminar(turno: widget.turno)),
+                  Positioned(
+                    top: 2,
+                    right: 2,
+                    child: _BotonHover(
+                      tooltip: 'Eliminar turno',
+                      icono: Icons.close,
+                      color: AppColors.error,
+                      onTap: () => CuadranteTablaAcciones.eliminarTurno(context, widget.turno),
+                    ),
+                  ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  void _repetirEnMes(BuildContext context) {
+    final CuadranteBloc bloc = context.read<CuadranteBloc>();
+    CuadranteRepetirMesAccion.ejecutar(
+      context,
+      widget.turno,
+      onCreado: () => bloc.add(const CuadranteRefreshRequested()),
     );
   }
 
@@ -86,6 +127,7 @@ class _TurnoChipCompactoState extends State<TurnoChipCompacto> {
       visual.etiqueta,
       'Horario: ${t.horaInicio} - ${t.horaFin}${cruzaMedianoche(t) ? ' (cruza medianoche)' : ''}',
       if (matricula != null) 'Vehículo: $matricula',
+      if (matricula == null && !widget.llevaVehiculo) 'Puesto: ${widget.puesto ?? 'sin puesto en la ficha'}',
       if (obs.isNotEmpty) 'Observaciones: $obs',
       'Clic para editar · Arrastra para copiar',
     ].join('\n');
@@ -121,6 +163,7 @@ class _ChipContenido extends StatelessWidget {
     required this.dia,
     required this.visual,
     required this.matricula,
+    required this.puesto,
     required this.fichajes,
     required this.mini,
   });
@@ -129,6 +172,9 @@ class _ChipContenido extends StatelessWidget {
   final DateTime dia;
   final TurnoVisual visual;
   final String? matricula;
+
+  /// No null → la persona no va en vehículo y se muestra su puesto
+  final String? puesto;
   final List<RegistroHorarioEntity> fichajes;
   final bool mini;
 
@@ -142,7 +188,7 @@ class _ChipContenido extends StatelessWidget {
         const SizedBox(width: 4),
         Flexible(child: _Texto('${horaCorta(h.inicio)}–${horaCorta(h.fin)}', color: visual.color, bold: true)),
         if (mini) ...<Widget>[const SizedBox(width: 4), estado],
-        const SizedBox(width: 18), // hueco para el botón eliminar
+        SizedBox(width: mini ? 18 : 36), // hueco para los botones de hover
       ],
     );
     if (mini) {
@@ -160,6 +206,10 @@ class _ChipContenido extends StatelessWidget {
               const Icon(Icons.airport_shuttle_outlined, size: 13, color: AppColors.gray600),
               const SizedBox(width: 4),
               Expanded(child: _Texto(matricula!, color: AppColors.gray700, bold: true)),
+            ] else if (puesto != null) ...<Widget>[
+              const Icon(Icons.badge_outlined, size: 13, color: AppColors.gray600),
+              const SizedBox(width: 4),
+              Expanded(child: _Texto(puesto!.toUpperCase(), color: AppColors.gray700, bold: true)),
             ] else
               const Expanded(child: _Texto('Sin vehículo', color: AppColors.gray400)),
             const SizedBox(width: 4),
@@ -194,22 +244,26 @@ class _Texto extends StatelessWidget {
   }
 }
 
-class _BotonEliminar extends StatelessWidget {
-  const _BotonEliminar({required this.turno});
+/// Botón circular pequeño que aparece al pasar el ratón por el turno
+class _BotonHover extends StatelessWidget {
+  const _BotonHover({required this.tooltip, required this.icono, required this.color, required this.onTap});
 
-  final TurnoEntity turno;
+  final String tooltip;
+  final IconData icono;
+  final Color color;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'Eliminar turno',
+      message: tooltip,
       child: InkWell(
-        onTap: () => CuadranteTablaAcciones.eliminarTurno(context, turno),
+        onTap: onTap,
         customBorder: const CircleBorder(),
         child: Container(
           padding: const EdgeInsets.all(2),
-          decoration: const BoxDecoration(color: AppColors.error, shape: BoxShape.circle),
-          child: const Icon(Icons.close, size: 11, color: Colors.white),
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          child: Icon(icono, size: 11, color: Colors.white),
         ),
       ),
     );

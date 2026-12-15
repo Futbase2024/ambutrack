@@ -50,7 +50,7 @@ class _AsignacionSection extends StatelessWidget {
                           (CategoriaPersonalEntity c) => GestionOption<String?>(c.categoria, c.categoria),
                         ),
                       ],
-                      onChanged: (String? v) => s._setCatalogo(() => s._categoriaPersonal = v),
+                      onChanged: s._setFuncion,
                     ),
             ),
           ],
@@ -73,18 +73,19 @@ class _AsignacionSection extends StatelessWidget {
                       onChanged: (String? v) => s._setCatalogo(() => s._idBase = v),
                     ),
             ),
-            GestionFormRow(
-              label: 'Vehículo',
-              child: GestionSearchField<String>(
-                value: s._idVehiculo,
-                loading: s._isLoadingVehiculos,
-                hint: 'Buscar por matrícula, modelo...',
-                options: s._vehiculosDisponibles
-                    .map((VehiculoEntity v) => GestionOption<String>(v.id, '${v.matricula} - ${v.modelo}'))
-                    .toList(),
-                onChanged: (String? v) => s._setCatalogo(() => s._idVehiculo = v),
+            if (s._muestraVehiculo)
+              GestionFormRow(
+                label: 'Vehículo',
+                child: GestionSearchField<String>(
+                  value: s._idVehiculo,
+                  loading: s._isLoadingVehiculos,
+                  hint: 'Buscar por matrícula, modelo...',
+                  options: s._vehiculosDisponibles
+                      .map((VehiculoEntity v) => GestionOption<String>(v.id, '${v.matricula} - ${v.modelo}'))
+                      .toList(),
+                  onChanged: (String? v) => s._setCatalogo(() => s._idVehiculo = v),
+                ),
               ),
-            ),
           ],
         ),
         GestionFormColumns(
