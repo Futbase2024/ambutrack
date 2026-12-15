@@ -9,6 +9,8 @@ import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_vista_anio.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_vista_mes.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/pdf/calendario_laboral_pdf.dart';
+import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_bloc.dart';
+import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -21,28 +23,33 @@ class CalendarioLaboralView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<CalendarioLaboralCubit, CalendarioLaboralState>(
-      builder: (BuildContext context, CalendarioLaboralState state) {
-        final bool listo = state.persona != null && !state.cargando && state.dias.isNotEmpty;
-        final bool estrecha = MediaQuery.sizeOf(context).width < CalendarioLaboralView.anchoCompacto;
-        return Padding(
-          padding: EdgeInsets.all(estrecha ? 12 : 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Text('Calendario laboral', style: AppTypography.pageTitle),
-              Text(
-                'Turnos, libranzas, ausencias, festivos y horas fichadas de cada trabajador',
-                style: AppTypography.body.copyWith(color: AppColors.onSurfaceMuted),
-              ),
-              const SizedBox(height: 16),
-              CalendarioCabecera(state: state, onImprimir: listo ? () => _imprimir(state) : null),
-              const SizedBox(height: 16),
-              Expanded(child: _Contenido(state: state)),
-            ],
-          ),
-        );
-      },
+    // Turno creado, editado o borrado desde el calendario → recargar el año
+    return BlocListener<TurnosBloc, TurnosState>(
+      listenWhen: (TurnosState _, TurnosState s) => s is TurnoCreated || s is TurnoUpdated || s is TurnoDeleted,
+      listener: (BuildContext context, TurnosState _) => context.read<CalendarioLaboralCubit>().recargar(),
+      child: BlocBuilder<CalendarioLaboralCubit, CalendarioLaboralState>(
+        builder: (BuildContext context, CalendarioLaboralState state) {
+          final bool listo = state.persona != null && !state.cargando && state.dias.isNotEmpty;
+          final bool estrecha = MediaQuery.sizeOf(context).width < CalendarioLaboralView.anchoCompacto;
+          return Padding(
+            padding: EdgeInsets.all(estrecha ? 12 : 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text('Calendario laboral', style: AppTypography.pageTitle),
+                Text(
+                  'Turnos, libranzas, ausencias, festivos y horas fichadas de cada trabajador',
+                  style: AppTypography.body.copyWith(color: AppColors.onSurfaceMuted),
+                ),
+                const SizedBox(height: 16),
+                CalendarioCabecera(state: state, onImprimir: listo ? () => _imprimir(state) : null),
+                const SizedBox(height: 16),
+                Expanded(child: _Contenido(state: state)),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 

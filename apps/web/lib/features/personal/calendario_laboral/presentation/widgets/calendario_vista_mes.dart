@@ -1,6 +1,6 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/domain/calendario_laboral.dart';
-import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_dia_celda.dart';
+import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_dia_interactiva.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_estilo.dart';
 import 'package:flutter/material.dart';
 
@@ -69,7 +69,7 @@ class _Rejilla extends StatelessWidget {
   DiaLaboral? _dia(int indice) => indice < 0 || indice >= dias.length ? null : dias[indice];
 }
 
-/// Celda de la rejilla: vacía fuera del mes
+/// Celda de la rejilla: vacía fuera del mes; con menú y arrastre dentro
 class _Celda extends StatelessWidget {
   const _Celda({required this.dia, required this.hoy});
 
@@ -79,7 +79,7 @@ class _Celda extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DiaLaboral? d = dia;
-    return d == null ? const SizedBox.shrink() : CalendarioDiaCelda(dia: d, hoy: hoy);
+    return d == null ? const SizedBox.shrink() : CalendarioDiaInteractiva(dia: d, hoy: hoy);
   }
 }
 

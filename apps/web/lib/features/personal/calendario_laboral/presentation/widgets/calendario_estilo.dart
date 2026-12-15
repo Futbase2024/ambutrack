@@ -49,8 +49,10 @@ abstract final class CalendarioEstilo {
   }
 
   /// "07:00–15:00" (varios turnos separados por coma)
-  static String horario(DiaLaboral d) =>
-      d.turnos.map((TurnoEntity t) => '${_hhmm(t.horaInicio)}–${_hhmm(t.horaFin)}').join(', ');
+  static String horario(DiaLaboral d) => d.turnos.map(horarioTurno).join(', ');
+
+  /// "06:00–14:00"
+  static String horarioTurno(TurnoEntity t) => '${_hhmm(t.horaInicio)}–${_hhmm(t.horaFin)}';
 
   static String _hhmm(String hora) => hora.length >= 5 ? hora.substring(0, 5) : hora;
 

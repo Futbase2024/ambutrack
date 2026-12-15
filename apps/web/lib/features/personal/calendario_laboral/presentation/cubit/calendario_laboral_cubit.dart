@@ -77,7 +77,8 @@ class CalendarioLaboralCubit extends Cubit<CalendarioLaboralState> {
     await _irA(ahora.year, ahora.month);
   }
 
-  Future<void> recargar() => _cargarAnio();
+  /// Recarga sin pasar a "cargando" (tras crear, editar o borrar un turno)
+  Future<void> recargar() => _cargarAnio(silencioso: true);
 
   Future<void> _desplazar(int paso) async {
     if (state.vista == VistaCalendario.anio) {
@@ -96,13 +97,13 @@ class CalendarioLaboralCubit extends Cubit<CalendarioLaboralState> {
     }
   }
 
-  Future<void> _cargarAnio() async {
+  Future<void> _cargarAnio({bool silencioso = false}) async {
     final PersonalEntity? persona = state.persona;
     if (persona == null) {
       return;
     }
     final int anio = state.anio;
-    emit(state.copyWith(cargando: true, limpiarError: true));
+    emit(state.copyWith(cargando: !silencioso, limpiarError: true));
     try {
       final List<Object> datos = await Future.wait<Object>(<Future<Object>>[
         _turnos.getByPersonal(persona.id, desde: DateTime(anio)),
