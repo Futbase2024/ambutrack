@@ -33,6 +33,9 @@ class AppColors {
   static const Color error = Color(0xFFD23C3C); // Rojo
   static const Color info = Color(0xFF3370D5); // Azul
 
+  /// Guardias: turnos en sábado, domingo o festivo (mismo color que la web)
+  static const Color turnoGuardia = Color(0xFFDB2777);
+
   // ===== TOKENS DEL DISEÑO STITCH (docs/design/stitch/00_design_system) =====
 
   /// Fondo suave del primario (chips, botones terciarios, degradados)

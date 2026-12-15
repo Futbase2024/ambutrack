@@ -23,6 +23,7 @@ class MiCuadranteVistaSemana extends StatelessWidget {
       state.porDia,
       desde: rango.desde,
       hasta: DateTime(rango.hasta.year, rango.hasta.month, rango.hasta.day - 1),
+      motivoDe: state.motivoDe,
     ).expand((SemanaCuadrante s) => s.dias).toList();
     return RefreshIndicator(
       onRefresh: onRefrescar,
@@ -33,9 +34,16 @@ class MiCuadranteVistaSemana extends StatelessWidget {
           if (esActual)
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
-              child: MiCuadranteResumen(turno: state.proximo, ahora: ahora),
+              child: MiCuadranteResumen(turno: state.proximo, ahora: ahora, esDiaDeGuardia: state.esDiaDeGuardia),
             ),
-          for (final DiaCuadrante d in dias) MiCuadranteDiaFila(dia: d, hoy: hoy),
+          for (final DiaCuadrante d in dias)
+            MiCuadranteDiaFila(
+              dia: d,
+              hoy: hoy,
+              fichajes: state.fichajes,
+              guardia: state.esDiaDeGuardia(d.fecha),
+              festivo: state.festivoDe(d.fecha),
+            ),
         ],
       ),
     );

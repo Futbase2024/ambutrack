@@ -21,6 +21,34 @@ class _RepoFalso implements MiCuadranteRepository {
     }
     return turnos;
   }
+
+  @override
+  Future<List<RegistroHorarioEntity>> getMisFichajes(
+    String idPersonal, {
+    required DateTime desde,
+    required DateTime hasta,
+  }) async =>
+      const <RegistroHorarioEntity>[];
+
+  @override
+  Future<List<InicioTurnoEntity>> getMisIniciosTurno(
+    String idPersonal, {
+    required DateTime desde,
+    required DateTime hasta,
+  }) async =>
+      const <InicioTurnoEntity>[];
+
+  @override
+  Future<List<AusenciaEntity>> getMisAusencias(String idPersonal) async => const <AusenciaEntity>[];
+
+  @override
+  Future<List<VacacionesEntity>> getMisVacaciones(String idPersonal) async => const <VacacionesEntity>[];
+
+  @override
+  Future<List<TipoAusenciaEntity>> getTiposAusencia() async => const <TipoAusenciaEntity>[];
+
+  @override
+  Future<List<ExcepcionFestivoEntity>> getFestivos() async => const <ExcepcionFestivoEntity>[];
 }
 
 TurnoEntity _turno(String id, DateTime dia, {String hora = '07:00'}) => TurnoEntity(

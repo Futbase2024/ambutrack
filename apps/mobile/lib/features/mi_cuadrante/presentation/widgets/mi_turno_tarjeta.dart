@@ -5,13 +5,34 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/tarjetas/app_tarjeta.dart';
 import '../cubit/mi_cuadrante_agenda.dart';
+import '../cubit/mi_cuadrante_jornada.dart';
+import 'mi_turno_horas_reales.dart';
 
 /// Tarjeta de un turno: franja de color, tipo, horario, duración y notas
 class MiTurnoTarjeta extends StatelessWidget {
-  const MiTurnoTarjeta({super.key, required this.turno, this.atenuado = false});
+  const MiTurnoTarjeta({
+    super.key,
+    required this.turno,
+    this.atenuado = false,
+    this.fichaje,
+    this.guardia = false,
+    this.festivo,
+  });
 
   final TurnoEntity turno;
   final bool atenuado;
+
+  /// Turno en sábado, domingo o festivo: se muestra como guardia
+  final bool guardia;
+
+  /// Nombre del festivo del día (si lo es)
+  final String? festivo;
+
+  /// Entrada/salida reales fichadas (null = sin fichajes)
+  final FichajeTurno? fichaje;
+
+  /// Color de los días sin trabajar por ausencia (bajas, permisos, vacaciones)
+  static const Color colorAusencia = AppColors.info;
 
   static Color colorDe(TipoTurno tipo) => switch (tipo) {
         TipoTurno.manana => AppColors.success,
@@ -19,6 +40,21 @@ class MiTurnoTarjeta extends StatelessWidget {
         TipoTurno.noche => AppColors.primary,
         TipoTurno.personalizado => AppColors.gray500,
       };
+
+  /// Color del turno teniendo en cuenta si es guardia
+  static Color colorTurno(TurnoEntity t, {required bool guardia}) =>
+      guardia ? AppColors.turnoGuardia : colorDe(t.tipoTurno);
+
+  static IconData iconoTurno(TurnoEntity t, {required bool guardia}) =>
+      guardia ? Icons.shield_outlined : iconoDe(t.tipoTurno);
+
+  /// "Guardia", "Guardia · Año Nuevo" o el tipo de turno ("Mañana"...)
+  static String nombreTurno(TurnoEntity t, {required bool guardia, String? festivo}) {
+    if (!guardia) {
+      return t.tipoTurno.nombre;
+    }
+    return festivo == null ? 'Guardia' : 'Guardia · $festivo';
+  }
 
   static IconData iconoDe(TipoTurno tipo) => switch (tipo) {
         TipoTurno.manana => Icons.wb_sunny_outlined,
@@ -29,7 +65,7 @@ class MiTurnoTarjeta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = atenuado ? AppColors.gray400 : colorDe(turno.tipoTurno);
+    final Color color = atenuado ? AppColors.gray400 : colorTurno(turno, guardia: guardia);
     return Opacity(
       opacity: atenuado ? 0.7 : 1,
       child: AppTarjeta(
@@ -42,7 +78,13 @@ class MiTurnoTarjeta extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                  child: _Detalle(turno: turno, color: color),
+                  child: _Detalle(
+                    turno: turno,
+                    color: color,
+                    fichaje: fichaje,
+                    icono: iconoTurno(turno, guardia: guardia),
+                    nombre: nombreTurno(turno, guardia: guardia, festivo: festivo),
+                  ),
                 ),
               ),
             ],
@@ -54,10 +96,19 @@ class MiTurnoTarjeta extends StatelessWidget {
 }
 
 class _Detalle extends StatelessWidget {
-  const _Detalle({required this.turno, required this.color});
+  const _Detalle({
+    required this.turno,
+    required this.color,
+    required this.icono,
+    required this.nombre,
+    this.fichaje,
+  });
 
   final TurnoEntity turno;
   final Color color;
+  final IconData icono;
+  final String nombre;
+  final FichajeTurno? fichaje;
 
   @override
   Widget build(BuildContext context) {
@@ -68,11 +119,11 @@ class _Detalle extends StatelessWidget {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Icon(MiTurnoTarjeta.iconoDe(turno.tipoTurno), size: 18, color: color),
+            Icon(icono, size: 18, color: color),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                turno.tipoTurno.nombre,
+                nombre,
                 style: AppTextStyles.subtitle.copyWith(color: AppColors.onSurface),
               ),
             ),
@@ -93,6 +144,10 @@ class _Detalle extends StatelessWidget {
             ),
           ],
         ),
+        if (fichaje case final FichajeTurno f) ...<Widget>[
+          const SizedBox(height: 6),
+          MiTurnoHorasReales(fichaje: f, finPrevisto: turno.finReal),
+        ],
         if (turno.pendienteValidacion) ...<Widget>[
           const SizedBox(height: 8),
           const _AvisoPendiente(),

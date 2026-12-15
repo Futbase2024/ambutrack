@@ -15,6 +15,8 @@ class MiCuadranteCalendario extends StatelessWidget {
     required this.hoy,
     this.seleccionado,
     this.onSeleccionar,
+    this.motivoDe,
+    this.esDiaDeGuardia,
     this.mini = false,
   });
 
@@ -23,6 +25,12 @@ class MiCuadranteCalendario extends StatelessWidget {
   final DateTime hoy;
   final DateTime? seleccionado;
   final ValueChanged<DateTime>? onSeleccionar;
+
+  /// Motivo de ausencia de un día (baja, vacaciones...) o null
+  final String? Function(DateTime dia)? motivoDe;
+
+  /// Sábado, domingo o festivo (sus turnos se pintan como guardia)
+  final bool Function(DateTime dia)? esDiaDeGuardia;
   final bool mini;
 
   static const List<String> _iniciales = <String>['L', 'M', 'X', 'J', 'V', 'S', 'D'];
@@ -79,8 +87,16 @@ class _Celda extends StatelessWidget {
       return SizedBox(height: cal.mini ? 20 : 74);
     }
     final List<TurnoEntity> turnos = cal.porDia[d] ?? const <TurnoEntity>[];
+    final String? motivo = turnos.isEmpty ? cal.motivoDe?.call(d) : null;
+    final bool guardia = cal.esDiaDeGuardia?.call(d) ?? false;
     if (cal.mini) {
-      return MiCuadranteCeldaMini(dia: d, turnos: turnos, esHoy: d == cal.hoy);
+      return MiCuadranteCeldaMini(
+        dia: d,
+        turnos: turnos,
+        esHoy: d == cal.hoy,
+        ausente: motivo != null,
+        guardia: guardia,
+      );
     }
     final ValueChanged<DateTime>? onSeleccionar = cal.onSeleccionar;
     return MiCuadranteCeldaDia(
@@ -90,6 +106,8 @@ class _Celda extends StatelessWidget {
       pasado: d.isBefore(cal.hoy),
       seleccionado: d == cal.seleccionado,
       mostrarHoras: ancho,
+      motivo: motivo,
+      guardia: guardia,
       onTap: onSeleccionar == null ? null : () => onSeleccionar(d),
     );
   }

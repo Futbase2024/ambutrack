@@ -15,6 +15,8 @@ class MiCuadranteCeldaDia extends StatelessWidget {
     required this.pasado,
     required this.seleccionado,
     required this.mostrarHoras,
+    this.motivo,
+    this.guardia = false,
     this.onTap,
   });
 
@@ -24,6 +26,12 @@ class MiCuadranteCeldaDia extends StatelessWidget {
   final bool pasado;
   final bool seleccionado;
   final bool mostrarHoras;
+
+  /// Motivo de ausencia si el día no se trabaja (baja, vacaciones...)
+  final String? motivo;
+
+  /// Sábado, domingo o festivo: sus turnos se muestran como guardia
+  final bool guardia;
   final VoidCallback? onTap;
 
   @override
@@ -62,7 +70,15 @@ class MiCuadranteCeldaDia extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 for (final TurnoEntity t in turnos.take(2))
-                  _Pildora(turno: t, atenuado: pasado, mostrarHoras: mostrarHoras),
+                  _Pildora(
+                    texto: mostrarHoras ? '${t.horaInicio}–${t.horaFin}' : (guardia ? 'G' : t.tipoTurno.nombre[0]),
+                    color: pasado ? AppColors.gray400 : MiTurnoTarjeta.colorTurno(t, guardia: guardia),
+                  ),
+                if (motivo case final String m)
+                  _Pildora(
+                    texto: mostrarHoras ? m : m[0].toUpperCase(),
+                    color: MiTurnoTarjeta.colorAusencia,
+                  ),
               ],
             ),
           ),
@@ -73,16 +89,13 @@ class MiCuadranteCeldaDia extends StatelessWidget {
 }
 
 class _Pildora extends StatelessWidget {
-  const _Pildora({required this.turno, required this.atenuado, required this.mostrarHoras});
+  const _Pildora({required this.texto, required this.color});
 
-  final TurnoEntity turno;
-  final bool atenuado;
-  final bool mostrarHoras;
+  final String texto;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final Color color = atenuado ? AppColors.gray400 : MiTurnoTarjeta.colorDe(turno.tipoTurno);
-    final String texto = mostrarHoras ? '${turno.horaInicio}–${turno.horaFin}' : turno.tipoTurno.nombre[0];
     return Container(
       margin: const EdgeInsets.only(bottom: 2, left: 3, right: 3),
       padding: const EdgeInsets.symmetric(vertical: 1),
@@ -101,15 +114,30 @@ class _Pildora extends StatelessWidget {
 
 /// Celda de la vista anual: número sobre fondo del color del turno
 class MiCuadranteCeldaMini extends StatelessWidget {
-  const MiCuadranteCeldaMini({super.key, required this.dia, required this.turnos, required this.esHoy});
+  const MiCuadranteCeldaMini({
+    super.key,
+    required this.dia,
+    required this.turnos,
+    required this.esHoy,
+    this.ausente = false,
+    this.guardia = false,
+  });
 
   final DateTime dia;
   final List<TurnoEntity> turnos;
   final bool esHoy;
 
+  /// Día sin trabajar por ausencia (baja, vacaciones...)
+  final bool ausente;
+
+  /// Sábado, domingo o festivo: sus turnos se pintan como guardia
+  final bool guardia;
+
   @override
   Widget build(BuildContext context) {
-    final Color? color = turnos.isEmpty ? null : MiTurnoTarjeta.colorDe(turnos.first.tipoTurno);
+    final Color? color = turnos.isNotEmpty
+        ? MiTurnoTarjeta.colorTurno(turnos.first, guardia: guardia)
+        : (ausente ? MiTurnoTarjeta.colorAusencia : null);
     return Container(
       height: 18,
       margin: const EdgeInsets.all(1),

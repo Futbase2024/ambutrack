@@ -2,12 +2,14 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 
 import 'mi_cuadrante_state.dart';
 
-/// Un día del cuadrante: fecha (00:00 local) y sus turnos (vacío = libre)
+/// Un día del cuadrante: fecha (00:00 local), sus turnos (vacío = libre) y,
+/// si no se trabaja por una ausencia, su motivo
 class DiaCuadrante {
-  const DiaCuadrante({required this.fecha, required this.turnos});
+  const DiaCuadrante({required this.fecha, required this.turnos, this.motivoAusencia});
 
   final DateTime fecha;
   final List<TurnoEntity> turnos;
+  final String? motivoAusencia;
 
   bool get libre => turnos.isEmpty;
 }
@@ -90,6 +92,7 @@ List<SemanaCuadrante> construirSemanas(
   Map<DateTime, List<TurnoEntity>> porDia, {
   required DateTime desde,
   required DateTime hasta,
+  String? Function(DateTime dia)? motivoDe,
 }) {
   final DateTime fin = soloDia(hasta);
   final List<SemanaCuadrante> semanas = <SemanaCuadrante>[];
@@ -101,7 +104,11 @@ List<SemanaCuadrante> construirSemanas(
       if (dia.isBefore(soloDia(desde)) || dia.isAfter(fin)) {
         continue;
       }
-      dias.add(DiaCuadrante(fecha: dia, turnos: porDia[dia] ?? const <TurnoEntity>[]));
+      dias.add(DiaCuadrante(
+        fecha: dia,
+        turnos: porDia[dia] ?? const <TurnoEntity>[],
+        motivoAusencia: motivoDe?.call(dia),
+      ));
     }
     semanas.add(SemanaCuadrante(lunes: lunes, dias: dias));
     lunes = DateTime(lunes.year, lunes.month, lunes.day + 7);

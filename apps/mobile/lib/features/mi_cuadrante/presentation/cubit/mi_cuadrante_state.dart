@@ -1,6 +1,9 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:equatable/equatable.dart';
 
+import 'mi_cuadrante_guardias.dart';
+import 'mi_cuadrante_jornada.dart';
+
 enum MiCuadranteStatus { cargando, listo, error }
 
 /// Vista del cuadrante: una semana, un mes o un año
@@ -14,6 +17,9 @@ class MiCuadranteState extends Equatable {
     DateTime? ancla,
     this.turnos = const <TurnoEntity>[],
     this.proximo,
+    this.fichajes = const <String, FichajeTurno>{},
+    this.ausencias = const <PeriodoAusencia>[],
+    this.festivos = const <FestivoCalendario>[],
     this.error,
   }) : ancla = ancla ?? DateTime(2000);
 
@@ -28,7 +34,25 @@ class MiCuadranteState extends Equatable {
 
   /// Turno en curso o siguiente (independiente del periodo visible)
   final TurnoEntity? proximo;
+
+  /// Entrada/salida reales por id de turno
+  final Map<String, FichajeTurno> fichajes;
+
+  /// Ausencias y vacaciones aprobadas (motivo de los días libres)
+  final List<PeriodoAusencia> ausencias;
+
+  /// Festivos de la empresa (sus turnos, como los de fin de semana, son guardias)
+  final List<FestivoCalendario> festivos;
   final String? error;
+
+  /// Nombre del festivo del [dia] o null
+  String? festivoDe(DateTime dia) => nombreFestivo(festivos, dia);
+
+  /// Sábado, domingo o festivo: los turnos de ese día son guardias
+  bool esDiaDeGuardia(DateTime dia) => diaDeGuardia(dia, festivos);
+
+  /// Motivo por el que no se trabaja el [dia] (baja, vacaciones...) o null
+  String? motivoDe(DateTime dia) => motivoAusenciaEn(ausencias, dia);
 
   /// Turnos agrupados por día de inicio (claves en orden cronológico)
   Map<DateTime, List<TurnoEntity>> get porDia {
@@ -54,10 +78,13 @@ class MiCuadranteState extends Equatable {
       ancla: ancla ?? this.ancla,
       turnos: turnos ?? this.turnos,
       proximo: proximo ?? this.proximo,
+      fichajes: fichajes,
+      ausencias: ausencias,
+      festivos: festivos,
       error: error,
     );
   }
 
   @override
-  List<Object?> get props => <Object?>[status, vista, ancla, turnos, proximo, error];
+  List<Object?> get props => <Object?>[status, vista, ancla, turnos, proximo, fichajes, ausencias, festivos, error];
 }

@@ -9,10 +9,13 @@ import 'mi_turno_tarjeta.dart';
 
 /// Cabecera destacada: turno en curso o próximo turno, con cuenta atrás
 class MiCuadranteResumen extends StatelessWidget {
-  const MiCuadranteResumen({super.key, required this.turno, required this.ahora});
+  const MiCuadranteResumen({super.key, required this.turno, required this.ahora, this.esDiaDeGuardia});
 
   final TurnoEntity? turno;
   final DateTime ahora;
+
+  /// Sábado, domingo o festivo: el próximo turno se anuncia como guardia
+  final bool Function(DateTime dia)? esDiaDeGuardia;
 
   @override
   Widget build(BuildContext context) {
@@ -30,16 +33,23 @@ class MiCuadranteResumen extends StatelessWidget {
           BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6)),
         ],
       ),
-      child: t == null ? const _SinProximo() : _Proximo(turno: t, ahora: ahora),
+      child: t == null
+          ? const _SinProximo()
+          : _Proximo(
+              turno: t,
+              ahora: ahora,
+              guardia: esDiaDeGuardia?.call(soloDia(t.inicioReal)) ?? false,
+            ),
     );
   }
 }
 
 class _Proximo extends StatelessWidget {
-  const _Proximo({required this.turno, required this.ahora});
+  const _Proximo({required this.turno, required this.ahora, required this.guardia});
 
   final TurnoEntity turno;
   final DateTime ahora;
+  final bool guardia;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +63,7 @@ class _Proximo extends StatelessWidget {
           width: 52,
           height: 52,
           decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), shape: BoxShape.circle),
-          child: Icon(MiTurnoTarjeta.iconoDe(turno.tipoTurno), color: Colors.white, size: 26),
+          child: Icon(MiTurnoTarjeta.iconoTurno(turno, guardia: guardia), color: Colors.white, size: 26),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -71,7 +81,7 @@ class _Proximo extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '${turno.tipoTurno.nombre} · $cuando',
+                '${MiTurnoTarjeta.nombreTurno(turno, guardia: guardia)} · $cuando',
                 style: AppTextStyles.bodySmall.copyWith(color: Colors.white.withValues(alpha: 0.85)),
               ),
             ],

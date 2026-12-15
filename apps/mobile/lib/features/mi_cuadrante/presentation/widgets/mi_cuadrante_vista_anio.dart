@@ -51,7 +51,14 @@ class MiCuadranteVistaAnio extends StatelessWidget {
                   ),
                   itemBuilder: (BuildContext context, int i) {
                     final DateTime mes = DateTime(state.ancla.year, i + 1);
-                    return _MiniMes(mes: mes, porDia: porDia, hoy: hoy, onTap: () => onAbrirMes(mes));
+                    return _MiniMes(
+                      mes: mes,
+                      porDia: porDia,
+                      hoy: hoy,
+                      motivoDe: state.motivoDe,
+                      esDiaDeGuardia: state.esDiaDeGuardia,
+                      onTap: () => onAbrirMes(mes),
+                    );
                   },
                 ),
               ),
@@ -64,12 +71,21 @@ class MiCuadranteVistaAnio extends StatelessWidget {
 }
 
 class _MiniMes extends StatelessWidget {
-  const _MiniMes({required this.mes, required this.porDia, required this.hoy, required this.onTap});
+  const _MiniMes({
+    required this.mes,
+    required this.porDia,
+    required this.hoy,
+    required this.onTap,
+    required this.motivoDe,
+    required this.esDiaDeGuardia,
+  });
 
   final DateTime mes;
   final Map<DateTime, List<TurnoEntity>> porDia;
   final DateTime hoy;
   final VoidCallback onTap;
+  final String? Function(DateTime dia) motivoDe;
+  final bool Function(DateTime dia) esDiaDeGuardia;
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +124,10 @@ class _MiniMes extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          MiCuadranteCalendario(mes: mes, porDia: porDia, hoy: hoy, mini: true),
+          MiCuadranteCalendario(mes: mes, porDia: porDia, hoy: hoy, motivoDe: motivoDe,
+            esDiaDeGuardia: esDiaDeGuardia,
+            mini: true,
+          ),
         ],
       ),
     );
