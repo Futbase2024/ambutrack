@@ -2,7 +2,7 @@ part of '../turno_form_dialog.dart';
 
 /// Sugerencias de turno (habitual / último) a partir del historial del
 /// personal y textos del resumen de asignación.
-mixin _TurnoFormSugerencias on State<TurnoFormDialog>, _TurnoFormCatalogos, _TurnoFormHorario {
+mixin _TurnoFormSugerencias on State<TurnoFormDialog>, _TurnoFormCatalogos, _TurnoFormHorario, _TurnoFormPuestos {
   SugerenciasTurno _sugerencias = SugerenciasTurno.vacia;
   bool _isLoadingSugerencias = false;
 
@@ -51,6 +51,7 @@ mixin _TurnoFormSugerencias on State<TurnoFormDialog>, _TurnoFormCatalogos, _Tur
         _dotacionesDisponibles.map((DotacionEntity d) => d.id),
       );
       _categoriaPersonal = s.categoriaPersonal ?? _categoriaPersonal;
+      _idPuesto = s.idPuesto ?? _idPuesto;
       _incluirCategoria(_categoriaPersonal);
       _idContrato = _siExiste(
             widget.personal?.contratoAsignadoId ?? s.idContrato,
@@ -126,7 +127,8 @@ mixin _TurnoFormSugerencias on State<TurnoFormDialog>, _TurnoFormCatalogos, _Tur
 
   /// "Base Centro · 1234-ABC · TES" de una sugerencia
   String _detalleSugerencia(SugerenciaTurno s) {
-    return <String?>[_nombreBase(s.idBase), _matricula(s.idVehiculo), s.categoriaPersonal]
+    final String? lugar = categoriaLlevaVehiculo(s.categoriaPersonal) ? _matricula(s.idVehiculo) : _nombrePuesto(s.idPuesto);
+    return <String?>[_nombreBase(s.idBase), lugar, s.categoriaPersonal]
         .whereType<String>()
         .join(' · ');
   }
@@ -134,7 +136,10 @@ mixin _TurnoFormSugerencias on State<TurnoFormDialog>, _TurnoFormCatalogos, _Tur
   /// Datos actuales de la asignación para [TurnoResumenCard]
   List<TurnoResumenDato> get _resumenAsignacion => <TurnoResumenDato>[
         TurnoResumenDato(Icons.place_outlined, 'Base', _nombreBase(_idBase)),
-        if (_muestraVehiculo) TurnoResumenDato(Icons.local_shipping_outlined, 'Vehículo', _matricula(_idVehiculo)),
+        if (_muestraVehiculo)
+          TurnoResumenDato(Icons.local_shipping_outlined, 'Vehículo', _matricula(_idVehiculo))
+        else
+          TurnoResumenDato(Icons.work_outline, 'Puesto', _nombrePuesto(_idPuesto)),
         TurnoResumenDato(Icons.badge_outlined, 'Función', _categoriaPersonal, required: true),
         TurnoResumenDato(Icons.description_outlined, 'Contrato', _codigoContrato(_idContrato), required: true),
         TurnoResumenDato(Icons.groups_outlined, 'Dotación', _nombreDotacion(_idDotacion)),

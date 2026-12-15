@@ -21,6 +21,7 @@ class TurnoSupabaseModel {
     this.categoriaPersonal,
     this.idVehiculo,
     this.idDotacion,
+    this.idPuesto,
     this.observaciones,
     this.activo = true,
     this.origen = 'cuadrante',
@@ -80,6 +81,10 @@ class TurnoSupabaseModel {
   @JsonKey(name: 'idDotacion')
   final String? idDotacion;
 
+  /// Puesto de trabajo en este turno (FK → tpuestos)
+  @JsonKey(name: 'id_puesto')
+  final String? idPuesto;
+
   /// Observaciones opcionales
   final String? observaciones;
 
@@ -123,6 +128,7 @@ class TurnoSupabaseModel {
       categoriaPersonal: entity.categoriaPersonal,
       idVehiculo: entity.idVehiculo,
       idDotacion: entity.idDotacion,
+      idPuesto: entity.idPuesto,
       observaciones: entity.observaciones,
       activo: entity.activo,
       origen: entity.origen.name,
@@ -146,6 +152,7 @@ class TurnoSupabaseModel {
       categoriaPersonal: categoriaPersonal,
       idVehiculo: idVehiculo,
       idDotacion: idDotacion,
+      idPuesto: idPuesto,
       observaciones: observaciones,
       activo: activo,
       origen: OrigenTurno.fromValue(origen),

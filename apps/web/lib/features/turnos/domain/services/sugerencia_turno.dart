@@ -42,6 +42,7 @@ class SugerenciaTurno extends Equatable {
     this.idDotacion,
     this.categoriaPersonal,
     this.idContrato,
+    this.idPuesto,
     this.vehiculoOcupado = false,
   });
 
@@ -56,6 +57,7 @@ class SugerenciaTurno extends Equatable {
         idDotacion: t.idDotacion,
         categoriaPersonal: t.categoriaPersonal,
         idContrato: t.idContrato,
+        idPuesto: t.idPuesto,
       );
 
   final TipoTurno tipoTurno;
@@ -67,6 +69,9 @@ class SugerenciaTurno extends Equatable {
   final String? categoriaPersonal;
   final String? idContrato;
 
+  /// Puesto del turno (categorías sin vehículo)
+  final String? idPuesto;
+
   /// Nº de turnos del historial con esta misma combinación
   final int veces;
 
@@ -77,7 +82,8 @@ class SugerenciaTurno extends Equatable {
   final bool vehiculoOcupado;
 
   /// Combinación que identifica la sugerencia (sin contrato ni fechas)
-  String get huella => huellaDe(tipoTurno, horaInicio, horaFin, idBase, idVehiculo, idDotacion, categoriaPersonal);
+  String get huella =>
+      huellaDe(tipoTurno, horaInicio, horaFin, idBase, idVehiculo, idDotacion, categoriaPersonal, idPuesto);
 
   /// Vehículo a asignar: ninguno si está ocupado
   String? get idVehiculoLibre => vehiculoOcupado ? null : idVehiculo;
@@ -93,6 +99,7 @@ class SugerenciaTurno extends Equatable {
         idDotacion: idDotacion,
         categoriaPersonal: categoriaPersonal,
         idContrato: idContrato,
+        idPuesto: idPuesto,
         vehiculoOcupado: ocupado,
       );
 
@@ -103,9 +110,10 @@ class SugerenciaTurno extends Equatable {
     String? idBase,
     String? idVehiculo,
     String? idDotacion,
-    String? categoria,
-  ) =>
-      '${tipo.name}|${_hhmm(horaInicio)}|${_hhmm(horaFin)}|$idBase|$idVehiculo|$idDotacion|$categoria';
+    String? categoria, [
+    String? idPuesto,
+  ]) =>
+      '${tipo.name}|${_hhmm(horaInicio)}|${_hhmm(horaFin)}|$idBase|$idVehiculo|$idDotacion|$categoria|$idPuesto';
 
   static String _hhmm(String hora) => hora.length > 5 ? hora.substring(0, 5) : hora;
 

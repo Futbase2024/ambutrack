@@ -2,7 +2,9 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/entities/cuadrante_filter.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/entities/personal_con_turnos_entity.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/repositories/cuadrante_repository.dart';
+import 'package:ambutrack_web/features/personal/data/services/tablas_maestras_service.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
+import 'package:ambutrack_web/features/personal/domain/entities/puesto_entity.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -76,6 +78,7 @@ class CuadranteRepositoryImpl implements CuadranteRepository {
       debugPrint('✅ Turnos obtenidos: ${turnosList.length}');
 
       final List<RegistroHorarioEntity> fichajesList = await _getFichajes(filter);
+      final Map<String, String> nombresPuesto = await _getNombresPuesto();
 
       // Combinar personal con sus turnos y fichajes
       final List<PersonalConTurnosEntity> cuadrante = personalList.map((PersonalEntity persona) {
@@ -88,6 +91,7 @@ class CuadranteRepositoryImpl implements CuadranteRepository {
           turnos: turnosPersona,
           fichajes: fichajesList.where((RegistroHorarioEntity f) => f.personalId == persona.id).toList(),
           puesto: puestos[persona.id],
+          nombresPuesto: nombresPuesto,
         );
       }).toList();
 
@@ -105,6 +109,17 @@ class CuadranteRepositoryImpl implements CuadranteRepository {
       debugPrint('❌ Error al obtener cuadrante: $e');
       debugPrint('❌ StackTrace: $stackTrace');
       rethrow;
+    }
+  }
+
+  /// Catálogo de puestos (cacheado) para mostrar el puesto de cada turno
+  Future<Map<String, String>> _getNombresPuesto() async {
+    try {
+      final List<PuestoEntity> puestos = await TablasMaestrasService().getPuestos();
+      return <String, String>{for (final PuestoEntity p in puestos) p.id: p.nombre};
+    } catch (e) {
+      debugPrint('⚠️ CuadranteRepository: No se pudieron cargar puestos: $e');
+      return <String, String>{};
     }
   }
 

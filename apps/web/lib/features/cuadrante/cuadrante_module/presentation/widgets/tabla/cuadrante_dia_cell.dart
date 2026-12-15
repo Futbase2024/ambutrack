@@ -231,7 +231,7 @@ class _CeldaConTurnos extends StatelessWidget {
                     fichajes: persona.fichajes,
                     mini: mini,
                     llevaVehiculo: categoriaLlevaVehiculo(t.categoriaPersonal ?? persona.personal.categoria),
-                    puesto: persona.puesto,
+                    puesto: persona.puestoDe(t),
                   ),
                 ),
               if (turnos.length > 2) _MasTurnos(resto: turnos.sublist(1)),

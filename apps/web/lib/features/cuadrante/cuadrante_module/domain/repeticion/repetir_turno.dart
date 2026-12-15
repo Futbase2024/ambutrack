@@ -147,6 +147,7 @@ abstract final class RepetirTurno {
       categoriaPersonal: origen.categoriaPersonal,
       idVehiculo: vehiculoOcupado ? null : vehiculo,
       idDotacion: origen.idDotacion,
+      idPuesto: origen.idPuesto,
       observaciones: origen.observaciones,
     );
   }

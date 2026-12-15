@@ -85,6 +85,19 @@ class _AsignacionSection extends StatelessWidget {
                       .toList(),
                   onChanged: (String? v) => s._setCatalogo(() => s._idVehiculo = v),
                 ),
+              )
+            else
+              GestionFormRow(
+                label: 'Puesto',
+                child: GestionSearchField<String>(
+                  value: s._idPuesto,
+                  loading: s._isLoadingPuestos,
+                  hint: 'Buscar puesto...',
+                  options: s._puestosDisponibles
+                      .map((PuestoEntity p) => GestionOption<String>(p.id, p.nombre))
+                      .toList(),
+                  onChanged: (String? v) => s._setCatalogo(() => s._idPuesto = v),
+                ),
               ),
           ],
         ),

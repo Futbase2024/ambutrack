@@ -10,6 +10,7 @@ class PersonalConTurnosEntity extends Equatable {
     required this.turnos,
     this.fichajes = const <RegistroHorarioEntity>[],
     this.puesto,
+    this.nombresPuesto = const <String, String>{},
   });
 
   /// Información del personal
@@ -24,21 +25,22 @@ class PersonalConTurnosEntity extends Equatable {
   /// Puesto de trabajo de la ficha (tpuestos.nombre)
   final String? puesto;
 
+  /// Catálogo de puestos (id → nombre) para resolver el puesto de cada turno
+  final Map<String, String> nombresPuesto;
+
+  /// Puesto con el que trabaja en [turno]: el del turno o, si no tiene, el de la ficha
+  String? puestoDe(TurnoEntity turno) => nombresPuesto[turno.idPuesto] ?? puesto;
+
   /// Obtiene turnos para una fecha específica
   List<TurnoEntity> getTurnosParaFecha(DateTime fecha) {
     final DateTime fechaSinHora = DateTime(fecha.year, fecha.month, fecha.day);
 
     return turnos.where((TurnoEntity turno) {
-      final DateTime inicioSinHora = DateTime(
-        turno.fechaInicio.year,
-        turno.fechaInicio.month,
-        turno.fechaInicio.day,
-      );
-      final DateTime finSinHora = DateTime(
-        turno.fechaFin.year,
-        turno.fechaFin.month,
-        turno.fechaFin.day,
-      );
+      // En hora local: un turno de las 00:00 se guarda a las 23:00 UTC del día anterior
+      final DateTime inicio = turno.fechaInicio.toLocal();
+      final DateTime fin = turno.fechaFin.toLocal();
+      final DateTime inicioSinHora = DateTime(inicio.year, inicio.month, inicio.day);
+      final DateTime finSinHora = DateTime(fin.year, fin.month, fin.day);
 
       // Un turno se muestra en una fecha si:
       // - La fecha está entre el inicio y el fin (inclusive)
@@ -68,6 +70,7 @@ class PersonalConTurnosEntity extends Equatable {
       turnos: turnos ?? this.turnos,
       fichajes: fichajes ?? this.fichajes,
       puesto: puesto,
+      nombresPuesto: nombresPuesto,
     );
   }
 }
