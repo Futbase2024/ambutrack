@@ -207,15 +207,11 @@ abstract final class CalendarioLaboralCalculator {
     return dias;
   }
 
-  /// Nombre del festivo activo de [dia] (los anuales coinciden por día y mes)
+  /// Nombre del festivo activo de [dia] (los anuales coinciden por día y mes;
+  /// los nacionales y regionales que caen en domingo pasan al lunes)
   static String? nombreFestivo(List<ExcepcionFestivoEntity> festivos, DateTime dia) {
     for (final ExcepcionFestivoEntity f in festivos) {
-      if (!f.activo || f.tipo.toUpperCase() != 'FESTIVO') {
-        continue;
-      }
-      final DateTime fecha = TurnoAusenciasChecker.soloFecha(f.fecha);
-      final bool mismoDia = fecha.month == dia.month && fecha.day == dia.day;
-      if (mismoDia && (fecha.year == dia.year || f.repetirAnualmente)) {
+      if (f.esFestivoActivo && f.aplicaEn(dia)) {
         return f.nombre;
       }
     }

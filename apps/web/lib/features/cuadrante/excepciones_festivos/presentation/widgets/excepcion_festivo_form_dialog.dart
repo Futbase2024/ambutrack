@@ -26,6 +26,7 @@ class _ExcepcionFestivoFormDialogState extends State<ExcepcionFestivoFormDialog>
   String _tipo = ExcepcionFestivoEntity.tipoFestivo;
   bool _afectaDotaciones = true;
   bool _repetirAnualmente = false;
+  String _ambito = ExcepcionFestivoEntity.ambitoNacional;
   bool _activo = true;
 
   bool get _isEditing => widget.item != null;
@@ -47,6 +48,7 @@ class _ExcepcionFestivoFormDialogState extends State<ExcepcionFestivoFormDialog>
       _tipo = item.tipo;
       _afectaDotaciones = item.afectaDotaciones;
       _repetirAnualmente = item.repetirAnualmente;
+      _ambito = item.ambito;
       _activo = item.activo;
     }
   }
@@ -113,6 +115,25 @@ class _ExcepcionFestivoFormDialogState extends State<ExcepcionFestivoFormDialog>
             },
           ),
         ),
+        if (_tipo == ExcepcionFestivoEntity.tipoFestivo)
+          GestionFormRow(
+            label: 'Ámbito',
+            required: true,
+            child: GestionDropdownField<String>(
+              value: _ambito,
+              required: true,
+              options: ExcepcionFestivoEntity.ambitosValidos
+                  .map((String a) => GestionOption<String>(a, _ambitoLabel(a)))
+                  .toList(),
+              onChanged: (String? value) {
+                if (value != null) {
+                  setState(() => _ambito = value);
+                }
+              },
+            ),
+          ),
+        if (_tipo == ExcepcionFestivoEntity.tipoFestivo && _ambito != ExcepcionFestivoEntity.ambitoLocal)
+          _AvisoTrasladoLunes(fecha: _fecha, anual: _repetirAnualmente),
         GestionFormRow(
           label: 'Descripción',
           multiline: true,
@@ -143,6 +164,17 @@ class _ExcepcionFestivoFormDialogState extends State<ExcepcionFestivoFormDialog>
     );
   }
 
+  static String _ambitoLabel(String ambito) {
+    switch (ambito) {
+      case ExcepcionFestivoEntity.ambitoNacional:
+        return 'NACIONAL';
+      case ExcepcionFestivoEntity.ambitoRegional:
+        return 'REGIONAL (AUTONÓMICO)';
+      default:
+        return 'LOCAL (no se traslada)';
+    }
+  }
+
   static Color _tipoColor(String tipo) {
     switch (tipo) {
       case 'FESTIVO':
@@ -171,6 +203,7 @@ class _ExcepcionFestivoFormDialogState extends State<ExcepcionFestivoFormDialog>
           : null,
       afectaDotaciones: _afectaDotaciones,
       repetirAnualmente: _repetirAnualmente,
+      ambito: _ambito,
       activo: _activo,
       createdAt: widget.item?.createdAt ?? DateTime.now(),
       updatedAt: DateTime.now(),
@@ -187,5 +220,40 @@ class _ExcepcionFestivoFormDialogState extends State<ExcepcionFestivoFormDialog>
     }
 
     Navigator.of(context).pop();
+  }
+}
+
+/// Aviso: los festivos nacionales y regionales en domingo se disfrutan el lunes
+class _AvisoTrasladoLunes extends StatelessWidget {
+  const _AvisoTrasladoLunes({required this.fecha, required this.anual});
+
+  final DateTime fecha;
+  final bool anual;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool cayeDomingo = fecha.weekday == DateTime.sunday;
+    final String texto = cayeDomingo
+        ? 'Cae en domingo: se disfruta el lunes '
+            '${DateFormat('dd/MM/yyyy').format(DateTime(fecha.year, fecha.month, fecha.day + 1))}'
+        : anual
+            ? 'Los años en que caiga en domingo se disfrutará el lunes'
+            : 'Si cayera en domingo se disfrutaría el lunes';
+    final Color color = cayeDomingo ? AppColors.warning : AppColors.gray500;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.info_outline, size: 14, color: color),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              texto,
+              style: TextStyle(fontSize: 12, color: color, fontWeight: cayeDomingo ? FontWeight.w600 : null),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

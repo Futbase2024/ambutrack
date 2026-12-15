@@ -12,6 +12,7 @@ class ExcepcionFestivoSupabaseModel {
     required this.fecha,
     required this.tipo,
     required this.repetirAnualmente,
+    this.ambito = ExcepcionFestivoEntity.ambitoNacional,
     required this.activo,
     required this.createdAt,
     this.createdBy,
@@ -24,6 +25,7 @@ class ExcepcionFestivoSupabaseModel {
   final String tipo;
   @JsonKey(name: 'repetir_anualmente')
   final bool repetirAnualmente;
+  final String ambito;
   final bool activo;
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
@@ -47,6 +49,7 @@ class ExcepcionFestivoSupabaseModel {
       descripcion: nombre, // Usar nombre también como descripción
       afectaDotaciones: true, // Valor por defecto (no existe en BD)
       repetirAnualmente: repetirAnualmente,
+      ambito: ambito,
       activo: activo,
       createdAt: createdAt,
       updatedAt: createdAt, // Usar createdAt como updatedAt (no existe en BD)
@@ -63,6 +66,7 @@ class ExcepcionFestivoSupabaseModel {
       fecha: entity.fecha,
       tipo: entity.tipo,
       repetirAnualmente: entity.repetirAnualmente,
+      ambito: entity.ambito,
       activo: entity.activo,
       createdAt: entity.createdAt,
       createdBy: entity.createdBy,

@@ -176,11 +176,7 @@ abstract final class CoberturaCalculator {
 
   static String? _festivo(DateTime fecha, List<ExcepcionFestivoEntity> festivos) {
     for (final ExcepcionFestivoEntity f in festivos) {
-      if (!f.activo) {
-        continue;
-      }
-      final bool mismoDia = f.fecha.month == fecha.month && f.fecha.day == fecha.day;
-      if (mismoDia && (f.repetirAnualmente || f.fecha.year == fecha.year)) {
+      if (f.activo && f.aplicaEn(fecha)) {
         return f.nombre;
       }
     }

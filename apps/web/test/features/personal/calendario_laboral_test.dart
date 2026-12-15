@@ -217,4 +217,40 @@ void main() {
       expect(r.diferencia, Duration.zero);
     });
   });
+
+  group('Festivo en domingo', () {
+    ExcepcionFestivoEntity santos(String ambito) => ExcepcionFestivoEntity(
+      id: 'santos-$ambito',
+      nombre: 'TODOS LOS SANTOS',
+      fecha: DateTime(2025, 11),
+      tipo: 'FESTIVO',
+      repetirAnualmente: true,
+      ambito: ambito,
+      activo: true,
+      createdAt: DateTime(2025),
+      updatedAt: DateTime(2025),
+    );
+
+    test('nacional y regional pasan del domingo al lunes', () {
+      for (final String ambito in <String>['NACIONAL', 'REGIONAL']) {
+        final List<ExcepcionFestivoEntity> f = <ExcepcionFestivoEntity>[santos(ambito)];
+        expect(CalendarioLaboralCalculator.nombreFestivo(f, DateTime(2026, 11)), isNull); // domingo
+        expect(CalendarioLaboralCalculator.nombreFestivo(f, DateTime(2026, 11, 2)), 'TODOS LOS SANTOS'); // lunes
+        expect(CalendarioLaboralCalculator.nombreFestivo(f, DateTime(2027, 11)), 'TODOS LOS SANTOS'); // lunes
+        expect(CalendarioLaboralCalculator.nombreFestivo(f, DateTime(2027, 11, 2)), isNull);
+      }
+    });
+
+    test('el local se queda en domingo', () {
+      final List<ExcepcionFestivoEntity> f = <ExcepcionFestivoEntity>[santos('LOCAL')];
+      expect(CalendarioLaboralCalculator.nombreFestivo(f, DateTime(2026, 11)), 'TODOS LOS SANTOS');
+      expect(CalendarioLaboralCalculator.nombreFestivo(f, DateTime(2026, 11, 2)), isNull);
+    });
+
+    test('fechaEfectivaEn devuelve el día en que se disfruta', () {
+      expect(santos('NACIONAL').fechaEfectivaEn(2026), DateTime(2026, 11, 2));
+      expect(santos('LOCAL').fechaEfectivaEn(2026), DateTime(2026, 11));
+      expect(santos('NACIONAL').fechaEfectivaEn(2027), DateTime(2027, 11));
+    });
+  });
 }

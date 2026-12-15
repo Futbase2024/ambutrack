@@ -6,26 +6,20 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 /// mientras el usuario elige fechas.
 class CalendarioLaboral {
   CalendarioLaboral(List<ExcepcionFestivoEntity> excepciones)
-    : _fijos = <DateTime>{
+    : _festivos = <ExcepcionFestivoEntity>[
         for (final ExcepcionFestivoEntity e in excepciones)
-          if (_esFestivo(e) && !e.repetirAnualmente) _dia(e.fecha),
-      },
-      _anuales = <(int, int)>{
-        for (final ExcepcionFestivoEntity e in excepciones)
-          if (_esFestivo(e) && e.repetirAnualmente) (e.fecha.month, e.fecha.day),
-      };
+          if (e.esFestivoActivo) e,
+      ];
 
   /// Calendario sin festivos (mientras cargan o si fallan)
-  CalendarioLaboral.vacio() : _fijos = const <DateTime>{}, _anuales = const <(int, int)>{};
+  CalendarioLaboral.vacio() : _festivos = const <ExcepcionFestivoEntity>[];
 
-  final Set<DateTime> _fijos;
-  final Set<(int, int)> _anuales;
-
-  static bool _esFestivo(ExcepcionFestivoEntity e) => e.activo && e.tipo.toUpperCase() == 'FESTIVO';
+  final List<ExcepcionFestivoEntity> _festivos;
 
   static DateTime _dia(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  bool esFestivo(DateTime d) => _fijos.contains(_dia(d)) || _anuales.contains((d.month, d.day));
+  /// Festivo ese día (nacionales y regionales en domingo pasan al lunes)
+  bool esFestivo(DateTime d) => _festivos.any((ExcepcionFestivoEntity e) => e.aplicaEn(_dia(d)));
 
   bool esFinDeSemana(DateTime d) => d.weekday >= DateTime.saturday;
 

@@ -123,6 +123,15 @@ final List<GestionColumn<ExcepcionFestivoEntity>> excepcionesGestionColumns =
     filterValue: (ExcepcionFestivoEntity e) => excepcionTipoLabel(e.tipo),
   ),
   GestionColumn<ExcepcionFestivoEntity>(
+    label: 'Ámbito',
+    width: 110,
+    sortValue: (ExcepcionFestivoEntity e) => e.tipo == ExcepcionFestivoEntity.tipoFestivo ? e.ambito : '',
+    cell: (ExcepcionFestivoEntity e) =>
+        ExcepcionCellText(e.tipo == ExcepcionFestivoEntity.tipoFestivo ? _ambitoLabel(e.ambito) : '—'),
+    filterValue: (ExcepcionFestivoEntity e) =>
+        e.tipo == ExcepcionFestivoEntity.tipoFestivo ? _ambitoLabel(e.ambito) : '—',
+  ),
+  GestionColumn<ExcepcionFestivoEntity>(
     label: 'Anual',
     width: 80,
     sortValue: (ExcepcionFestivoEntity e) => e.repetirAnualmente ? 0 : 1,
@@ -197,4 +206,15 @@ Future<void> imprimirExcepciones(List<ExcepcionFestivoEntity> items) {
         )
         .toList(),
   );
+}
+
+String _ambitoLabel(String ambito) {
+  switch (ambito) {
+    case ExcepcionFestivoEntity.ambitoRegional:
+      return 'Regional';
+    case ExcepcionFestivoEntity.ambitoLocal:
+      return 'Local';
+    default:
+      return 'Nacional';
+  }
 }

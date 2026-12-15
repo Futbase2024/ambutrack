@@ -10,6 +10,7 @@ class ExcepcionFestivoEntity extends BaseEntity {
     this.descripcion,
     this.afectaDotaciones = true,
     this.repetirAnualmente = false,
+    this.ambito = ambitoNacional,
     required this.activo,
     required super.createdAt,
     required super.updatedAt,
@@ -35,6 +36,9 @@ class ExcepcionFestivoEntity extends BaseEntity {
   /// Si se repite automáticamente cada año
   final bool repetirAnualmente;
 
+  /// Ámbito del festivo (NACIONAL, REGIONAL, LOCAL)
+  final String ambito;
+
   /// Estado activo/inactivo
   final bool activo;
 
@@ -54,6 +58,7 @@ class ExcepcionFestivoEntity extends BaseEntity {
       'descripcion': descripcion,
       'afecta_dotaciones': afectaDotaciones,
       'repetir_anualmente': repetirAnualmente,
+      'ambito': ambito,
       'activo': activo,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
@@ -71,6 +76,7 @@ class ExcepcionFestivoEntity extends BaseEntity {
         descripcion,
         afectaDotaciones,
         repetirAnualmente,
+        ambito,
         activo,
         createdAt,
         updatedAt,
@@ -88,6 +94,7 @@ class ExcepcionFestivoEntity extends BaseEntity {
     String? descripcion,
     bool? afectaDotaciones,
     bool? repetirAnualmente,
+    String? ambito,
     bool? activo,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -102,6 +109,7 @@ class ExcepcionFestivoEntity extends BaseEntity {
       descripcion: descripcion ?? this.descripcion,
       afectaDotaciones: afectaDotaciones ?? this.afectaDotaciones,
       repetirAnualmente: repetirAnualmente ?? this.repetirAnualmente,
+      ambito: ambito ?? this.ambito,
       activo: activo ?? this.activo,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -121,4 +129,63 @@ class ExcepcionFestivoEntity extends BaseEntity {
     tipoExcepcion,
     tipoEspecial,
   ];
+
+  /// Ámbitos del festivo
+  static const String ambitoNacional = 'NACIONAL';
+  static const String ambitoRegional = 'REGIONAL';
+  static const String ambitoLocal = 'LOCAL';
+
+  /// Lista de ámbitos válidos
+  static const List<String> ambitosValidos = <String>[
+    ambitoNacional,
+    ambitoRegional,
+    ambitoLocal,
+  ];
+
+  /// Si es un festivo activo (no una excepción de dotaciones)
+  bool get esFestivoActivo => activo && tipo.toUpperCase() == tipoFestivo;
+
+  /// Festivos nacionales y regionales que caen en domingo se disfrutan el lunes
+  bool get seTrasladaSiDomingo => tipo.toUpperCase() == tipoFestivo && ambito.toUpperCase() != ambitoLocal;
+
+  /// Si la fecha (o su día y mes, en los anuales) coincide con [dia]
+  bool coincideCon(DateTime dia) => _coincide(fecha, repetirAnualmente, dia);
+
+  /// Si el festivo se disfruta en [dia], con el traslado de domingo a lunes
+  bool aplicaEn(DateTime dia) =>
+      festivoAplica(fecha: fecha, anual: repetirAnualmente, trasladaSiDomingo: seTrasladaSiDomingo, dia: dia);
+
+  /// Regla común (misma que `fn_festivo_aplica` en BD): si [trasladaSiDomingo],
+  /// el festivo que cae en domingo no cuenta ese día sino el lunes siguiente
+  static bool festivoAplica({
+    required DateTime fecha,
+    required bool anual,
+    required bool trasladaSiDomingo,
+    required DateTime dia,
+  }) {
+    if (!trasladaSiDomingo) {
+      return _coincide(fecha, anual, dia);
+    }
+    if (dia.weekday == DateTime.sunday) {
+      return false;
+    }
+    final bool trasladado =
+        dia.weekday == DateTime.monday && _coincide(fecha, anual, DateTime(dia.year, dia.month, dia.day - 1));
+    return trasladado || _coincide(fecha, anual, dia);
+  }
+
+  static bool _coincide(DateTime fecha, bool anual, DateTime dia) =>
+      fecha.month == dia.month && fecha.day == dia.day && (anual || fecha.year == dia.year);
+
+  /// Día en que se disfruta en [anio] (null si no cae ese año)
+  DateTime? fechaEfectivaEn(int anio) {
+    if (!repetirAnualmente && fecha.year != anio) {
+      return null;
+    }
+    final DateTime base = DateTime(anio, fecha.month, fecha.day);
+    if (base.month != fecha.month) {
+      return null; // 29 de febrero en año no bisiesto
+    }
+    return seTrasladaSiDomingo && base.weekday == DateTime.sunday ? DateTime(anio, base.month, base.day + 1) : base;
+  }
 }
