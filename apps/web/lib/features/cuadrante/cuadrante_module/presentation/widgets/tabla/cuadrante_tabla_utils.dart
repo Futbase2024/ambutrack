@@ -89,18 +89,18 @@ Duration duracionEnSemana(TurnoEntity turno, DateTime lunes) {
 }
 
 /// Aspecto visual (color, icono y etiqueta) de un turno según su tipo y duración.
-/// Con [guardia] (sábado, domingo o festivo) usa la gama de guardia: un tono
-/// distinto por franja para distinguir horarios dentro de las guardias.
+/// En guardia (sábado, domingo o festivo) el color sale del horario real
+/// (no del tipo guardado), con un color bien distinto por franja de guardia.
 class TurnoVisual {
   const TurnoVisual({required this.color, required this.icono, required this.etiqueta});
 
   factory TurnoVisual.de(TurnoEntity turno, {bool guardia = false}) {
+    if (guardia) {
+      final _FranjaGuardia g = _FranjaGuardia.de(turno);
+      return TurnoVisual(color: g.color, icono: g.icono, etiqueta: 'Guardia · ${g.etiqueta}');
+    }
     final _Franja f = _Franja.de(turno);
-    return TurnoVisual(
-      color: guardia ? f.colorGuardia : f.color,
-      icono: f.icono,
-      etiqueta: guardia ? 'Guardia · ${f.etiqueta(turno)}' : f.etiqueta(turno),
-    );
+    return TurnoVisual(color: f.color, icono: f.icono, etiqueta: f._etiqueta ?? turno.tipoTurno.nombre);
   }
 
   final Color color;
@@ -108,31 +108,38 @@ class TurnoVisual {
   final String etiqueta;
 }
 
-/// Franja visual de un turno: los tipos especiales (24h, 12h) van antes que el tipo base
-enum _Franja {
-  h24(AppColors.turnoMorado, AppColors.turnoGuardia24h, Icons.emergency_outlined, '24 Horas'),
-  noche12(AppColors.turnoAzul, AppColors.turnoGuardiaNoche, Icons.dark_mode_outlined, '12h Noche'),
-  dia12(AppColors.turnoTurquesa, AppColors.turnoGuardiaDia12h, Icons.light_mode_outlined, '12h Día'),
-  manana(AppColors.success, AppColors.turnoGuardiaManana, Icons.wb_sunny_outlined, null),
-  tarde(AppColors.turnoNaranja, AppColors.turnoGuardiaTarde, Icons.wb_twilight, null),
-  noche(AppColors.turnoAzul, AppColors.turnoGuardiaNoche, Icons.nightlight_outlined, null),
-  personalizado(AppColors.turnoGris, AppColors.turnoGuardia, Icons.tune, null);
+/// Duración del turno en minutos (sumando 24h si cruza medianoche)
+int _duracionMinutos(TurnoEntity turno, {required bool cruza}) {
+  int fin = horaAMinutos(turno.horaFin);
+  if (cruza) {
+    fin += 24 * 60;
+  }
+  return fin - horaAMinutos(turno.horaInicio);
+}
 
-  const _Franja(this.color, this.colorGuardia, this.icono, this._etiqueta);
+/// Franja visual de un turno entre semana: los tipos especiales (24h, 12h) van antes que el tipo base
+enum _Franja {
+  h24(AppColors.turnoMorado, Icons.emergency_outlined, '24 Horas'),
+  noche12(AppColors.turnoAzul, Icons.dark_mode_outlined, '12h Noche'),
+  dia12(AppColors.turnoTurquesa, Icons.light_mode_outlined, '12h Día'),
+  manana(AppColors.success, Icons.wb_sunny_outlined, null),
+  tarde(AppColors.turnoNaranja, Icons.wb_twilight, null),
+  noche(AppColors.turnoAzul, Icons.nightlight_outlined, null),
+  personalizado(AppColors.turnoGris, Icons.tune, null);
+
+  const _Franja(this.color, this.icono, this._etiqueta);
 
   final Color color;
-  final Color colorGuardia;
   final IconData icono;
   final String? _etiqueta;
-
-  String etiqueta(TurnoEntity turno) => _etiqueta ?? turno.tipoTurno.nombre;
 
   static _Franja de(TurnoEntity turno) {
     final bool cruza = cruzaMedianoche(turno);
     if (cruza && turno.horaInicio == turno.horaFin) {
       return h24;
     }
-    if (_esDe12Horas(turno, cruza: cruza)) {
+    final int duracion = _duracionMinutos(turno, cruza: cruza);
+    if (duracion >= 690 && duracion <= 750) {
       return cruza ? noche12 : dia12;
     }
     switch (turno.tipoTurno) {
@@ -146,15 +153,37 @@ enum _Franja {
         return personalizado;
     }
   }
+}
 
-  /// Entre 11,5 y 12,5 horas de duración
-  static bool _esDe12Horas(TurnoEntity turno, {required bool cruza}) {
-    int fin = horaAMinutos(turno.horaFin);
-    if (cruza) {
-      fin += 24 * 60;
+/// Franja de una guardia según su horario real:
+/// 24h → noche (cruza medianoche o empieza desde las 20) → día largo (11,5h o más)
+/// → mañana (empieza antes de las 12) → tarde
+enum _FranjaGuardia {
+  h24(AppColors.turnoGuardia24h, Icons.emergency_outlined, '24 Horas'),
+  noche(AppColors.turnoGuardiaNoche, Icons.nightlight_outlined, 'Noche'),
+  diaLargo(AppColors.turnoGuardiaDiaLargo, Icons.light_mode_outlined, 'Día completo'),
+  manana(AppColors.turnoGuardiaManana, Icons.wb_sunny_outlined, 'Mañana'),
+  tarde(AppColors.turnoGuardiaTarde, Icons.wb_twilight, 'Tarde');
+
+  const _FranjaGuardia(this.color, this.icono, this.etiqueta);
+
+  final Color color;
+  final IconData icono;
+  final String etiqueta;
+
+  static _FranjaGuardia de(TurnoEntity turno) {
+    final bool cruza = cruzaMedianoche(turno);
+    if (cruza && turno.horaInicio == turno.horaFin) {
+      return h24;
     }
-    final int duracion = fin - horaAMinutos(turno.horaInicio);
-    return duracion >= 690 && duracion <= 750;
+    final int inicio = horaAMinutos(turno.horaInicio);
+    if (cruza || inicio >= 20 * 60) {
+      return noche;
+    }
+    if (_duracionMinutos(turno, cruza: cruza) >= 690) {
+      return diaLargo;
+    }
+    return inicio < 12 * 60 ? manana : tarde;
   }
 }
 
