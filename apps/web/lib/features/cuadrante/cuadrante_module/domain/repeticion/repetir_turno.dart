@@ -3,9 +3,58 @@ import 'package:ambutrack_web/features/turnos/domain/services/sugerencia_turno.d
 import 'package:ambutrack_web/features/turnos/domain/services/turno_ausencias_checker.dart';
 import 'package:uuid/uuid.dart';
 
-/// Resultado de planificar la repetición de un turno en su mes
-class PlanRepeticionMes {
-  const PlanRepeticionMes({
+/// Cómo repetir un turno: rango de fechas, días de la semana y festivos
+class OpcionesRepeticion {
+  const OpcionesRepeticion({
+    required this.desde,
+    required this.hasta,
+    this.diasSemana = laborables,
+    this.saltarFestivos = true,
+  });
+
+  /// Rango por defecto: desde hoy (o el día 1 si el mes aún no ha empezado)
+  /// hasta el último día del mes del turno, de lunes a viernes
+  factory OpcionesRepeticion.porDefecto(TurnoEntity origen, DateTime hoy) {
+    final DateTime o = origen.fechaInicio.toLocal();
+    final DateTime inicioMes = DateTime(o.year, o.month);
+    final DateTime h = DateTime(hoy.year, hoy.month, hoy.day);
+    return OpcionesRepeticion(
+      desde: h.isAfter(inicioMes) ? h : inicioMes,
+      hasta: DateTime(o.year, o.month + 1, 0),
+    );
+  }
+
+  /// Lunes a viernes (DateTime.monday = 1 … DateTime.friday = 5)
+  static const Set<int> laborables = <int>{1, 2, 3, 4, 5};
+
+  /// Rango máximo para no crear cientos de turnos por error
+  static const int maxDias = 92;
+
+  final DateTime desde;
+  final DateTime hasta;
+
+  /// Días de la semana en que se repite (1 = lunes … 7 = domingo)
+  final Set<int> diasSemana;
+  final bool saltarFestivos;
+
+  /// null si las opciones son válidas; si no, el motivo
+  String? get error {
+    if (diasSemana.isEmpty) {
+      return 'Elige al menos un día de la semana';
+    }
+    if (hasta.isBefore(desde)) {
+      return 'La fecha "hasta" es anterior a "desde"';
+    }
+    if (hasta.difference(desde).inDays >= maxDias) {
+      return 'El rango no puede superar $maxDias días';
+    }
+    return null;
+  }
+}
+
+/// Resultado de planificar la repetición de un turno
+class PlanRepeticion {
+  const PlanRepeticion({
     required this.turnos,
     required this.festivos,
     required this.ocupados,
@@ -13,7 +62,7 @@ class PlanRepeticionMes {
     required this.sinVehiculo,
   });
 
-  /// Turnos a crear (uno por día laborable libre)
+  /// Turnos a crear (uno por día libre)
   final List<TurnoEntity> turnos;
 
   /// Festivos omitidos ("08/12 Inmaculada Concepción")
@@ -29,35 +78,32 @@ class PlanRepeticionMes {
   final int sinVehiculo;
 }
 
-/// Repite un turno en los días laborables (lunes a viernes, sin festivos)
-/// de su mes, desde la fecha indicada y saltando días ocupados o con ausencia.
-abstract final class RepetirTurnoMes {
-  static PlanRepeticionMes planificar({
+/// Repite un turno en los días elegidos de un rango, saltando (si se pide)
+/// festivos y siempre días ocupados o con ausencia de la persona.
+abstract final class RepetirTurno {
+  static PlanRepeticion planificar({
     required TurnoEntity origen,
-    required DateTime desde,
+    required OpcionesRepeticion opciones,
     required List<ExcepcionFestivoEntity> festivos,
-    required List<TurnoEntity> turnosMes,
+    required List<TurnoEntity> turnosRango,
     required List<PeriodoIndisponibilidad> ausencias,
   }) {
-    final DateTime o = _soloFecha(origen.fechaInicio.toLocal());
-    final DateTime primero = _soloFecha(desde);
-    final int ultimoDia = DateTime(o.year, o.month + 1, 0).day;
     final List<TurnoEntity> nuevos = <TurnoEntity>[];
     final List<String> festivosOmitidos = <String>[];
     int ocupados = 0;
     int conAusencia = 0;
     int sinVehiculo = 0;
 
-    for (final DateTime dia in _laborables(o, primero, ultimoDia)) {
-      final String? festivo = _festivo(dia, festivos);
+    for (final DateTime dia in _dias(origen, opciones)) {
+      final String? festivo = opciones.saltarFestivos ? _festivo(dia, festivos) : null;
       if (festivo != null) {
         festivosOmitidos.add('${_dd(dia.day)}/${_dd(dia.month)} $festivo');
       } else if (_conAusencia(origen.idPersonal, dia, ausencias)) {
         conAusencia++;
-      } else if (_conTurno(origen.idPersonal, dia, turnosMes)) {
+      } else if (_conTurno(origen.idPersonal, dia, turnosRango)) {
         ocupados++;
       } else {
-        final TurnoEntity nuevo = copiaEn(origen, dia, turnosMes);
+        final TurnoEntity nuevo = copiaEn(origen, dia, turnosRango);
         if (origen.idVehiculo != null && nuevo.idVehiculo == null) {
           sinVehiculo++;
         }
@@ -65,7 +111,7 @@ abstract final class RepetirTurnoMes {
       }
     }
 
-    return PlanRepeticionMes(
+    return PlanRepeticion(
       turnos: nuevos,
       festivos: festivosOmitidos,
       ocupados: ocupados,
@@ -75,11 +121,11 @@ abstract final class RepetirTurnoMes {
   }
 
   /// Copia de [origen] en [dia]; sin vehículo si otra persona ya lo lleva a esa hora
-  static TurnoEntity copiaEn(TurnoEntity origen, DateTime dia, List<TurnoEntity> turnosMes) {
+  static TurnoEntity copiaEn(TurnoEntity origen, DateTime dia, List<TurnoEntity> turnosDia) {
     final TurnoFechas f = TurnoFechas.de(dia, origen.horaInicio, origen.horaFin);
     final String? vehiculo = origen.idVehiculo;
     final bool vehiculoOcupado = vehiculo != null &&
-        turnosMes.any(
+        turnosDia.any(
           (TurnoEntity t) =>
               t.activo &&
               t.idPersonal != origen.idPersonal &&
@@ -105,12 +151,14 @@ abstract final class RepetirTurnoMes {
     );
   }
 
-  /// Lunes a viernes del mes de [o] desde [primero], sin el propio día de origen
-  static Iterable<DateTime> _laborables(DateTime o, DateTime primero, int ultimoDia) sync* {
-    for (int d = 1; d <= ultimoDia; d++) {
-      final DateTime dia = DateTime(o.year, o.month, d);
-      if (dia != o && !dia.isBefore(primero) && dia.weekday <= DateTime.friday) {
-        yield dia;
+  /// Días del rango en los días de la semana elegidos, sin el propio día de origen
+  static Iterable<DateTime> _dias(TurnoEntity origen, OpcionesRepeticion o) sync* {
+    final DateTime diaOrigen = _soloFecha(origen.fechaInicio.toLocal());
+    final DateTime fin = _soloFecha(o.hasta);
+    // Por calendario (no sumando 24 h) para no desfasarse en el cambio de hora
+    for (DateTime d = _soloFecha(o.desde); !d.isAfter(fin); d = DateTime(d.year, d.month, d.day + 1)) {
+      if (d != diaOrigen && o.diasSemana.contains(d.weekday)) {
+        yield d;
       }
     }
   }

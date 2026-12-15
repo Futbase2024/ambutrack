@@ -32,7 +32,7 @@ abstract final class CalendarioDiaMenu {
     accion?.call();
   }
 
-  /// Editar, repetir en el mes y eliminar un turno del día
+  /// Editar, repetir y eliminar un turno del día
   static List<PopupMenuEntry<VoidCallback>> _itemsTurno(BuildContext context, TurnoEntity t, {required bool varios}) {
     final String sufijo = varios ? ' ${CalendarioEstilo.horarioTurno(t)}' : '';
     return <PopupMenuEntry<VoidCallback>>[
@@ -44,9 +44,9 @@ abstract final class CalendarioDiaMenu {
       ),
       _item(
         icono: Icons.event_repeat,
-        texto: 'Repetir resto del mes (lun–vie)$sufijo',
+        texto: 'Repetir turno…$sufijo',
         color: AppColors.primary,
-        accion: () => CalendarioTurnoAcciones.repetirEnMes(context, t),
+        accion: () => CalendarioTurnoAcciones.repetir(context, t),
       ),
       _item(
         icono: Icons.delete_outline,

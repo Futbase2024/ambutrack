@@ -1,7 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/bloc/bloc.dart';
-import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_repetir_mes_accion.dart';
+import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/repeticion/repetir_turno_accion.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_acciones.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_utils.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/turno_estado_iconos.dart';
@@ -15,7 +15,7 @@ const StrutStyle _strut = StrutStyle(fontSize: 12, height: 1.25, forceStrutHeigh
 /// Tarjeta de turno compacta con barra lateral de color.
 /// - Completa (2 líneas): horario + vehículo (o puesto si no va en vehículo) + estado
 /// - Mini (1 línea): para celdas con varios turnos
-/// Clic → editar · Arrastrar → copiar · Hover → repetir en el mes / eliminar
+/// Clic → editar · Arrastrar → copiar · Hover → repetir / eliminar
 class TurnoChipCompacto extends StatefulWidget {
   const TurnoChipCompacto({
     required this.turno,
@@ -86,10 +86,10 @@ class _TurnoChipCompactoState extends State<TurnoChipCompacto> {
                     top: 2,
                     right: 20,
                     child: _BotonHover(
-                      tooltip: 'Repetir de lunes a viernes el resto del mes (sin festivos)',
+                      tooltip: 'Repetir turno en otros días…',
                       icono: Icons.event_repeat,
                       color: AppColors.primary,
-                      onTap: () => _repetirEnMes(context),
+                      onTap: () => _repetir(context),
                     ),
                   ),
                 if (_hover)
@@ -111,9 +111,9 @@ class _TurnoChipCompactoState extends State<TurnoChipCompacto> {
     );
   }
 
-  void _repetirEnMes(BuildContext context) {
+  void _repetir(BuildContext context) {
     final CuadranteBloc bloc = context.read<CuadranteBloc>();
-    CuadranteRepetirMesAccion.ejecutar(
+    RepetirTurnoAccion.ejecutar(
       context,
       widget.turno,
       onCreado: () => bloc.add(const CuadranteRefreshRequested()),

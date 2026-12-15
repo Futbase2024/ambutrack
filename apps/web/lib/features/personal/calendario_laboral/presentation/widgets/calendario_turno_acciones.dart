@@ -1,7 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
-import 'package:ambutrack_web/features/cuadrante/cuadrante_module/data/services/repetir_turno_mes_service.dart';
-import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_repetir_mes_accion.dart';
+import 'package:ambutrack_web/features/cuadrante/cuadrante_module/data/services/repetir_turno_service.dart';
+import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/repeticion/repetir_turno_accion.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_acciones.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/cubit/calendario_laboral_cubit.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
@@ -30,10 +30,10 @@ abstract final class CalendarioTurnoAcciones {
   static Future<void> eliminar(BuildContext context, TurnoEntity turno) =>
       CuadranteTablaAcciones.eliminarTurno(context, turno);
 
-  /// Repite [turno] de lunes a viernes el resto del mes (sin festivos)
-  static Future<void> repetirEnMes(BuildContext context, TurnoEntity turno) {
+  /// Repite [turno] en el periodo y días de la semana que se elijan
+  static Future<void> repetir(BuildContext context, TurnoEntity turno) {
     final CalendarioLaboralCubit cubit = context.read<CalendarioLaboralCubit>();
-    return CuadranteRepetirMesAccion.ejecutar(context, turno, onCreado: cubit.recargar);
+    return RepetirTurnoAccion.ejecutar(context, turno, onCreado: cubit.recargar);
   }
 
   /// Copia [origen] (arrastrado) a [dia]. Si el vehículo ya está ocupado ese
@@ -41,7 +41,7 @@ abstract final class CalendarioTurnoAcciones {
   static Future<void> copiar(BuildContext context, TurnoEntity origen, DateTime dia) async {
     final TurnosBloc bloc = context.read<TurnosBloc>();
     try {
-      final TurnoEntity nuevo = await RepetirTurnoMesService().copiaEnDia(origen, dia);
+      final TurnoEntity nuevo = await RepetirTurnoService().copiaEnDia(origen, dia);
       debugPrint('📋 Calendario laboral: copiando turno ${origen.id} al $dia');
       bloc.add(TurnoCreateRequested(nuevo));
       if (origen.idVehiculo != null && nuevo.idVehiculo == null && context.mounted) {
