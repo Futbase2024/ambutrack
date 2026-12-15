@@ -50,6 +50,7 @@ class PreferenciasDispositivoService extends ChangeNotifier {
   static const String _kBiometria = 'biometria';
   static const String _kRecientes = 'usuarios_recientes';
   static const String _kBiometriaPreguntada = 'biometria_preguntada';
+  static const String _kUltimoModo = 'ultimo_modo_';
   static const int _maxRecientes = 6;
 
   Box<dynamic>? _prefs;
@@ -123,6 +124,13 @@ class PreferenciasDispositivoService extends ChangeNotifier {
       }
     }
     notifyListeners();
+  }
+
+  /// Último modo de trabajo (multirol) que usó [userId] en este dispositivo
+  String? ultimoModo(String userId) => _prefs?.get('$_kUltimoModo$userId') as String?;
+
+  Future<void> guardarUltimoModo(String userId, String modo) async {
+    await _prefs?.put('$_kUltimoModo$userId', modo);
   }
 
   Future<void> quitarUsuarioReciente(String dni) async {

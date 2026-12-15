@@ -112,10 +112,11 @@ String? _authRedirect(AuthBloc authBloc, GoRouterState state) {
     }
   }
 
-  // Si está autenticado y está en login, ir al home (solo primera vez)
-  if (isAuthenticated && isLoginRoute) {
-    debugPrint('✅ [Router] Ya autenticado, redirigiendo a /');
-    return '/';
+  // Si está autenticado y está en login, entrar en el último modo usado (o "Mi turno")
+  if (authState is AuthAuthenticated && isLoginRoute) {
+    final String destino = rutaInicialDeUsuario(authState.user.id, authState.user.roles);
+    debugPrint('✅ [Router] Ya autenticado, redirigiendo a $destino');
+    return destino;
   }
 
   // No redirigir en ningún otro caso

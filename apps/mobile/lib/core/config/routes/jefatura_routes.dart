@@ -5,6 +5,8 @@ import '../../../features/jefe_mantenimiento/routes/jefe_mantenimiento_routes.da
 import '../../../features/jefe_personal/routes/jefe_personal_routes.dart';
 import '../../../features/jefe_trafico/routes/jefe_trafico_routes.dart';
 import '../../../features/responsable_farmacia/routes/responsable_farmacia_routes.dart';
+import '../../di/injection.dart';
+import '../../services/preferencias_dispositivo_service.dart';
 import '../../utils/modo_app.dart';
 import '../../widgets/layouts/jefatura_shell.dart';
 
@@ -54,6 +56,17 @@ StatefulShellRoute jefeTraficoShellRoute(GlobalKey<NavigatorState> rootKey) {
     },
     branches: jefeTraficoBranches(rootKey),
   );
+}
+
+/// Ruta de entrada tras el login: el último modo que usó [userId] si aún tiene el rol
+String rutaInicialDeUsuario(String userId, Iterable<String> roles) {
+  final String? guardado = getIt<PreferenciasDispositivoService>().ultimoModo(userId);
+  final ModoApp? modo = ModoApp.values.where((ModoApp m) => m.name == guardado).firstOrNull;
+  if (modo == null || !modo.permitidoPara(roles)) {
+    return ModoApp.operativo.ruta;
+  }
+  debugPrint('🔁 [Router] Recuperando último modo: ${modo.name}');
+  return modo.ruta;
 }
 
 /// Redirección a "Mi turno" si [ruta] es de un modo al que [roles] no dan acceso

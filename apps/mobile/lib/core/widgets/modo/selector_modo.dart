@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,7 @@ import '../../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../../features/auth/presentation/bloc/auth_state.dart';
 import '../../../features/jefe_personal/domain/repositories/jefatura_personal_repository.dart';
 import '../../di/injection.dart';
+import '../../services/preferencias_dispositivo_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../utils/modo_app.dart';
@@ -107,6 +110,10 @@ Future<void> mostrarSelectorModo(BuildContext context, {required List<ModoApp> m
       pendientes: modos.contains(ModoApp.jefePersonal) ? _contarPendientes() : null,
       onElegir: (ModoApp modo) {
         Navigator.of(sheetContext).pop();
+        final AuthState authState = context.read<AuthBloc>().state;
+        if (authState is AuthAuthenticated) {
+          unawaited(getIt<PreferenciasDispositivoService>().guardarUltimoModo(authState.user.id, modo.name));
+        }
         if (modo != actual) {
           debugPrint('🔀 [SelectorModo] ${actual.name} → ${modo.name}');
           context.go(modo.ruta);
