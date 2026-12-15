@@ -20,11 +20,11 @@ class _RepositorioFalso implements ImportacionCuadranteRepository {
       CodigoCuadranteEntity(codigo: 'M', id: 'p-M', nombre: 'Mañana'),
       CodigoCuadranteEntity(codigo: 'T', id: 'p-T', nombre: 'Tarde'),
       CodigoCuadranteEntity(codigo: 'N', id: 'p-N', nombre: 'Noche'),
-      CodigoCuadranteEntity(codigo: '6', id: 'p-6', nombre: 'Noche 23 a 6'),
+      CodigoCuadranteEntity(codigo: '6', id: 'p-6', nombre: 'Noche 23 (día anterior) a 6'),
       CodigoCuadranteEntity(codigo: '8', id: 'p-8', nombre: '8 a 15'),
       CodigoCuadranteEntity(codigo: '13', id: 'p-13', nombre: '13 a 22'),
       CodigoCuadranteEntity(codigo: '15', id: 'p-15', nombre: '7 a 22'),
-      CodigoCuadranteEntity(codigo: '22', id: 'p-22', nombre: '22 a 7'),
+      CodigoCuadranteEntity(codigo: '22', id: 'p-22', nombre: '15 a 22'),
       CodigoCuadranteEntity(codigo: 'M/T', id: 'p-MT', nombre: 'Mañana y tarde'),
     ],
     codigosAusencia: <CodigoCuadranteEntity>[
@@ -106,6 +106,9 @@ class _RepositorioFalso implements ImportacionCuadranteRepository {
 
   @override
   Future<void> deshacer(String importacionId) async {}
+
+  @override
+  Future<void> eliminar(String importacionId) async {}
 }
 
 void main() {

@@ -19,4 +19,6 @@ abstract class ImportacionCuadranteRepository {
   Future<List<ImportacionCuadranteEntity>> getHistorial();
 
   Future<void> deshacer(String importacionId);
+
+  Future<void> eliminar(String importacionId);
 }

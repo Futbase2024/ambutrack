@@ -197,4 +197,14 @@ class SupabaseImportacionCuadranteDataSource implements ImportacionCuadranteData
       );
     });
   }
+
+  @override
+  Future<void> eliminar(String importacionId) {
+    return _ejecutar('eliminar $importacionId', () async {
+      await _supabase.rpc<dynamic>(
+        'fn_eliminar_importacion_cuadrante',
+        params: <String, dynamic>{'p_importacion_id': importacionId},
+      );
+    });
+  }
 }

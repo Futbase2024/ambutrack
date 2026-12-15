@@ -51,4 +51,10 @@ class ImportacionCuadranteRepositoryImpl implements ImportacionCuadranteReposito
     debugPrint('📦 ImportacionCuadranteRepository: deshacer $importacionId');
     return _dataSource.deshacer(importacionId);
   }
+
+  @override
+  Future<void> eliminar(String importacionId) {
+    debugPrint('📦 ImportacionCuadranteRepository: eliminar $importacionId');
+    return _dataSource.eliminar(importacionId);
+  }
 }

@@ -38,4 +38,7 @@ abstract class ImportacionCuadranteDataSource {
 
   /// Deshace una importación (solo la última aplicada de su mes)
   Future<void> deshacer(String importacionId);
+
+  /// Borra del historial una importación ya deshecha
+  Future<void> eliminar(String importacionId);
 }

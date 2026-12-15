@@ -17,6 +17,7 @@ class _RepositorioFalso implements ImportacionCuadranteRepository {
 
   List<ImportacionCuadranteEntity> lista;
   final List<String> deshechas = <String>[];
+  final List<String> eliminadas = <String>[];
   Exception? errorDeshacer;
 
   @override
@@ -32,6 +33,15 @@ class _RepositorioFalso implements ImportacionCuadranteRepository {
     lista = <ImportacionCuadranteEntity>[
       for (final ImportacionCuadranteEntity i in lista)
         if (i.id == importacionId) _imp(i.id, i.mes, aplicada: false) else i,
+    ];
+  }
+
+  @override
+  Future<void> eliminar(String importacionId) async {
+    eliminadas.add(importacionId);
+    lista = <ImportacionCuadranteEntity>[
+      for (final ImportacionCuadranteEntity i in lista)
+        if (i.id != importacionId) i,
     ];
   }
 
@@ -77,5 +87,20 @@ void main() {
     expect(cubit.state.error, contains('posterior'));
     expect(cubit.state.huboCambios, isFalse);
     expect(cubit.state.deshaciendoId, isNull);
+  });
+
+  test('borrar una deshecha la quita del historial', () async {
+    await cubit.deshacer(repo.lista.first);
+    final ImportacionCuadranteEntity deshecha = cubit.state.importaciones.first;
+    await cubit.eliminar(deshecha);
+    expect(repo.eliminadas, <String>['ene-2']);
+    expect(cubit.state.importaciones.map((ImportacionCuadranteEntity i) => i.id), <String>['feb-1', 'ene-1']);
+    expect(cubit.state.eliminandoId, isNull);
+  });
+
+  test('no deja borrar una importación aplicada', () async {
+    await cubit.eliminar(repo.lista.first);
+    expect(repo.eliminadas, isEmpty);
+    expect(cubit.state.importaciones, hasLength(3));
   });
 }

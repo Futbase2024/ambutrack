@@ -93,7 +93,9 @@ class _Cabecera extends StatelessWidget {
           IconButton(
             tooltip: 'Cerrar',
             icon: const Icon(Icons.close),
-            onPressed: state.deshaciendoId != null ? null : () => Navigator.of(context).pop(state.huboCambios),
+            onPressed: state.deshaciendoId != null || state.eliminandoId != null
+                ? null
+                : () => Navigator.of(context).pop(state.huboCambios),
           ),
         ],
       ),
@@ -131,6 +133,7 @@ class _Lista extends StatelessWidget {
           importacion: imp,
           deshacible: deshacibles.contains(imp.id),
           deshaciendo: state.deshaciendoId == imp.id,
+          eliminando: state.eliminandoId == imp.id,
           bloqueada: state.ocupado,
         );
       },
@@ -143,12 +146,14 @@ class _FilaImportacion extends StatelessWidget {
     required this.importacion,
     required this.deshacible,
     required this.deshaciendo,
+    required this.eliminando,
     required this.bloqueada,
   });
 
   final ImportacionCuadranteEntity importacion;
   final bool deshacible;
   final bool deshaciendo;
+  final bool eliminando;
   final bool bloqueada;
 
   @override
@@ -203,6 +208,23 @@ class _FilaImportacion extends StatelessWidget {
             const Tooltip(
               message: 'Solo se puede deshacer la última importación de cada mes',
               child: Icon(Icons.lock_outline, color: AppColors.gray400),
+            )
+          else if (eliminando)
+            const SizedBox(
+              width: 36,
+              height: 36,
+              child: Padding(
+                padding: EdgeInsets.all(AppSizes.spacingSmall),
+                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.error),
+              ),
+            )
+          else
+            AppIconButton(
+              icon: Icons.delete_outline,
+              tooltip: 'Borrar del historial',
+              color: AppColors.error,
+              size: 36,
+              onPressed: bloqueada ? null : () => _confirmarEliminar(context, imp),
             ),
         ],
       ),
@@ -257,5 +279,21 @@ Future<void> _confirmarDeshacer(BuildContext context, ImportacionCuadranteEntity
   );
   if (ok == true) {
     await cubit.deshacer(imp);
+  }
+}
+
+Future<void> _confirmarEliminar(BuildContext context, ImportacionCuadranteEntity imp) async {
+  final HistorialImportacionesCubit cubit = context.read<HistorialImportacionesCubit>();
+  final bool? ok = await showSimpleConfirmationDialog(
+    context: context,
+    title: 'Borrar del historial',
+    message:
+        '¿Quieres borrar del historial la importación deshecha de ${ImportacionFormato.mes(imp.anio, imp.mes)}?'
+        '\n\nEl cuadrante no cambia. Esta acción no se puede deshacer.',
+    confirmText: 'Borrar',
+    icon: Icons.delete_outline,
+  );
+  if (ok == true) {
+    await cubit.eliminar(imp);
   }
 }
