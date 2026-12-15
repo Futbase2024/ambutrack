@@ -15,7 +15,14 @@ import 'package:google_fonts/google_fonts.dart';
 /// Celda de un día para una persona: vacía (⊕ en hover) o con sus turnos.
 /// Acepta turnos arrastrados para copiarlos.
 class CuadranteDiaCell extends StatefulWidget {
-  const CuadranteDiaCell({required this.persona, required this.dia, required this.state, this.ausencia, super.key});
+  const CuadranteDiaCell({
+    required this.persona,
+    required this.dia,
+    required this.state,
+    this.ausencia,
+    this.guardia = false,
+    super.key,
+  });
 
   final PersonalConTurnosEntity persona;
   final DateTime dia;
@@ -23,6 +30,9 @@ class CuadranteDiaCell extends StatefulWidget {
 
   /// Ausencia o vacaciones aprobadas que cubren este día (null si está disponible)
   final PeriodoIndisponibilidad? ausencia;
+
+  /// Sábado, domingo o festivo: los turnos se pintan como guardias
+  final bool guardia;
 
   @override
   State<CuadranteDiaCell> createState() => _CuadranteDiaCellState();
@@ -75,6 +85,7 @@ class _CuadranteDiaCellState extends State<CuadranteDiaCell> {
                             persona: widget.persona,
                             vehiculos: widget.state.vehiculos,
                             hover: _hover,
+                            guardia: widget.guardia,
                             onAdd: _crear,
                           ),
                   ),
@@ -199,6 +210,7 @@ class _CeldaConTurnos extends StatelessWidget {
     required this.persona,
     required this.vehiculos,
     required this.hover,
+    required this.guardia,
     required this.onAdd,
   });
 
@@ -207,6 +219,7 @@ class _CeldaConTurnos extends StatelessWidget {
   final PersonalConTurnosEntity persona;
   final List<VehiculoEntity> vehiculos;
   final bool hover;
+  final bool guardia;
   final VoidCallback onAdd;
 
   @override
@@ -232,9 +245,10 @@ class _CeldaConTurnos extends StatelessWidget {
                     mini: mini,
                     llevaVehiculo: categoriaLlevaVehiculo(t.categoriaPersonal ?? persona.personal.categoria),
                     puesto: persona.puestoDe(t),
+                    guardia: guardia,
                   ),
                 ),
-              if (turnos.length > 2) _MasTurnos(resto: turnos.sublist(1)),
+              if (turnos.length > 2) _MasTurnos(resto: turnos.sublist(1), guardia: guardia),
             ],
           ),
         ),
@@ -261,9 +275,10 @@ class _CeldaConTurnos extends StatelessWidget {
 
 /// "+N turnos": abre un menú con el resto para editarlos
 class _MasTurnos extends StatelessWidget {
-  const _MasTurnos({required this.resto});
+  const _MasTurnos({required this.resto, required this.guardia});
 
   final List<TurnoEntity> resto;
+  final bool guardia;
 
   @override
   Widget build(BuildContext context) {
@@ -277,7 +292,7 @@ class _MasTurnos extends StatelessWidget {
             PopupMenuItem<TurnoEntity>(
               value: t,
               child: Text(
-                '${TurnoVisual.de(t).etiqueta} · ${t.horaInicio} - ${t.horaFin}',
+                '${TurnoVisual.de(t, guardia: guardia).etiqueta} · ${t.horaInicio} - ${t.horaFin}',
                 style: GoogleFonts.inter(fontSize: 13),
               ),
             ),

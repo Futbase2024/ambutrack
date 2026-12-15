@@ -27,10 +27,7 @@ abstract final class CalendarioEstilo {
     if (d.turnos.isEmpty) {
       return colorLibre;
     }
-    if (d.esGuardia) {
-      return AppColors.turnoGuardia;
-    }
-    return TurnoVisual.de(d.turnos.first).color;
+    return TurnoVisual.de(d.turnos.first, guardia: d.esGuardia).color;
   }
 
   /// "Mañana", "12h Noche", "Baja Médica", "Vacaciones", "Libre"

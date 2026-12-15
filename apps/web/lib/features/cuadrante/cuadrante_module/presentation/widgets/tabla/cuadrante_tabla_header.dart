@@ -9,12 +9,20 @@ import 'package:intl/intl.dart';
 
 /// Cabecera de la tabla: "Personal", los 7 días con su cobertura y "Semana"
 class CuadranteTablaHeader extends StatelessWidget {
-  const CuadranteTablaHeader({required this.state, required this.dotaciones, super.key});
+  const CuadranteTablaHeader({
+    required this.state,
+    required this.dotaciones,
+    this.festivos = const <DateTime, String>{},
+    super.key,
+  });
 
   final CuadranteLoaded state;
 
   /// null mientras se cargan las dotaciones
   final List<DotacionEntity>? dotaciones;
+
+  /// Festivos de la semana (fecha 00:00 → nombre)
+  final Map<DateTime, String> festivos;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +41,8 @@ class CuadranteTablaHeader extends StatelessWidget {
             Expanded(
               child: _DiaHeader(
                 dia: dia,
+                guardia: esDiaDeGuardia(dia, festivos),
+                festivo: festivos[dia],
                 cobertura: dotaciones == null
                     ? null
                     : calcularCobertura(dia: dia, dotaciones: dotaciones!, state: state),
@@ -84,15 +94,21 @@ class _TituloColumna extends StatelessWidget {
 }
 
 class _DiaHeader extends StatelessWidget {
-  const _DiaHeader({required this.dia, required this.cobertura});
+  const _DiaHeader({required this.dia, required this.guardia, required this.festivo, required this.cobertura});
 
   final DateTime dia;
+
+  /// Sábado, domingo o festivo
+  final bool guardia;
+
+  /// Nombre del festivo, si lo es
+  final String? festivo;
   final CoberturaDia? cobertura;
 
   @override
   Widget build(BuildContext context) {
     final bool hoy = esHoy(dia);
-    final Color texto = hoy ? AppColors.primary : AppColors.gray600;
+    final Color texto = hoy ? AppColors.primary : (guardia ? AppColors.turnoGuardia : AppColors.gray600);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -102,9 +118,12 @@ class _DiaHeader extends StatelessWidget {
       ),
       child: Column(
         children: <Widget>[
-          Text(
-            '${DateFormat('EEE', 'es_ES').format(dia).toUpperCase()} ${dia.day}',
-            style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: texto),
+          Tooltip(
+            message: guardia ? 'Guardia${festivo != null ? ' · Festivo: $festivo' : ''}' : '',
+            child: Text(
+              '${DateFormat('EEE', 'es_ES').format(dia).toUpperCase()} ${dia.day}${festivo != null ? ' ★' : ''}',
+              style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: texto),
+            ),
           ),
           const SizedBox(height: 4),
           if (cobertura != null) _CoberturaPill(cobertura: cobertura!) else const SizedBox(height: 18),

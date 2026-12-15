@@ -230,6 +230,14 @@ class AppColors {
   /// Color para guardias (turnos en sábado, domingo o festivo)
   static const Color turnoGuardia = Color(0xFFDB2777);
 
+  /// Tonalidades de guardia según la franja: mañana rosa, tarde gris pizarra
+  /// (contraste claro entre ambas) y el resto en rosas cada vez más oscuros
+  static const Color turnoGuardiaManana = turnoGuardia;
+  static const Color turnoGuardiaTarde = Color(0xFF475569);
+  static const Color turnoGuardiaDia12h = Color(0xFFBE185D);
+  static const Color turnoGuardiaNoche = Color(0xFF9D174D);
+  static const Color turnoGuardia24h = Color(0xFF831843);
+
   /// Color para turnos tipo Gris (Inactivos)
   static const Color turnoGris = Color(0xFF6B7280);
 

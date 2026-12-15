@@ -25,6 +25,7 @@ class TurnoChipCompacto extends StatefulWidget {
     this.mini = false,
     this.llevaVehiculo = true,
     this.puesto,
+    this.guardia = false,
     super.key,
   });
 
@@ -40,6 +41,9 @@ class TurnoChipCompacto extends StatefulWidget {
   /// Puesto de trabajo (solo se muestra si no [llevaVehiculo])
   final String? puesto;
 
+  /// Sábado, domingo o festivo: se pinta con la gama de guardia
+  final bool guardia;
+
   @override
   State<TurnoChipCompacto> createState() => _TurnoChipCompactoState();
 }
@@ -49,7 +53,7 @@ class _TurnoChipCompactoState extends State<TurnoChipCompacto> {
 
   @override
   Widget build(BuildContext context) {
-    final TurnoVisual visual = TurnoVisual.de(widget.turno);
+    final TurnoVisual visual = TurnoVisual.de(widget.turno, guardia: widget.guardia);
     final String? matricula = matriculaDe(widget.turno.idVehiculo, widget.vehiculos);
     final _ChipContenido contenido = _ChipContenido(
       turno: widget.turno,

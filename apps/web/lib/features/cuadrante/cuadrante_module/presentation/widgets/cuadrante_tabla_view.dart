@@ -12,6 +12,7 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/w
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_header.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_utils.dart';
 import 'package:ambutrack_web/features/cuadrante/dotaciones/domain/repositories/dotaciones_repository.dart';
+import 'package:ambutrack_web/features/cuadrante/excepciones_festivos/domain/repositories/excepcion_festivo_repository.dart';
 import 'package:ambutrack_web/features/turnos/data/services/indisponibilidad_personal_loader.dart';
 import 'package:ambutrack_web/features/turnos/domain/services/turno_ausencias_checker.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_bloc.dart';
@@ -39,11 +40,15 @@ class _CuadranteTablaViewState extends State<CuadranteTablaView> {
   /// Ausencias y vacaciones aprobadas de la semana visible, por persona
   Map<String, List<PeriodoIndisponibilidad>> _ausencias = const <String, List<PeriodoIndisponibilidad>>{};
 
+  /// Festivos activos (todos, incluidos los anuales)
+  List<ExcepcionFestivoEntity> _festivos = const <ExcepcionFestivoEntity>[];
+
   @override
   void initState() {
     super.initState();
     _cargarDotaciones();
     _cargarAusencias();
+    _cargarFestivos();
   }
 
   @override
@@ -52,6 +57,26 @@ class _CuadranteTablaViewState extends State<CuadranteTablaView> {
     if (oldWidget.state.primerDiaSemana != widget.state.primerDiaSemana) {
       _cargarAusencias();
     }
+  }
+
+  Future<void> _cargarFestivos() async {
+    try {
+      final List<ExcepcionFestivoEntity> festivos = await getIt<ExcepcionFestivoRepository>().getActivas();
+      if (mounted) {
+        setState(() => _festivos = festivos);
+      }
+    } catch (e) {
+      debugPrint('❌ CuadranteTabla: error al cargar festivos para las guardias: $e');
+    }
+  }
+
+  /// Festivos de la semana visible: fecha 00:00 → nombre
+  Map<DateTime, String> _festivosSemana() {
+    return <DateTime, String>{
+      for (final DateTime dia in diasDeSemana(widget.state.primerDiaSemana))
+        for (final ExcepcionFestivoEntity f in _festivos)
+          if (f.esFestivoActivo && f.aplicaEn(dia)) dia: f.nombre,
+    };
   }
 
   Future<void> _cargarAusencias() async {
@@ -102,17 +127,20 @@ class _CuadranteTablaViewState extends State<CuadranteTablaView> {
       },
       child: widget.state.personalConTurnos.isEmpty
           ? const _TablaVacia()
-          : _Tabla(state: widget.state, dotaciones: _dotaciones, ausencias: _ausencias),
+          : _Tabla(state: widget.state, dotaciones: _dotaciones, ausencias: _ausencias, festivos: _festivosSemana()),
     );
   }
 }
 
 class _Tabla extends StatelessWidget {
-  const _Tabla({required this.state, required this.dotaciones, required this.ausencias});
+  const _Tabla({required this.state, required this.dotaciones, required this.ausencias, required this.festivos});
 
   final CuadranteLoaded state;
   final List<DotacionEntity>? dotaciones;
   final Map<String, List<PeriodoIndisponibilidad>> ausencias;
+
+  /// Festivos de la semana (fecha 00:00 → nombre)
+  final Map<DateTime, String> festivos;
 
   @override
   Widget build(BuildContext context) {
@@ -132,7 +160,7 @@ class _Tabla extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            CuadranteTablaHeader(state: state, dotaciones: dotaciones),
+            CuadranteTablaHeader(state: state, dotaciones: dotaciones, festivos: festivos),
             Expanded(
               child: ListView.builder(
                 physics: const ClampingScrollPhysics(),
@@ -142,6 +170,7 @@ class _Tabla extends StatelessWidget {
                   persona: state.personalConTurnos[i],
                   state: state,
                   nombresDotacion: nombresDotacion,
+                  festivos: festivos,
                   ausencias: ausencias[state.personalConTurnos[i].personal.id] ?? const <PeriodoIndisponibilidad>[],
                 ),
               ),
@@ -158,12 +187,14 @@ class _FilaPersona extends StatelessWidget {
     required this.persona,
     required this.state,
     required this.nombresDotacion,
+    required this.festivos,
     required this.ausencias,
   });
 
   final PersonalConTurnosEntity persona;
   final CuadranteLoaded state;
   final Map<String, String> nombresDotacion;
+  final Map<DateTime, String> festivos;
 
   /// Ausencias de esta persona en la semana
   final List<PeriodoIndisponibilidad> ausencias;
@@ -187,6 +218,7 @@ class _FilaPersona extends StatelessWidget {
                 persona: persona,
                 dia: dia,
                 state: state,
+                guardia: esDiaDeGuardia(dia, festivos),
                 ausencia: ausencias.where((PeriodoIndisponibilidad p) => p.contieneDia(dia)).firstOrNull,
               ),
             ),

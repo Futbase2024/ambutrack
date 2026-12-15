@@ -88,36 +88,64 @@ Duration duracionEnSemana(TurnoEntity turno, DateTime lunes) {
   return fin.isAfter(inicio) ? fin.difference(inicio) : Duration.zero;
 }
 
-/// Aspecto visual (color, icono y etiqueta) de un turno según su tipo y duración
+/// Aspecto visual (color, icono y etiqueta) de un turno según su tipo y duración.
+/// Con [guardia] (sábado, domingo o festivo) usa la gama de guardia: un tono
+/// distinto por franja para distinguir horarios dentro de las guardias.
 class TurnoVisual {
   const TurnoVisual({required this.color, required this.icono, required this.etiqueta});
 
-  /// Detecta los tipos especiales (24h, 12h día, 12h noche) antes que el tipo base
-  factory TurnoVisual.de(TurnoEntity turno) {
-    final bool cruza = cruzaMedianoche(turno);
-    if (cruza && turno.horaInicio == turno.horaFin) {
-      return const TurnoVisual(color: AppColors.turnoMorado, icono: Icons.emergency_outlined, etiqueta: '24 Horas');
-    }
-    if (_esDe12Horas(turno, cruza: cruza)) {
-      return cruza
-          ? const TurnoVisual(color: AppColors.turnoAzul, icono: Icons.dark_mode_outlined, etiqueta: '12h Noche')
-          : const TurnoVisual(color: AppColors.turnoTurquesa, icono: Icons.light_mode_outlined, etiqueta: '12h Día');
-    }
-    switch (turno.tipoTurno) {
-      case TipoTurno.manana:
-        return TurnoVisual(color: AppColors.success, icono: Icons.wb_sunny_outlined, etiqueta: turno.tipoTurno.nombre);
-      case TipoTurno.tarde:
-        return TurnoVisual(color: AppColors.turnoNaranja, icono: Icons.wb_twilight, etiqueta: turno.tipoTurno.nombre);
-      case TipoTurno.noche:
-        return TurnoVisual(color: AppColors.turnoAzul, icono: Icons.nightlight_outlined, etiqueta: turno.tipoTurno.nombre);
-      case TipoTurno.personalizado:
-        return TurnoVisual(color: AppColors.turnoGris, icono: Icons.tune, etiqueta: turno.tipoTurno.nombre);
-    }
+  factory TurnoVisual.de(TurnoEntity turno, {bool guardia = false}) {
+    final _Franja f = _Franja.de(turno);
+    return TurnoVisual(
+      color: guardia ? f.colorGuardia : f.color,
+      icono: f.icono,
+      etiqueta: guardia ? 'Guardia · ${f.etiqueta(turno)}' : f.etiqueta(turno),
+    );
   }
 
   final Color color;
   final IconData icono;
   final String etiqueta;
+}
+
+/// Franja visual de un turno: los tipos especiales (24h, 12h) van antes que el tipo base
+enum _Franja {
+  h24(AppColors.turnoMorado, AppColors.turnoGuardia24h, Icons.emergency_outlined, '24 Horas'),
+  noche12(AppColors.turnoAzul, AppColors.turnoGuardiaNoche, Icons.dark_mode_outlined, '12h Noche'),
+  dia12(AppColors.turnoTurquesa, AppColors.turnoGuardiaDia12h, Icons.light_mode_outlined, '12h Día'),
+  manana(AppColors.success, AppColors.turnoGuardiaManana, Icons.wb_sunny_outlined, null),
+  tarde(AppColors.turnoNaranja, AppColors.turnoGuardiaTarde, Icons.wb_twilight, null),
+  noche(AppColors.turnoAzul, AppColors.turnoGuardiaNoche, Icons.nightlight_outlined, null),
+  personalizado(AppColors.turnoGris, AppColors.turnoGuardia, Icons.tune, null);
+
+  const _Franja(this.color, this.colorGuardia, this.icono, this._etiqueta);
+
+  final Color color;
+  final Color colorGuardia;
+  final IconData icono;
+  final String? _etiqueta;
+
+  String etiqueta(TurnoEntity turno) => _etiqueta ?? turno.tipoTurno.nombre;
+
+  static _Franja de(TurnoEntity turno) {
+    final bool cruza = cruzaMedianoche(turno);
+    if (cruza && turno.horaInicio == turno.horaFin) {
+      return h24;
+    }
+    if (_esDe12Horas(turno, cruza: cruza)) {
+      return cruza ? noche12 : dia12;
+    }
+    switch (turno.tipoTurno) {
+      case TipoTurno.manana:
+        return manana;
+      case TipoTurno.tarde:
+        return tarde;
+      case TipoTurno.noche:
+        return noche;
+      case TipoTurno.personalizado:
+        return personalizado;
+    }
+  }
 
   /// Entre 11,5 y 12,5 horas de duración
   static bool _esDe12Horas(TurnoEntity turno, {required bool cruza}) {
@@ -129,3 +157,10 @@ class TurnoVisual {
     return duracion >= 690 && duracion <= 750;
   }
 }
+
+/// Sábados, domingos y festivos no hay mañana/tarde/noche: los turnos son guardias
+/// ([festivos]: nombre del festivo por fecha a las 00:00)
+bool esDiaDeGuardia(DateTime dia, Map<DateTime, String> festivos) =>
+    dia.weekday == DateTime.saturday ||
+    dia.weekday == DateTime.sunday ||
+    festivos.containsKey(DateTime(dia.year, dia.month, dia.day));
