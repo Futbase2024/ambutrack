@@ -1,7 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_mobile/features/servicios/presentation/cubit/traslado_detalle_extras_cubit.dart';
 import 'package:ambutrack_mobile/features/servicios/presentation/widgets/detalle/detalle_ruta_punto.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 CentroHospitalarioEntity _centro({String? gps}) => CentroHospitalarioEntity(

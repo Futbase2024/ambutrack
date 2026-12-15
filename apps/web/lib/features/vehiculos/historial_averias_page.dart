@@ -7,8 +7,8 @@ import 'package:ambutrack_web/features/vehiculos/presentation/bloc/incidencia_ve
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_bloc.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_event.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/averia_gestion_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Página de Historial de Averías (layout tipo programa de gestión).
 ///

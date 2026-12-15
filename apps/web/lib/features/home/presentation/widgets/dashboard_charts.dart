@@ -1,6 +1,6 @@
 import 'package:ambutrack_web/features/home/presentation/config/dashboard_card_config.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/charts/dashboard_chart_cards.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Separación entre gráficas
 const double _kSpacing = 14;

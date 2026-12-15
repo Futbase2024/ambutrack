@@ -12,8 +12,8 @@ import 'package:ambutrack_web/features/turnos/presentation/bloc/generacion_autom
 import 'package:ambutrack_web/features/turnos/presentation/bloc/generacion_automatica_state.dart';
 import 'package:ambutrack_web/features/turnos/presentation/widgets/generacion_automatica/generacion_config_body.dart';
 import 'package:ambutrack_web/features/turnos/presentation/widgets/generacion_automatica/generacion_resultado_body.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Diálogo para configurar y ejecutar la generación automática de cuadrante
 class GeneracionAutomaticaDialog extends StatefulWidget {

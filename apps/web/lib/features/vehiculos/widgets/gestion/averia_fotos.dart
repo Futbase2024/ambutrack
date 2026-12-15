@@ -1,6 +1,6 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/gestion/solicitudes_vestuario/solicitud_vestuario_dialogs.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Obtiene la URL firmada (bucket privado) de una ruta guardada en `fotos_urls`
 typedef AveriaUrlFoto = Future<String> Function(String ruta);

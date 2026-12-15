@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_filter_bar.dart';
 import 'package:ambutrack_web/features/informes/domain/informe_filtro.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Selector de periodo: desplegable de periodos + rango de fechas editable
 class InformePeriodoSelector extends StatelessWidget {

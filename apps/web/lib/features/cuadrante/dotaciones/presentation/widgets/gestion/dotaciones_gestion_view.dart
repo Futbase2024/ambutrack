@@ -9,8 +9,8 @@ import 'package:ambutrack_web/features/cuadrante/dotaciones/presentation/widgets
 import 'package:ambutrack_web/features/cuadrante/dotaciones/presentation/widgets/gestion/dotaciones_detail_panel.dart';
 import 'package:ambutrack_web/features/cuadrante/dotaciones/presentation/widgets/gestion/dotaciones_gestion_bars.dart';
 import 'package:ambutrack_web/features/cuadrante/dotaciones/presentation/widgets/gestion/dotaciones_gestion_columns.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de dotaciones con layout de programa de gestión
 class DotacionesGestionView extends StatefulWidget {

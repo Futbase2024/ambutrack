@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/agenda_pendientes/presentation/widgets/ge
 import 'package:ambutrack_web/features/agenda_pendientes/presentation/widgets/gestion/agenda_gestion_bars.dart';
 import 'package:ambutrack_web/features/agenda_pendientes/presentation/widgets/gestion/agenda_gestion_columns.dart';
 import 'package:ambutrack_web/features/agenda_pendientes/presentation/widgets/gestion/agenda_grid_content.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Agenda de pendientes con layout de programa de gestión
 class AgendaGestionView extends StatefulWidget {

@@ -3,7 +3,7 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/tablas/plantillas_equipamiento/presentation/widgets/plantilla_items_columns.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ficha lateral del item de plantilla seleccionado
 class PlantillaItemDetailPanel extends StatelessWidget {

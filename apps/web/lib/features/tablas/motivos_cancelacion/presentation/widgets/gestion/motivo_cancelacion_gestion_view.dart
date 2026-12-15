@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/tablas/motivos_cancelacion/presentation/w
 import 'package:ambutrack_web/features/tablas/motivos_cancelacion/presentation/widgets/gestion/motivo_cancelacion_gestion_bars.dart';
 import 'package:ambutrack_web/features/tablas/motivos_cancelacion/presentation/widgets/gestion/motivo_cancelacion_gestion_columns.dart';
 import 'package:ambutrack_web/features/tablas/motivos_cancelacion/presentation/widgets/motivo_cancelacion_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de motivos de cancelación con layout de programa de gestión:
 /// barra de herramientas + filtros + rejilla + ficha lateral + barra de estado

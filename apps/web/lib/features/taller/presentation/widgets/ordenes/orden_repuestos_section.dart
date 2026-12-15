@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_orden_s
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_detail_sections.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_ui_helpers.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/repuesto_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Sección de repuestos dentro del detalle de una orden
 class OrdenRepuestosSection extends StatelessWidget {

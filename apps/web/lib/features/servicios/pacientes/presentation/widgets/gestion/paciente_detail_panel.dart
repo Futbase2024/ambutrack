@@ -4,7 +4,7 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/historial/registro_historial_tab.dart';
 import 'package:ambutrack_web/features/servicios/pacientes/presentation/widgets/gestion/paciente_gestion_columns.dart';
 import 'package:ambutrack_web/features/servicios/pacientes/presentation/widgets/gestion/paciente_lookups.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ficha lateral del paciente seleccionado
 class PacienteDetailPanel extends StatelessWidget {

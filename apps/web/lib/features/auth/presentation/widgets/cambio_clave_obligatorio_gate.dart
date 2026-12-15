@@ -3,8 +3,8 @@ import 'package:ambutrack_web/features/auth/domain/repositories/auth_repository.
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_state.dart';
 import 'package:ambutrack_web/features/auth/presentation/widgets/cambio_clave_obligatorio_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Capa sobre toda la app: si el usuario entra con una clave provisional
 /// (alta o restablecimiento), le obliga a elegir su PIN de 6 dígitos antes de usar nada.

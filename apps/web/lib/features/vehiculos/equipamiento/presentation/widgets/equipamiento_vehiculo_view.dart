@@ -12,9 +12,9 @@ import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widge
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_bloc.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_state.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de equipamiento (dotación de plantilla + extras) de un vehículo
 class EquipamientoVehiculoView extends StatefulWidget {

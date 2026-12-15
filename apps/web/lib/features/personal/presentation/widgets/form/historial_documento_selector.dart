@@ -1,5 +1,5 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Documento adjunto del reconocimiento médico (estilo compacto de gestión)
 class HistorialDocumentoSelector extends StatelessWidget {

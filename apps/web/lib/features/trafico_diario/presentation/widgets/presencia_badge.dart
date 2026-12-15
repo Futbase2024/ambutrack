@@ -1,6 +1,6 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recurso_turno.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Badge con la situación real del conductor (fichaje) en su turno
 class PresenciaBadge extends StatelessWidget {

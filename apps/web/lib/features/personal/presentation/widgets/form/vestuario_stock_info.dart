@@ -1,6 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Resumen compacto del stock de la prenda/talla seleccionada
 class VestuarioStockInfo extends StatelessWidget {

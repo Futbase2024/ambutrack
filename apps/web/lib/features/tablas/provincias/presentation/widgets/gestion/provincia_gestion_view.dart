@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/tablas/provincias/presentation/widgets/ge
 import 'package:ambutrack_web/features/tablas/provincias/presentation/widgets/gestion/provincia_gestion_bars.dart';
 import 'package:ambutrack_web/features/tablas/provincias/presentation/widgets/gestion/provincia_gestion_columns.dart';
 import 'package:ambutrack_web/features/tablas/provincias/presentation/widgets/provincia_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de provincias con layout de programa de gestión:
 /// barra de herramientas + filtros + rejilla + ficha lateral + barra de estado

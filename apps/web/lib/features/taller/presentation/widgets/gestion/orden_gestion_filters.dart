@@ -1,7 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/orden_gestion_columns.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Barra de filtros de órdenes de reparación
 class OrdenGestionFilters extends StatelessWidget {

@@ -4,8 +4,8 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_visual/domain/entitie
 import 'package:ambutrack_web/features/cuadrante/cuadrante_visual/presentation/bloc/cuadrante_visual_bloc.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_visual/presentation/bloc/cuadrante_visual_event.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_visual/presentation/bloc/cuadrante_visual_state.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Barra de herramientas del cuadrante visual: fecha, guardar y limpiar
 class CuadranteVisualToolbar extends StatelessWidget {

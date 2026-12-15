@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/core/theme/app_typography.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/solicitud_gestion_utils.dart';
 import 'package:ambutrack_web/features/planificacion_ausencias/presentation/models/plan_franja.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Barra de una franja en el Gantt.
 ///

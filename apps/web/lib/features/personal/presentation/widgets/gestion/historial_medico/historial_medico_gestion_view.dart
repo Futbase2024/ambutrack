@@ -13,8 +13,8 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/his
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/historial_medico/historial_medico_gestion_bars.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/historial_medico/historial_medico_gestion_columns.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/historial_medico_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de historial médico con layout de programa de gestión
 class HistorialMedicoGestionView extends StatefulWidget {

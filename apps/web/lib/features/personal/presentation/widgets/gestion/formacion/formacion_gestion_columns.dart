@@ -3,7 +3,7 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/common/personal_gestion_common.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/formacion/formacion_catalogos.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Valores del filtro de estado ('todos' = sin filtro)
 const Map<String, String> formacionEstadoOpciones = <String, String>{

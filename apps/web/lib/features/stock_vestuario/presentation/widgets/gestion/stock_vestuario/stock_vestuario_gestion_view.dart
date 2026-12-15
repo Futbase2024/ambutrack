@@ -12,8 +12,8 @@ import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/gest
 import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/gestion/stock_vestuario/stock_vestuario_gestion_bars.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/gestion/stock_vestuario/stock_vestuario_gestion_columns.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/stock_vestuario_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de stock de vestuario con layout de programa de gestión
 class StockVestuarioGestionView extends StatefulWidget {

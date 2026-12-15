@@ -6,7 +6,7 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/personal/horarios/data/repositories/parte_diario_pdf_repository_impl.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Impresión de partes diarios (PDF) desde la pantalla de inicios de turno
 mixin IniciosTurnoParteDiario<T extends StatefulWidget> on State<T> {

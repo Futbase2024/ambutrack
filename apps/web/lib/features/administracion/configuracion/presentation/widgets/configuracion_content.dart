@@ -9,7 +9,7 @@ import 'package:ambutrack_web/features/administracion/configuracion/presentation
 import 'package:ambutrack_web/features/administracion/configuracion/presentation/widgets/parametros_empresa_card.dart';
 import 'package:ambutrack_web/features/auth/domain/entities/user_entity.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Contenido de la pantalla de configuración: datos de solo lectura y parámetros de la empresa
 class ConfiguracionContent extends StatelessWidget {

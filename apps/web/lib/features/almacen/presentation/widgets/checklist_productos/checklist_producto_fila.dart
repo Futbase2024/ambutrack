@@ -5,8 +5,8 @@ import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/dropdowns/app_searchable_dropdown.dart';
 import 'package:ambutrack_web/features/almacen/presentation/cubit/checklist_productos_cubit.dart';
 import 'package:ambutrack_web/features/almacen/presentation/pages/checklist_productos_page.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Un ítem del checklist con el selector del producto enlazado
 class ChecklistProductoFila extends StatelessWidget {

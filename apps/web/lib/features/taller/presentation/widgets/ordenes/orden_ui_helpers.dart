@@ -1,8 +1,8 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_sizes.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 final DateFormat _fechaFormat = DateFormat('dd/MM/yyyy');
 final DateFormat _fechaHoraFormat = DateFormat('dd/MM/yyyy HH:mm');

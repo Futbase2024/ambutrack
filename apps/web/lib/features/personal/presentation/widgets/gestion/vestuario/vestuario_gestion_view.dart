@@ -17,8 +17,8 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/vestuario_f
 import 'package:ambutrack_web/features/stock_vestuario/presentation/bloc/stock_vestuario_bloc.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/bloc/stock_vestuario_event.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/bloc/stock_vestuario_state.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de vestuario con layout de programa de gestión
 class VestuarioGestionView extends StatefulWidget {

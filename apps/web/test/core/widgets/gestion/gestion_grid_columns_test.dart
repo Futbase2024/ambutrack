@@ -1,8 +1,8 @@
 import 'package:ambutrack_web/core/preferencias_rejilla/preferencias_rejilla_store.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_grid.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final List<GestionColumn<String>> _cols = <GestionColumn<String>>[

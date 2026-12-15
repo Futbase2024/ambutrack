@@ -1,8 +1,8 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/eliminar_dias_parcial_preview.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Diálogo común (ausencias y vacaciones) para seleccionar un rango de días
 /// a eliminar de una solicitud. Devuelve la selección mediante [onConfirmar].

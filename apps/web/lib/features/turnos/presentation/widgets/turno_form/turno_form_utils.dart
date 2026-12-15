@@ -1,6 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Utilidades puras del formulario de turnos (formato de horas, colores, etc.)
 class TurnoFormUtils {

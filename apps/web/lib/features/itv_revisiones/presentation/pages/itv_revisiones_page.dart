@@ -7,8 +7,8 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/taller_bloc.dart
 import 'package:ambutrack_web/features/taller/presentation/bloc/taller_event.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_bloc.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_event.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Página de gestión de ITV y Revisiones (layout tipo programa de gestión)
 class ItvRevisionesPage extends StatelessWidget {

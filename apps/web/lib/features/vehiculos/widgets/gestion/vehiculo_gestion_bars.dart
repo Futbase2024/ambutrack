@@ -3,7 +3,7 @@ import 'package:ambutrack_web/core/auth/enums/app_module.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestion_columns.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Barra de herramientas de la pantalla de vehículos
 class VehiculoGestionToolbar extends StatelessWidget {

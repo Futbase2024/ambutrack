@@ -1,5 +1,5 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Selector de columnas a exportar: una casilla por columna + "Todas" / "Ninguna".
 /// [selected] son los índices (sobre [labels]) de las columnas marcadas.

@@ -2,8 +2,8 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_sizes.dart';
 import 'package:ambutrack_web/features/cuadrante/asignaciones/presentation/widgets/asignacion_card_widget.dart';
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Widget que representa un día en el calendario con sus asignaciones
 class DiaSlotWidget extends StatelessWidget {

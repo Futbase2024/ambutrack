@@ -10,9 +10,9 @@ import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/tablas/localidades/presentation/bloc/localidad_bloc.dart';
 import 'package:ambutrack_web/features/tablas/localidades/presentation/bloc/localidad_event.dart';
 import 'package:ambutrack_web/features/tablas/localidades/presentation/bloc/localidad_state.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Diálogo para crear/editar localidades
 class LocalidadFormDialog extends StatefulWidget {

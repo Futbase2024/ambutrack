@@ -3,7 +3,7 @@ import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/ausencia_form_data.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/solicitud_form_widgets.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Campos del formulario de ausencia
 class AusenciaFormBody extends StatelessWidget {

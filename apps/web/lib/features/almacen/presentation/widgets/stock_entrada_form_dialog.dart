@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/almacen/presentation/bloc/stock/stock_blo
 import 'package:ambutrack_web/features/almacen/presentation/bloc/stock/stock_event.dart';
 import 'package:ambutrack_web/features/almacen/presentation/bloc/stock/stock_state.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/form/stock_entrada_form_body.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// Diálogo para registrar una nueva entrada de stock en el Almacén General

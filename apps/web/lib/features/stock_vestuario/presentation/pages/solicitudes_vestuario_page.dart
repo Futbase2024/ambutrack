@@ -3,8 +3,8 @@ import 'package:ambutrack_web/features/stock_vestuario/data/repositories/solicit
 import 'package:ambutrack_web/features/stock_vestuario/data/repositories/stock_vestuario_repository_impl.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/cubit/solicitudes_vestuario_cubit.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/gestion/solicitudes_vestuario/solicitudes_vestuario_gestion_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Página de solicitudes de vestuario: almacén gestiona lo que piden los técnicos
 class SolicitudesVestuarioPage extends StatelessWidget {

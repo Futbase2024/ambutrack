@@ -7,7 +7,7 @@ import 'package:ambutrack_web/features/taller/presentation/widgets/consulta/tall
 import 'package:ambutrack_web/features/taller/presentation/widgets/historial/historial_columns.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/historial/historial_orden_tabs.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/historial/historial_otros_tabs.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ruta y nombre de la pantalla de gestión de cada tipo de entrada
 ({String ruta, String pantalla}) historialDestino(HistorialTipo tipo) {

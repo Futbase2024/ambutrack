@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../di/injection.dart';
 import '../../services/sincronizacion_offline_service.dart';

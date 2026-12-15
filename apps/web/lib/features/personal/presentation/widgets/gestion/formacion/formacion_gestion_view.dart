@@ -12,9 +12,9 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/for
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/formacion/formacion_detail_panel.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/formacion/formacion_gestion_bars.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/formacion/formacion_gestion_columns.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Formación y certificaciones del personal con layout de programa de gestión
 class FormacionGestionView extends StatefulWidget {

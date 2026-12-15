@@ -4,7 +4,7 @@ import 'package:ambutrack_web/core/theme/app_typography.dart';
 import 'package:ambutrack_web/core/widgets/vehiculos/matricula_placa.dart';
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/ficha_comunes.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestion_columns.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cabecera de la ficha: ilustración, matrícula, estado, descripción y acciones
 class FichaHeader extends StatelessWidget {

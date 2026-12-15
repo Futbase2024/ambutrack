@@ -18,9 +18,9 @@ import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.
 import 'package:ambutrack_web/features/personal/domain/repositories/personal_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/domain/repositories/vehiculo_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/utils/its_asignacion_guard.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// Diálogo para crear/editar una asignación de cuadrante

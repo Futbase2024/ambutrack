@@ -15,8 +15,8 @@ import 'package:ambutrack_web/features/cuadrante/dotaciones/presentation/widgets
 import 'package:ambutrack_web/features/tablas/centros_hospitalarios/domain/repositories/centro_hospitalario_repository.dart';
 import 'package:ambutrack_web/features/tablas/tipos_vehiculo/domain/repositories/tipo_vehiculo_repository.dart';
 import 'package:ambutrack_web/features/turnos/domain/repositories/plantilla_turno_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Diálogo de formulario para crear/editar una Dotación
 class DotacionFormDialog extends StatefulWidget {

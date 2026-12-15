@@ -1,7 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/tablas/plantillas_equipamiento/presentation/widgets/plantilla_items_columns.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Acciones de la barra de herramientas de plantillas (null = deshabilitada)
 class PlantillaToolbarActions {

@@ -8,8 +8,8 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/com
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/formacion/formacion_catalogos.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/formacion/formacion_gestion_columns.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_related_tabs.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pestaña "Formación" de la ficha del empleado.
 ///

@@ -10,9 +10,9 @@ import 'package:ambutrack_web/features/home/presentation/config/dashboard_card_c
 import 'package:ambutrack_web/features/home/presentation/config/dashboard_flota_cards.dart';
 import 'package:ambutrack_web/features/home/presentation/config/dashboard_role_config.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/panel/panel_card.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tarjeta del panel operativo con la ITS de la flota y las solicitudes de
 /// reposición pendientes. Solo aparece si el rol tiene esas cards en

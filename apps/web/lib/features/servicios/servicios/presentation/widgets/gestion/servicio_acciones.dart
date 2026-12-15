@@ -5,9 +5,9 @@ import 'package:ambutrack_web/features/servicios/servicios/presentation/bloc/ser
 import 'package:ambutrack_web/features/servicios/servicios/presentation/bloc/servicios_event.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/servicio_form_wizard_dialog.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/widgets/servicio_fechas_excepcion_panel.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Acciones de la barra de herramientas de servicios (diálogos + eventos del BLoC)
 abstract final class ServicioAcciones {

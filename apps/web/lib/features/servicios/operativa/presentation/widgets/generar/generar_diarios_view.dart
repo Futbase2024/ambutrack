@@ -11,9 +11,9 @@ import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslados_gestion_view.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/generar/generacion_resumen_banner.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/generate_traslados_button.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Días de la ventana de generación (igual que Planificar servicios)
 const int _kDiasVentana = 14;

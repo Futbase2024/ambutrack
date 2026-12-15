@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/personal/presentation/bloc/vestuario_even
 import 'package:ambutrack_web/features/personal/presentation/bloc/vestuario_state.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/common/personal_gestion_common.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/equipamiento/equipamiento_gestion_columns.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Fila compacta de las pestañas relacionadas: texto · indicador · fecha
 class PersonalMiniRow extends StatelessWidget {

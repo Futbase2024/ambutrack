@@ -8,8 +8,8 @@ import 'package:ambutrack_web/features/cuadrante/excepciones_festivos/presentati
 import 'package:ambutrack_web/features/cuadrante/excepciones_festivos/presentation/widgets/gestion/excepciones_detail_panel.dart';
 import 'package:ambutrack_web/features/cuadrante/excepciones_festivos/presentation/widgets/gestion/excepciones_gestion_bars.dart';
 import 'package:ambutrack_web/features/cuadrante/excepciones_festivos/presentation/widgets/gestion/excepciones_gestion_columns.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de excepciones y festivos con layout de programa de gestión
 class ExcepcionesGestionView extends StatefulWidget {

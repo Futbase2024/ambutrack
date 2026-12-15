@@ -1,7 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/personal/control_horario/domain/jornada_entities.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ventana horaria que se pinta: de 00:00 del día a 08:00 del siguiente (32 h)
 const int kHorasTimeline = 32;

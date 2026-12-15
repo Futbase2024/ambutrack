@@ -6,8 +6,8 @@ import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/orden
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_common.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_detail_sections.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_ui_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 final DateFormat _fechaHora = DateFormat('dd/MM/yyyy HH:mm');
 

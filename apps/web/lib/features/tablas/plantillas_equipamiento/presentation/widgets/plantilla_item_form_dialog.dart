@@ -9,8 +9,8 @@ import 'package:ambutrack_web/features/tablas/plantillas_equipamiento/presentati
 import 'package:ambutrack_web/features/tablas/plantillas_equipamiento/presentation/widgets/plantilla_form_save.dart';
 import 'package:ambutrack_web/features/tablas/plantillas_equipamiento/presentation/widgets/plantilla_item_form_body.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/producto_catalogo.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Formulario de alta / edición de un item de plantilla
 class PlantillaItemFormDialog extends StatefulWidget {

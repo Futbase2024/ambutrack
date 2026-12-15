@@ -5,8 +5,8 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/domain/repositories/audit_log_repository.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/auditoria_helpers.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/historial/historial_registro_cubit.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Máximo de campos que se listan por cambio (el resto se resume)
 const int _kMaxCampos = 6;

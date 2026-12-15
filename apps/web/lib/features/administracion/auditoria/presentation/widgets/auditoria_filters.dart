@@ -3,7 +3,7 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/bloc/auditoria_state.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/auditoria_helpers.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/consulta/taller_consulta_common.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Valor "sin filtro" de los desplegables
 const String _todos = '';

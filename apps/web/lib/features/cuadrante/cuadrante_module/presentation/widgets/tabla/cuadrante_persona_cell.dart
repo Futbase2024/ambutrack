@@ -2,8 +2,8 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/entities/personal_con_turnos_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Columna fija de la fila: nombre (1 línea) + "categoría · dotación"
 class CuadrantePersonaCell extends StatelessWidget {

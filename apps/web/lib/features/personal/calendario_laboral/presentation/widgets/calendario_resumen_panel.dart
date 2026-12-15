@@ -3,7 +3,7 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/domain/calendario_laboral.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_estilo.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_leyenda.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Panel lateral: totales del periodo visible, saldos del año y leyenda
 class CalendarioResumenPanel extends StatelessWidget {

@@ -1,8 +1,8 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_typography.dart';
 import 'package:ambutrack_web/features/auth/presentation/widgets/login/login_ambulance_illustration.dart';
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Panel izquierdo del login: marca, mensaje e ilustración sobre azul primario
 class LoginBrandPanel extends StatelessWidget {

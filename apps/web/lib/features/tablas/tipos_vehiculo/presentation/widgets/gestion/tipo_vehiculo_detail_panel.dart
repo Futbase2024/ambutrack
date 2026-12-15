@@ -2,7 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/tablas/tipos_vehiculo/presentation/widgets/gestion/tipo_vehiculo_gestion_columns.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ficha lateral de del tipo de vehículo seleccionado
 class TipoVehiculoDetailPanel extends StatelessWidget {

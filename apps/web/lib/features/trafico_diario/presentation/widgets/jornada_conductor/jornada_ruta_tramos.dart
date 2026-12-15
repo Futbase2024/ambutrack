@@ -4,7 +4,7 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/models/trasla
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/jornada_fases.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_format.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Lista de tramos de la ruta con tiempos estimados y reales
 class JornadaRutaTramos extends StatelessWidget {

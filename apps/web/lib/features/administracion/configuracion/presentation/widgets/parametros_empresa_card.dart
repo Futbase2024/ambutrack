@@ -5,9 +5,9 @@ import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/forms/app_text_field.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/administracion/configuracion/presentation/cubit/parametros_empresa_cubit.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tarjeta de parámetros de funcionamiento de la empresa; editable solo por administración
 class ParametrosEmpresaCard extends StatelessWidget {

@@ -5,7 +5,7 @@ import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_data.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_registrar_ausencia.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_situacion_resumen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Sección "Situación laboral" del formulario de Personal.
 ///

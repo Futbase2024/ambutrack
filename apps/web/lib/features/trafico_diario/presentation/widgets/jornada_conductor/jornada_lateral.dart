@@ -4,7 +4,7 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/jornada_conductor_loader.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recurso_turno.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_format.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bloque "Fichaje y vehículo"
 class JornadaFichaje extends StatelessWidget {

@@ -5,9 +5,9 @@ import 'package:ambutrack_web/features/almacen/domain/repositories/reposicion_re
 import 'package:ambutrack_web/features/almacen/presentation/cubit/solicitudes_reposicion_cubit.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/reposicion/pedido_reposicion_grupo.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/reposicion/solicitud_reposicion_fila.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bandeja de solicitudes de reposición que envían los técnicos desde la app móvil
 class SolicitudesReposicionPage extends StatelessWidget {

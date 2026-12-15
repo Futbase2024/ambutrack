@@ -3,8 +3,8 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/geolocalizacion/domain/repositories/geolocalizacion_repository.dart';
 import 'package:ambutrack_web/features/geolocalizacion/presentation/bloc/geolocalizacion_cubit.dart';
 import 'package:ambutrack_web/features/geolocalizacion/presentation/widgets/geolocalizacion_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Página de Geolocalización en tiempo real de la flota
 class GeolocalizacionPage extends StatelessWidget {

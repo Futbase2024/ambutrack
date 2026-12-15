@@ -5,7 +5,7 @@ import 'package:ambutrack_web/features/personal/control_horario/presentation/wid
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/comun/jornada_formato.dart';
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/jornadas/jornadas_columns.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/common/personal_gestion_common.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 String _nombre(ResumenPersona r) => r.personal.nombreCompleto.toUpperCase();
 

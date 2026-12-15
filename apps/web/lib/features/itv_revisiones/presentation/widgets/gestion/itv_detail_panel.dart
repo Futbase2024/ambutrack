@@ -4,7 +4,7 @@ import 'package:ambutrack_web/features/administracion/auditoria/presentation/wid
 import 'package:ambutrack_web/features/itv_revisiones/presentation/widgets/gestion/itv_gestion_columns.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestion_columns.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ficha lateral de la ITV/Revisión seleccionada
 class ItvDetailPanel extends StatelessWidget {

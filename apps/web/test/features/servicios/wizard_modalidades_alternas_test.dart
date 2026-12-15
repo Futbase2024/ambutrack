@@ -2,8 +2,8 @@ import 'package:ambutrack_web/features/servicios/domain/entities/configuracion_d
 import 'package:ambutrack_web/features/servicios/domain/entities/dia_semana.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/logic/servicio_wizard_mapeos.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/steps/step_2_modalidad/widgets/config_dias_alternos_info.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   const TimeOfDay hora = TimeOfDay(hour: 9, minute: 30);

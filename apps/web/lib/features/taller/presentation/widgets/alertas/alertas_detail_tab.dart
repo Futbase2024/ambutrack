@@ -2,7 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alerta_presentacion.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_common.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pestaña "Detalle" de la ficha de alerta: datos, gestión y criterio
 class AlertasDetailTab extends StatelessWidget {

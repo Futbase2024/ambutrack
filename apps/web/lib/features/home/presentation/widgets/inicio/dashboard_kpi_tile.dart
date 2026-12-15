@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/stat_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Altura fija de las tarjetas de indicadores
 const double kDashboardKpiHeight = 108;

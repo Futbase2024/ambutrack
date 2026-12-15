@@ -3,8 +3,8 @@ import 'package:ambutrack_web/features/home/presentation/widgets/charts/dashboar
 import 'package:ambutrack_web/features/home/presentation/widgets/charts/dashboard_day_summary.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/charts/dashboard_donut_chart.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/inicio/inicio_panel.dart';
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Card con gráfica de barras para vehículos por estado
 class VehiculosChartCard extends StatelessWidget {

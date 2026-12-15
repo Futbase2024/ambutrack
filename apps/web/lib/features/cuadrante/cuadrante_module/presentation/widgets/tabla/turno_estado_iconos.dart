@@ -2,9 +2,9 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/entities/jornada_real.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_acciones.dart';
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Iconos de estado del turno: creado desde la app (pendiente) y jornada real.
 /// El detalle va en el tooltip para que nunca se trunque.

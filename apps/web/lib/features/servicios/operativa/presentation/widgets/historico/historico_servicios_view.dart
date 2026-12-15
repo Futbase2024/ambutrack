@@ -6,8 +6,8 @@ import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslado_gestion_helpers.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslados_gestion_config.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslados_gestion_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Histórico de servicios: traslados cerrados (finalizados, cancelados,
 /// no realizados, suspendidos, anulados) en un rango de fechas

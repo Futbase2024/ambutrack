@@ -4,8 +4,8 @@ import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/cubit/calendario_laboral_state.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_estilo.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Barra superior: trabajador, vista Mes/Año, navegación e impresión
 class CalendarioCabecera extends StatelessWidget {

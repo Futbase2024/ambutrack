@@ -8,9 +8,9 @@ import 'package:ambutrack_web/features/stock_vestuario/presentation/bloc/stock_v
 import 'package:ambutrack_web/features/stock_vestuario/presentation/bloc/stock_vestuario_event.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/bloc/stock_vestuario_state.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/form/stock_vestuario_cantidades.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// Formulario de Stock de Vestuario

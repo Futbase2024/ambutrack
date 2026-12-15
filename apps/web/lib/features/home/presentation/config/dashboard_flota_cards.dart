@@ -1,6 +1,6 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/home/presentation/config/dashboard_card_config.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cards del dashboard de flota sanitaria y material (ITS, solicitudes de
 /// reposición) y de los roles que las usan: jefe de mantenimiento y

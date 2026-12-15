@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form_fields.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form_style.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Desplegable con búsqueda para listas largas (> 10 opciones).
 ///

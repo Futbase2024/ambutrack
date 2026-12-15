@@ -3,7 +3,7 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/candidato_evaluado.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/evaluador_candidatos.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Panel inferior con el detalle del candidato seleccionado: motivos de la
 /// evaluación y servicios que ya tiene ese día

@@ -7,9 +7,9 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_deep_link.dart';
 import 'package:ambutrack_web/features/busqueda_global/domain/repositories/busqueda_global_repository.dart';
 import 'package:ambutrack_web/features/busqueda_global/presentation/bloc/busqueda_global_cubit.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla que abre cada tipo de registro de la búsqueda global
 const Map<TipoResultadoBusqueda, String> _rutaPorTipo = <TipoResultadoBusqueda, String>{

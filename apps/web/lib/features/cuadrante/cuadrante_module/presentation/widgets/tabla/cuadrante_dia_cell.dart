@@ -9,8 +9,8 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/w
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/turno_chip_compacto.dart';
 import 'package:ambutrack_web/features/turnos/domain/services/categoria_vehiculo.dart';
 import 'package:ambutrack_web/features/turnos/domain/services/turno_ausencias_checker.dart';
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Celda de un día para una persona: vacía (⊕ en hover) o con sus turnos.
 /// Acepta turnos arrastrados para copiarlos.

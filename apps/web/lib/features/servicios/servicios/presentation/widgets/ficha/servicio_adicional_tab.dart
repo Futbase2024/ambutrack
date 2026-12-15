@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/servicios/servicios/domain/entities/servicio_entity.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pestaña "Adicional" de la ficha del servicio: observaciones y registro
 class ServicioAdicionalTab extends StatelessWidget {

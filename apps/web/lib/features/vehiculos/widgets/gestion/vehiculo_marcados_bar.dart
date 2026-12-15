@@ -1,5 +1,5 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Barra que aparece al marcar vehículos con la casilla (fuera del modo edición):
 /// permite imprimir/exportar solo los marcados o quitar las marcas.

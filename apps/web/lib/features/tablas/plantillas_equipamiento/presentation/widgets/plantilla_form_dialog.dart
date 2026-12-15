@@ -5,9 +5,9 @@ import 'package:ambutrack_web/features/tablas/plantillas_equipamiento/presentati
 import 'package:ambutrack_web/features/tablas/plantillas_equipamiento/presentation/bloc/plantillas_equipamiento_event.dart';
 import 'package:ambutrack_web/features/tablas/plantillas_equipamiento/presentation/bloc/plantillas_equipamiento_state.dart';
 import 'package:ambutrack_web/features/tablas/plantillas_equipamiento/presentation/widgets/plantilla_form_save.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tipos de vehículo de la flota (valores de `tvehiculos.tipo_vehiculo`)
 const List<String> tiposVehiculoFlota = <String>['COLECTIVA', 'CONVENCIONAL', 'UVI MÓVIL'];

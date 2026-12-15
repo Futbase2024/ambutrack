@@ -1,6 +1,6 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_notificar_plantillas.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cabecera: avatar con iniciales, destinatario y botón de cerrar.
 class NotificarCabecera extends StatelessWidget {

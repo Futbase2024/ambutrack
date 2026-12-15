@@ -1,8 +1,8 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_typography.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cabecera del panel: título, fecha con resumen del día y acciones
 class PanelPageHeader extends StatelessWidget {

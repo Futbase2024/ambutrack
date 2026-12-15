@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Matrícula con el aspecto de una placa española: banda azul UE con
 /// estrellas y "E", fondo blanco y borde negro.

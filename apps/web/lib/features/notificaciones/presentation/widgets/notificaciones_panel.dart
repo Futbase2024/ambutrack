@@ -12,9 +12,9 @@ import 'package:ambutrack_web/features/notificaciones/presentation/widgets/notif
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/stock_equipamiento/stock_equipamiento_bloc.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/stock_equipamiento/stock_equipamiento_state.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/widgets/stock_alert_card.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Panel de notificaciones que se muestra al hacer clic en el icono de campana
 class NotificacionesPanel extends StatelessWidget {

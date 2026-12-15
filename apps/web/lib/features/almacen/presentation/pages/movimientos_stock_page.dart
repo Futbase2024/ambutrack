@@ -5,8 +5,8 @@ import 'package:ambutrack_web/features/almacen/presentation/bloc/movimiento_stoc
 import 'package:ambutrack_web/features/almacen/presentation/bloc/producto/producto_bloc.dart';
 import 'package:ambutrack_web/features/almacen/presentation/bloc/producto/producto_event.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/movimiento_gestion_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Página de Movimientos de Stock (historial de entradas, salidas, transferencias y ajustes)
 class MovimientosStockPage extends StatelessWidget {

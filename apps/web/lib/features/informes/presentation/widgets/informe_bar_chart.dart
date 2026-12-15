@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/informes/domain/informe_models.dart';
 import 'package:ambutrack_web/features/informes/presentation/widgets/informe_panel.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Gráfico de barras horizontales hecho con widgets (sin dependencias)
 class InformeBarChart extends StatelessWidget {

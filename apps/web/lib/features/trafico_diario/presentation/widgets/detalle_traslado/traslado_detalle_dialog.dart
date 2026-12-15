@@ -10,7 +10,7 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/detal
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/detalle_traslado/detalle_servicio_recursos.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/detalle_traslado/detalle_traslado_datos.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/detalle_traslado/detalle_traslado_format.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Diálogo con los detalles completos del traslado (diseño profesional con secciones)
 class TrasladoDetalleDialog extends StatelessWidget {

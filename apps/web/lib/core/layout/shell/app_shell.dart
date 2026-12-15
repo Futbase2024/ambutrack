@@ -7,10 +7,10 @@ import 'package:ambutrack_web/core/layout/shell/shell_preferences.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_state.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ancho a partir del cual el menú lateral es fijo (por debajo, cajón)
 const double kShellWideBreakpoint = 1100;

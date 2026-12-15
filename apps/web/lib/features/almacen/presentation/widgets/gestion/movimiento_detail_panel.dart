@@ -5,7 +5,7 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/almacen_gestion_common.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/movimiento_gestion_columns.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/movimiento_lookups.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Identificador abreviado (8 primeros caracteres) o null
 String? _idCorto(String? id) => id == null || id.length <= 8 ? id : '${id.substring(0, 8)}…';

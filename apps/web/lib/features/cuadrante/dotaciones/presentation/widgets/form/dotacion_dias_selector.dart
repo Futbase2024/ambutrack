@@ -1,5 +1,5 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Selector compacto de días de la semana (L M X J V S D) con validación
 class DotacionDiasSelector extends FormField<List<bool>> {

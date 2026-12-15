@@ -2,7 +2,7 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/almacen/presentation/cubit/transferencia/transferencia_modelos.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/transferencia_comun.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/vehiculo_destino_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Filtro rápido de destinos
 enum FiltroDestino { todos, necesitan, loLlevan }

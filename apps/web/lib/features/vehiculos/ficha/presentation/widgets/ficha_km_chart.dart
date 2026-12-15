@@ -5,8 +5,8 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_typography.dart';
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/cubit/ficha_km_mensual.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 const double _kAltoGrafico = 180;
 

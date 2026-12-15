@@ -2,8 +2,8 @@ import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/bloc/registro_horario_bloc.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/widgets/gestion/fichajes/fichajes_gestion_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Página de fichajes con ubicaciones GPS (layout tipo programa de gestión)
 class FichajesPage extends StatelessWidget {

@@ -6,8 +6,8 @@ import 'package:ambutrack_web/features/personal/presentation/bloc/personal_bloc.
 import 'package:ambutrack_web/features/personal/presentation/bloc/personal_state.dart';
 import 'package:ambutrack_web/features/personal/presentation/bloc/vestuario_bloc.dart';
 import 'package:ambutrack_web/features/personal/presentation/bloc/vestuario_state.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pestaña "Asignaciones": prendas de este artículo entregadas al personal
 class StockAsignacionesTab extends StatelessWidget {

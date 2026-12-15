@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/tablas/tipos_paciente/presentation/widget
 import 'package:ambutrack_web/features/tablas/tipos_paciente/presentation/widgets/gestion/tipo_paciente_gestion_bars.dart';
 import 'package:ambutrack_web/features/tablas/tipos_paciente/presentation/widgets/gestion/tipo_paciente_gestion_columns.dart';
 import 'package:ambutrack_web/features/tablas/tipos_paciente/presentation/widgets/tipo_paciente_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de tipos de paciente con layout de programa de gestión:
 /// barra de herramientas + filtros + rejilla + ficha lateral + barra de estado

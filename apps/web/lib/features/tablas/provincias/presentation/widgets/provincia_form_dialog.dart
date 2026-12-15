@@ -6,9 +6,9 @@ import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/tablas/provincias/presentation/bloc/provincia_bloc.dart';
 import 'package:ambutrack_web/features/tablas/provincias/presentation/bloc/provincia_event.dart';
 import 'package:ambutrack_web/features/tablas/provincias/presentation/bloc/provincia_state.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Diálogo para crear/editar provincias
 class ProvinciaFormDialog extends StatefulWidget {

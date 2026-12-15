@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/cer
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/certificaciones/certificacion_gestion_columns.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/certificaciones/certificacion_gestion_filters.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/common/personal_gestion_common.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Catálogo de certificaciones con layout de programa de gestión
 class CertificacionGestionView extends StatefulWidget {

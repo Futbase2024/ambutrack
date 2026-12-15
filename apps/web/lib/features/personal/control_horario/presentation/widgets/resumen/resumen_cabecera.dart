@@ -5,7 +5,7 @@ import 'package:ambutrack_web/features/informes/presentation/widgets/informe_bar
 import 'package:ambutrack_web/features/informes/presentation/widgets/informe_kpi_row.dart';
 import 'package:ambutrack_web/features/personal/control_horario/domain/jornada_entities.dart';
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/comun/jornada_formato.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// KPIs y gráficos del resumen mensual
 class ResumenCabecera extends StatelessWidget {

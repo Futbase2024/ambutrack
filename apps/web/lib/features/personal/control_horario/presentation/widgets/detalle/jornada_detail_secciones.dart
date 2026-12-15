@@ -4,7 +4,7 @@ import 'package:ambutrack_web/features/personal/control_horario/domain/jornada_e
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/comun/jornada_chips.dart';
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/comun/jornada_formato.dart';
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/detalle/jornada_detail_panel.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const TextStyle _gris = TextStyle(fontSize: 12, color: AppColors.gray500);
 

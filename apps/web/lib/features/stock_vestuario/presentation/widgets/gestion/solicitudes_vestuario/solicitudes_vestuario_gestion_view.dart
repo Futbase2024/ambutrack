@@ -8,8 +8,8 @@ import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/gest
 import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/gestion/solicitudes_vestuario/solicitudes_vestuario_detail_panel.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/gestion/solicitudes_vestuario/solicitudes_vestuario_gestion_bars.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/gestion/solicitudes_vestuario/solicitudes_vestuario_grid_content.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de solicitudes de vestuario con layout de programa de gestión.
 /// Almacén aprueba, rechaza y entrega las prendas que piden los técnicos.

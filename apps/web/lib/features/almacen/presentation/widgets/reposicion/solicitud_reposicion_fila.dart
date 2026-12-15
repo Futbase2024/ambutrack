@@ -4,10 +4,10 @@ import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/features/almacen/presentation/cubit/solicitudes_reposicion_cubit.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/reposicion/rechazar_reposicion_dialog.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/reposicion/servir_reposicion_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 final DateFormat _fechaHora = DateFormat('dd/MM/yyyy HH:mm');
 

@@ -15,8 +15,8 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/form/histor
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/historial_medico_form_body.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/historial_medico_form_helpers.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_options.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// Diálogo de formulario para crear/editar Historial Médico

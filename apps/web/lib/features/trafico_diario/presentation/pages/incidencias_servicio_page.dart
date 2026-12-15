@@ -8,9 +8,9 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/cubit/inciden
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/incidencias/gestionar_incidencia_dialog.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/incidencias/incidencia_servicio_card.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/incidencias/motivos_incidencia_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bandeja de incidencias de servicio reportadas por los conductores
 class IncidenciasServicioPage extends StatelessWidget {

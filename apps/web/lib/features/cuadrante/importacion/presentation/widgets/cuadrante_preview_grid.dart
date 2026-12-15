@@ -6,8 +6,8 @@ import 'package:ambutrack_web/features/cuadrante/importacion/domain/traductor_co
 import 'package:ambutrack_web/features/cuadrante/importacion/presentation/cubit/importacion_cuadrante_cubit.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/presentation/cubit/importacion_cuadrante_state.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/presentation/widgets/importacion_formato.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 const double _anchoNombre = 260;
 const double _anchoDia = 30;

@@ -14,9 +14,9 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/w
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/disponibilidad/disponibilidad_cobertura_view.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_bloc.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_state.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Vista principal del cuadrante
 class CuadranteView extends StatefulWidget {

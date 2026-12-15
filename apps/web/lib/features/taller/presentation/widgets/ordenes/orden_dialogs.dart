@@ -5,8 +5,8 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_orden_b
 import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_orden_event.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_detail_dialog.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Abre el formulario de creación/edición de una orden
 Future<void> showOrdenFormDialog(

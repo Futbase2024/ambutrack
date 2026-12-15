@@ -1,6 +1,6 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion_frame/gestion_frame.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Navegador de rango de fechas: `‹ 01/10/2026 – 31/10/2026 ›`.
 ///

@@ -3,8 +3,8 @@ import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
 import 'package:ambutrack_web/features/ausencias/domain/repositories/ausencia_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Antes de aprobar una ausencia o vacaciones, avisa de los turnos que se anularán.
 ///

@@ -3,7 +3,7 @@ import 'package:ambutrack_web/features/personal/calendario_laboral/domain/calend
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_estilo.dart';
 import 'package:ambutrack_web/features/personal/control_horario/domain/jornada_entities.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
-import 'package:flutter/material.dart' show Color;
+import 'package:material_ui/material_ui.dart' show Color;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 

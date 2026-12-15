@@ -11,8 +11,8 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/plani
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslados_bar.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslados_columns.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/traslado_row_builder.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Traslados que se arrastran desde la rejilla (o el cronograma) a un recurso
 class TrasladosArrastrados {

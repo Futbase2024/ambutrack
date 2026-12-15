@@ -1,7 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/producto_catalogo.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Valor especial del desplegable de secciones para crear una nueva
 const String seccionNueva = '__nueva__';

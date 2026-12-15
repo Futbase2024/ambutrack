@@ -1,5 +1,5 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Botón de icono de la barra de la planificación (30×28, con tooltip).
 /// [activo]: la vista u opción está encendida (fondo azul claro).

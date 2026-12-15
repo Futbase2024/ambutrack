@@ -5,9 +5,9 @@ import 'package:ambutrack_web/features/alertas_caducidad/presentation/bloc/alert
 import 'package:ambutrack_web/features/alertas_caducidad/presentation/bloc/alertas_caducidad_state.dart';
 import 'package:ambutrack_web/features/alertas_caducidad/presentation/widgets/helpers/alerta_helpers.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/panel/panel_card.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Alertas que se listan (las más próximas a caducar)
 const int _kMaxAlertas = 5;

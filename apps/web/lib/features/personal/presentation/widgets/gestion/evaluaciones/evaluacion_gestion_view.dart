@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/eva
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/evaluaciones/evaluacion_form_dialog.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/evaluaciones/evaluacion_gestion_columns.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/evaluaciones/evaluacion_gestion_filters.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Evaluaciones de desempeño con layout de programa de gestión
 class EvaluacionGestionView extends StatefulWidget {

@@ -1,6 +1,6 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_typography.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Catálogo de estados del sistema (diseño Stitch "Estados del sistema"):
 // vacío, carga de rejilla, error de conexión, 404 y sin permisos.

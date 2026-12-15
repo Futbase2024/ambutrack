@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/doc
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/documentacion/documentacion_gestion_columns.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/documentacion/documentacion_gestion_filters.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/documentacion/documento_personal_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Documentación del personal con layout de programa de gestión
 class DocumentacionGestionView extends StatefulWidget {

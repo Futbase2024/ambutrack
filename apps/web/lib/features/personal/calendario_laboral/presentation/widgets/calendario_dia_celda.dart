@@ -2,7 +2,7 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/domain/calendario_laboral.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_estilo.dart';
 import 'package:ambutrack_web/features/personal/control_horario/domain/jornada_entities.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Celda de un día en la vista mensual: turno u ocupación, horario y horas fichadas
 class CalendarioDiaCelda extends StatelessWidget {

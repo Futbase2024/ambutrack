@@ -7,8 +7,8 @@ import 'package:ambutrack_web/features/stock_vestuario/presentation/cubit/solici
 import 'package:ambutrack_web/features/stock_vestuario/presentation/cubit/solicitudes_vestuario_state.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/gestion/solicitudes_vestuario/solicitud_entregar_dialog.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/gestion/solicitudes_vestuario/solicitud_vestuario_dialogs.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Acciones de la pantalla de solicitudes: aprobar, rechazar, entregar y ver foto
 mixin SolicitudesVestuarioAcciones<T extends StatefulWidget> on State<T> {

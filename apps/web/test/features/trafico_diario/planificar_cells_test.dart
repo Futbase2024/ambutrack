@@ -1,8 +1,8 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslados_cells.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget _celda(double ancho, Widget child) => MaterialApp(
   home: Scaffold(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ilustración de ambulancia frente al hospital del panel de marca del login
 /// (misma escena que el estado "sin servicios" de la app móvil)

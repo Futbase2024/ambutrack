@@ -3,7 +3,7 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/cubit/inicio_turno_validacion_state.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/widgets/gestion/inicios_turno/inicios_turno_gestion_columns.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Contenido central: carga inicial, error o rejilla de inicios de turno
 class IniciosTurnoGridContent extends StatelessWidget {

@@ -3,7 +3,7 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_sizes.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/kanban/orden_kanban_card.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_ui_helpers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Columna del tablero para un estado. Acepta las órdenes cuyo estado actual
 /// permite pasar a este (ver [transicionesPermitidas]).

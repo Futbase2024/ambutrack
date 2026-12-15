@@ -6,8 +6,8 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_orden_b
 import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_orden_event.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_orden_state.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_ui_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pestaña "Repuestos" en solo lectura (pantallas de consulta)
 class OrdenRepuestosReadonlyTab extends StatelessWidget {

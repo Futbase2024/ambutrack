@@ -2,7 +2,7 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_detail_panel.dart';
 import 'package:ambutrack_web/features/turnos/domain/entities/resultado_generacion_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Resumen compacto del resultado de la generación automática
 class GeneracionResultadoBody extends StatelessWidget {

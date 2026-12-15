@@ -13,9 +13,8 @@ import 'package:ambutrack_web/features/auth/presentation/bloc/auth_event.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_state.dart';
 import 'package:ambutrack_web/features/auth/presentation/widgets/cambio_clave_obligatorio_gate.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/stock_equipamiento/stock_equipamiento_bloc.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Clave global para acceder al Navigator desde cualquier lugar
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
@@ -57,11 +56,7 @@ class App extends StatelessWidget {
 
                   // Configuración de localización
                   locale: const Locale('es', 'ES'),
-                  localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-                    GlobalMaterialLocalizations.delegate,
-                    GlobalWidgetsLocalizations.delegate,
-                    GlobalCupertinoLocalizations.delegate,
-                  ],
+                  localizationsDelegates: GlobalMaterialLocalizations.delegates,
                   supportedLocales: const <Locale>[
                     Locale('es', 'ES'),
                     Locale('en', 'US'),

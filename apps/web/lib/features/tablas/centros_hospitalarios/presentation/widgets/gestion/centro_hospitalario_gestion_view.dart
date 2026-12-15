@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/tablas/centros_hospitalarios/presentation
 import 'package:ambutrack_web/features/tablas/centros_hospitalarios/presentation/widgets/gestion/centro_hospitalario_detail_panel.dart';
 import 'package:ambutrack_web/features/tablas/centros_hospitalarios/presentation/widgets/gestion/centro_hospitalario_gestion_bars.dart';
 import 'package:ambutrack_web/features/tablas/centros_hospitalarios/presentation/widgets/gestion/centro_hospitalario_gestion_columns.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de centros hospitalarios con layout de programa de gestión
 class CentroHospitalarioGestionView extends StatefulWidget {

@@ -1,6 +1,6 @@
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cantidades del stock: total al crear; actual + unidades a sumar al editar
 class StockVestuarioCantidades extends StatelessWidget {

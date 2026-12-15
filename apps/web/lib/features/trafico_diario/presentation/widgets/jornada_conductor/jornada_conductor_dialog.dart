@@ -20,9 +20,9 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jorna
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_notificar_dialog.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_pdf.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_ruta_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Jornada completa de un conductor de turno: datos, indicadores, línea de
 /// tiempo, traslados, mapa, fichaje y alertas.

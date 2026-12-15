@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/servicios/domain/entities/configuracion_modalidad.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Selector de tipo de recurrencia para servicios
 /// Muestra 6 opciones en grid: Único, Diario, Semanal, Días Alternos, Fechas Específicas, Mensual

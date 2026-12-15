@@ -7,8 +7,8 @@ import 'package:ambutrack_web/features/personal/presentation/bloc/vestuario_even
 import 'package:ambutrack_web/features/stock_vestuario/presentation/bloc/stock_vestuario_bloc.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/bloc/stock_vestuario_event.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/gestion/stock_vestuario/stock_vestuario_gestion_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Página de Stock de Vestuario (layout tipo programa de gestión)
 class StockVestuarioPage extends StatelessWidget {

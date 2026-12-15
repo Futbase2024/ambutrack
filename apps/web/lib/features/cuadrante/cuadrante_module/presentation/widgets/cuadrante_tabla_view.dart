@@ -16,9 +16,9 @@ import 'package:ambutrack_web/features/turnos/data/services/indisponibilidad_per
 import 'package:ambutrack_web/features/turnos/domain/services/turno_ausencias_checker.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_bloc.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_state.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Vista de tabla semanal del cuadrante.
 ///

@@ -7,8 +7,8 @@ import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart'
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/contratos/presentation/bloc/bloc.dart';
 import 'package:ambutrack_web/features/contratos/presentation/widgets/form/contrato_form_fields.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Diálogo para crear o editar un contrato

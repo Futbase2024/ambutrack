@@ -1,5 +1,5 @@
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Selector opcional de tabla maestra (con buscador y botón para quitar el valor,
 /// igual que el desplegable "clearable" anterior; robusto si el valor guardado

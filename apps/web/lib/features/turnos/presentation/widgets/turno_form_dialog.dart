@@ -21,8 +21,8 @@ import 'package:ambutrack_web/features/turnos/presentation/widgets/turno_form/tu
 import 'package:ambutrack_web/features/turnos/presentation/widgets/turno_form/turno_form_rapido.dart';
 import 'package:ambutrack_web/features/turnos/presentation/widgets/turno_form/turno_form_utils.dart';
 import 'package:ambutrack_web/features/vehiculos/domain/repositories/vehiculo_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 part 'turno_form/turno_form_asignacion.dart';

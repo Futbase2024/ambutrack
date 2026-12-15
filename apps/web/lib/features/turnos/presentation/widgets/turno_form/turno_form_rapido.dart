@@ -2,8 +2,8 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/turnos/domain/services/sugerencia_turno.dart';
 import 'package:ambutrack_web/features/turnos/presentation/widgets/turno_form/turno_form_utils.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tarjeta seleccionable con un turno sugerido (habitual o último)
 class TurnoSugerenciaCard extends StatelessWidget {

@@ -6,8 +6,8 @@ import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart'
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_options.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../bloc/equipamiento_personal_bloc.dart';

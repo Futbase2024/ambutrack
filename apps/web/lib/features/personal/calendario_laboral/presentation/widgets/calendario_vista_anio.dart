@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/domain/calendario_laboral.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_estilo.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Año completo: 12 mini-meses (4, 3, 2 o 1 por fila según el ancho) con un color por día. Clic en un mes → vista mensual.
 class CalendarioVistaAnio extends StatelessWidget {

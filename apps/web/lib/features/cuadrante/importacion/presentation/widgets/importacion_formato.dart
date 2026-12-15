@@ -1,8 +1,8 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/domain/emparejador_personal.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/domain/importacion_entities.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Textos y colores comunes del asistente de importación
 abstract final class ImportacionFormato {

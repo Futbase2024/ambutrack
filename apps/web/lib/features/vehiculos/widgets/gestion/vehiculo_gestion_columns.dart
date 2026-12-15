@@ -6,7 +6,7 @@ import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_c
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestion_edit_cells.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestion_helpers.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_km_anual.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Las utilidades se reexportan para no cambiar los imports de quien ya usa este archivo
 export 'vehiculo_gestion_helpers.dart';

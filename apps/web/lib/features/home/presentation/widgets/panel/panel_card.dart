@@ -1,6 +1,6 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_typography.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tarjeta del sistema de diseño: blanca, borde de 1 px, radio 12 y sombra mínima
 class PanelCard extends StatelessWidget {

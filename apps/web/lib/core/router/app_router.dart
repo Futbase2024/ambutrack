@@ -103,8 +103,8 @@ import 'package:ambutrack_web/features/vehiculos/its/presentation/pages/its_page
 import 'package:ambutrack_web/features/vehiculos/presentation/pages/stock_equipamiento_page.dart';
 import 'package:ambutrack_web/features/vehiculos/vehiculo_stock_page.dart';
 import 'package:ambutrack_web/features/vehiculos/vehiculos_page.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 
 /// Transición profesional Fade + Scale para todas las páginas

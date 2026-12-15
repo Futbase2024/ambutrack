@@ -2,9 +2,9 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/notificaciones/presentation/bloc/notificacion_bloc.dart';
 import 'package:ambutrack_web/features/notificaciones/presentation/bloc/notificacion_event.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Aviso emergente a coordinación cuando un conductor reporta una incidencia
 Future<void> showIncidenciaServicioAvisoDialog({

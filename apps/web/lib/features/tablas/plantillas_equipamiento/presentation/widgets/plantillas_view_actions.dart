@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/tablas/plantillas_equipamiento/presentati
 import 'package:ambutrack_web/features/tablas/plantillas_equipamiento/presentation/bloc/plantillas_equipamiento_state.dart';
 import 'package:ambutrack_web/features/tablas/plantillas_equipamiento/presentation/widgets/plantilla_form_dialog.dart';
 import 'package:ambutrack_web/features/tablas/plantillas_equipamiento/presentation/widgets/plantilla_item_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Acciones de la pantalla de plantillas: formularios, confirmaciones y resultados
 mixin PlantillasViewActions<T extends StatefulWidget> on State<T> {

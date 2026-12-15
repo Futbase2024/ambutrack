@@ -20,9 +20,9 @@ import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_sta
 import 'package:ambutrack_web/features/vehiculos/presentation/widgets/vehiculo_form_dialog.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/export/vehiculo_qr_print.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ancho a partir del cual el resumen técnico va en columna a la derecha
 const double _kAnchoDosColumnas = 1180;

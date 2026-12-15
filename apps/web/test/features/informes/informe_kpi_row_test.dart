@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/features/informes/domain/informe_models.dart';
 import 'package:ambutrack_web/features/informes/presentation/widgets/informe_kpi_row.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final double ancho in <double>[900, 1400, 2000]) {

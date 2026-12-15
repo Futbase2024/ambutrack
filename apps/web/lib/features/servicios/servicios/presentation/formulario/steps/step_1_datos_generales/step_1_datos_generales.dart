@@ -5,7 +5,7 @@ import 'package:ambutrack_web/features/servicios/servicios/presentation/formular
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/steps/step_1_datos_generales/widgets/observaciones_field_widget.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/steps/step_1_datos_generales/widgets/paciente_selector_widget.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/steps/step_1_datos_generales/widgets/tipo_servicio_config_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Paso 1: Datos Generales del Servicio
 class Step1DatosGenerales extends StatelessWidget {

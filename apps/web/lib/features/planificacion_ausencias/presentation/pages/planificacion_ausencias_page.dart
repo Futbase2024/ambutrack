@@ -5,8 +5,8 @@ import 'package:ambutrack_web/features/ausencias/presentation/bloc/ausencias_eve
 import 'package:ambutrack_web/features/planificacion_ausencias/presentation/widgets/plan_view.dart';
 import 'package:ambutrack_web/features/vacaciones/presentation/bloc/vacaciones_bloc.dart';
 import 'package:ambutrack_web/features/vacaciones/presentation/bloc/vacaciones_event.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Planificación de vacaciones y ausencias (`/personal/ausencias/planificacion`).
 ///

@@ -11,8 +11,8 @@ import 'package:ambutrack_web/features/personal/presentation/bloc/cupos_ausencia
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/common/personal_gestion_common.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/cupo_ausencia_form_dialog.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_dias_anuales_widgets.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pestaña "Días anuales" de la ficha del empleado: saldo por motivo
 /// (vacaciones, asuntos propios...) y ajuste por año

@@ -5,7 +5,7 @@ import 'package:ambutrack_web/features/administracion/auditoria/presentation/wid
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/vacaciones/presentation/widgets/gestion/vacacion_gestion_columns.dart';
 import 'package:ambutrack_web/features/vacaciones/presentation/widgets/gestion/vacacion_historial_tab.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ficha lateral de las vacaciones seleccionadas
 class VacacionDetailPanel extends StatelessWidget {

@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/tablas/protocolos_normativas/presentation
 import 'package:ambutrack_web/features/tablas/protocolos_normativas/presentation/widgets/gestion/protocolo_normativa_gestion_bars.dart';
 import 'package:ambutrack_web/features/tablas/protocolos_normativas/presentation/widgets/gestion/protocolo_normativa_gestion_columns.dart';
 import 'package:ambutrack_web/features/tablas/protocolos_normativas/presentation/widgets/protocolo_normativa_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de protocolos y normativas con layout de programa de gestión
 class ProtocoloNormativaGestionView extends StatefulWidget {

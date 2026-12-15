@@ -3,7 +3,7 @@ import 'package:ambutrack_web/features/administracion/auditoria/presentation/wid
 import 'package:ambutrack_web/features/home/presentation/widgets/panel/panel_card.dart';
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/ficha_oxigeno_seccion.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_equipamiento_tab.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Alto fijo para los contenidos con scroll propio dentro de la ficha
 const double _kAltoLista = 520;

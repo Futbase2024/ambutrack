@@ -16,8 +16,8 @@ import 'package:ambutrack_web/features/usuarios/presentation/widgets/gestion/usu
 import 'package:ambutrack_web/features/usuarios/presentation/widgets/gestion/usuarios_grid_content.dart';
 import 'package:ambutrack_web/features/usuarios/presentation/widgets/usuario_form_dialog.dart';
 import 'package:ambutrack_web/features/usuarios/presentation/widgets/usuario_reset_password_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Operación lanzada desde la vista (los diálogos de formulario gestionan las suyas)
 enum _OperacionVista { ninguna, eliminar, estado }

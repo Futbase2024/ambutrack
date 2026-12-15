@@ -8,8 +8,8 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/b
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/cobertura/cobertura_estilos.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/disponibilidad/disponibilidad_celda.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/disponibilidad/disponibilidad_matriz_filas.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Matriz semanal: franjas (plegables) → dotaciones × días
 class DisponibilidadMatriz extends StatefulWidget {

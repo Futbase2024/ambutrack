@@ -3,8 +3,8 @@ import 'package:ambutrack_web/app/flavors.dart';
 import 'package:ambutrack_web/core/providers/app_providers.dart';
 import 'package:ambutrack_web/core/supabase/supabase_options.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() async {

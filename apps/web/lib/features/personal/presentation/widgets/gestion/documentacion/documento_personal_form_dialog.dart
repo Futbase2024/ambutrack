@@ -16,8 +16,8 @@ import 'package:ambutrack_web/features/personal/presentation/bloc/documento_pers
 import 'package:ambutrack_web/features/personal/presentation/bloc/documento_personal_event.dart';
 import 'package:ambutrack_web/features/personal/presentation/bloc/documento_personal_state.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_options.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// Formulario de alta/edición de un documento del personal

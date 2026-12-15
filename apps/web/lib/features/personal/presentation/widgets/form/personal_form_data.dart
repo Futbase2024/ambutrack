@@ -9,7 +9,7 @@ import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.
 import 'package:ambutrack_web/features/personal/domain/entities/poblacion_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/puesto_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/tipo_contrato_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Estado editable del formulario de Personal (crear y editar)
 class PersonalFormData {

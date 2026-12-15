@@ -2,7 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/form/its_form_data.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Editor de las deficiencias detectadas en la ITS (descripción, gravedad y subsanación)
 class ItsDeficienciasEditor extends StatelessWidget {

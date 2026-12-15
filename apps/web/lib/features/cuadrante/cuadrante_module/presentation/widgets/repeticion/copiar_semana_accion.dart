@@ -4,9 +4,9 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/repetic
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/bloc/bloc.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/copiar_semana_dialog.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/repeticion/repeticion_flujo.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Copiar la semana visible a una o varias semanas: elegir destino y personal,
 /// ver el resumen (sin duplicados, ausencias ni festivos), crear y poder deshacer.

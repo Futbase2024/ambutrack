@@ -4,7 +4,7 @@ import 'package:ambutrack_web/features/personal/domain/entities/puesto_entity.da
 import 'package:ambutrack_web/features/personal/domain/entities/tipo_contrato_entity.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_data.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_fields.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Sección "Datos laborales" del formulario de Personal
 class PersonalFormLaboral extends StatelessWidget {

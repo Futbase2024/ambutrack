@@ -7,8 +7,8 @@ import 'package:ambutrack_web/features/cuadrante/importacion/domain/importacion_
 import 'package:ambutrack_web/features/cuadrante/importacion/presentation/cubit/importacion_cuadrante_cubit.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/presentation/cubit/importacion_cuadrante_state.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/presentation/widgets/importacion_formato.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Paso 2: emparejar cada nombre de la hoja con su ficha de personal
 class PasoPersonas extends StatelessWidget {

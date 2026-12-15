@@ -8,8 +8,8 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_column_filters.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_grid_column.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_grid_columns_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_grid_layout.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 export 'gestion_column_filters.dart';

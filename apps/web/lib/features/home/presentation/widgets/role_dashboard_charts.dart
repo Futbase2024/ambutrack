@@ -3,7 +3,7 @@ import 'package:ambutrack_web/features/home/presentation/bloc/home_state.dart';
 import 'package:ambutrack_web/features/home/presentation/config/dashboard_card_config.dart';
 import 'package:ambutrack_web/features/home/presentation/config/dashboard_role_config.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/dashboard_charts.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Sección de gráficas del dashboard filtrada por rol.
 ///

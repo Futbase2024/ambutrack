@@ -9,8 +9,8 @@ import 'package:ambutrack_web/core/theme/app_sizes.dart';
 import 'package:ambutrack_web/core/widgets/badges/status_badge.dart';
 import 'package:ambutrack_web/core/widgets/buttons/app_button.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Diálogo para ver todo el equipamiento de un vehículo
 class StockEquipamientoViewDialog extends StatefulWidget {

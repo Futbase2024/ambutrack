@@ -1,6 +1,6 @@
 import 'package:ambutrack_web/core/widgets/gestion/export/gestion_report.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_grid_column.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Convierte las columnas de una `GestionGrid` en una tabla de informe, para que
 /// el PDF/Excel sea idéntico a la rejilla (mismas columnas, orden y estilos).

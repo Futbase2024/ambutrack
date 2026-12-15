@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_grid.dart';
 import 'package:ambutrack_web/features/informes/domain/informe_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Definición de una columna de informe: sirve tanto para la rejilla como
 /// para la impresión en PDF.

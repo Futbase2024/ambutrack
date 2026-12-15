@@ -14,8 +14,8 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_orden_s
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_detail_sections.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_repuestos_section.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_ui_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Detalle de una orden: datos, cambio de estado, costes y repuestos.
 /// Requiere OrdenReparacionBloc y RepuestoOrdenBloc en el contexto.

@@ -4,7 +4,7 @@ import 'package:ambutrack_web/features/administracion/auditoria/presentation/wid
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslado_gestion_helpers.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/recurrente/recurrente_gestion_helpers.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/recurrente/recurrente_traslados_tab.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ficha lateral (solo lectura) del servicio recurrente seleccionado
 class RecurrenteDetailPanel extends StatelessWidget {

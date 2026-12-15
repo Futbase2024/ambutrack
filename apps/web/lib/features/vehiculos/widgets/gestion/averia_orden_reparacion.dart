@@ -5,8 +5,8 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/orden_reparacion
 import 'package:ambutrack_web/features/taller/presentation/bloc/taller_bloc.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/taller_state.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Equivalencia de la prioridad de la avería con la de la orden
 PrioridadOrdenReparacion prioridadOrdenDesdeAveria(PrioridadIncidencia prioridad) {

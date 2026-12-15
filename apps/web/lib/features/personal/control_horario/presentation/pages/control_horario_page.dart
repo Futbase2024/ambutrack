@@ -7,8 +7,8 @@ import 'package:ambutrack_web/features/personal/control_horario/presentation/wid
 import 'package:ambutrack_web/features/personal/domain/repositories/personal_repository.dart';
 import 'package:ambutrack_web/features/personal/horarios/domain/repositories/registro_horario_repository.dart';
 import 'package:ambutrack_web/features/turnos/domain/repositories/turnos_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Control horario completo: jornadas, incidencias, correcciones auditadas e informes
 class ControlHorarioPage extends StatelessWidget {

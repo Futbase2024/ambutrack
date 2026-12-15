@@ -4,7 +4,7 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/bloc/auditoria_state.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/auditoria_columns.dart';
 import 'package:ambutrack_web/features/administracion/shared/admin_shared_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Contenido central: carga, error, aviso de solo administradores o rejilla
 class AuditoriaContent extends StatelessWidget {

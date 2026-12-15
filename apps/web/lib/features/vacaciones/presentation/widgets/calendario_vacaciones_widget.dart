@@ -9,9 +9,9 @@ import 'package:ambutrack_web/features/vacaciones/presentation/bloc/vacaciones_b
 import 'package:ambutrack_web/features/vacaciones/presentation/bloc/vacaciones_event.dart';
 import 'package:ambutrack_web/features/vacaciones/presentation/bloc/vacaciones_state.dart';
 import 'package:ambutrack_web/features/vacaciones/presentation/widgets/gestionar_vacacion_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Widget que muestra el calendario de vacaciones en formato matriz/grid
 ///

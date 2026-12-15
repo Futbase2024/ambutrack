@@ -1,6 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Campos del formulario de proveedor de almacén
 class ProveedorFormBody extends StatelessWidget {

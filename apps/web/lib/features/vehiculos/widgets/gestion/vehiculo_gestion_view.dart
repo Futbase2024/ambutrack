@@ -25,8 +25,8 @@ import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestio
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestion_edicion.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_marcados_bar.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_navegacion.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de vehículos con layout de programa de gestión:
 /// barra de herramientas + filtros + rejilla + ficha lateral + barra de estado

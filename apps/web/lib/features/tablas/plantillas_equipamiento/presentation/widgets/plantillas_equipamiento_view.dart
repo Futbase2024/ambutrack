@@ -8,8 +8,8 @@ import 'package:ambutrack_web/features/tablas/plantillas_equipamiento/presentati
 import 'package:ambutrack_web/features/tablas/plantillas_equipamiento/presentation/widgets/plantilla_items_columns.dart';
 import 'package:ambutrack_web/features/tablas/plantillas_equipamiento/presentation/widgets/plantillas_view_actions.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tabla maestra de plantillas de equipamiento por tipo de vehículo
 class PlantillasEquipamientoView extends StatefulWidget {

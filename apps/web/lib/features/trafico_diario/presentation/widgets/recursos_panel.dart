@@ -5,7 +5,7 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/presencia_badge.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/recursos_panel_partes.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/servicios_table.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Panel lateral con los conductores de turno del día (y su vehículo).
 ///

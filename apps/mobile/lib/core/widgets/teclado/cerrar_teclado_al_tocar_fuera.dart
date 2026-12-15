@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cierra el teclado al tocar cualquier zona de la pantalla que no sea
 /// un elemento interactivo (botón, campo de texto, etc.).

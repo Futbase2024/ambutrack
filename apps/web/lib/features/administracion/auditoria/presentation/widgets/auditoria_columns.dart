@@ -2,7 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/auditoria_helpers.dart';
 import 'package:ambutrack_web/features/administracion/shared/admin_shared_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Indicador de la acción: Alta (verde), Modificación (azul), Baja (rojo)
 class AuditoriaAccionDot extends StatelessWidget {

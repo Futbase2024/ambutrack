@@ -1,9 +1,9 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/geolocalizacion/presentation/widgets/geo_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Centro por defecto del mapa (Cádiz) cuando aún no hay posiciones
 const LatLng _kCentroDefecto = LatLng(36.5298, -6.2926);

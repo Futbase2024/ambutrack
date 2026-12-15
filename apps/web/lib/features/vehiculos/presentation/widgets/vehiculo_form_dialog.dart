@@ -13,8 +13,8 @@ import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_eve
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_state.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/widgets/form/vehiculo_form_body.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/widgets/form/vehiculo_form_data.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Diálogo para crear/editar vehículos

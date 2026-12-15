@@ -5,7 +5,7 @@ import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/features/vehiculos/its/domain/repositories/its_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/its_presentacion.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Comprobación de la ITS antes de asignar un vehículo (tráfico y cuadrante).
 ///

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Indicador sobrio de estado/tipo: punto de color + texto
 class GestionDotLabel extends StatelessWidget {

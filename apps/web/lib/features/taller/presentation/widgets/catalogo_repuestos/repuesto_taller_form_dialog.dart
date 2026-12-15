@@ -6,8 +6,8 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_taller_
 import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_taller_event.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/catalogo_repuestos/repuesto_taller_form_fields.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/form/taller_form_components.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// Diálogo para crear/editar un repuesto del catálogo del taller

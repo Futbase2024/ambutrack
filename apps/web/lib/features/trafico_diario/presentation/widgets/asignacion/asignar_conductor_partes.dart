@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form_style.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/candidato_evaluado.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Barra de título del diálogo de asignación
 class AsignarConductorTitulo extends StatelessWidget {

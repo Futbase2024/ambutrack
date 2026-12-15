@@ -2,8 +2,8 @@ import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/entities/personal_con_turnos_entity.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/form/copiar_semana_destinos.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/form/copiar_semana_form_widgets.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Resultado del diálogo de copiar semana
 class CopiarSemanaResult {

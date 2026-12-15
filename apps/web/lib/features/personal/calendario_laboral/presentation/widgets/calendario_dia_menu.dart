@@ -4,7 +4,7 @@ import 'package:ambutrack_web/features/personal/calendario_laboral/domain/calend
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_estilo.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_turno_acciones.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Menú contextual de un día del calendario laboral
 abstract final class CalendarioDiaMenu {

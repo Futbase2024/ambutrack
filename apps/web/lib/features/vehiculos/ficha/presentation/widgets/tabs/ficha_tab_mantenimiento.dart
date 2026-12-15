@@ -7,8 +7,8 @@ import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_ui_helpers.dart';
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/ficha_comunes.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pestaña "Mantenimiento": órdenes de taller y mantenimientos registrados
 class FichaTabMantenimiento extends StatelessWidget {

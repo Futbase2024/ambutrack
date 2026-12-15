@@ -4,8 +4,8 @@ import 'package:ambutrack_core_datasource/src/datasources/almacen/entities/movim
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/almacen_gestion_common.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 final DateFormat _fechaHora = DateFormat('dd/MM/yyyy HH:mm');
 

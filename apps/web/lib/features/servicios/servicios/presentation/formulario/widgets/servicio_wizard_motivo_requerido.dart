@@ -1,5 +1,5 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Aviso del paso 2 cuando aún no se ha elegido el motivo de traslado en el paso 1
 class ServicioWizardMotivoRequerido extends StatelessWidget {

@@ -16,8 +16,8 @@ import 'package:ambutrack_web/features/ausencias/presentation/widgets/gestionar_
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/tipos_dias/tipos_ausencia_dias_dialog.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/personal_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de ausencias con layout de programa de gestión.
 /// El calendario mensual sigue disponible desde la barra de herramientas.

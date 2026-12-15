@@ -4,8 +4,8 @@ import 'package:ambutrack_web/features/vehiculos/its/presentation/cubit/its_edic
 import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/form/its_certificado_picker.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/form/its_deficiencias_editor.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/form/its_form_data.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Campos del formulario de ITS
 class ItsFormBody extends StatelessWidget {

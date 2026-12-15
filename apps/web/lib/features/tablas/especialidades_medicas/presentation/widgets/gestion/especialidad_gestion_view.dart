@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/tablas/especialidades_medicas/presentatio
 import 'package:ambutrack_web/features/tablas/especialidades_medicas/presentation/widgets/gestion/especialidad_detail_panel.dart';
 import 'package:ambutrack_web/features/tablas/especialidades_medicas/presentation/widgets/gestion/especialidad_gestion_bars.dart';
 import 'package:ambutrack_web/features/tablas/especialidades_medicas/presentation/widgets/gestion/especialidad_gestion_columns.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de especialidades médicas con layout de programa de gestión
 class EspecialidadGestionView extends StatefulWidget {

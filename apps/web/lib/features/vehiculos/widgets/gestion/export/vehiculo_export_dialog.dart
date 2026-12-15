@@ -12,8 +12,8 @@ import 'package:ambutrack_web/features/vehiculos/widgets/gestion/export/vehiculo
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/export/vehiculo_report_km.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/export/vehiculo_reports.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestion_columns.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Abre el diálogo para exportar vehículos a PDF o Excel.
 ///

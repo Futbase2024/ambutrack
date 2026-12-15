@@ -3,8 +3,8 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/alertas_caducidad/presentation/widgets/alertas_proximas_banner.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/inicio/servicios_en_curso_panel.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ancho a partir del cual el dashboard ocupa la pantalla sin scroll
 const double _kAnchoAmplio = 1100;

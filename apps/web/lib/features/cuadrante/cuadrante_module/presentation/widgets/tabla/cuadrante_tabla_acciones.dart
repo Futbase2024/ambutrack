@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/turnos/domain/services/sugerencia_turno.d
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_bloc.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_event.dart';
 import 'package:ambutrack_web/features/turnos/presentation/widgets/turno_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// Acciones sobre turnos lanzadas desde la tabla del cuadrante

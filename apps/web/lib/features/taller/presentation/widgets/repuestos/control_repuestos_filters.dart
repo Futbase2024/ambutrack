@@ -2,7 +2,7 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/control_repuestos_state.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/consulta/taller_consulta_common.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/repuestos/control_repuestos_columns.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Barra de filtros del control de repuestos
 class ControlRepuestosFilters extends StatelessWidget {

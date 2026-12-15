@@ -6,8 +6,8 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/taller_bloc.dart
 import 'package:ambutrack_web/features/taller/presentation/bloc/taller_event.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/form/datos_contacto_fields.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/form/taller_form_components.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// Diálogo de formulario para crear/editar Taller

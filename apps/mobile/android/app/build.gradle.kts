@@ -23,12 +23,13 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.emertrack.app"
-    compileSdk = flutter.compileSdkVersion
+    // 37: flutter_local_notifications 23 y permission_handler 13 lo exigen (Flutter trae 36)
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
     }
 
@@ -87,7 +88,7 @@ android {
 
 kotlin {
     compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 

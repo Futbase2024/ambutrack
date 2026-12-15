@@ -3,8 +3,8 @@ import 'package:ambutrack_web/core/services/user_name_service.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_detail_panel.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Diálogo para visualizar detalles completos de un mantenimiento (solo consulta)
 class MantenimientoViewDialog extends StatefulWidget {

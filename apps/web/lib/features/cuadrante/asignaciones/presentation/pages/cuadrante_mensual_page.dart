@@ -11,9 +11,9 @@ import 'package:ambutrack_web/features/cuadrante/asignaciones/presentation/widge
 import 'package:ambutrack_web/features/cuadrante/asignaciones/presentation/widgets/cuadrante_diario_widget.dart';
 import 'package:ambutrack_web/features/cuadrante/asignaciones/presentation/widgets/cuadrante_mensual_toolbar.dart';
 import 'package:ambutrack_web/features/cuadrante/asignaciones/presentation/widgets/cuadrante_semanal_widget.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Página del cuadrante visual unificado con múltiples vistas
 class CuadranteMensualPage extends StatelessWidget {

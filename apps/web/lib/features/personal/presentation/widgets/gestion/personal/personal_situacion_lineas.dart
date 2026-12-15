@@ -4,8 +4,8 @@ import 'package:ambutrack_web/features/ausencias/presentation/widgets/gestion/au
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/situacion_personal.dart';
 import 'package:ambutrack_web/features/personal/presentation/bloc/situacion_personal_cubit.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Formatos de fecha del resumen de situación
 abstract final class SituacionFechas {

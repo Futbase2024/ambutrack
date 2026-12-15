@@ -3,7 +3,7 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/almacen/presentation/cubit/transferencia/transferencia_modelos.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/form/almacen_cantidad_stepper.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/transferencia_comun.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Paso 2 de la reposición completa: qué le falta al vehículo y cuánto se repone de cada cosa
 class PasoLineasReposicion extends StatelessWidget {

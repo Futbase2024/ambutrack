@@ -2,7 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_formatters.dart';
 import 'package:ambutrack_web/features/informes/presentation/widgets/informe_panel.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Últimos comentarios libres de las encuestas del periodo
 class SatisfaccionComentariosPanel extends StatelessWidget {

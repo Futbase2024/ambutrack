@@ -4,8 +4,8 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/data/services/
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/repeticion/repetir_turno.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/repeticion/repeticion_flujo.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/repeticion/repetir_turno_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Repetir un turno: el usuario elige periodo, días de la semana y festivos;
 /// se muestra un resumen, se crean los turnos y se ofrece "Deshacer".

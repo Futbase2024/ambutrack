@@ -8,8 +8,8 @@ import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_bloc.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_event.dart';
 import 'package:ambutrack_web/features/turnos/presentation/widgets/turno_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Acciones sobre turnos desde el calendario laboral de un trabajador.
 /// El calendario se recarga al recibir TurnoCreated/Updated/Deleted.

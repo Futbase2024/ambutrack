@@ -6,9 +6,9 @@ import 'package:ambutrack_web/core/widgets/dropdowns/app_searchable_dropdown.dar
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/models/tipo_ubicacion.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/models/trayecto_data.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Card de trayecto individual
 class TrayectoCardWidget extends StatefulWidget {

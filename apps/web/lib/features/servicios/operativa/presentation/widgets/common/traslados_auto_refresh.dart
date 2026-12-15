@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:ambutrack_web/features/servicios/operativa/presentation/bloc/traslados_consulta_bloc.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/bloc/traslados_consulta_event.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Mixin para vistas de monitorización: refresca en segundo plano
 /// la última consulta de `TrasladosConsultaBloc` cada [autoRefreshInterval]

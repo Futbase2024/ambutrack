@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/almacen/presentation/cubit/transferencia/transferencia_modelos.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/transferencia_comun.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tarjeta de un vehículo destino con su situación para el producto a transferir
 class VehiculoDestinoCard extends StatelessWidget {

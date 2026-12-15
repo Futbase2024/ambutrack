@@ -5,7 +5,7 @@ import 'package:ambutrack_web/features/taller/presentation/widgets/consulta/tall
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_columns.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_common.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_ui_helpers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Filtro de estado: repuestos aún no recibidos (solicitados + pedidos)
 const String repuestoEstadoPendientes = 'pendientes';

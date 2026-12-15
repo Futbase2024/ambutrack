@@ -7,8 +7,8 @@ import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/recurrente/recurrente_detail_panel.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/recurrente/recurrente_gestion_columns.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/recurrente/recurrente_gestion_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Programación recurrente: servicios con recurrencia activa y su patrón
 class RecurrenteGestionView extends StatefulWidget {

@@ -1,5 +1,5 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// [arriba] ocupa lo que sobra; [abajo] mide [altura] y se cambia
 /// arrastrando el separador (se avisa con [onAltura] al soltar)

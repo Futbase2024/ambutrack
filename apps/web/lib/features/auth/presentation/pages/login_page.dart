@@ -4,9 +4,9 @@ import 'package:ambutrack_web/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_state.dart';
 import 'package:ambutrack_web/features/auth/presentation/widgets/login/login_brand_panel.dart';
 import 'package:ambutrack_web/features/auth/presentation/widgets/login/login_form_card.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ancho a partir del cual se muestra el panel de marca a la izquierda
 const double _kAnchoDosColumnas = 1024;

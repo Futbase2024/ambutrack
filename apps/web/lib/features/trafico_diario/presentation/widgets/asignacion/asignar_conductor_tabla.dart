@@ -4,7 +4,7 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_dot_label.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/candidato_evaluado.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/evaluador_candidatos.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/asignacion/asignar_conductor_ocupacion.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Estado del candidato (texto y color) para la columna ESTADO
 (String, Color) estadoCandidato(CandidatoEvaluado c) {

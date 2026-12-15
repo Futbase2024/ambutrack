@@ -5,8 +5,8 @@ import 'package:ambutrack_web/features/vehiculos/its/presentation/cubit/its_hist
 import 'package:ambutrack_web/features/vehiculos/its/presentation/utils/its_asignacion_guard.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/form/its_form_dialog.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/historial/its_historial_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Vehículo sobre el que se registra o consulta la ITS
 class ItsVehiculoRef {

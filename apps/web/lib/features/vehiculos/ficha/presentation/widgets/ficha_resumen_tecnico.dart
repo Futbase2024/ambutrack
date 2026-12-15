@@ -7,8 +7,8 @@ import 'package:ambutrack_web/features/vehiculos/documentacion/presentation/widg
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/ficha_comunes.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestion_columns.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Columna fija con los datos técnicos y vencimientos clave del vehículo
 class FichaResumenTecnico extends StatelessWidget {

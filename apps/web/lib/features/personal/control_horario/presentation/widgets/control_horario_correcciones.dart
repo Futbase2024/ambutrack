@@ -13,8 +13,8 @@ import 'package:ambutrack_web/features/personal/control_horario/presentation/blo
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/comun/jornada_formato.dart';
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/detalle/jornada_detail_panel.dart';
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/dialogs/correccion_dialogs.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Correcciones auditadas desde la vista de control horario
 mixin ControlHorarioCorrecciones<T extends StatefulWidget> on State<T> {

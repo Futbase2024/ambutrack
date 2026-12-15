@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/core/auth/enums/user_role.dart';
 import 'package:ambutrack_web/core/widgets/gestion_frame/gestion_frame.dart';
 import 'package:ambutrack_web/features/administracion/permisos/presentation/widgets/permisos_helpers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Barra de filtros de la matriz de permisos
 class PermisosFilters extends StatelessWidget {

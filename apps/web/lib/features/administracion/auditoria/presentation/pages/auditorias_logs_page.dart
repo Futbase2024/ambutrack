@@ -3,8 +3,8 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/bloc/auditoria_bloc.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/bloc/auditoria_event.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/auditoria_gestion_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Auditorías y Logs: visor (solo lectura) de la tabla `audit_log`.
 ///

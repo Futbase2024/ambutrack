@@ -8,8 +8,8 @@ import 'package:ambutrack_web/features/contratos/presentation/widgets/gestion/co
 import 'package:ambutrack_web/features/contratos/presentation/widgets/gestion/contratos_gestion_bars.dart';
 import 'package:ambutrack_web/features/contratos/presentation/widgets/gestion/contratos_gestion_columns.dart';
 import 'package:ambutrack_web/features/contratos/presentation/widgets/gestion/contratos_grid_content.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de contratos con layout de programa de gestión
 class ContratosGestionView extends StatefulWidget {

@@ -5,7 +5,7 @@ import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widge
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_estado.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_lotes_tab.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Acciones disponibles sobre la línea seleccionada (null = no disponible)
 class EquipamientoAcciones {

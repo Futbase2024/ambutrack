@@ -2,7 +2,7 @@ import 'package:ambutrack_core_datasource/incidencias.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/incidencias/presentation/bloc/incidencia/incidencia_event.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Barra de herramientas de la pantalla de incidencias
 class IncidenciaGestionToolbar extends StatelessWidget {

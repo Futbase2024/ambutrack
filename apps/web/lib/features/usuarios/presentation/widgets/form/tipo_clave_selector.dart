@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Selector del tipo de clave provisional:
 /// PIN de 6 dígitos (login de la app móvil) o contraseña web

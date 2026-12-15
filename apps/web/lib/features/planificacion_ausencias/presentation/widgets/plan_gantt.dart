@@ -3,7 +3,7 @@ import 'package:ambutrack_web/core/theme/app_typography.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/panel/panel_card.dart';
 import 'package:ambutrack_web/features/planificacion_ausencias/presentation/models/plan_franja.dart';
 import 'package:ambutrack_web/features/planificacion_ausencias/presentation/widgets/plan_gantt_barra.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const double _kAnchoNombre = 240;
 const double _kAltoFila = 44;

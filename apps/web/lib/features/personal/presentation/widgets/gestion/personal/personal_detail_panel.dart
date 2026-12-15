@@ -14,8 +14,8 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/per
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_related_tabs.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_situacion_dot.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_situacion_resumen.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ficha lateral del empleado seleccionado
 class PersonalDetailPanel extends StatelessWidget {

@@ -3,7 +3,7 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslado_gestion_helpers.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recurso_turno.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslados_cells.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Franja de título de cada mitad del panel inferior (26 px)
 class PanelInferiorTitulo extends StatelessWidget {

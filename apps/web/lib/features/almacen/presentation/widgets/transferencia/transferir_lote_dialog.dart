@@ -20,8 +20,8 @@ import 'package:ambutrack_web/features/almacen/presentation/widgets/transferenci
 import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/transferencia_responsable.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/transferencia_resultado_view.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/transferencia_wizard_frame.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Asistente para transferir un lote del almacén a un vehículo: lote → destino → confirmar
 class TransferirLoteDialog extends StatelessWidget {

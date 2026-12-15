@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/administracion/auditoria/presentation/wid
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/auditoria_helpers.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/auditoria_print.dart';
 import 'package:ambutrack_web/features/administracion/shared/admin_shared_widgets.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Vista de gestión (solo lectura) del registro de auditoría
 class AuditoriaGestionView extends StatefulWidget {

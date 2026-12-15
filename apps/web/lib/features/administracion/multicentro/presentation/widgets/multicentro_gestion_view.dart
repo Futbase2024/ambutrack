@@ -8,8 +8,8 @@ import 'package:ambutrack_web/features/administracion/multicentro/presentation/w
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/widgets/multicentro_columns.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/widgets/multicentro_detail_panel.dart';
 import 'package:ambutrack_web/features/administracion/shared/admin_shared_widgets.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Vista de gestión de empresas multi-tenant (edición de logo y datos para documentos)
 class MulticentroGestionView extends StatefulWidget {

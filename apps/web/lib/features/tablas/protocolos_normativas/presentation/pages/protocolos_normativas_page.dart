@@ -3,8 +3,8 @@ import 'package:ambutrack_web/features/tablas/protocolos_normativas/data/reposit
 import 'package:ambutrack_web/features/tablas/protocolos_normativas/presentation/bloc/protocolo_normativa_bloc.dart';
 import 'package:ambutrack_web/features/tablas/protocolos_normativas/presentation/bloc/protocolo_normativa_event.dart';
 import 'package:ambutrack_web/features/tablas/protocolos_normativas/presentation/widgets/gestion/protocolo_normativa_gestion_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Página de gestión de protocolos y normativas (tabla maestra)
 class ProtocolosNormativasPage extends StatelessWidget {

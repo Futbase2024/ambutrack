@@ -11,8 +11,8 @@ import 'package:ambutrack_web/features/almacen/domain/repositories/reposicion_re
 import 'package:ambutrack_web/features/almacen/presentation/cubit/recepcion_compra_cubit.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/recepcion/recepcion_linea_form.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/recepcion/recepcion_lineas_lista.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Abre la recepción de una compra; devuelve true si se ha guardado (para refrescar el stock)
 Future<bool> mostrarRecepcionCompraDialog(BuildContext context) async {

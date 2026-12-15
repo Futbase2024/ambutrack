@@ -6,8 +6,8 @@ import 'package:ambutrack_web/features/servicios/operativa/presentation/bloc/gen
 import 'package:ambutrack_web/features/servicios/operativa/presentation/bloc/traslados_consulta_bloc.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/bloc/traslados_consulta_state.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslado_gestion_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Banda con el estado de la generación de traslados:
 /// servicios vigentes, cobertura generada y última generación detectada

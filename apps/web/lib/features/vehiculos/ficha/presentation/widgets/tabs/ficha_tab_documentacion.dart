@@ -7,8 +7,8 @@ import 'package:ambutrack_web/features/vehiculos/documentacion/presentation/bloc
 import 'package:ambutrack_web/features/vehiculos/documentacion/presentation/bloc/documentacion_vehiculos_state.dart';
 import 'package:ambutrack_web/features/vehiculos/documentacion/presentation/widgets/gestion/documentacion_gestion_columns.dart';
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/ficha_comunes.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pestaña "Documentación": seguros, permisos y demás documentos + ITV y revisiones
 class FichaTabDocumentacion extends StatelessWidget {

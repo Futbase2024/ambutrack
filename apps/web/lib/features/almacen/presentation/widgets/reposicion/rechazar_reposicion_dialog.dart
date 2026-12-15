@@ -3,7 +3,7 @@ import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form_dialog.dart
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form_fields.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form_layout.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form_style.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pide el motivo del rechazo. Devuelve null si se cancela
 Future<String?> pedirMotivoRechazo(BuildContext context, SolicitudReposicionEntity solicitud) {

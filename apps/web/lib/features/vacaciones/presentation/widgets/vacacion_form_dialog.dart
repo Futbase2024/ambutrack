@@ -17,8 +17,8 @@ import 'package:ambutrack_web/features/vacaciones/presentation/bloc/vacaciones_e
 import 'package:ambutrack_web/features/vacaciones/presentation/bloc/vacaciones_state.dart';
 import 'package:ambutrack_web/features/vacaciones/presentation/widgets/form/vacacion_form_body.dart';
 import 'package:ambutrack_web/features/vacaciones/presentation/widgets/form/vacacion_form_data.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// Diálogo de formulario para crear/editar vacaciones

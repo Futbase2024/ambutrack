@@ -11,8 +11,8 @@ import 'package:ambutrack_web/features/planificacion_ausencias/presentation/mode
 import 'package:ambutrack_web/features/vacaciones/presentation/bloc/vacaciones_bloc.dart';
 import 'package:ambutrack_web/features/vacaciones/presentation/bloc/vacaciones_event.dart';
 import 'package:ambutrack_web/features/vacaciones/presentation/widgets/gestionar_vacacion_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Abre el diálogo de gestión completo (aprobar, rechazar, eliminar días…)
 Future<void> planAbrirGestion(BuildContext context, PlanFranja franja, String nombre) {

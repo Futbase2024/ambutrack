@@ -8,8 +8,8 @@ import 'package:ambutrack_web/features/almacen/presentation/bloc/proveedores/pro
 import 'package:ambutrack_web/features/almacen/presentation/bloc/proveedores/proveedores_event.dart';
 import 'package:ambutrack_web/features/almacen/presentation/bloc/proveedores/proveedores_state.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/form/proveedor_form_body.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// Diálogo para crear/editar proveedores con provincia y localidad combinadas

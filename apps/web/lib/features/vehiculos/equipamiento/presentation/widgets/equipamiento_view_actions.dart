@@ -18,8 +18,8 @@ import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widge
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_detail_panel.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_extra_form_dialog.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/equipamiento_linea_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Acciones de la pantalla de equipamiento (diálogos, confirmaciones y adjuntos)
 mixin EquipamientoViewActions<T extends StatefulWidget> on State<T> {

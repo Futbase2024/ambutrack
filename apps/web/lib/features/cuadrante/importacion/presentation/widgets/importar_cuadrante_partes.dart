@@ -4,8 +4,8 @@ import 'package:ambutrack_web/core/widgets/buttons/app_button.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/presentation/cubit/importacion_cuadrante_cubit.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/presentation/cubit/importacion_cuadrante_state.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/presentation/widgets/importar_cuadrante_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Título del asistente con los pasos y el botón de cerrar
 class ImportacionCabecera extends StatelessWidget {

@@ -11,8 +11,8 @@ import 'package:ambutrack_web/features/incidencias/presentation/widgets/gestion/
 import 'package:ambutrack_web/features/incidencias/presentation/widgets/gestion/incidencia_gestion_columns.dart';
 import 'package:ambutrack_web/features/incidencias/presentation/widgets/incidencia_form_dialog.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_bloc.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nested/nested.dart' show SingleChildWidget;
 
 /// Pantalla de incidencias con layout de programa de gestión

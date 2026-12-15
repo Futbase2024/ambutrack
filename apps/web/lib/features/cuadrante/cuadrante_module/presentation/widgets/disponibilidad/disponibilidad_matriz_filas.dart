@@ -4,7 +4,7 @@ import 'package:ambutrack_web/core/theme/app_sizes.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/cobertura/cobertura_entities.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/cobertura/cobertura_estilos.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/disponibilidad/disponibilidad_celda.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Fila genérica de la matriz: nombre | 7 celdas | total
 class MatrizFila extends StatelessWidget {

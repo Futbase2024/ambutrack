@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Escala toda la app en tablet para que se vea como en móvil, pero más grande
 ///

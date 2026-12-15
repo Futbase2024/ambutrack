@@ -11,8 +11,8 @@ import 'package:ambutrack_web/features/vehiculos/documentacion/presentation/widg
 import 'package:ambutrack_web/features/vehiculos/documentacion/presentation/widgets/gestion/documentacion_gestion_bars.dart';
 import 'package:ambutrack_web/features/vehiculos/documentacion/presentation/widgets/gestion/documentacion_gestion_columns.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de documentación de vehículos con layout de programa de gestión
 class DocumentacionGestionView extends StatefulWidget {

@@ -8,7 +8,7 @@ import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_c
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_equipamiento_tab.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_gestion_columns.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/vehiculo_related_tabs.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ficha lateral del vehículo seleccionado
 class VehiculoDetailPanel extends StatelessWidget {

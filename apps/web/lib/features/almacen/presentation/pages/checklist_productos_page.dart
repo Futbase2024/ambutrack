@@ -8,8 +8,8 @@ import 'package:ambutrack_web/features/almacen/presentation/cubit/checklist_prod
 import 'package:ambutrack_web/features/almacen/presentation/widgets/checklist_productos/checklist_producto_fila.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_state.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Nombre legible del tipo de checklist
 String nombreTipoChecklist(String tipo) => switch (tipo) {

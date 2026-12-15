@@ -14,8 +14,8 @@ import 'package:ambutrack_web/features/home/presentation/widgets/panel/panel_kpi
 import 'package:ambutrack_web/features/home/presentation/widgets/panel/panel_page_header.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/panel/proximos_servicios_card.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/panel/servicios_por_hora_card.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ancho a partir del cual el panel usa dos columnas (8 + 4)
 const double _kAnchoDosColumnas = 1200;

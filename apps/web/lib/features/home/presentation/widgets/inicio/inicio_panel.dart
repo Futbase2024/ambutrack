@@ -1,5 +1,5 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Panel con cabecera del dashboard de inicio (borde fino, estilo gestión)
 class InicioPanel extends StatelessWidget {

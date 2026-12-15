@@ -15,8 +15,8 @@ import 'package:ambutrack_web/features/almacen/presentation/widgets/stock_edit_f
 import 'package:ambutrack_web/features/almacen/presentation/widgets/stock_entrada_form_dialog.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/reponer_vehiculo_dialog.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/transferir_lote_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de stock del Almacén General con layout de programa de gestión
 class StockGestionView extends StatefulWidget {

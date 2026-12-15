@@ -8,8 +8,8 @@ import 'package:ambutrack_web/features/home/presentation/config/dashboard_role_c
 import 'package:ambutrack_web/features/home/presentation/widgets/inicio/dashboard_kpi_tile.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/stat_card.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/tecnicos_en_turno/tecnicos_en_turno_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Builder dinámico de cards del dashboard según el rol del usuario.
 ///

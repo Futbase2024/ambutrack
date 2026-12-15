@@ -1,6 +1,6 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Filtro de fecha compacto para la barra de filtros: "Desde: [dd/mm/aaaa ×]"
 class FlotaDateFilter extends StatelessWidget {

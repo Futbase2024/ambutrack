@@ -12,9 +12,9 @@ import 'package:ambutrack_web/features/notificaciones/presentation/widgets/notif
 import 'package:ambutrack_web/features/notificaciones/presentation/widgets/notificaciones_pendientes_dialog.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/incidencias/incidencia_servicio_aviso_dialog.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/widgets/incidencias/incidencia_notificacion_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Layout principal de la aplicación
 ///

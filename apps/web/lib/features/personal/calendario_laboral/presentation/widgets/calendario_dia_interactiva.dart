@@ -7,8 +7,8 @@ import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_estilo.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_turno_acciones.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Celda del mes con acciones:
 /// clic → menú (asignar, editar, repetir, eliminar) · arrastrar el turno → copiarlo a otro día

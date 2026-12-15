@@ -3,8 +3,8 @@ import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_bloc.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_state.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/utils/its_asignacion_guard.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Muestra un diálogo cuando falla una acción de la planificación (p. ej. el
 /// trigger de la BD rechaza asignar un vehículo con la ITS caducada).

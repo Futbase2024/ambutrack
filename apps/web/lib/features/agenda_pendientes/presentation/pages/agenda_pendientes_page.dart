@@ -6,8 +6,8 @@ import 'package:ambutrack_web/features/agenda_pendientes/presentation/widgets/ge
 import 'package:ambutrack_web/features/auth/data/mappers/user_mapper.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_state.dart' as app_auth;
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Página de Agenda de Pendientes (layout tipo programa de gestión)

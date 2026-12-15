@@ -7,10 +7,10 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jorna
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_ruta_mapa.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_ruta_tramos.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ficha grande de la ruta del conductor: mapa a casi pantalla completa y
 /// panel con cada tramo (estimado frente a real). Al pulsar un tramo se centra.

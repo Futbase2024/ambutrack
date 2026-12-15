@@ -4,7 +4,7 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/w
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/tabla/cuadrante_tabla_utils.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/domain/calendario_laboral.dart';
 import 'package:ambutrack_web/features/turnos/domain/services/turno_ausencias_checker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Colores, textos y formatos compartidos por las vistas y el PDF del calendario
 abstract final class CalendarioEstilo {

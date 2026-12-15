@@ -9,9 +9,9 @@ import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/bloc/
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/bloc/equipamiento_vehiculo_event.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/bloc/equipamiento_vehiculo_state.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/widgets/producto_catalogo.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Formulario "Añadir extra": material que el vehículo lleva fuera de su plantilla
 class EquipamientoExtraFormDialog extends StatefulWidget {

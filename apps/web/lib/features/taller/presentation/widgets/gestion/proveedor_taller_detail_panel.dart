@@ -3,7 +3,7 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/proveedor_taller_gestion_columns.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_columns.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_common.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ficha lateral del proveedor de taller seleccionado
 class ProveedorTallerDetailPanel extends StatelessWidget {

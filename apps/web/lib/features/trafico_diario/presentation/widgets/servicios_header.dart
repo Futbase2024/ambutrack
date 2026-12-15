@@ -7,9 +7,9 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_vista_prefs.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/generate_traslados_button.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_barra_boton.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Inicio de la barra de la planificación: día (anterior/siguiente,
 /// calendario al pulsar la fecha) y "Hoy"

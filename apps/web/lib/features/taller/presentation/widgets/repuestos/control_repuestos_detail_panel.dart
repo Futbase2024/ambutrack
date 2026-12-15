@@ -5,7 +5,7 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/control_repuesto
 import 'package:ambutrack_web/features/taller/presentation/widgets/consulta/taller_consulta_common.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_common.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_ui_helpers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ficha lateral (solo lectura) del repuesto seleccionado y su orden
 class ControlRepuestosDetailPanel extends StatelessWidget {

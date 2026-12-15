@@ -9,8 +9,8 @@ import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.
 import 'package:ambutrack_web/features/personal/domain/repositories/documento_personal_repository.dart';
 import 'package:ambutrack_web/features/personal/presentation/bloc/situacion_personal_cubit.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_situacion_lineas.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Resumen de la situación de [persona]: hoy, próximas ausencias, vacaciones,
 /// contrato y documentos. Con [onRegistrarAusencia] muestra el botón para registrar una.

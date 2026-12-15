@@ -11,8 +11,8 @@ import 'package:ambutrack_web/features/administracion/permisos/presentation/widg
 import 'package:ambutrack_web/features/administracion/permisos/presentation/widgets/permisos_modulo_panel.dart';
 import 'package:ambutrack_web/features/administracion/permisos/presentation/widgets/permisos_rol_panel.dart';
 import 'package:ambutrack_web/features/administracion/shared/admin_shared_widgets.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Matriz Rol × Módulo (solo lectura) con ficha lateral de rol / módulo
 class PermisosGestionView extends StatefulWidget {

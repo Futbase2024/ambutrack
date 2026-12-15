@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 @JS('window.open')
 external JSObject? _windowOpen(String url, String target);

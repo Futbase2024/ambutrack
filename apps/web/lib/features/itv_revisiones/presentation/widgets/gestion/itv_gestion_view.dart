@@ -15,8 +15,8 @@ import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_blo
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_event.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_state.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de ITV y Revisiones con layout de programa de gestión
 class ItvGestionView extends StatefulWidget {

@@ -1,7 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/utils/upper_case_text_formatter.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Abre el formulario de tallas. Devuelve las tallas editadas o null si se cancela.
 Future<TallasPersonalEntity?> editarTallasPersonal(

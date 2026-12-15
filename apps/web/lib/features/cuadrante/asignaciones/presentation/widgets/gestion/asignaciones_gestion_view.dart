@@ -11,8 +11,8 @@ import 'package:ambutrack_web/features/cuadrante/asignaciones/presentation/widge
 import 'package:ambutrack_web/features/cuadrante/asignaciones/presentation/widgets/gestion/asignaciones_gestion_bars.dart';
 import 'package:ambutrack_web/features/cuadrante/asignaciones/presentation/widgets/gestion/asignaciones_gestion_columns.dart';
 import 'package:ambutrack_web/features/cuadrante/asignaciones/presentation/widgets/gestion/asignaciones_grid_content.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de asignaciones de vehículos a turnos con layout de programa de gestión
 class AsignacionesGestionView extends StatefulWidget {

@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/tablas/tipos_traslado/presentation/widget
 import 'package:ambutrack_web/features/tablas/tipos_traslado/presentation/widgets/gestion/tipo_traslado_gestion_bars.dart';
 import 'package:ambutrack_web/features/tablas/tipos_traslado/presentation/widgets/gestion/tipo_traslado_gestion_columns.dart';
 import 'package:ambutrack_web/features/tablas/tipos_traslado/presentation/widgets/tipo_traslado_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de tipos de traslado con layout de programa de gestión:
 /// barra de herramientas + filtros + rejilla + ficha lateral + barra de estado

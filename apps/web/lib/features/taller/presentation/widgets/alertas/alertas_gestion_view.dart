@@ -11,9 +11,9 @@ import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alert
 import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alertas_filters.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/consulta/taller_consulta_common.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_common.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Mensaje de confirmación de cada acción
 const Map<AccionAlertaMantenimiento, String> _mensajesAccion = <AccionAlertaMantenimiento, String>{

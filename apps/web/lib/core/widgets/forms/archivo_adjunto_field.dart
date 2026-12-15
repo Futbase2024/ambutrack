@@ -5,7 +5,7 @@ import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/utils/storage_documento.dart';
 import 'package:ambutrack_web/core/utils/storage_subida.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Campo compacto para adjuntar un documento (JPG, PNG o PDF de hasta 10 MB).
 ///

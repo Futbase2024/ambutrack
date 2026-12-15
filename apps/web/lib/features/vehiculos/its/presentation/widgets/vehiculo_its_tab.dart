@@ -7,8 +7,8 @@ import 'package:ambutrack_web/features/vehiculos/its/presentation/cubit/its_hist
 import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/its_acciones.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/its_detail_panel.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pestaña "ITS" de la ficha lateral del vehículo: estado, vencimiento y acceso al historial
 class VehiculoItsTab extends StatelessWidget {

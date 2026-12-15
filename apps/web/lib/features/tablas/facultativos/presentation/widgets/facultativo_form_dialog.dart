@@ -9,8 +9,8 @@ import 'package:ambutrack_web/features/tablas/facultativos/presentation/bloc/fac
 import 'package:ambutrack_web/features/tablas/facultativos/presentation/bloc/facultativo_event.dart';
 import 'package:ambutrack_web/features/tablas/facultativos/presentation/bloc/facultativo_state.dart';
 import 'package:ambutrack_web/features/tablas/facultativos/presentation/widgets/form/facultativo_form_body.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 

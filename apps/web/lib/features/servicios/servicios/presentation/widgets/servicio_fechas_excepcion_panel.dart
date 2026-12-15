@@ -6,8 +6,8 @@ import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/servicios/servicios/domain/repositories/servicio_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Gestión de fechas excluidas (sin traslados) e incluidas (traslados extra)
 /// de un servicio recurrente. Los cambios se guardan al momento en BD y los

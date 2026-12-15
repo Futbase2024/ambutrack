@@ -6,7 +6,7 @@ import 'package:ambutrack_web/features/personal/domain/entities/poblacion_entity
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/common/personal_gestion_common.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_gestion_columns.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_lookups.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 String? _fecha(DateTime? d) => d == null ? null : GestionFormatters.fecha(d);
 

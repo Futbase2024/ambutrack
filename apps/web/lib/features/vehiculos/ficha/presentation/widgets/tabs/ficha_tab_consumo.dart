@@ -6,7 +6,7 @@ import 'package:ambutrack_web/features/vehiculos/ficha/presentation/cubit/ficha_
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/ficha_comunes.dart';
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/ficha_km_chart.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const int _kMaxRepostajes = 12;
 

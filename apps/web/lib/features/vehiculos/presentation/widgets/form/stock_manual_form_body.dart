@@ -3,8 +3,8 @@ import 'package:ambutrack_core_datasource/src/datasources/stock/entities/product
     as stock_entities;
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Campos del formulario de stock manual de un vehículo
 class StockManualFormBody extends StatelessWidget {

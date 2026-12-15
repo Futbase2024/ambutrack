@@ -15,8 +15,8 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/per
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_lookups.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/personal/personal_registrar_ausencia.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/personal_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de personal con layout de programa de gestión:
 /// barra de herramientas + filtros + rejilla + ficha lateral + barra de estado

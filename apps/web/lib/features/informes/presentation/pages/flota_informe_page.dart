@@ -12,8 +12,8 @@ import 'package:ambutrack_web/features/informes/presentation/widgets/informe_bar
 import 'package:ambutrack_web/features/informes/presentation/widgets/informe_body.dart';
 import 'package:ambutrack_web/features/informes/presentation/widgets/informe_scaffold.dart';
 import 'package:ambutrack_web/features/informes/presentation/widgets/informe_tabla.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Informe de estadísticas de uso de la flota
 class FlotaInformePage extends StatelessWidget {

@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/core/auth/enums/app_module.dart';
 import 'package:ambutrack_web/core/auth/permissions/gestion_permisos.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 export 'package:ambutrack_web/core/auth/permissions/gestion_permisos.dart' show GestionCrud, GestionPermisos;
 

@@ -6,7 +6,7 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/administracion/permisos/presentation/widgets/permisos_helpers.dart';
 import 'package:ambutrack_web/features/administracion/shared/admin_shared_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Marca de acceso en una celda de la matriz: ✓ (verde) o — (gris)
 class PermisoAccessMark extends StatelessWidget {

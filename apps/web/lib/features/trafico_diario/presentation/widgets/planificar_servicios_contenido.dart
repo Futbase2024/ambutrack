@@ -17,7 +17,7 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/recur
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/servicios_table.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/traslado_row_builder.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/traslados_14_days_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cuerpo de la planificación:
 ///

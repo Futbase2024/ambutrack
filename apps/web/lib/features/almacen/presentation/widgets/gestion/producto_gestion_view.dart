@@ -12,8 +12,8 @@ import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/alma
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/producto_detail_panel.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/producto_gestion_columns.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/producto_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de productos del almacén con layout de programa de gestión
 class ProductoGestionView extends StatefulWidget {

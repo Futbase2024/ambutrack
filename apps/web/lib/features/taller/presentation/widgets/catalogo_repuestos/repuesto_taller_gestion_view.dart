@@ -14,8 +14,8 @@ import 'package:ambutrack_web/features/taller/presentation/widgets/catalogo_repu
 import 'package:ambutrack_web/features/taller/presentation/widgets/catalogo_repuestos/repuesto_taller_detail_panel.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/catalogo_repuestos/repuesto_taller_form_dialog.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/catalogo_repuestos/repuesto_taller_grid.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Catálogo de repuestos del taller con layout de programa de gestión
 class RepuestoTallerGestionView extends StatefulWidget {

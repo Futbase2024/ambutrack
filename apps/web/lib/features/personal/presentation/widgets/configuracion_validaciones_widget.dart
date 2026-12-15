@@ -1,8 +1,8 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/configuracion_validacion_entity.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Widget para configurar las validaciones de turnos de un trabajador
 class ConfiguracionValidacionesWidget extends StatefulWidget {

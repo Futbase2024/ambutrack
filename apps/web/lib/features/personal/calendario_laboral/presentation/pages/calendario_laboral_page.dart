@@ -8,8 +8,8 @@ import 'package:ambutrack_web/features/personal/domain/repositories/personal_rep
 import 'package:ambutrack_web/features/personal/horarios/domain/repositories/registro_horario_repository.dart';
 import 'package:ambutrack_web/features/turnos/domain/repositories/turnos_repository.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_bloc.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Calendario laboral por trabajador (`/personal/calendario-laboral?persona=<id>`)
 class CalendarioLaboralPage extends StatelessWidget {

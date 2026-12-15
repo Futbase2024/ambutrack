@@ -2,7 +2,7 @@ import 'package:ambutrack_web/features/servicios/domain/entities/configuracion_d
 import 'package:ambutrack_web/features/servicios/domain/entities/configuracion_modalidad.dart';
 import 'package:ambutrack_web/features/servicios/domain/entities/dia_semana.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/models/modalidad_servicio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Helpers puros del asistente de servicios (extraídos sin cambios de lógica).
 

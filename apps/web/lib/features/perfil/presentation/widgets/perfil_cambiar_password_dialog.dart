@@ -2,8 +2,8 @@ import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/perfil/presentation/bloc/perfil_bloc.dart';
 import 'package:ambutrack_web/features/perfil/presentation/bloc/perfil_event.dart';
 import 'package:ambutrack_web/features/usuarios/presentation/widgets/form/password_form_field.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Diálogo para cambiar la contraseña del usuario
 class PerfilCambiarPasswordDialog extends StatefulWidget {

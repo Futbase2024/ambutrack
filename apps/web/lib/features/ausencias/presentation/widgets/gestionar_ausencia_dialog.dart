@@ -12,8 +12,8 @@ import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/ausen
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/solicitud_gestion_body.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/solicitud_gestion_utils.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Diálogo para gestionar ausencias en cualquier estado
 ///

@@ -7,8 +7,8 @@ import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/bloc/multicentro_bloc.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/bloc/multicentro_event.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/bloc/multicentro_state.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Alta de una empresa nueva (solo superadmin).
 ///

@@ -4,8 +4,8 @@ import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/cuadrante/asignaciones/presentation/widgets/form/cuadrante_asignacion_form_data.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/utils/its_asignacion_guard.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Campos del formulario de asignación de cuadrante
 class CuadranteAsignacionFormBody extends StatelessWidget {

@@ -2,7 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/catalogo_repuestos/repuesto_taller_columns.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/form/taller_form_components.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 final List<GestionOption<FamiliaRepuesto>> _familiaOptions = gestionOptionsOf<FamiliaRepuesto>(
   FamiliaRepuesto.values,

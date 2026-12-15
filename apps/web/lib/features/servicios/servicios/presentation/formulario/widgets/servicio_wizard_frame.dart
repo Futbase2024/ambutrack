@@ -1,8 +1,8 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/widgets/servicio_wizard_footer.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/widgets/servicio_wizard_step_indicator.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Marco del asistente de servicios con el estilo de los formularios de gestión:
 /// barra de título fina, indicador de pasos, cuerpo desplazable y pie compacto.

@@ -8,8 +8,8 @@ import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/certificacion_repository.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/curso_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Diálogo para crear/editar cursos
 class CursoFormDialog extends StatefulWidget {

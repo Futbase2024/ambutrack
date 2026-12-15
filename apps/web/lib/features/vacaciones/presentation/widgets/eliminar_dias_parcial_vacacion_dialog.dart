@@ -1,6 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/form/eliminar_dias_parcial_form.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Diálogo para seleccionar un rango de días a eliminar de una vacación
 class EliminarDiasParcialVacacionDialog extends StatelessWidget {

@@ -3,8 +3,8 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/menu/data/repositories/menu_filter.dart';
 import 'package:ambutrack_web/features/menu/domain/entities/menu_item.dart';
 import 'package:ambutrack_web/features/menu/domain/repositories/menu_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:injectable/injectable.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Implementación del repositorio de menú con datos estáticos
 @LazySingleton(as: MenuRepository)

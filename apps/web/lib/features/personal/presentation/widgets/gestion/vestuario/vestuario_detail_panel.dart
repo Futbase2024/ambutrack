@@ -4,7 +4,7 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/vestuario/vestuario_gestion_columns.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/vestuario/vestuario_related_tabs.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/tallas/tallas_personal_tab.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ficha lateral de la asignación de vestuario seleccionada
 class VestuarioDetailPanel extends StatelessWidget {

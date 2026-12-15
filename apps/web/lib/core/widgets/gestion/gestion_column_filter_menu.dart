@@ -1,5 +1,5 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Resultado del menú de filtro de columna.
 /// [accepted] null = quitar el filtro (se muestran todos los valores).

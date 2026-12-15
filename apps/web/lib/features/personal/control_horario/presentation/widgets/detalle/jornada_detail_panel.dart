@@ -6,7 +6,7 @@ import 'package:ambutrack_web/features/personal/control_horario/presentation/wid
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/comun/jornada_formato.dart';
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/comun/jornada_timeline.dart';
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/detalle/jornada_detail_secciones.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Acciones de corrección que ofrece el panel
 class JornadaAcciones {

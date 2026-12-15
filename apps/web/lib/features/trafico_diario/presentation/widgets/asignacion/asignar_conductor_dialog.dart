@@ -12,8 +12,8 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/asign
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/asignacion/asignar_conductor_tabla.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/utils/its_asignacion_guard.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Conductor elegido y traslados a asignarle (puede incluir la pareja ida/vuelta)
 class AsignacionElegida {

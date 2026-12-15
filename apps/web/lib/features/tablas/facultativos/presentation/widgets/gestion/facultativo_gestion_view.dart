@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/tablas/facultativos/presentation/widgets/
 import 'package:ambutrack_web/features/tablas/facultativos/presentation/widgets/gestion/facultativo_detail_panel.dart';
 import 'package:ambutrack_web/features/tablas/facultativos/presentation/widgets/gestion/facultativo_gestion_bars.dart';
 import 'package:ambutrack_web/features/tablas/facultativos/presentation/widgets/gestion/facultativo_gestion_columns.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de facultativos con layout de programa de gestión
 class FacultativoGestionView extends StatefulWidget {

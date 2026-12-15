@@ -9,9 +9,9 @@ import 'package:ambutrack_web/features/ausencias/presentation/bloc/ausencias_sta
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/gestionar_ausencia_dialog.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/personal_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Widget que muestra el calendario de ausencias en formato matriz/grid
 ///

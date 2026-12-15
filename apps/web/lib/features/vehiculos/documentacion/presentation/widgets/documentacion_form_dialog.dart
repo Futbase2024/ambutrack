@@ -9,7 +9,7 @@ import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/vehiculos/documentacion/presentation/widgets/form/documentacion_form_body.dart';
 import 'package:ambutrack_web/features/vehiculos/documentacion/presentation/widgets/form/documentacion_form_data.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Diálogo de formulario para crear/editar Documentación de Vehículo.

@@ -10,7 +10,7 @@ import 'package:ambutrack_web/features/personal/control_horario/presentation/wid
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/resumen/resumen_cabecera.dart';
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/resumen/resumen_columns.dart';
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/resumen/resumen_detail_panel.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Filtros, orden y paginación de las rejillas
 class ControlHorarioFiltrosEstado {

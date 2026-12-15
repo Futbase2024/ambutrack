@@ -11,8 +11,8 @@ import 'package:ambutrack_web/features/servicios/servicios/presentation/widgets/
 import 'package:ambutrack_web/features/servicios/servicios/presentation/widgets/gestion/servicio_grid_content.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/widgets/servicios_page_bars.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/widgets/servicios_side_panel.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Página de gestión de servicios (layout tipo programa de gestión)
 class ServiciosPage extends StatelessWidget {

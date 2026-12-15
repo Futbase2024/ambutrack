@@ -16,8 +16,8 @@ import 'package:ambutrack_web/features/taller/presentation/widgets/form/taller_f
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_form_fields.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_form_inputs.dart';
 import 'package:ambutrack_web/features/vehiculos/domain/repositories/vehiculo_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// Diálogo de formulario para crear/editar una Orden de Reparación

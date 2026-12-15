@@ -21,8 +21,8 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/form/person
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_data.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_laboral.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_situacion.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Diálogo para crear/editar personal

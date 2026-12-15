@@ -11,8 +11,8 @@ import 'package:ambutrack_web/features/administracion/multicentro/presentation/b
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/bloc/multicentro_state.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/widgets/empresa_documentos/empresa_logo_picker.dart';
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/widgets/empresa_documentos/parte_vista_previa.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Edición del logo y de los datos de la empresa que salen en los documentos
 class EmpresaDocumentosFormDialog extends StatefulWidget {

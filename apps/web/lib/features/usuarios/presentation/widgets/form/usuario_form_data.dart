@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Estado editable del formulario de usuario (crear y editar)
 class UsuarioFormData {

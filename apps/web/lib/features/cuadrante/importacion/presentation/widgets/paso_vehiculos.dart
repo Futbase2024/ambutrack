@@ -6,8 +6,8 @@ import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/domain/vehiculo_habitual.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/presentation/cubit/importacion_cuadrante_cubit.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/presentation/cubit/importacion_cuadrante_state.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Paso 3: confirmar o cambiar el vehículo de cada persona para sus turnos del mes
 class PasoVehiculos extends StatelessWidget {

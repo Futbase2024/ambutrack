@@ -6,7 +6,7 @@ import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslados_cells.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 int _minutos(DateTime? d) => d == null ? 99999 : d.toLocal().hour * 60 + d.toLocal().minute;
 

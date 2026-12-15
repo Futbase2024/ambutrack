@@ -12,8 +12,8 @@ import 'package:ambutrack_web/features/servicios/pacientes/presentation/widgets/
 import 'package:ambutrack_web/features/servicios/pacientes/presentation/widgets/tabs/paciente_tab_administrativo.dart';
 import 'package:ambutrack_web/features/servicios/pacientes/presentation/widgets/tabs/paciente_tab_contacto.dart';
 import 'package:ambutrack_web/features/servicios/pacientes/presentation/widgets/tabs/paciente_tab_personal.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// Formulario de Paciente (crear si [paciente] es null, editar en otro caso)

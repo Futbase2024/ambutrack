@@ -5,7 +5,7 @@ import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alert
 import 'package:ambutrack_web/features/taller/presentation/widgets/consulta/taller_consulta_common.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_columns.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_common.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Valor del filtro de estado: todas las no resueltas (por defecto)
 const String alertaFiltroAbiertas = '';

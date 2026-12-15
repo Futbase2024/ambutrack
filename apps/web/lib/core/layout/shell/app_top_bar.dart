@@ -5,8 +5,8 @@ import 'package:ambutrack_web/core/layout/shell/top_bar_actions.dart';
 import 'package:ambutrack_web/core/layout/shell/top_bar_usuario.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_typography.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ancho por debajo del cual la barra superior se compacta
 const double _kAnchoCompacto = 900;

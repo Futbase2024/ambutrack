@@ -8,9 +8,9 @@ import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/talle
 import 'package:ambutrack_web/features/taller/presentation/widgets/repuestos/control_repuestos_columns.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/repuestos/control_repuestos_detail_panel.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/repuestos/control_repuestos_filters.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 const String _rutaOrdenes = '/taller/ordenes-reparacion';
 const String _rutaProveedores = '/taller/proveedores';

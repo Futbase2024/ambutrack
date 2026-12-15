@@ -13,8 +13,8 @@ import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/com
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/equipamiento/equipamiento_detail_panel.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/equipamiento/equipamiento_gestion_columns.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/gestion/equipamiento/equipamiento_gestion_filters.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Equipamiento del personal con layout de programa de gestión
 class EquipamientoGestionView extends StatefulWidget {

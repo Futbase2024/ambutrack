@@ -3,8 +3,8 @@ import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/personal_form_options.dart';
 import 'package:ambutrack_web/features/personal/presentation/widgets/form/vestuario_stock_info.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Campos del formulario de asignación de vestuario
 class VestuarioFormBody extends StatelessWidget {

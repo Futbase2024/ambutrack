@@ -7,9 +7,9 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/w
 import 'package:ambutrack_web/features/cuadrante/importacion/presentation/widgets/historial_importaciones_dialog.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/presentation/widgets/importar_cuadrante_dialog.dart';
 import 'package:ambutrack_web/features/turnos/presentation/widgets/generacion_automatica_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Barra de herramientas compacta del cuadrante:
 /// acciones (Auto, Copiar, Refrescar) + selector de vista + navegación semanal

@@ -5,8 +5,8 @@ import 'package:ambutrack_web/core/widgets/gestion/export/gestion_report.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_formatters.dart';
 import 'package:excel/excel.dart' as xl;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' show Color;
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart' show Color;
 
 /// Renderiza [GestionReport] como libro Excel (.xlsx) y lo descarga.
 ///

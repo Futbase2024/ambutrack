@@ -4,7 +4,7 @@ import 'package:ambutrack_web/features/servicios/operativa/presentation/bloc/tra
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/gestion_load_error.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslado_gestion_helpers.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslados_gestion_config.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Barra de herramientas de las pantallas de traslados
 class TrasladosGestionToolbar extends StatelessWidget {

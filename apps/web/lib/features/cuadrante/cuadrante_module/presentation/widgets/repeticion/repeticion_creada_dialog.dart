@@ -1,5 +1,5 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Resultado de repetir un turno o copiar semanas, con opción de deshacer.
 /// Devuelve true si el usuario pulsa "Deshacer".

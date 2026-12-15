@@ -6,7 +6,7 @@ import 'package:ambutrack_web/core/layout/shell/sidebar_tiles.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_typography.dart';
 import 'package:ambutrack_web/features/menu/domain/entities/menu_item.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const double kSidebarWidth = 264;
 const double kSidebarCollapsedWidth = 72;

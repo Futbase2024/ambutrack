@@ -8,8 +8,8 @@ import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslado_gestion_helpers.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslados_gestion_bars.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslados_gestion_config.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Vista genérica tipo programa de gestión sobre los traslados de
 /// `TrasladosConsultaBloc`: barra de herramientas, filtros, rejilla,

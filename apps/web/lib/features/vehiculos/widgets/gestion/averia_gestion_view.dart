@@ -18,8 +18,8 @@ import 'package:ambutrack_web/features/vehiculos/widgets/gestion/averia_gestion_
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/averia_gestion_columns.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/averia_orden_reparacion.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de historial de averías con layout de programa de gestión.
 ///

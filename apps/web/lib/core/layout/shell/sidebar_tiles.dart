@@ -3,7 +3,7 @@ import 'package:ambutrack_web/core/layout/shell/shell_preferences.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_typography.dart';
 import 'package:ambutrack_web/features/menu/domain/entities/menu_item.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Título de grupo del menú lateral ("OPERACIÓN")
 class SidebarGroupTitle extends StatelessWidget {

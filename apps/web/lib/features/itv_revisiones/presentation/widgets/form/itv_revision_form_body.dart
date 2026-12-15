@@ -8,8 +8,8 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/taller_bloc.dart
 import 'package:ambutrack_web/features/taller/presentation/bloc/taller_state.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_bloc.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_state.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Campos del formulario de ITV/Revisión
 class ItvRevisionFormBody extends StatelessWidget {

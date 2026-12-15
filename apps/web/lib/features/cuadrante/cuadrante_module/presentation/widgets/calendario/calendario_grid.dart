@@ -4,7 +4,7 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/cobertu
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/bloc/cobertura/cobertura_state.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/calendario/calendario_dia_cell.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/cobertura/cobertura_estilos.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Rejilla mensual (lunes a domingo) con una celda por día
 class CalendarioGrid extends StatelessWidget {

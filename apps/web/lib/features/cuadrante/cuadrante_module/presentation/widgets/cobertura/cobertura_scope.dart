@@ -7,8 +7,8 @@ import 'package:ambutrack_web/features/cuadrante/dotaciones/domain/repositories/
 import 'package:ambutrack_web/features/cuadrante/excepciones_festivos/domain/repositories/excepcion_festivo_repository.dart';
 import 'package:ambutrack_web/features/turnos/domain/repositories/plantilla_turno_repository.dart';
 import 'package:ambutrack_web/features/turnos/domain/repositories/turnos_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Proporciona un [CoberturaBloc] y lo recalcula cuando cambia el periodo,
 /// los filtros o los turnos del cuadrante.

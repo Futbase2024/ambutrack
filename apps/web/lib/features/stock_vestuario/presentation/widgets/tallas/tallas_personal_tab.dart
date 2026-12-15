@@ -5,8 +5,8 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/stock_vestuario/data/repositories/solicitudes_vestuario_repository_impl.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/cubit/tallas_personal_cubit.dart';
 import 'package:ambutrack_web/features/stock_vestuario/presentation/widgets/tallas/tallas_personal_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pestaña "Tallas": tallas registradas del trabajador, editables desde gestión
 class TallasPersonalTab extends StatelessWidget {

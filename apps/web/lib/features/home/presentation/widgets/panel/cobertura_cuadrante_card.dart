@@ -3,8 +3,8 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_typography.dart';
 import 'package:ambutrack_web/features/home/presentation/bloc/panel_operativo/panel_operativo_datos.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/panel/panel_card.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cobertura del cuadrante de hoy por franja (puestos programados / requeridos)
 class CoberturaCuadranteCard extends StatelessWidget {

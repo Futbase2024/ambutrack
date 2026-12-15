@@ -9,8 +9,8 @@ import 'package:ambutrack_web/features/vehiculos/its/presentation/cubit/its_edic
 import 'package:ambutrack_web/features/vehiculos/its/presentation/cubit/its_edicion_state.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/form/its_form_body.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/form/its_form_data.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Formulario de ITS de un vehículo (registrar si [its] es null, editar en otro caso).
 ///

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../cubit/vestuario_state.dart';

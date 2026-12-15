@@ -4,8 +4,8 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/bloc/programacion_recurrente_bloc.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/bloc/programacion_recurrente_state.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslado_gestion_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pestaña con los próximos traslados generados del servicio recurrente
 class RecurrenteTrasladosTab extends StatelessWidget {

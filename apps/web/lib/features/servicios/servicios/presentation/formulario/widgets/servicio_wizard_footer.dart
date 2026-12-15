@@ -1,5 +1,5 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pie del asistente con el aspecto del pie de los formularios de gestión
 /// (gris claro, botones de 36px y radio 6): Cancelar · Anterior · Siguiente/Guardar.

@@ -15,7 +15,7 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jorna
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_timeline.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_traslados_lista.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Maquetación de la jornada del conductor:
 ///

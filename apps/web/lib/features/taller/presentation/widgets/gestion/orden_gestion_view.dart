@@ -12,8 +12,8 @@ import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/orden
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_common.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/kanban/orden_kanban_board.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_dialogs.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de órdenes de reparación con layout de programa de gestión
 class OrdenGestionView extends StatefulWidget {

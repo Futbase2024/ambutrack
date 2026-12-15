@@ -6,8 +6,8 @@ import 'package:ambutrack_web/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_state.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/widgets/consumo/form/consumo_form_body.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/widgets/consumo/form/consumo_form_data.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'package:uuid/uuid.dart';
 

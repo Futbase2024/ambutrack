@@ -11,8 +11,8 @@ import 'package:ambutrack_web/features/servicios/pacientes/presentation/widgets/
 import 'package:ambutrack_web/features/servicios/pacientes/presentation/widgets/gestion/paciente_grid_content.dart';
 import 'package:ambutrack_web/features/servicios/pacientes/presentation/widgets/paciente_form_dialog.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/servicio_form_wizard_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de pacientes con layout de programa de gestión:
 /// barra de herramientas + filtros + rejilla + ficha lateral + barra de estado

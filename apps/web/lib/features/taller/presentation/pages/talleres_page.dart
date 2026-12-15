@@ -5,8 +5,8 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/orden_reparacion
 import 'package:ambutrack_web/features/taller/presentation/bloc/taller_bloc.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/taller_event.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Página de gestión del Catálogo de Talleres (layout tipo programa de gestión)
 class TalleresPage extends StatelessWidget {

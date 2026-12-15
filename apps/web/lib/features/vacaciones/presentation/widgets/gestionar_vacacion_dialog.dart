@@ -12,8 +12,8 @@ import 'package:ambutrack_web/features/vacaciones/presentation/bloc/vacaciones_b
 import 'package:ambutrack_web/features/vacaciones/presentation/bloc/vacaciones_event.dart';
 import 'package:ambutrack_web/features/vacaciones/presentation/widgets/eliminar_dias_parcial_vacacion_dialog.dart';
 import 'package:ambutrack_web/features/vacaciones/presentation/widgets/form/vacacion_form_data.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Diálogo para gestionar vacaciones en cualquier estado
 ///

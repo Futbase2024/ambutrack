@@ -7,9 +7,9 @@ import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslados_gestion_config.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslados_gestion_view.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/estado/estado_resumen_banner.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Estado del servicio: monitorización de los traslados de un día por estado
 class EstadoServiciosView extends StatefulWidget {

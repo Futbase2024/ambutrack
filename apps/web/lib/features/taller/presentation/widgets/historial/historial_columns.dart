@@ -4,7 +4,7 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/historial_entrad
 import 'package:ambutrack_web/features/taller/presentation/widgets/consulta/taller_consulta_common.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_columns.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_common.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Filtro de estado: realizadas (por defecto)
 const String historialEstadoTerminadas = 'terminadas';

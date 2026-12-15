@@ -6,8 +6,8 @@ import 'package:ambutrack_web/features/administracion/configuracion/presentation
 import 'package:ambutrack_web/features/administracion/multicentro/domain/repositories/empresas_tenant_repository.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_state.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Configuración General: datos de la app, el entorno y la sesión (solo lectura) y los parámetros de la
 /// empresa (`empresas.configuracion.parametros`), que solo puede cambiar administración.

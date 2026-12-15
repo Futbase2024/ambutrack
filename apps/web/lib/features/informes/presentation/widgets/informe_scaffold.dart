@@ -7,8 +7,8 @@ import 'package:ambutrack_web/features/informes/domain/informe_models.dart';
 import 'package:ambutrack_web/features/informes/presentation/bloc/informe_bloc.dart';
 import 'package:ambutrack_web/features/informes/presentation/widgets/informe_periodo_selector.dart';
 import 'package:ambutrack_web/features/informes/presentation/widgets/informe_sin_datos.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Filtros extra de un informe (se construyen con los datos disponibles)
 typedef InformeFiltrosBuilder<T> = List<Widget> Function(

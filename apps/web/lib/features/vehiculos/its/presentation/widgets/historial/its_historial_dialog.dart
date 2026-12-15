@@ -13,8 +13,8 @@ import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/histor
 import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/historial/its_historial_lista.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/its_acciones.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/widgets/its_presentacion.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Historial de ITS de un vehículo: ver certificado, registrar, editar y eliminar (admin).
 ///

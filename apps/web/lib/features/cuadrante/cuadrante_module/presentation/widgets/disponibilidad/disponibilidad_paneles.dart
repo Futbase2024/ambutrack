@@ -4,7 +4,7 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_module/domain/cobertu
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/bloc/cobertura/cobertura_state.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/cobertura/cobertura_estilos.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_module/presentation/widgets/cobertura/cobertura_secciones.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Horas semanales de referencia para avisar de sobrecarga
 const double kHorasSemanaReferencia = 40;

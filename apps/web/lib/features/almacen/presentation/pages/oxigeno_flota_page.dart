@@ -5,8 +5,8 @@ import 'package:ambutrack_web/features/almacen/domain/repositories/reposicion_re
 import 'package:ambutrack_web/features/almacen/presentation/cubit/oxigeno_flota_cubit.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/oxigeno/oxigeno_vehiculo_card.dart';
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/ficha_comunes.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Niveles de oxígeno de toda la flota (`/almacen/oxigeno`), para farmacia y material
 class OxigenoFlotaPage extends StatelessWidget {

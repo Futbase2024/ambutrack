@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/turnos/presentation/widgets/generacion_automatica/generacion_config_fields.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Valores editables de la configuración de generación automática
 class GeneracionConfigValores {

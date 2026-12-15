@@ -19,8 +19,8 @@ import 'package:ambutrack_web/features/home/presentation/config/dashboard_card_c
 import 'package:ambutrack_web/features/home/presentation/config/dashboard_role_config.dart';
 import 'package:ambutrack_web/features/home/presentation/widgets/role_dashboard_builder.dart';
 import 'package:ambutrack_web/features/mantenimiento/presentation/widgets/mantenimientos_proximos_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Sección de tarjetas KPI con popups de agenda y mantenimiento.

@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Semanas destino (las 8 siguientes) con atajos: siguiente, próximas 4, hasta fin de mes
 class CopiarSemanaDestinos extends FormField<Set<DateTime>> {

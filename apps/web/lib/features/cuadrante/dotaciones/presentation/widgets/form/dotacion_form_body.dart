@@ -3,8 +3,8 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/cuadrante/dotaciones/presentation/widgets/form/dotacion_dias_selector.dart';
 import 'package:ambutrack_web/features/cuadrante/dotaciones/presentation/widgets/form/dotacion_form_data.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Catálogos cargados para los selectores del formulario de Dotación
 class DotacionFormCatalogos {

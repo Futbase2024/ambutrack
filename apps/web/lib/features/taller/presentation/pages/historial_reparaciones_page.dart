@@ -3,8 +3,8 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/historial_reparaciones_bloc.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/historial_reparaciones_event.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/historial/historial_gestion_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Página de consulta del Historial de Reparaciones del taller
 class HistorialReparacionesPage extends StatelessWidget {

@@ -11,8 +11,8 @@ import 'package:ambutrack_web/features/personal/control_horario/presentation/wid
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/control_horario_correcciones.dart';
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/control_horario_paneles.dart';
 import 'package:ambutrack_web/features/personal/control_horario/presentation/widgets/export/control_horario_export.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Control horario: Hoy, Jornadas, Resumen mensual e Incidencias
 class ControlHorarioView extends StatefulWidget {

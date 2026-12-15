@@ -14,8 +14,8 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_orden_s
 import 'package:ambutrack_web/features/taller/presentation/widgets/form/taller_form_components.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_form_inputs.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/repuesto_form_fields.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// Diálogo para añadir/editar un repuesto de una orden

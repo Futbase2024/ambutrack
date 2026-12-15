@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_sizes.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/kanban/orden_kanban_column.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Estados que aparecen como columnas del tablero (las anuladas quedan fuera)
 const List<EstadoOrdenReparacion> kEstadosTablero = <EstadoOrdenReparacion>[

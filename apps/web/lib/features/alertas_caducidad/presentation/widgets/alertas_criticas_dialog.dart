@@ -5,9 +5,9 @@ import 'package:ambutrack_web/features/alertas_caducidad/presentation/bloc/alert
 import 'package:ambutrack_web/features/alertas_caducidad/presentation/bloc/alertas_caducidad_event.dart';
 import 'package:ambutrack_web/features/alertas_caducidad/presentation/widgets/alertas_dialogo_inicial.dart' show AlertasDialogoInicial;
 import 'package:ambutrack_web/features/alertas_caducidad/presentation/widgets/alertas_vencidas_hoy_dialog.dart' show AlertasVencidasHoyDialog;
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'alerta_critica_card.dart';
 import 'alerta_detalle_dialog.dart';

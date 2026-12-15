@@ -10,8 +10,8 @@ import 'package:ambutrack_web/features/informes/presentation/widgets/informe_bod
 import 'package:ambutrack_web/features/informes/presentation/widgets/informe_scaffold.dart';
 import 'package:ambutrack_web/features/informes/presentation/widgets/informe_tabla.dart';
 import 'package:ambutrack_web/features/informes/presentation/widgets/satisfaccion_comentarios_panel.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Informe de satisfacción del paciente.
 ///

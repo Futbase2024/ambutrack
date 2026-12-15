@@ -9,8 +9,8 @@ import 'package:ambutrack_web/features/almacen/presentation/bloc/stock/stock_blo
 import 'package:ambutrack_web/features/almacen/presentation/bloc/stock/stock_event.dart';
 import 'package:ambutrack_web/features/almacen/presentation/bloc/stock/stock_state.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/form/almacen_cantidad_stepper.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Diálogo para editar un registro de stock existente
 class StockEditFormDialog extends StatefulWidget {

@@ -3,8 +3,8 @@ import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/cubit/lotes_linea_cubit.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pestaña "Lotes" de la ficha de equipamiento: lotes de la línea, el que antes caduca primero
 class EquipamientoLotesTab extends StatelessWidget {

@@ -16,9 +16,9 @@ import 'package:ambutrack_web/features/cuadrante/cuadrante_visual/presentation/w
 import 'package:ambutrack_web/features/cuadrante/cuadrante_visual/presentation/widgets/draggable_personal_card.dart';
 import 'package:ambutrack_web/features/cuadrante/cuadrante_visual/presentation/widgets/draggable_vehiculo_card.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Página principal del cuadrante visual con drag & drop
 class CuadranteVisualPage extends StatelessWidget {

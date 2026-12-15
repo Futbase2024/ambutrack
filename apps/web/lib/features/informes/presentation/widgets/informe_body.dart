@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/features/informes/domain/informe_models.dart';
 import 'package:ambutrack_web/features/informes/presentation/widgets/informe_kpi_row.dart';
 import 'package:ambutrack_web/features/informes/presentation/widgets/informe_panel.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const double _kChartsHeight = 200;
 const double _kMinTableHeight = 320;

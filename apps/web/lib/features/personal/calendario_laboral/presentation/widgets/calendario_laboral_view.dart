@@ -11,8 +11,8 @@ import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/pdf/calendario_laboral_pdf.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_bloc.dart';
 import 'package:ambutrack_web/features/turnos/presentation/bloc/turnos_state.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Calendario laboral de un trabajador: cabecera, calendario (mes/año) y totales
 class CalendarioLaboralView extends StatelessWidget {

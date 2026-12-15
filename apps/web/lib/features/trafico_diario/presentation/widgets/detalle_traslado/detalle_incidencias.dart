@@ -9,8 +9,8 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/detal
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/detalle_traslado/detalle_incidencia_item.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/incidencias/gestionar_incidencia_dialog.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/incidencias/registrar_incidencia_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Sección "INCIDENCIAS DEL SERVICIO" del detalle del traslado.

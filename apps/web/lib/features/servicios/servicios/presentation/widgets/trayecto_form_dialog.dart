@@ -3,7 +3,7 @@ import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/widgets/trayecto_form/trayecto_ubicacion_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Formulario de edición de trayecto
 class TrayectoFormDialog extends StatefulWidget {

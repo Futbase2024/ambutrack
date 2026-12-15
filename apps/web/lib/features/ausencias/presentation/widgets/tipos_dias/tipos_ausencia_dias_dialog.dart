@@ -6,8 +6,8 @@ import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/ausencias/domain/repositories/tipo_ausencia_repository.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/bloc/tipos_ausencia_dias_cubit.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/tipos_dias/tipo_ausencia_dias_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Abre el listado de tipos de ausencia con sus días al año por convenio
 Future<void> mostrarTiposAusenciaDias(BuildContext context) {

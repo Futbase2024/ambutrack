@@ -6,8 +6,8 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/cubit/inicio_turno_validacion_cubit.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/cubit/inicio_turno_validacion_state.dart';
 import 'package:ambutrack_web/features/personal/horarios/presentation/widgets/gestion/inicios_turno/inicio_turno_dialogs.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Acciones de la pantalla de inicios de turno: aprobar, rechazar y ver foto
 mixin IniciosTurnoAcciones<T extends StatefulWidget> on State<T> {

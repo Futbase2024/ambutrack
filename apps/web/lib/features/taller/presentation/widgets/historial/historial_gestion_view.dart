@@ -9,9 +9,9 @@ import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/talle
 import 'package:ambutrack_web/features/taller/presentation/widgets/historial/historial_columns.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/historial/historial_detail_panel.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/historial/historial_filters.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 const String _rutaOrdenes = '/taller/ordenes-reparacion';
 

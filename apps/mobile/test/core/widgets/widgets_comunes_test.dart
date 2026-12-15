@@ -4,7 +4,7 @@ import 'package:ambutrack_mobile/core/services/cola_offline_service.dart';
 import 'package:ambutrack_mobile/core/widgets/buttons/slide_to_confirm.dart';
 import 'package:ambutrack_mobile/core/widgets/offline/pendientes_sync_banner.dart';
 import 'package:ambutrack_mobile/core/widgets/states/states.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/hive_temporal.dart';

@@ -1,7 +1,7 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_grid_column.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_grid_layout.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 export 'gestion_grid_views_dialogs.dart';
 

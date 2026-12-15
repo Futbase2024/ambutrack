@@ -9,8 +9,8 @@ import 'package:ambutrack_web/features/servicios/servicios/domain/entities/servi
 import 'package:ambutrack_web/features/servicios/servicios/presentation/widgets/ficha/trayecto_analisis_dialog.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/widgets/servicio_fechas_excepcion_panel.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/widgets/trayecto_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Pestaña de trayectos generados y excepciones del servicio

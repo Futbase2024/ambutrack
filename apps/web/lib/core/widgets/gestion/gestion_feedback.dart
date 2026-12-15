@@ -1,5 +1,5 @@
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Diálogos de resultado estándar para las pantallas de gestión
 class GestionFeedback {

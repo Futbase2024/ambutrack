@@ -14,8 +14,8 @@ import 'package:ambutrack_web/features/vehiculos/domain/repositories/vehiculo_re
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/cubit/ficha_vehiculo_cubit.dart';
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/pages/ficha_vehiculo_view.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_bloc.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ficha completa de un vehículo (`/flota/vehiculo/:vehiculoId`).
 ///

@@ -4,7 +4,7 @@ import 'package:ambutrack_web/features/administracion/auditoria/presentation/wid
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/almacen_gestion_common.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/producto_gestion_columns.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/producto_relacionados_tabs.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ficha lateral del producto seleccionado
 class ProductoDetailPanel extends StatelessWidget {

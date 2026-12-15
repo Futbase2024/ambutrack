@@ -5,10 +5,10 @@ import 'package:ambutrack_web/features/notificaciones/presentation/bloc/notifica
 import 'package:ambutrack_web/features/notificaciones/presentation/bloc/notificacion_event.dart';
 import 'package:ambutrack_web/features/notificaciones/presentation/widgets/notificacion_pendiente_card.dart';
 import 'package:ambutrack_web/features/notificaciones/presentation/widgets/notificacion_tipo_config.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Muestra un diálogo con todas las notificaciones pendientes (no leídas).
 ///

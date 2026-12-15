@@ -3,8 +3,8 @@ import 'package:ambutrack_web/features/ausencias/presentation/bloc/ausencias_blo
 import 'package:ambutrack_web/features/ausencias/presentation/bloc/ausencias_event.dart';
 import 'package:ambutrack_web/features/ausencias/presentation/widgets/ausencia_form_dialog.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Abre el formulario de ausencia (baja, vacaciones, permiso…) con [persona] ya elegida.
 ///

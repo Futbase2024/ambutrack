@@ -4,7 +4,7 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/alertas_mantenim
 import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alerta_presentacion.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alertas_detail_tab.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/consulta/taller_consulta_common.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ficha lateral de la alerta seleccionada: detalle, gestión y acciones
 class AlertasDetailPanel extends StatelessWidget {

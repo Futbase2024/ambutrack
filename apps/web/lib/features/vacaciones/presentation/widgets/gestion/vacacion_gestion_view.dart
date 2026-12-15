@@ -15,8 +15,8 @@ import 'package:ambutrack_web/features/vacaciones/presentation/widgets/gestion/v
 import 'package:ambutrack_web/features/vacaciones/presentation/widgets/gestion/vacacion_gestion_content.dart';
 import 'package:ambutrack_web/features/vacaciones/presentation/widgets/gestionar_vacacion_dialog.dart';
 import 'package:ambutrack_web/features/vacaciones/presentation/widgets/vacacion_form_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de vacaciones con layout de programa de gestión.
 /// El calendario mensual sigue disponible desde la barra de herramientas.

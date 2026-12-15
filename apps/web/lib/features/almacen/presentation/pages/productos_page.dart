@@ -4,8 +4,8 @@ import 'package:ambutrack_web/features/almacen/presentation/bloc/producto/produc
 import 'package:ambutrack_web/features/almacen/presentation/bloc/proveedores/proveedores_bloc.dart';
 import 'package:ambutrack_web/features/almacen/presentation/bloc/proveedores/proveedores_event.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/producto_gestion_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Página de gestión de Productos del Almacén General (layout tipo programa de gestión)
 class ProductosPage extends StatelessWidget {

@@ -1,5 +1,5 @@
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Devuelve el texto recortado del controller o `null` si está vacío
 String? textOrNull(TextEditingController controller) {
