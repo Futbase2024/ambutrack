@@ -499,6 +499,7 @@ class SupabaseDotacionesDataSource implements DotacionesDataSource {
       if (dias.containsKey('viernes')) updateData['aplica_viernes'] = dias['viernes'];
       if (dias.containsKey('sabado')) updateData['aplica_sabado'] = dias['sabado'];
       if (dias.containsKey('domingo')) updateData['aplica_domingo'] = dias['domingo'];
+      if (dias.containsKey('festivos')) updateData['aplica_festivos'] = dias['festivos'];
 
       final dynamic response = await _supabase
           .from(_tableName)

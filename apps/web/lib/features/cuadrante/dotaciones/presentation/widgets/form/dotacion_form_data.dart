@@ -16,7 +16,7 @@ class DotacionFormData {
         tipoVehiculoId = original?.tipoVehiculoId,
         plantillaTurnoId = original?.plantillaTurnoId,
         dias = original == null
-            ? <bool>[true, true, true, true, true, false, false]
+            ? <bool>[true, true, true, true, true, false, false, false]
             : <bool>[
                 original.aplicaLunes,
                 original.aplicaMartes,
@@ -25,6 +25,7 @@ class DotacionFormData {
                 original.aplicaViernes,
                 original.aplicaSabado,
                 original.aplicaDomingo,
+                original.aplicaFestivos,
               ];
 
   final TextEditingController nombre;
@@ -43,7 +44,7 @@ class DotacionFormData {
   /// Plantilla de turno: define la franja (mañana/tarde/noche) que cubre la dotación
   String? plantillaTurnoId;
 
-  /// Lunes..Domingo
+  /// Lunes..Domingo y, en la última posición, Festivos
   final List<bool> dias;
 
   bool get tieneDias => dias.any((bool d) => d);

@@ -62,6 +62,10 @@ class DotacionEntity extends BaseEntity {
   /// Si aplica para domingo
   final bool aplicaDomingo;
 
+  /// Si pide personal los festivos. En un festivo solo cuentan las dotaciones
+  /// que lo tienen activo (el festivo sustituye al día de la semana)
+  final bool aplicaFestivos;
+
   /// Si la dotación está activa en el sistema
   final bool activo;
 
@@ -92,6 +96,7 @@ class DotacionEntity extends BaseEntity {
     this.aplicaViernes = true,
     this.aplicaSabado = true,
     this.aplicaDomingo = true,
+    this.aplicaFestivos = false,
     this.activo = true,
     this.metadata,
   }) : assert(
@@ -124,6 +129,7 @@ class DotacionEntity extends BaseEntity {
       'aplica_viernes': aplicaViernes,
       'aplica_sabado': aplicaSabado,
       'aplica_domingo': aplicaDomingo,
+      'aplica_festivos': aplicaFestivos,
       'activo': activo,
       'metadata': metadata,
       'created_at': createdAt.toIso8601String(),
@@ -154,6 +160,7 @@ class DotacionEntity extends BaseEntity {
       aplicaViernes: json['aplica_viernes'] as bool? ?? true,
       aplicaSabado: json['aplica_sabado'] as bool? ?? true,
       aplicaDomingo: json['aplica_domingo'] as bool? ?? true,
+      aplicaFestivos: json['aplica_festivos'] as bool? ?? false,
       activo: json['activo'] as bool? ?? true,
       metadata: json['metadata'] as Map<String, dynamic>?,
       createdAt: _parseDateTime(json['created_at']) ?? DateTime.now(),
@@ -200,6 +207,7 @@ class DotacionEntity extends BaseEntity {
     bool? aplicaViernes,
     bool? aplicaSabado,
     bool? aplicaDomingo,
+    bool? aplicaFestivos,
     bool? activo,
     Map<String, dynamic>? metadata,
     DateTime? createdAt,
@@ -226,6 +234,7 @@ class DotacionEntity extends BaseEntity {
       aplicaViernes: aplicaViernes ?? this.aplicaViernes,
       aplicaSabado: aplicaSabado ?? this.aplicaSabado,
       aplicaDomingo: aplicaDomingo ?? this.aplicaDomingo,
+      aplicaFestivos: aplicaFestivos ?? this.aplicaFestivos,
       activo: activo ?? this.activo,
       metadata: metadata ?? this.metadata,
       createdAt: createdAt ?? this.createdAt,
@@ -255,6 +264,7 @@ class DotacionEntity extends BaseEntity {
         aplicaViernes,
         aplicaSabado,
         aplicaDomingo,
+        aplicaFestivos,
         activo,
         metadata,
       ];
@@ -298,6 +308,7 @@ class DotacionEntity extends BaseEntity {
     if (aplicaViernes) dias.add('Viernes');
     if (aplicaSabado) dias.add('Sábado');
     if (aplicaDomingo) dias.add('Domingo');
+    if (aplicaFestivos) dias.add('Festivos');
     return dias;
   }
 
@@ -317,6 +328,11 @@ class DotacionEntity extends BaseEntity {
                              fechaSoloFecha.isAtSameMomentAs(finSoloFecha);
     return despuesDeInicio && antesDeFin && activo;
   }
+
+  /// Si pide personal en una fecha concreta: los festivos solo cuentan las
+  /// dotaciones con [aplicaFestivos]; el resto de días, el día de la semana
+  bool aplicaEnFecha(DateTime fecha, {required bool esFestivo}) =>
+      esFestivo ? aplicaFestivos : aplicaEnDia(fecha.weekday);
 
   /// Verifica si la dotación aplica en un día de la semana específico
   /// [diaNumero]: 1 = Lunes, 7 = Domingo

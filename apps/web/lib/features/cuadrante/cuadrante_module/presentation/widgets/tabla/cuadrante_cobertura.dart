@@ -42,6 +42,7 @@ CoberturaDia calcularCobertura({
   required DateTime dia,
   required List<DotacionEntity> dotaciones,
   required CuadranteLoaded state,
+  bool esFestivo = false,
 }) {
   final String? filtroDotacion = state.filter.dotacionId;
   final List<TurnoEntity> turnosDelDia = <TurnoEntity>[
@@ -51,7 +52,9 @@ CoberturaDia calcularCobertura({
 
   final List<CoberturaDotacion> cobertura = <CoberturaDotacion>[
     for (final DotacionEntity d in dotaciones)
-      if (d.esVigenteEn(dia) && d.aplicaEnDia(dia.weekday) && (filtroDotacion == null || d.id == filtroDotacion))
+      if (d.esVigenteEn(dia) &&
+          d.aplicaEnFecha(dia, esFestivo: esFestivo) &&
+          (filtroDotacion == null || d.id == filtroDotacion))
         CoberturaDotacion(
           nombre: d.nombre,
           requerido: d.cantidadUnidades,

@@ -45,7 +45,12 @@ class CuadranteTablaHeader extends StatelessWidget {
                 festivo: festivos[dia],
                 cobertura: dotaciones == null
                     ? null
-                    : calcularCobertura(dia: dia, dotaciones: dotaciones!, state: state),
+                    : calcularCobertura(
+                        dia: dia,
+                        dotaciones: dotaciones!,
+                        state: state,
+                        esFestivo: festivos.containsKey(dia),
+                      ),
               ),
             ),
           const SizedBox(

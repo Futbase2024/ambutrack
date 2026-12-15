@@ -179,6 +179,7 @@ class _DotacionFormDialogState extends State<DotacionFormDialog> {
       aplicaViernes: d[4],
       aplicaSabado: d[5],
       aplicaDomingo: d[6],
+      aplicaFestivos: d[7],
       activo: _data.activo,
       metadata: widget.dotacion?.metadata,
       createdAt: widget.dotacion?.createdAt ?? DateTime.now(),

@@ -21,7 +21,12 @@ class _DiasBody extends StatelessWidget {
   final List<bool> dias;
   final VoidCallback onChanged;
 
-  static const List<String> _letras = <String>['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  /// La última casilla (F) es Festivos: en un festivo solo piden personal las dotaciones que la tienen
+  static const List<String> _letras = <String>['L', 'M', 'X', 'J', 'V', 'S', 'D', 'F'];
+  static const List<String> _ayudas = <String>[
+    'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo', //
+    'Festivos (sustituye al día de la semana)',
+  ];
 
   void _toggle(int i) {
     dias[i] = !dias[i];
@@ -40,7 +45,11 @@ class _DiasBody extends StatelessWidget {
             children: <Widget>[
               for (int i = 0; i < _letras.length; i++) ...<Widget>[
                 if (i > 0) const SizedBox(width: 6),
-                _DiaBox(letra: _letras[i], selected: dias[i], onTap: () => _toggle(i)),
+                if (i == 7) const SizedBox(width: 6),
+                Tooltip(
+                  message: _ayudas[i],
+                  child: _DiaBox(letra: _letras[i], selected: dias[i], onTap: () => _toggle(i)),
+                ),
               ],
             ],
           ),

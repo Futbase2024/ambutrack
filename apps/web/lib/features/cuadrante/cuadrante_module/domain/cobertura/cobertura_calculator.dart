@@ -38,8 +38,11 @@ class CoberturaInput {
 /// Cálculo puro de cobertura: puestos requeridos (dotaciones) frente a turnos.
 ///
 /// - La franja de cada dotación sale de su plantilla de turno (o de su nombre).
+/// - En festivo solo piden personal las dotaciones con `aplicaFestivos`.
 /// - Los turnos sin dotación se asocian si solo hay una dotación compatible
 ///   (misma franja y misma base/contrato); si no, quedan como "sin dotación".
+/// - Un turno largo cuenta además en las otras franjas cuyo horario cubre entero
+///   (7–22 cubre mañana y tarde; 13–7 cubre tarde y noche).
 abstract final class CoberturaCalculator {
   static DateTime soloFecha(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -51,6 +54,10 @@ abstract final class CoberturaCalculator {
     final Map<String, TipoTurno> franjas = <String, TipoTurno>{
       for (final DotacionEntity d in todas) d.id: franjaDotacion(d, input.plantillas),
     };
+    final Map<String, IntervaloHorario> horarios = <String, IntervaloHorario>{
+      for (final DotacionEntity d in todas)
+        if (_horarioDotacion(d, input.plantillas) case final IntervaloHorario h) d.id: h,
+    };
     final List<DotacionEntity> evaluadas = todas.where((DotacionEntity d) => _pasaFiltro(d, input)).toList();
     final Set<String> idsEvaluadas = evaluadas.map((DotacionEntity d) => d.id).toSet();
     final List<TurnoEntity> activos = input.turnos.where((TurnoEntity t) => t.activo).toList();
@@ -60,17 +67,19 @@ abstract final class CoberturaCalculator {
     for (DateTime dia = soloFecha(input.desde); !dia.isAfter(fin); dia = DateTime(dia.year, dia.month, dia.day + 1)) {
       final DateTime fecha = dia;
       final List<TurnoEntity> delDia = activos.where((TurnoEntity t) => fechaTurno(t) == fecha).toList();
+      final String? festivo = _festivo(fecha, input.festivos);
       final List<DotacionEntity> aplican = todas
-          .where((DotacionEntity d) => d.esVigenteEn(fecha) && d.aplicaEnDia(fecha.weekday))
+          .where((DotacionEntity d) => d.esVigenteEn(fecha) && d.aplicaEnFecha(fecha, esFestivo: festivo != null))
           .toList();
 
       final Map<String, List<TurnoEntity>> porDotacion = <String, List<TurnoEntity>>{};
       final List<TurnoEntity> sinDotacion = <TurnoEntity>[];
       for (final TurnoEntity t in delDia) {
-        final String? id = asociarDotacion(t, aplican, franjas);
-        if (id == null) {
+        final List<String> ids = dotacionesDelTurno(t, aplican, franjas, horarios);
+        if (ids.isEmpty) {
           sinDotacion.add(t);
-        } else {
+        }
+        for (final String id in ids) {
           porDotacion.putIfAbsent(id, () => <TurnoEntity>[]).add(t);
         }
       }
@@ -93,7 +102,7 @@ abstract final class CoberturaCalculator {
           ],
           turnosSinDotacion: input.filtrado ? const <TurnoEntity>[] : sinDotacion,
           ausencias: input.periodos.where((PeriodoIndisponibilidad p) => p.contieneDia(fecha)).toList(),
-          festivo: _festivo(fecha, input.festivos),
+          festivo: festivo,
         ),
       );
     }
@@ -155,23 +164,66 @@ abstract final class CoberturaCalculator {
   static TipoTurno franjaTurno(TurnoEntity t) =>
       t.tipoTurno == TipoTurno.personalizado ? franjaPorHora(t.horaInicio) : t.tipoTurno;
 
-  /// Id de la dotación a la que cuenta el turno, o null si no se puede asociar
+  /// Id de la dotación principal del turno, o null si no se puede asociar.
+  /// Si su dotación asignada no pide personal ese día (p. ej. un festivo),
+  /// se busca otra compatible por franja.
   static String? asociarDotacion(TurnoEntity t, List<DotacionEntity> aplican, Map<String, TipoTurno> franjas) {
-    if (t.idDotacion != null && t.idDotacion!.isNotEmpty) {
-      return aplican.any((DotacionEntity d) => d.id == t.idDotacion) ? t.idDotacion : null;
+    if (t.idDotacion != null && t.idDotacion!.isNotEmpty && aplican.any((DotacionEntity d) => d.id == t.idDotacion)) {
+      return t.idDotacion;
     }
     final TipoTurno franja = franjaTurno(t);
-    List<DotacionEntity> candidatas = aplican.where((DotacionEntity d) {
+    final List<DotacionEntity> candidatas = _compatibles(t, aplican).where((DotacionEntity d) {
       final TipoTurno f = franjas[d.id]!;
       return f == franja || f == TipoTurno.personalizado;
     }).toList();
-    if (t.idBase != null || t.idContrato != null) {
-      candidatas = candidatas
-          .where((DotacionEntity d) =>
-              (t.idBase != null && d.baseId == t.idBase) || (t.idContrato != null && d.contratoId == t.idContrato))
-          .toList();
-    }
     return candidatas.length == 1 ? candidatas.first.id : null;
+  }
+
+  /// Dotaciones en las que cuenta el turno: la principal y, por cada otra franja
+  /// cuyo horario cubre entero, la única dotación compatible de esa franja
+  static List<String> dotacionesDelTurno(
+    TurnoEntity t,
+    List<DotacionEntity> aplican,
+    Map<String, TipoTurno> franjas,
+    Map<String, IntervaloHorario> horarios,
+  ) {
+    final String? principal = asociarDotacion(t, aplican, franjas);
+    final IntervaloHorario? turno = IntervaloHorario.de(t.horaInicio, t.horaFin);
+    if (turno == null) {
+      return <String>[?principal];
+    }
+    final TipoTurno? franjaPrincipal = principal == null ? null : franjas[principal];
+    final Map<TipoTurno, List<String>> porFranja = <TipoTurno, List<String>>{};
+    for (final DotacionEntity d in _compatibles(t, aplican)) {
+      final TipoTurno f = franjas[d.id]!;
+      final IntervaloHorario? h = horarios[d.id];
+      if (d.id != principal && f != franjaPrincipal && h != null && turno.contiene(h)) {
+        porFranja.putIfAbsent(f, () => <String>[]).add(d.id);
+      }
+    }
+    return <String>[
+      ?principal,
+      for (final List<String> ids in porFranja.values)
+        if (ids.length == 1) ids.first,
+    ];
+  }
+
+  /// Dotaciones de la misma base o contrato que el turno (todas si no tiene ninguno)
+  static Iterable<DotacionEntity> _compatibles(TurnoEntity t, List<DotacionEntity> aplican) {
+    if (t.idBase == null && t.idContrato == null) {
+      return aplican;
+    }
+    return aplican.where((DotacionEntity d) =>
+        (t.idBase != null && d.baseId == t.idBase) || (t.idContrato != null && d.contratoId == t.idContrato));
+  }
+
+  static IntervaloHorario? _horarioDotacion(DotacionEntity d, List<PlantillaTurnoEntity> plantillas) {
+    for (final PlantillaTurnoEntity p in plantillas) {
+      if (p.id == d.plantillaTurnoId) {
+        return IntervaloHorario.de(p.horaInicio, p.horaFin);
+      }
+    }
+    return null;
   }
 
   static String? _festivo(DateTime fecha, List<ExcepcionFestivoEntity> festivos) {

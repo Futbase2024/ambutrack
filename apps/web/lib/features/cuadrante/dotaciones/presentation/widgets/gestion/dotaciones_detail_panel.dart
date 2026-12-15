@@ -101,7 +101,11 @@ class _DotacionGeneralTab extends StatelessWidget {
         ),
         GestionDetailField(
           label: 'Días',
-          value: d.diasAplicables.length == 7 ? 'Todos los días' : d.diasAplicables.join(', '),
+          value: switch (d.diasAplicables.length) {
+            8 => 'Todos los días y festivos',
+            7 when !d.aplicaFestivos => 'Todos los días salvo festivos',
+            _ => d.diasAplicables.join(', '),
+          },
         ),
         const GestionDetailSection(title: 'Registro'),
         GestionDetailField(label: 'Estado', child: DotacionEstadoDot(activo: d.activo)),

@@ -236,3 +236,29 @@ class CoberturaPeriodo extends Equatable {
   @override
   List<Object?> get props => <Object?>[desde, hasta, dias, dotaciones, franjas, cargas, periodos, personal, ocupados];
 }
+
+/// Horario en minutos desde las 00:00 del día de inicio (el fin pasa de 1440 si acaba al día siguiente)
+class IntervaloHorario {
+  const IntervaloHorario(this.inicio, this.fin);
+
+  final int inicio;
+  final int fin;
+
+  static IntervaloHorario? de(String inicio, String fin) {
+    final int? i = _minutos(inicio);
+    final int? f = _minutos(fin);
+    if (i == null || f == null) {
+      return null;
+    }
+    return IntervaloHorario(i, f <= i ? f + 1440 : f);
+  }
+
+  static int? _minutos(String hora) {
+    final List<String> partes = hora.split(':');
+    final int? h = int.tryParse(partes.first);
+    final int? m = partes.length > 1 ? int.tryParse(partes[1]) : 0;
+    return h == null || m == null ? null : h * 60 + m;
+  }
+
+  bool contiene(IntervaloHorario otro) => inicio <= otro.inicio && fin >= otro.fin;
+}
