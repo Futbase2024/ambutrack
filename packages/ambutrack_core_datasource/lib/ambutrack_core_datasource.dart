@@ -607,6 +607,11 @@ export 'src/datasources/importacion_cuadrante/entities/importacion_cuadrante_ent
 export 'src/datasources/importacion_cuadrante/importacion_cuadrante_contract.dart';
 export 'src/datasources/importacion_cuadrante/importacion_cuadrante_factory.dart'
     show ImportacionCuadranteDataSourceFactory;
+// ✅ IMPORTACIÓN DE PERSONAL - listado del programa de nóminas (PDF/foto con IA) → tpersonal
+export 'src/datasources/importacion_personal/entities/importacion_personal_entity.dart';
+export 'src/datasources/importacion_personal/importacion_personal_contract.dart';
+export 'src/datasources/importacion_personal/importacion_personal_factory.dart'
+    show ImportacionPersonalDataSourceFactory;
 // NO exportar mixins internos
 // NO exportar barrels internos
 

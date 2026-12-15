@@ -4,6 +4,7 @@ import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/situacion_personal.dart';
+import 'package:ambutrack_web/features/personal/importacion/presentation/widgets/importar_personal_dialog.dart';
 import 'package:ambutrack_web/features/personal/presentation/bloc/ausencias_hoy_cubit.dart';
 import 'package:ambutrack_web/features/personal/presentation/bloc/personal_bloc.dart';
 import 'package:ambutrack_web/features/personal/presentation/bloc/personal_event.dart';
@@ -173,6 +174,13 @@ class _PersonalGestionViewState extends State<PersonalGestionView> {
     );
   }
 
+  Future<void> _importar() async {
+    final bool? importado = await mostrarImportarPersonalDialog(context);
+    if (importado == true && mounted) {
+      _refresh();
+    }
+  }
+
   Future<void> _confirmDelete(PersonalEntity p) async {
     final bool? confirmed = await showConfirmationDialog(
       context: context,
@@ -247,6 +255,15 @@ class _PersonalGestionViewState extends State<PersonalGestionView> {
               onDelete: () => _confirmDelete(selected!),
               onRefresh: _refresh,
               onPrint: visibles.isEmpty ? null : () => imprimirPersonal(visibles, _situaciones),
+              extraActions: <GestionToolbarAction>[
+                GestionToolbarAction(
+                  icon: Icons.upload_file,
+                  label: 'Importar',
+                  tooltip: 'Importar personal desde el listado de nóminas (PDF o foto)',
+                  crud: GestionCrud.crear,
+                  onPressed: _importar,
+                ),
+              ],
             ),
             filterBar: PersonalGestionFilters(
               searchController: _searchController,

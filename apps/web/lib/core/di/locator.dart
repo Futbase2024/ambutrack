@@ -12,6 +12,9 @@ import 'package:ambutrack_web/features/home/presentation/bloc/flota_material/flo
 import 'package:ambutrack_web/features/informes/data/repositories/satisfaccion_repository_impl.dart';
 import 'package:ambutrack_web/features/informes/domain/repositories/satisfaccion_repository.dart';
 import 'package:ambutrack_web/features/informes/presentation/bloc/satisfaccion_informe_bloc.dart';
+import 'package:ambutrack_web/features/personal/importacion/data/repositories/importacion_personal_repository_impl.dart';
+import 'package:ambutrack_web/features/personal/importacion/domain/repositories/importacion_personal_repository.dart';
+import 'package:ambutrack_web/features/personal/importacion/presentation/cubit/importacion_personal_cubit.dart';
 import 'package:ambutrack_web/features/taller/data/repositories/repuesto_taller_repository_impl.dart';
 import 'package:ambutrack_web/features/taller/domain/repositories/repuesto_taller_repository.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_taller_bloc.dart';
@@ -93,6 +96,7 @@ Future<void> initializeDependencies() async {
   _registrarRepuestosTaller();
   _registrarSatisfaccion();
   _registrarImportacionCuadrante();
+  _registrarImportacionPersonal();
   if (!getIt.isRegistered<FlotaMaterialCubit>()) {
     // Dashboard: tarjetas de ITS y solicitudes de reposición
     getIt.registerFactory<FlotaMaterialCubit>(
@@ -127,6 +131,18 @@ void _registrarImportacionCuadrante() {
     )
     ..registerFactory<HistorialImportacionesCubit>(
       () => HistorialImportacionesCubit(getIt<ImportacionCuadranteRepository>()),
+    );
+}
+
+/// Importación de personal desde el listado de nóminas: repositorio y cubit (sin build_runner)
+void _registrarImportacionPersonal() {
+  if (getIt.isRegistered<ImportacionPersonalRepository>()) {
+    return;
+  }
+  getIt
+    ..registerLazySingleton<ImportacionPersonalRepository>(ImportacionPersonalRepositoryImpl.new)
+    ..registerFactory<ImportacionPersonalCubit>(
+      () => ImportacionPersonalCubit(getIt<ImportacionPersonalRepository>()),
     );
 }
 
