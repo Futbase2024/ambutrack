@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/config/routes/jefatura_routes.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/services/preferencias_dispositivo_service.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -80,7 +81,8 @@ class _LoginPageState extends State<LoginPage> {
       await _prefs.registrarLogin(dni: dni, nombre: nombre, recordar: _recordarDni);
     }
     if (mounted) {
-      context.go('/');
+      // Último modo de trabajo del usuario (multirol) o "Mi turno"
+      context.go(rutaInicialDeUsuario(state.user.id, state.user.roles));
     }
   }
 
