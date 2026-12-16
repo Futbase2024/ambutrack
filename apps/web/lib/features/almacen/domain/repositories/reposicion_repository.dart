@@ -11,6 +11,23 @@ abstract class ReposicionRepository {
 
   Future<List<LoteAlmacenEntity>> getLotesAlmacen(String productoId);
 
+  /// Todos los lotes con unidades de un vehículo
+  Future<List<LoteVehiculoEntity>> getLotesVehiculo(String vehiculoId);
+
+  /// Almacenes físicos activos (sin los almacenes asociados a vehículos)
+  Future<List<AlmacenEntity>> getAlmacenesDestino();
+
+  /// Vehículo → vehículo conservando lote y caducidad
+  Future<void> transferirEntreVehiculos({
+    required String loteId,
+    required String vehiculoDestinoId,
+    required int cantidad,
+    String? motivo,
+  });
+
+  /// Vehículo → almacén (no admite lotes caducados)
+  Future<void> devolverAAlmacen({required String loteId, required String almacenId, required int cantidad, String? motivo});
+
   Future<void> servir({
     required String solicitudId,
     required String stockId,

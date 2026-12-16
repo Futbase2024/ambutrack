@@ -23,6 +23,9 @@ abstract class ReposicionDataSource {
   /// Lotes de una línea de `stock_vehiculo` (los que antes caducan primero)
   Future<List<LoteVehiculoEntity>> getLotesLinea(String stockVehiculoId);
 
+  /// Todos los lotes con unidades de un vehículo (de todas sus líneas), los que antes caducan primero
+  Future<List<LoteVehiculoEntity>> getLotesVehiculo(String vehiculoId);
+
   /// Lotes del almacén con unidades para un producto, en orden FEFO (el primero válido lleva `esFefo`)
   Future<List<LoteAlmacenEntity>> getLotesAlmacen(String productoId);
 
@@ -40,6 +43,14 @@ abstract class ReposicionDataSource {
 
   /// Vehículo → almacén (no admite lotes caducados)
   Future<void> devolverAAlmacen({required String loteId, required String almacenId, int? cantidad, String? motivo});
+
+  /// Vehículo → vehículo conservando lote y caducidad (no admite lotes caducados)
+  Future<void> transferirEntreVehiculos({
+    required String loteId,
+    required String vehiculoDestinoId,
+    int? cantidad,
+    String? motivo,
+  });
 
   /// Baja de unidades de un lote (caducado → movimiento `caducidad`)
   Future<void> bajaLote({required String loteId, int? cantidad, String? motivo});

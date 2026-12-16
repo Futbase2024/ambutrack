@@ -13,6 +13,7 @@ import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/stoc
 import 'package:ambutrack_web/features/almacen/presentation/widgets/recepcion/recepcion_compra_dialog.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/stock_edit_form_dialog.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/stock_entrada_form_dialog.dart';
+import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/mover_desde_vehiculo_dialog.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/reponer_vehiculo_dialog.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/transferir_lote_dialog.dart';
 import 'package:flutter/material.dart';
@@ -104,6 +105,8 @@ class _StockGestionViewState extends State<StockGestionView> {
 
   Future<void> _openReponer() => _openDialog(const ReponerVehiculoDialog());
 
+  Future<void> _openMover() => _openDialog(const MoverDesdeVehiculoDialog());
+
   Future<void> _openRecepcion() async {
     if (await mostrarRecepcionCompraDialog(context)) {
       _refresh();
@@ -168,6 +171,7 @@ class _StockGestionViewState extends State<StockGestionView> {
             onEdit: () => _openEdit(selected!),
             onTransfer: () => _openTransfer(selected!),
             onReponer: _openReponer,
+            onMover: _openMover,
             onRecepcion: _openRecepcion,
             onRefresh: _refresh,
             onPrint: visibles.isEmpty ? null : () => imprimirStock(visibles, productos),

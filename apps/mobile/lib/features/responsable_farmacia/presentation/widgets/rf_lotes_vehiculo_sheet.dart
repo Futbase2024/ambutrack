@@ -10,14 +10,16 @@ import '../../../../core/widgets/badges/app_badge_estado.dart';
 import '../../../../core/widgets/dialogs/dialogs.dart';
 import '../../../../core/widgets/jefatura/jefatura_motivo_dialog.dart';
 import '../cubit/rf_lotes_vehiculo_cubit.dart';
+import 'rf_mover_lote_sheet.dart';
 
 final DateFormat _fecha = DateFormat('dd/MM/yyyy');
 
 String _caducidad(DateTime? f) => f == null ? 'Sin caducidad' : 'Caduca ${_fecha.format(f)}';
 
-enum _AccionLote { reponer, devolver, baja }
+enum _AccionLote { reponer, traspasar, devolver, baja }
 
-/// Lotes de una línea de la dotación con Reponer (caducado, FEFO), Devolver al almacén y Dar de baja.
+/// Lotes de una línea de la dotación con Reponer (caducado, FEFO), Pasar a otro vehículo, Devolver al almacén
+/// y Dar de baja.
 /// [onCambio] recarga la ficha tras cualquier operación.
 Future<void> mostrarLotesVehiculoSheet(
   BuildContext context,
@@ -31,7 +33,7 @@ Future<void> mostrarLotesVehiculoSheet(
     backgroundColor: AppColors.surfaceCard,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     builder: (_) => BlocProvider<RfLotesVehiculoCubit>(
-      create: (_) => RfLotesVehiculoCubit(getIt(), linea: linea)..cargar(),
+      create: (_) => RfLotesVehiculoCubit(getIt(), getIt(), linea: linea)..cargar(),
       child: _LotesSheet(linea: linea, onCambio: onCambio),
     ),
   );
@@ -86,7 +88,8 @@ class _LotesSheet extends StatelessWidget {
     final RfLotesVehiculoCubit cubit = context.read<RfLotesVehiculoCubit>();
     final Future<String?> operacion = switch (accion) {
       _AccionLote.reponer => _reponer(context, cubit, lote, fefo!),
-      _AccionLote.devolver => _confirmarYDevolver(context, cubit, lote),
+      _AccionLote.traspasar => _mover(context, cubit, lote, DestinoMovimientoLote.vehiculo),
+      _AccionLote.devolver => _mover(context, cubit, lote, DestinoMovimientoLote.almacen),
       _AccionLote.baja => _baja(context, cubit, lote),
     };
     final String? error = await operacion;
@@ -125,17 +128,26 @@ class _LotesSheet extends StatelessWidget {
     return ok == true ? cubit.reponer(lote: lote, origen: fefo) : 'cancelado';
   }
 
-  Future<String?> _confirmarYDevolver(BuildContext context, RfLotesVehiculoCubit cubit, LoteVehiculoEntity lote) async {
-    final bool? ok = await showProfessionalConfirmDialog(
+  Future<String?> _mover(
+    BuildContext context,
+    RfLotesVehiculoCubit cubit,
+    LoteVehiculoEntity lote,
+    DestinoMovimientoLote inicial,
+  ) async {
+    final MovimientoLote? m = await mostrarMoverLoteSheet(
       context,
-      title: 'Devolver al almacén',
-      message: 'Se devuelven ${lote.cantidad} uds del lote ${lote.lote ?? 'sin lote'} al almacén central.',
-      icon: Icons.keyboard_return,
-      iconColor: AppColors.secondary,
-      confirmLabel: 'Devolver',
-      cancelLabel: 'Cancelar',
+      lote: lote,
+      producto: linea.productoNombre ?? 'Material',
+      destinos: cubit.state.destinos,
+      inicial: inicial,
     );
-    return ok == true ? cubit.devolver(lote: lote, cantidad: lote.cantidad) : 'cancelado';
+    if (m == null) {
+      return 'cancelado';
+    }
+    final VehiculoEntity? destino = m.vehiculo;
+    return destino != null
+        ? cubit.traspasar(lote: lote, destino: destino, cantidad: m.cantidad, motivo: m.motivo)
+        : cubit.devolver(lote: lote, cantidad: m.cantidad, motivo: m.motivo);
   }
 
   Future<String?> _baja(BuildContext context, RfLotesVehiculoCubit cubit, LoteVehiculoEntity lote) async {
@@ -216,8 +228,10 @@ class _FilaLote extends StatelessWidget {
             itemBuilder: (_) => <PopupMenuEntry<_AccionLote>>[
               if (caducado && fefo != null && lote.cantidad > 0)
                 const PopupMenuItem<_AccionLote>(value: _AccionLote.reponer, child: Text('Reponer desde almacén')),
-              if (!caducado && lote.cantidad > 0)
+              if (!caducado && lote.cantidad > 0) ...<PopupMenuEntry<_AccionLote>>[
+                const PopupMenuItem<_AccionLote>(value: _AccionLote.traspasar, child: Text('Pasar a otro vehículo')),
                 const PopupMenuItem<_AccionLote>(value: _AccionLote.devolver, child: Text('Devolver al almacén')),
+              ],
               if (lote.cantidad > 0)
                 const PopupMenuItem<_AccionLote>(value: _AccionLote.baja, child: Text('Dar de baja')),
             ],

@@ -6,9 +6,12 @@ import 'package:flutter/foundation.dart';
 ///
 /// Se registra a mano en `initializeDependencies()` (sin anotación injectable).
 class ReposicionRepositoryImpl implements ReposicionRepository {
-  ReposicionRepositoryImpl() : _dataSource = ReposicionDataSourceFactory.createSupabase();
+  ReposicionRepositoryImpl()
+      : _dataSource = ReposicionDataSourceFactory.createSupabase(),
+        _almacenes = AlmacenDataSourceFactory.createSupabase();
 
   final ReposicionDataSource _dataSource;
+  final AlmacenDataSource _almacenes;
 
   @override
   Future<List<SolicitudReposicionEntity>> getSolicitudes({EstadoSolicitudReposicion? estado, int limite = 200}) {
@@ -22,6 +25,40 @@ class ReposicionRepositoryImpl implements ReposicionRepository {
 
   @override
   Future<List<LoteAlmacenEntity>> getLotesAlmacen(String productoId) => _dataSource.getLotesAlmacen(productoId);
+
+  @override
+  Future<List<LoteVehiculoEntity>> getLotesVehiculo(String vehiculoId) {
+    debugPrint('📦 ReposicionRepository: lotes del vehículo $vehiculoId');
+    return _dataSource.getLotesVehiculo(vehiculoId);
+  }
+
+  @override
+  Future<List<AlmacenEntity>> getAlmacenesDestino() async {
+    final List<AlmacenEntity> todos = await _almacenes.getAll();
+    return todos.where((AlmacenEntity a) => a.tipo != TipoAlmacen.vehiculo).toList();
+  }
+
+  @override
+  Future<void> transferirEntreVehiculos({
+    required String loteId,
+    required String vehiculoDestinoId,
+    required int cantidad,
+    String? motivo,
+  }) {
+    debugPrint('📦 ReposicionRepository: traspaso de $cantidad uds del lote $loteId a $vehiculoDestinoId');
+    return _dataSource.transferirEntreVehiculos(
+      loteId: loteId,
+      vehiculoDestinoId: vehiculoDestinoId,
+      cantidad: cantidad,
+      motivo: motivo,
+    );
+  }
+
+  @override
+  Future<void> devolverAAlmacen({required String loteId, required String almacenId, required int cantidad, String? motivo}) {
+    debugPrint('📦 ReposicionRepository: devolución de $cantidad uds del lote $loteId al almacén $almacenId');
+    return _dataSource.devolverAAlmacen(loteId: loteId, almacenId: almacenId, cantidad: cantidad, motivo: motivo);
+  }
 
   @override
   Future<void> servir({

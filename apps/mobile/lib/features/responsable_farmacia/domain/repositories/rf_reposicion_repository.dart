@@ -38,6 +38,14 @@ abstract class RfReposicionRepository {
   /// Devuelve unidades vigentes al almacén central
   Future<void> devolver({required String loteId, required int cantidad, String? motivo});
 
+  /// Pasa unidades vigentes de un lote a otro vehículo (mismo lote y caducidad)
+  Future<void> traspasar({
+    required String loteId,
+    required String vehiculoDestinoId,
+    required int cantidad,
+    String? motivo,
+  });
+
   /// Baja de unidades de un lote (caducado o roto)
   Future<void> baja({required String loteId, int? cantidad, String? motivo});
 }

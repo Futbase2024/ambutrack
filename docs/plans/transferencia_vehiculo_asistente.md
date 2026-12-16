@@ -33,3 +33,18 @@ a VehiculosBloc) por dos asistentes guiados, con FEFO visible y albarán imprimi
 - Cubit registrado a mano en `initializeDependencies()`.
 - Eliminados `stock_transferencia_form_dialog.dart` y `form/stock_transferencia_form_body.dart`;
   la página del almacén ya no crea `VehiculosBloc`.
+
+## 3. Mover desde vehículo (16/12/2026)
+Botón "Mover desde vehículo" en Almacén → Stock (web) y "Pasar a otro vehículo" / "Devolver al almacén"
+con cantidad en la hoja de lotes del responsable de farmacia (móvil).
+
+1. **Origen**: vehículo activo del que sale el material.
+2. **Material**: lotes con unidades del vehículo (`getLotesVehiculo`), cantidad por lote; los caducados no se mueven
+   (hay que darlos de baja).
+3. **Destino**: otro vehículo (entra en su línea de plantilla o como extra) o un almacén físico.
+4. **Confirmar**: motivo predefinido y albarán `TV-…` (vehículo → vehículo) o `DV-…` (devolución).
+
+BD: `fn_transferir_entre_vehiculos(p_lote_id, p_vehiculo_destino_id, p_cantidad, p_motivo)` (migración
+`20261216101000_transferir_entre_vehiculos.sql`): conserva lote y caducidad, rechaza caducados y el mismo vehículo,
+deja dos movimientos `transferencia` (salida y entrada) con la misma `referencia`. Permisos: `fn_sv_exigir_almacen`
+(admin, responsable_farmacia, técnico). La devolución usa la RPC ya existente `fn_devolver_a_almacen`.

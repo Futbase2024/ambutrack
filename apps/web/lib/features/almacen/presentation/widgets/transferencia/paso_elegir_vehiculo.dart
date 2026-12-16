@@ -3,13 +3,26 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/transferencia_comun.dart';
 import 'package:flutter/material.dart';
 
-/// Paso 1 de la reposición completa: elegir el vehículo activo a reponer
+/// Elección de un vehículo activo con buscador (reposición completa y movimientos entre vehículos)
 class PasoElegirVehiculo extends StatefulWidget {
-  const PasoElegirVehiculo({required this.vehiculos, required this.seleccionado, required this.onVehiculo, super.key});
+  const PasoElegirVehiculo({
+    required this.vehiculos,
+    required this.seleccionado,
+    required this.onVehiculo,
+    this.aviso = _avisoReponer,
+    super.key,
+  });
+
+  static const String _avisoReponer =
+      'Elige el vehículo. En el siguiente paso verás todo lo que le falta para completar su dotación '
+      'y se propondrá reponerlo desde el almacén con los lotes que antes caducan (FEFO).';
 
   final List<VehiculoEntity> vehiculos;
   final String? seleccionado;
   final ValueChanged<VehiculoEntity> onVehiculo;
+
+  /// Texto explicativo sobre la lista (null para no mostrarlo)
+  final String? aviso;
 
   @override
   State<PasoElegirVehiculo> createState() => _PasoElegirVehiculoState();
@@ -34,11 +47,10 @@ class _PasoElegirVehiculoState extends State<PasoElegirVehiculo> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        const TransferenciaAviso(
-          texto: 'Elige el vehículo. En el siguiente paso verás todo lo que le falta para completar su dotación '
-              'y se propondrá reponerlo desde el almacén con los lotes que antes caducan (FEFO).',
-        ),
-        const SizedBox(height: 16),
+        if (widget.aviso != null) ...<Widget>[
+          TransferenciaAviso(texto: widget.aviso!),
+          const SizedBox(height: 16),
+        ],
         SizedBox(
           width: 320,
           child: TextField(

@@ -47,6 +47,17 @@ class SupabaseReposicionDataSource with SupabaseControlMaterial implements Repos
   }
 
   @override
+  Future<List<LoteVehiculoEntity>> getLotesVehiculo(String vehiculoId) async {
+    final List<Map<String, dynamic>> filas = await _supabase
+        .from('stock_vehiculo_lotes')
+        .select('${LoteVehiculoSupabaseModel.select}, stock_vehiculo!inner(vehiculo_id)')
+        .eq('stock_vehiculo.vehiculo_id', vehiculoId)
+        .gt('cantidad', 0)
+        .order('fecha_caducidad', ascending: true, nullsFirst: false);
+    return filas.map((Map<String, dynamic> j) => LoteVehiculoSupabaseModel.fromJson(j).toEntity()).toList();
+  }
+
+  @override
   Future<List<LoteAlmacenEntity>> getLotesAlmacen(String productoId) async {
     final List<Map<String, dynamic>> filas = await _supabase
         .from('stock')
@@ -107,6 +118,21 @@ class SupabaseReposicionDataSource with SupabaseControlMaterial implements Repos
     await _rpc('fn_devolver_a_almacen', <String, dynamic>{
       'p_lote_id': loteId,
       'p_almacen_id': almacenId,
+      'p_cantidad': cantidad,
+      'p_motivo': _limpio(motivo),
+    });
+  }
+
+  @override
+  Future<void> transferirEntreVehiculos({
+    required String loteId,
+    required String vehiculoDestinoId,
+    int? cantidad,
+    String? motivo,
+  }) async {
+    await _rpc('fn_transferir_entre_vehiculos', <String, dynamic>{
+      'p_lote_id': loteId,
+      'p_vehiculo_destino_id': vehiculoDestinoId,
       'p_cantidad': cantidad,
       'p_motivo': _limpio(motivo),
     });

@@ -8,7 +8,18 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
-/// Albarán de entrega de material sanitario del almacén a un vehículo (A4 vertical)
+/// Línea del albarán: un lote con sus unidades
+class AlbaranLinea {
+  const AlbaranLinea({required this.producto, required this.cantidad, this.lote, this.caducidad, this.unidad});
+
+  final String producto;
+  final int cantidad;
+  final String? lote;
+  final DateTime? caducidad;
+  final String? unidad;
+}
+
+/// Albarán de entrega de material sanitario (almacén → vehículo y movimientos desde vehículos), A4 vertical
 class AlbaranTransferenciaPdf {
   const AlbaranTransferenciaPdf._();
 
@@ -17,21 +28,54 @@ class AlbaranTransferenciaPdf {
   static final PdfColor _border = PdfColor.fromInt(AppColors.gray300.toARGB32());
   static final PdfColor _headerBg = PdfColor.fromInt(AppColors.gray100.toARGB32());
 
-  /// Abre el diálogo de impresión con el albarán de las transferencias correctas
+  /// Abre el diálogo de impresión con el albarán de las transferencias correctas (almacén → vehículo)
   static Future<void> imprimir({
     required VehiculoEntity vehiculo,
     required List<TransferenciaResultado> resultados,
     required String motivo,
     required String responsable,
+  }) {
+    final List<AlbaranLinea> lineas = <AlbaranLinea>[
+      for (final TransferenciaResultado r in resultados.where((TransferenciaResultado r) => r.ok))
+        AlbaranLinea(
+          producto: r.item.productoNombre,
+          lote: r.item.lote.lote,
+          caducidad: r.item.lote.fechaCaducidad,
+          cantidad: r.item.cantidad,
+          unidad: r.item.unidad,
+        ),
+    ];
+    return imprimirLineas(
+      prefijo: 'AT',
+      referencia: vehiculo.matricula,
+      origen: 'Almacén sanitario',
+      destino: '${vehiculo.matricula}  ·  ${vehiculo.marca} ${vehiculo.modelo}',
+      lineas: lineas,
+      motivo: motivo,
+      responsable: responsable,
+      firmaEntrega: 'Entrega (almacén)',
+      firmaRecibe: 'Recibe (dotación del vehículo)',
+    );
+  }
+
+  /// Albarán genérico de movimiento de material (vehículo → vehículo, vehículo → almacén, etc.)
+  static Future<void> imprimirLineas({
+    required String prefijo,
+    required String referencia,
+    required String origen,
+    required String destino,
+    required List<AlbaranLinea> lineas,
+    required String motivo,
+    required String responsable,
+    required String firmaEntrega,
+    required String firmaRecibe,
   }) async {
-    final List<TransferenciaItem> items =
-        resultados.where((TransferenciaResultado r) => r.ok).map((TransferenciaResultado r) => r.item).toList();
-    if (items.isEmpty) {
+    if (lineas.isEmpty) {
       return;
     }
     final DateTime ahora = DateTime.now();
-    final String numero = 'AT-${DateFormat('yyyyMMdd-HHmm').format(ahora)}-${vehiculo.matricula.replaceAll(' ', '')}';
-    debugPrint('🖨️ AlbaranTransferenciaPdf: $numero (${items.length} lotes)');
+    final String numero = '$prefijo-${DateFormat('yyyyMMdd-HHmm').format(ahora)}-${referencia.replaceAll(' ', '')}';
+    debugPrint('🖨️ AlbaranTransferenciaPdf: $numero (${lineas.length} lotes)');
     final pw.Document doc = pw.Document()
       ..addPage(
         pw.MultiPage(
@@ -43,20 +87,20 @@ class AlbaranTransferenciaPdf {
             child: pw.Text('Página ${ctx.pageNumber} de ${ctx.pagesCount}', style: pw.TextStyle(fontSize: 8, color: _gray)),
           ),
           build: (pw.Context _) => <pw.Widget>[
-            _datos(vehiculo, motivo, responsable, ahora),
+            _datos(origen, destino, motivo, responsable, ahora),
             pw.SizedBox(height: 16),
-            _tabla(items),
+            _tabla(lineas),
             pw.SizedBox(height: 8),
             pw.Align(
               alignment: pw.Alignment.centerRight,
               child: pw.Text(
-                'Total: ${items.fold<int>(0, (int a, TransferenciaItem i) => a + i.cantidad)} unidades '
-                'en ${items.length} lotes',
+                'Total: ${lineas.fold<int>(0, (int a, AlbaranLinea i) => a + i.cantidad)} unidades '
+                'en ${lineas.length} lotes',
                 style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
               ),
             ),
             pw.SizedBox(height: 48),
-            _firmas(),
+            _firmas(firmaEntrega, firmaRecibe),
           ],
         ),
       );
@@ -104,14 +148,14 @@ class AlbaranTransferenciaPdf {
     );
   }
 
-  static pw.Widget _datos(VehiculoEntity v, String motivo, String responsable, DateTime fecha) {
+  static pw.Widget _datos(String origen, String destino, String motivo, String responsable, DateTime fecha) {
     return pw.Container(
       padding: const pw.EdgeInsets.all(12),
       decoration: pw.BoxDecoration(border: pw.Border.all(color: _border), borderRadius: pw.BorderRadius.circular(6)),
       child: pw.Column(
         children: <pw.Widget>[
-          _dato('Origen', 'Almacén sanitario'),
-          _dato('Vehículo', '${v.matricula}  ·  ${v.marca} ${v.modelo}'),
+          _dato('Origen', origen),
+          _dato('Destino', destino),
           _dato('Motivo', motivo),
           _dato('Entregado por', responsable),
           _dato('Fecha', DateFormat('dd/MM/yyyy HH:mm').format(fecha)),
@@ -120,15 +164,15 @@ class AlbaranTransferenciaPdf {
     );
   }
 
-  static pw.Widget _tabla(List<TransferenciaItem> items) {
+  static pw.Widget _tabla(List<AlbaranLinea> items) {
     return pw.TableHelper.fromTextArray(
       headers: const <String>['Producto', 'Lote', 'Caducidad', 'Cantidad'],
       data: items
           .map(
-            (TransferenciaItem i) => <String>[
-              i.productoNombre,
-              TransferenciaFormato.lote(i.lote.lote),
-              TransferenciaFormato.fecha(i.lote.fechaCaducidad),
+            (AlbaranLinea i) => <String>[
+              i.producto,
+              TransferenciaFormato.lote(i.lote),
+              TransferenciaFormato.fecha(i.caducidad),
               TransferenciaFormato.unidades(i.cantidad, i.unidad),
             ],
           )
@@ -165,12 +209,12 @@ class AlbaranTransferenciaPdf {
     );
   }
 
-  static pw.Widget _firmas() {
+  static pw.Widget _firmas(String entrega, String recibe) {
     return pw.Row(
       children: <pw.Widget>[
-        _firma('Entrega (almacén)'),
+        _firma(entrega),
         pw.SizedBox(width: 40),
-        _firma('Recibe (dotación del vehículo)'),
+        _firma(recibe),
       ],
     );
   }

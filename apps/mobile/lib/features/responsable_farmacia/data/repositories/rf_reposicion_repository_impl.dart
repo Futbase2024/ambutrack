@@ -79,6 +79,22 @@ class RfReposicionRepositoryImpl implements RfReposicionRepository {
   }
 
   @override
+  Future<void> traspasar({
+    required String loteId,
+    required String vehiculoDestinoId,
+    required int cantidad,
+    String? motivo,
+  }) {
+    debugPrint('📦 [RfReposicionRepository] Traspasando $cantidad del lote $loteId al vehículo $vehiculoDestinoId');
+    return _reposicion.transferirEntreVehiculos(
+      loteId: loteId,
+      vehiculoDestinoId: vehiculoDestinoId,
+      cantidad: cantidad,
+      motivo: motivo,
+    );
+  }
+
+  @override
   Future<void> baja({required String loteId, int? cantidad, String? motivo}) =>
       _reposicion.bajaLote(loteId: loteId, cantidad: cantidad, motivo: motivo);
 }

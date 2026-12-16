@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/utils/error_mapper.dart';
+import '../../domain/repositories/rf_flota_repository.dart';
 import '../../domain/repositories/rf_reposicion_repository.dart';
 
 class RfLotesVehiculoState extends Equatable {
@@ -11,6 +12,7 @@ class RfLotesVehiculoState extends Equatable {
     this.cargando = true,
     this.lotes = const <LoteVehiculoEntity>[],
     this.almacen = const <LoteAlmacenEntity>[],
+    this.destinos = const <VehiculoEntity>[],
     this.procesando = false,
     this.error,
   });
@@ -22,6 +24,9 @@ class RfLotesVehiculoState extends Equatable {
 
   /// Lotes del almacén del mismo producto (FEFO primero) para reponer
   final List<LoteAlmacenEntity> almacen;
+
+  /// Vehículos a los que se puede traspasar material (todos menos el de origen y los de baja)
+  final List<VehiculoEntity> destinos;
   final bool procesando;
   final String? error;
 
@@ -29,25 +34,28 @@ class RfLotesVehiculoState extends Equatable {
     bool? cargando,
     List<LoteVehiculoEntity>? lotes,
     List<LoteAlmacenEntity>? almacen,
+    List<VehiculoEntity>? destinos,
     bool? procesando,
     String? error,
   }) => RfLotesVehiculoState(
     cargando: cargando ?? this.cargando,
     lotes: lotes ?? this.lotes,
     almacen: almacen ?? this.almacen,
+    destinos: destinos ?? this.destinos,
     procesando: procesando ?? this.procesando,
     error: error,
   );
 
   @override
-  List<Object?> get props => <Object?>[cargando, lotes, almacen, procesando, error];
+  List<Object?> get props => <Object?>[cargando, lotes, almacen, destinos, procesando, error];
 }
 
-/// Lotes de una línea de dotación: reponer el caducado, devolver al almacén o dar de baja
+/// Lotes de una línea de dotación: reponer el caducado, devolver al almacén, pasar a otro vehículo o dar de baja
 class RfLotesVehiculoCubit extends Cubit<RfLotesVehiculoState> {
-  RfLotesVehiculoCubit(this._repository, {required this.linea}) : super(const RfLotesVehiculoState());
+  RfLotesVehiculoCubit(this._repository, this._flota, {required this.linea}) : super(const RfLotesVehiculoState());
 
   final RfReposicionRepository _repository;
+  final RfFlotaRepository _flota;
   final StockVehiculoEntity linea;
 
   Future<void> cargar() async {
@@ -55,12 +63,17 @@ class RfLotesVehiculoCubit extends Cubit<RfLotesVehiculoState> {
       final List<Object> r = await Future.wait<Object>(<Future<Object>>[
         _repository.getLotesLinea(linea.id),
         _repository.getLotesAlmacen(linea.productoId),
+        _flota.getVehiculos(),
       ]);
+      final List<VehiculoEntity> destinos = (r[2] as List<VehiculoEntity>)
+          .where((VehiculoEntity v) => v.id != linea.vehiculoId && v.estado != VehiculoEstado.baja)
+          .toList();
       emit(
         state.copyWith(
           cargando: false,
           lotes: r[0] as List<LoteVehiculoEntity>,
           almacen: (r[1] as List<LoteAlmacenEntity>).where((LoteAlmacenEntity l) => !l.caducado).toList(),
+          destinos: destinos,
         ),
       );
     } catch (e) {
@@ -78,9 +91,23 @@ class RfLotesVehiculoCubit extends Cubit<RfLotesVehiculoState> {
     'reponer el lote',
   );
 
-  Future<String?> devolver({required LoteVehiculoEntity lote, required int cantidad}) => _ejecutar(
-    () => _repository.devolver(loteId: lote.id, cantidad: cantidad, motivo: 'Devolución desde la ficha del vehículo'),
+  Future<String?> devolver({required LoteVehiculoEntity lote, required int cantidad, String? motivo}) => _ejecutar(
+    () => _repository.devolver(
+      loteId: lote.id,
+      cantidad: cantidad,
+      motivo: motivo ?? 'Devolución desde la ficha del vehículo',
+    ),
     'devolver al almacén',
+  );
+
+  Future<String?> traspasar({
+    required LoteVehiculoEntity lote,
+    required VehiculoEntity destino,
+    required int cantidad,
+    String? motivo,
+  }) => _ejecutar(
+    () => _repository.traspasar(loteId: lote.id, vehiculoDestinoId: destino.id, cantidad: cantidad, motivo: motivo),
+    'pasar el material al otro vehículo',
   );
 
   Future<String?> baja({required LoteVehiculoEntity lote, required String motivo}) =>

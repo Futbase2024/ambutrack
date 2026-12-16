@@ -3,6 +3,7 @@ import 'package:ambutrack_web/core/di/locator.config.dart';
 import 'package:ambutrack_web/features/almacen/data/repositories/reposicion_repository_impl.dart';
 import 'package:ambutrack_web/features/almacen/domain/repositories/reposicion_repository.dart';
 import 'package:ambutrack_web/features/almacen/domain/repositories/stock_repository.dart';
+import 'package:ambutrack_web/features/almacen/presentation/cubit/transferencia/mover_vehiculo_cubit.dart';
 import 'package:ambutrack_web/features/almacen/presentation/cubit/transferencia/transferencia_vehiculo_cubit.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/data/repositories/importacion_cuadrante_repository_impl.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/domain/repositories/importacion_cuadrante_repository.dart';
@@ -108,6 +109,16 @@ Future<void> initializeDependencies() async {
     getIt.registerFactory<TransferenciaVehiculoCubit>(
       () => TransferenciaVehiculoCubit(
         getIt<StockRepository>(),
+        getIt<VehiculoRepository>(),
+        getIt<EquipamientoVehiculoRepository>(),
+      ),
+    );
+  }
+  if (!getIt.isRegistered<MoverVehiculoCubit>()) {
+    // Almacén: mover material de un vehículo a otro o de vuelta al almacén
+    getIt.registerFactory<MoverVehiculoCubit>(
+      () => MoverVehiculoCubit(
+        getIt<ReposicionRepository>(),
         getIt<VehiculoRepository>(),
         getIt<EquipamientoVehiculoRepository>(),
       ),
