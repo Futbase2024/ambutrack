@@ -3,6 +3,7 @@ import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/features/usuarios/presentation/widgets/form/password_form_field.dart';
 import 'package:ambutrack_web/features/usuarios/presentation/widgets/form/tipo_clave_selector.dart';
 import 'package:ambutrack_web/features/usuarios/presentation/widgets/form/usuario_form_data.dart';
+import 'package:ambutrack_web/features/usuarios/presentation/widgets/form/usuario_personal_selector.dart';
 import 'package:ambutrack_web/features/usuarios/presentation/widgets/form/usuario_roles_adicionales_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -44,6 +45,15 @@ class UsuarioFormBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         const GestionFormSection(title: 'Datos personales', first: true),
+        if (!isEditing)
+          GestionFormRow(
+            label: 'Desde Personal',
+            child: UsuarioPersonalSelector(
+              data: data,
+              puedeElegirEmpresa: puedeElegirEmpresa,
+              onChanged: onChanged,
+            ),
+          ),
         GestionFormColumns(
           children: <Widget>[
             GestionFormRow(

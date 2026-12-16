@@ -15,6 +15,7 @@ class UsuarioFormData {
         rol = original?.rol,
         rolesAdicionales = <String>{...?original?.roles.skip(1)},
         empresaId = original?.empresaId,
+        personalId = original?.personalId,
         activo = original?.activo ?? true;
 
   final TextEditingController dni;
@@ -29,6 +30,9 @@ class UsuarioFormData {
   /// Roles extra además del principal (multirol, solo los asigna el admin)
   final Set<String> rolesAdicionales;
   String? empresaId;
+
+  /// Ficha de Personal a la que se enlaza la cuenta (elegida al crear)
+  String? personalId;
   bool activo;
   bool passwordVisible = false;
 

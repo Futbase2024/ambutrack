@@ -180,6 +180,8 @@ class _UsuarioFormDialogState extends State<UsuarioFormDialog> {
         'empresaId': _puedeElegirEmpresa ? _data.empresaId : widget.usuario?.empresaId,
         'empresaNombre': _empresaNombre,
         'dni': _data.dni.text.trim().toUpperCase(),
+        // Solo al crear desde Personal: en edición no se toca el enlace
+        if (!_isEditing && _data.personalId != null) 'personalId': _data.personalId,
       };
 
   void _showSavingOverlay() {

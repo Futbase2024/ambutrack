@@ -237,6 +237,19 @@ async function crear(admin: SupabaseClient, llamante: Llamante, p: Record<string
     await admin.auth.admin.updateUserById(id, { ban_duration: '876000h' });
   }
 
+  // Alta desde una ficha de Personal: enlazar también la ficha con la cuenta
+  const personalId = texto(p.personal_id);
+  if (personalId) {
+    const { error: errorFicha } = await admin
+      .from('tpersonal')
+      .update({ usuario_id: id })
+      .eq('id', personalId)
+      .eq('empresa_id', empresaId);
+    if (errorFicha) {
+      console.error(`⚠️ No se pudo enlazar la ficha ${personalId}: ${errorFicha.message}`);
+    }
+  }
+
   await auditar(admin, llamante, 'INSERT', id, empresaId, { operacion: 'alta_usuario', email, rol });
   console.log(`✅ Usuario ${email} (${rol}) creado por ${llamante.id}`);
   return respuesta(201, { ok: true, user_id: id });
