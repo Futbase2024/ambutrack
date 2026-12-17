@@ -31,6 +31,15 @@ enum NotificacionTipo {
   // Incidencias de vehículos
   incidenciaVehiculoReportada('incidencia_vehiculo_reportada', 'Incidencia de Vehículo Reportada'),
   incidenciaVehiculoActualizada('incidencia_vehiculo_actualizada', 'Incidencia de Vehículo Actualizada'),
+  incidenciaVehiculoAsignada('incidencia_vehiculo_asignada', 'Avería Asignada'),
+  incidenciaVehiculoCritica('incidencia_vehiculo_critica', 'Vehículo Inmovilizado'),
+  incidenciaVehiculoSinAtender('incidencia_vehiculo_sin_atender', 'Avería sin Atender'),
+
+  // Taller: órdenes de reparación
+  ordenReparacionAsignada('orden_reparacion_asignada', 'Orden de Reparación Asignada'),
+  ordenReparacionFinalizada('orden_reparacion_finalizada', 'Orden de Reparación Finalizada'),
+  ordenReparacionEsperandoRepuestos('orden_reparacion_esperando_repuestos', 'Orden Esperando Repuestos'),
+  ordenReparacionReabierta('orden_reparacion_reabierta', 'Orden de Reparación Reabierta'),
 
   // Caducidades
   alertaCaducidad('alerta_caducidad', 'Alerta de Caducidad'),

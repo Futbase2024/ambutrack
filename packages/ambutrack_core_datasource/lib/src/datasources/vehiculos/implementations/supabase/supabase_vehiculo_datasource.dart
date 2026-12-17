@@ -142,7 +142,23 @@ class SupabaseVehiculoDataSource implements VehiculoDataSource {
         proximo_mantenimiento,
         km_proximo_mantenimiento,
         created_by,
-        updated_by
+        updated_by,
+        version,
+        color,
+        potencia_cv,
+        cilindrada,
+        tipo_combustible,
+        nivel_emisiones,
+        medida_neumaticos,
+        mma_kg,
+        longitud_mm,
+        anchura_mm,
+        altura_mm,
+        contrasena_homologacion,
+        tarjeta_itv,
+        fecha_primera_matriculacion,
+        ultima_itv,
+        ficha_tecnica_url
       ''';
 
     dynamic query = _supabase.from(_tableName).select(selectFields);

@@ -3,8 +3,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../entities/orden_reparacion_entity.dart';
 import '../../entities/orden_reparacion_enums.dart';
 import '../../entities/repuesto_orden_entity.dart';
+import '../../entities/taller_entities.dart';
 import '../../models/orden_reparacion_supabase_model.dart';
 import '../../models/repuesto_orden_supabase_model.dart';
+import '../../models/taller_supabase_models.dart';
 import '../../ordenes_reparacion_contract.dart';
 
 /// Implementación Supabase del datasource de Órdenes de Reparación
@@ -116,6 +118,8 @@ class SupabaseOrdenesReparacionDataSource implements OrdenesReparacionDataSource
           .select(_ordenSelect)
           .single();
       return _toOrden(response);
+    } on PostgrestException catch (e) {
+      throw Exception(e.message);
     } catch (e) {
       throw Exception('Error al actualizar orden de reparación: $e');
     }
@@ -145,6 +149,9 @@ class SupabaseOrdenesReparacionDataSource implements OrdenesReparacionDataSource
           .select(_ordenSelect)
           .single();
       return _toOrden(response);
+    } on PostgrestException catch (e) {
+      // Mensaje de la BD (transición no válida, solo el jefe puede cerrar...)
+      throw Exception(e.message);
     } catch (e) {
       throw Exception('Error al cambiar estado de la orden: $e');
     }
@@ -218,4 +225,36 @@ class SupabaseOrdenesReparacionDataSource implements OrdenesReparacionDataSource
       throw Exception('Error al eliminar repuesto: $e');
     }
   }
+
+  // ==================== TALLER ====================
+
+  @override
+  Future<List<CambioEstadoOrdenEntity>> getHistorial(String ordenId) async {
+    try {
+      final dynamic data = await _supabase.rpc<dynamic>(
+        'fn_taller_historial_orden',
+        params: <String, dynamic>{'p_orden_id': ordenId},
+      );
+      return _filas(data)
+          .map((Map<String, dynamic> j) => CambioEstadoOrdenSupabaseModel.fromJson(j).toEntity())
+          .toList();
+    } on PostgrestException catch (e) {
+      throw Exception(e.message);
+    }
+  }
+
+  @override
+  Future<List<MecanicoTallerEntity>> getMecanicos() async {
+    try {
+      final dynamic data = await _supabase.rpc<dynamic>('fn_taller_mecanicos');
+      return _filas(data)
+          .map((Map<String, dynamic> j) => MecanicoTallerSupabaseModel.fromJson(j).toEntity())
+          .toList();
+    } on PostgrestException catch (e) {
+      throw Exception(e.message);
+    }
+  }
+
+  static List<Map<String, dynamic>> _filas(dynamic data) =>
+      data is List ? data.whereType<Map<String, dynamic>>().toList() : const <Map<String, dynamic>>[];
 }

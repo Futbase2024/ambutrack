@@ -492,6 +492,7 @@ export 'src/datasources/proveedores_taller/models/proveedor_taller_supabase_mode
 export 'src/datasources/ordenes_reparacion/entities/orden_reparacion_entity.dart';
 export 'src/datasources/ordenes_reparacion/entities/orden_reparacion_enums.dart';
 export 'src/datasources/ordenes_reparacion/entities/repuesto_orden_entity.dart';
+export 'src/datasources/ordenes_reparacion/entities/taller_entities.dart';
 export 'src/datasources/ordenes_reparacion/ordenes_reparacion_contract.dart';
 export 'src/datasources/ordenes_reparacion/ordenes_reparacion_factory.dart'
     show OrdenesReparacionDataSourceFactory;
@@ -617,6 +618,14 @@ export 'src/datasources/importacion_personal/entities/importacion_personal_entit
 export 'src/datasources/importacion_personal/importacion_personal_contract.dart';
 export 'src/datasources/importacion_personal/importacion_personal_factory.dart'
     show ImportacionPersonalDataSourceFactory;
+// ✅ CONTROL DE FARMACIA - revisión mensual (recuento) del almacén sanitario e importación de la hoja con IA
+export 'src/datasources/control_farmacia/control_farmacia_contract.dart';
+export 'src/datasources/control_farmacia/control_farmacia_factory.dart' show ControlFarmaciaDataSourceFactory;
+export 'src/datasources/control_farmacia/entities/control_farmacia_entity.dart';
+// ✅ FICHA TÉCNICA - lectura con IA de la tarjeta ITV (PDF/foto) para el alta de vehículos
+export 'src/datasources/ficha_tecnica/entities/lectura_ficha_tecnica_entity.dart';
+export 'src/datasources/ficha_tecnica/ficha_tecnica_contract.dart';
+export 'src/datasources/ficha_tecnica/ficha_tecnica_factory.dart' show FichaTecnicaDataSourceFactory;
 // NO exportar mixins internos
 // NO exportar barrels internos
 

@@ -95,9 +95,33 @@ abstract class ReposicionDataSource {
     bool retirarCaducado = true,
   });
 
+  /// Prepara la solicitud: reserva [cantidad] del lote del almacén (FEFO; motivo si se elige otro)
+  Future<void> preparar({
+    required String solicitudId,
+    required String stockId,
+    int? cantidad,
+    String? motivoNoFefo,
+    bool retirarCaducado = true,
+  });
+
+  /// Entrega una solicitud preparada: mueve al vehículo el lote y las unidades reservadas
+  Future<void> entregar(String solicitudId);
+
   Future<void> rechazar({required String solicitudId, required String motivo});
 
   Future<void> anular(String solicitudId);
+
+  /// Cambia una botella de gas del vehículo: la vacía va a recarga, entra una llena del almacén,
+  /// se registra al 100 % y se cierra la solicitud de oxígeno bajo si la había
+  Future<void> cambiarBotella({
+    required String stockVehiculoId,
+    required int posicion,
+    required String stockId,
+    String? motivoNoFefo,
+  });
+
+  /// Da de baja unidades de un lote del almacén (caducado o roto). Sin [cantidad], todas las libres
+  Future<void> bajaStockAlmacen({required String stockId, int? cantidad, String? motivo});
 
   /// Marca la solicitud como servida sin movimiento de almacén (p. ej. cambio de botella por el proveedor)
   Future<void> atenderSinAlmacen({required String solicitudId, required String nota});

@@ -1,4 +1,7 @@
 import '../../../core/base_entity.dart';
+import 'ficha_tecnica_vehiculo.dart';
+
+export 'ficha_tecnica_vehiculo.dart';
 
 /// Estado del vehículo
 enum VehiculoEstado {
@@ -58,6 +61,7 @@ class VehiculoEntity extends BaseEntity {
     this.kmProximoMantenimiento,
     this.createdBy,
     this.updatedBy,
+    this.fichaTecnica,
   });
 
   // ========== CAMPOS OBLIGATORIOS ==========
@@ -165,6 +169,9 @@ class VehiculoEntity extends BaseEntity {
   /// ID del usuario que actualizó el registro (UUID)
   final String? updatedBy;
 
+  /// Datos de la tarjeta ITV (null si no se han cargado)
+  final FichaTecnicaVehiculo? fichaTecnica;
+
   /// Crea una copia de la entidad con valores actualizados
   @override
   VehiculoEntity copyWith({
@@ -204,6 +211,7 @@ class VehiculoEntity extends BaseEntity {
     DateTime? updatedAt,
     String? createdBy,
     String? updatedBy,
+    FichaTecnicaVehiculo? fichaTecnica,
   }) {
     return VehiculoEntity(
       id: id ?? this.id,
@@ -242,6 +250,7 @@ class VehiculoEntity extends BaseEntity {
       updatedAt: updatedAt ?? this.updatedAt,
       createdBy: createdBy ?? this.createdBy,
       updatedBy: updatedBy ?? this.updatedBy,
+      fichaTecnica: fichaTecnica ?? this.fichaTecnica,
     );
   }
 
@@ -283,6 +292,7 @@ class VehiculoEntity extends BaseEntity {
         updatedAt,
         createdBy,
         updatedBy,
+        fichaTecnica,
       ];
 
   @override

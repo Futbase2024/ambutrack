@@ -73,7 +73,7 @@ class SolicitudReposicionSupabaseModel {
 
   static const String select =
       '*, productos(nombre), tvehiculos(matricula, numero_interno), '
-      'lote:stock_vehiculo_lotes(lote, fecha_caducidad)';
+      'lote:stock_vehiculo_lotes(lote, fecha_caducidad), prep:stock!prep_stock_id(lote)';
 
   SolicitudReposicionEntity toEntity() {
     final Map<String, dynamic> vehiculo = _mapa(json['tvehiculos']);
@@ -99,6 +99,10 @@ class SolicitudReposicionSupabaseModel {
       motivoRechazo: _texto(json['motivo_rechazo']),
       pedidoId: _texto(json['pedido_id']),
       notaResolucion: _texto(json['nota_resolucion']),
+      prepStockId: _texto(json['prep_stock_id']),
+      prepCantidad: json['prep_cantidad'] == null ? null : _entero(json['prep_cantidad']),
+      prepLote: _texto(_mapa(json['prep'])['lote']),
+      preparadaAt: _instante(json['preparada_at']),
       createdAt: _instante(json['created_at']) ?? DateTime.now(),
     );
   }

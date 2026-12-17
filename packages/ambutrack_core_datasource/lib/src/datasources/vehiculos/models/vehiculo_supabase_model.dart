@@ -1,4 +1,5 @@
 import '../entities/vehiculos_entity.dart';
+import 'ficha_tecnica_vehiculo_supabase_model.dart';
 
 /// Modelo de Supabase para Vehículos
 ///
@@ -40,6 +41,7 @@ class VehiculoSupabaseModel {
   final DateTime updatedAt;
   final String? createdBy;
   final String? updatedBy;
+  final FichaTecnicaVehiculo? fichaTecnica;
 
   const VehiculoSupabaseModel({
     required this.id,
@@ -78,6 +80,7 @@ class VehiculoSupabaseModel {
     this.kmProximoMantenimiento,
     this.createdBy,
     this.updatedBy,
+    this.fichaTecnica,
   });
 
   /// Convierte desde JSON de Supabase (snake_case)
@@ -122,6 +125,7 @@ class VehiculoSupabaseModel {
       kmProximoMantenimiento: json['km_proximo_mantenimiento'] as int?,
       createdBy: json['created_by'] as String?,
       updatedBy: json['updated_by'] as String?,
+      fichaTecnica: FichaTecnicaVehiculoSupabaseModel.fromJson(json),
     );
   }
 
@@ -164,6 +168,12 @@ class VehiculoSupabaseModel {
       'created_by': createdBy,
       'updated_by': updatedBy,
     };
+
+    // La ficha técnica solo se escribe si viene cargada (no pisar con null)
+    final FichaTecnicaVehiculo? ficha = fichaTecnica;
+    if (ficha != null) {
+      map.addAll(FichaTecnicaVehiculoSupabaseModel.toJson(ficha));
+    }
 
     // Solo incluir el ID si no está vacío (para updates)
     if (id.isNotEmpty) {
@@ -212,6 +222,7 @@ class VehiculoSupabaseModel {
       kmProximoMantenimiento: kmProximoMantenimiento,
       createdBy: createdBy,
       updatedBy: updatedBy,
+      fichaTecnica: fichaTecnica,
     );
   }
 
@@ -254,6 +265,7 @@ class VehiculoSupabaseModel {
       kmProximoMantenimiento: entity.kmProximoMantenimiento,
       createdBy: entity.createdBy,
       updatedBy: entity.updatedBy,
+      fichaTecnica: entity.fichaTecnica,
     );
   }
 

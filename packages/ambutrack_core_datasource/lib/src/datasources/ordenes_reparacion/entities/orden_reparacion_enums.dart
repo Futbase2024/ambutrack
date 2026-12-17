@@ -55,6 +55,48 @@ enum EstadoOrdenReparacion {
     }
   }
 
+  /// Estados a los que se puede pasar desde este (la BD valida lo mismo)
+  List<EstadoOrdenReparacion> get siguientes {
+    switch (this) {
+      case EstadoOrdenReparacion.abierta:
+        return const <EstadoOrdenReparacion>[
+          EstadoOrdenReparacion.enProceso,
+          EstadoOrdenReparacion.esperandoRepuestos,
+          EstadoOrdenReparacion.finalizada,
+          EstadoOrdenReparacion.anulada,
+        ];
+      case EstadoOrdenReparacion.enProceso:
+        return const <EstadoOrdenReparacion>[
+          EstadoOrdenReparacion.esperandoRepuestos,
+          EstadoOrdenReparacion.finalizada,
+          EstadoOrdenReparacion.anulada,
+        ];
+      case EstadoOrdenReparacion.esperandoRepuestos:
+        return const <EstadoOrdenReparacion>[
+          EstadoOrdenReparacion.enProceso,
+          EstadoOrdenReparacion.finalizada,
+          EstadoOrdenReparacion.anulada,
+        ];
+      case EstadoOrdenReparacion.finalizada:
+        return const <EstadoOrdenReparacion>[EstadoOrdenReparacion.cerrada, EstadoOrdenReparacion.enProceso];
+      case EstadoOrdenReparacion.anulada:
+        return const <EstadoOrdenReparacion>[EstadoOrdenReparacion.abierta];
+      case EstadoOrdenReparacion.cerrada:
+        return const <EstadoOrdenReparacion>[];
+    }
+  }
+
+  /// true si pasar a [destino] es cosa del jefe de mantenimiento (cerrar, anular o reabrir)
+  bool requiereJefe(EstadoOrdenReparacion destino) =>
+      destino == EstadoOrdenReparacion.cerrada ||
+      destino == EstadoOrdenReparacion.anulada ||
+      this == EstadoOrdenReparacion.finalizada ||
+      this == EstadoOrdenReparacion.anulada;
+
+  /// Transiciones disponibles para el usuario según sea jefe o mecánico
+  List<EstadoOrdenReparacion> siguientesPara({required bool esJefe}) =>
+      siguientes.where((EstadoOrdenReparacion e) => esJefe || !requiereJefe(e)).toList();
+
   static EstadoOrdenReparacion fromString(String? value) {
     return EstadoOrdenReparacion.values.firstWhere(
       (EstadoOrdenReparacion e) => e.value == value,

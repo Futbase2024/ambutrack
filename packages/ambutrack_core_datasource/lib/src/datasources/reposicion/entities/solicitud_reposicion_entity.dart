@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 /// Estado de una solicitud de reposición
 enum EstadoSolicitudReposicion {
   pendiente('pendiente', 'Pendiente'),
+  preparada('preparada', 'Preparada'),
   servida('servida', 'Servida'),
   rechazada('rechazada', 'Rechazada'),
   anulada('anulada', 'Anulada');
@@ -61,6 +62,10 @@ class SolicitudReposicionEntity extends Equatable {
     this.motivoRechazo,
     this.pedidoId,
     this.notaResolucion,
+    this.prepStockId,
+    this.prepCantidad,
+    this.prepLote,
+    this.preparadaAt,
   });
 
   final String id;
@@ -92,9 +97,24 @@ class SolicitudReposicionEntity extends Equatable {
 
   /// Cómo se atendió la solicitud cuando se sirvió sin pasar por el almacén
   final String? notaResolucion;
+
+  /// Lote del almacén reservado al preparar (solo en estado `preparada`)
+  final String? prepStockId;
+
+  /// Unidades reservadas al preparar
+  final int? prepCantidad;
+
+  /// Lote reservado (texto) para mostrarlo en la tarjeta
+  final String? prepLote;
+  final DateTime? preparadaAt;
   final DateTime createdAt;
 
   bool get pendiente => estado == EstadoSolicitudReposicion.pendiente;
+
+  bool get preparada => estado == EstadoSolicitudReposicion.preparada;
+
+  /// Sin resolver todavía (pendiente o preparada)
+  bool get abierta => pendiente || preparada;
 
   SolicitudReposicionEntity conSolicitante(String? nombre) => SolicitudReposicionEntity(
     id: id,
@@ -118,6 +138,10 @@ class SolicitudReposicionEntity extends Equatable {
     motivoRechazo: motivoRechazo,
     pedidoId: pedidoId,
     notaResolucion: notaResolucion,
+    prepStockId: prepStockId,
+    prepCantidad: prepCantidad,
+    prepLote: prepLote,
+    preparadaAt: preparadaAt,
     createdAt: createdAt,
   );
 

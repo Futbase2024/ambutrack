@@ -267,6 +267,52 @@ class SupabaseReposicionDataSource with SupabaseControlMaterial implements Repos
   }
 
   @override
+  Future<void> preparar({
+    required String solicitudId,
+    required String stockId,
+    int? cantidad,
+    String? motivoNoFefo,
+    bool retirarCaducado = true,
+  }) async {
+    await _rpc('fn_preparar_reposicion', <String, dynamic>{
+      'p_id': solicitudId,
+      'p_stock_id': stockId,
+      'p_cantidad': cantidad,
+      'p_motivo_no_fefo': _limpio(motivoNoFefo),
+      'p_retirar_caducado': retirarCaducado,
+    });
+  }
+
+  @override
+  Future<void> entregar(String solicitudId) async {
+    await _rpc('fn_entregar_reposicion', <String, dynamic>{'p_id': solicitudId});
+  }
+
+  @override
+  Future<void> cambiarBotella({
+    required String stockVehiculoId,
+    required int posicion,
+    required String stockId,
+    String? motivoNoFefo,
+  }) async {
+    await _rpc('fn_cambiar_botella_oxigeno', <String, dynamic>{
+      'p_stock_vehiculo_id': stockVehiculoId,
+      'p_posicion': posicion,
+      'p_stock_id': stockId,
+      'p_motivo_no_fefo': _limpio(motivoNoFefo),
+    });
+  }
+
+  @override
+  Future<void> bajaStockAlmacen({required String stockId, int? cantidad, String? motivo}) async {
+    await _rpc('fn_baja_stock_almacen', <String, dynamic>{
+      'p_stock_id': stockId,
+      'p_cantidad': cantidad,
+      'p_motivo': _limpio(motivo),
+    });
+  }
+
+  @override
   Future<void> rechazar({required String solicitudId, required String motivo}) async {
     await _rpc('fn_rechazar_reposicion', <String, dynamic>{'p_id': solicitudId, 'p_motivo': motivo.trim()});
   }
