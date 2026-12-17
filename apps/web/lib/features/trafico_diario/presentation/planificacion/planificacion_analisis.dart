@@ -89,10 +89,13 @@ class PlanificacionAnalisis {
   RecursoTurno? recurso(String? idConductor) => idConductor == null ? null : _recursos[idConductor];
 
   UrgenciaTraslado urgencia(TrasladoEntity t) {
-    final DateTime? hora = t.horaProgramada?.toLocal();
-    if (hora == null || GrupoPlanificacion.of(t) != GrupoPlanificacion.sinAsignar) {
+    final DateTime? h = t.horaProgramada?.toLocal();
+    final DateTime? f = t.fecha;
+    if (h == null || f == null || GrupoPlanificacion.of(t) != GrupoPlanificacion.sinAsignar) {
       return UrgenciaTraslado.ninguna;
     }
+    // hora_programada llega solo como hora (con la fecha de hoy): se combina con el día del traslado
+    final DateTime hora = DateTime(f.year, f.month, f.day, h.hour, h.minute);
     final int minutos = hora.difference(_ahora).inMinutes;
     // Al revisar días pasados no se marca todo en rojo: solo lo de las últimas 12 h
     if (minutos < -12 * 60) {
