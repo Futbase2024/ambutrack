@@ -221,7 +221,7 @@ class _RolBadge extends StatelessWidget {
       case 'conductor':
         return 'Conductor';
       case 'sanitario':
-        return 'Sanitario';
+        return 'TES';
       case 'jefe_personal':
         return 'Jefe de Personal';
       case 'jefe_mantenimiento':

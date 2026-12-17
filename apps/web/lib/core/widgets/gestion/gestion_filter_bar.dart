@@ -1,4 +1,6 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/widgets/gestion/form/gestion_compact_select.dart';
+import 'package:ambutrack_web/core/widgets/gestion/form/gestion_select_menu.dart';
 import 'package:flutter/material.dart';
 
 /// Barra de filtros compacta (una sola línea)
@@ -99,31 +101,12 @@ class GestionFilterDropdown<T> extends StatelessWidget {
       children: <Widget>[
         Text('$label:', style: const TextStyle(fontSize: 12.5, color: AppColors.gray600)),
         const SizedBox(width: 6),
-        Container(
-          height: 32,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: AppColors.gray300),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<T>(
-              value: value,
-              isDense: true,
-              focusColor: Colors.transparent,
-              icon: const Icon(Icons.expand_more, size: 16),
-              style: const TextStyle(fontSize: 13, color: AppColors.gray900),
-              items: options.entries
-                  .map((MapEntry<T, String> e) => DropdownMenuItem<T>(value: e.key, child: Text(e.value)))
-                  .toList(),
-              onChanged: (T? v) {
-                if (v != null) {
-                  onChanged(v);
-                }
-              },
-            ),
-          ),
+        GestionCompactSelect<T>(
+          value: value,
+          options: <GestionOption<T>>[
+            for (final MapEntry<T, String> e in options.entries) GestionOption<T>(e.key, e.value),
+          ],
+          onChanged: onChanged,
         ),
       ],
     );

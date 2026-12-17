@@ -20,7 +20,7 @@ class AccesoPersonalService {
   /// Roles que se pueden dar desde la ficha (los de gestión, desde Usuarios)
   static const Map<String, String> rolesAsignables = <String, String>{
     'conductor': 'Conductor',
-    'sanitario': 'Sanitario',
+    'sanitario': 'TES (Técnico en Emergencias Sanitarias)',
     'mecanico': 'Mecánico',
     'operador': 'Operador',
     'administrativo': 'Administrativo',

@@ -37,7 +37,7 @@ enum UserRole {
 
   /// Sanitario (TES): trabaja en la app móvil
   /// - Web: ningún módulo; si solo tiene roles operativos ve `/usa-app-movil`
-  sanitario('sanitario', 'Sanitario', 'Trabaja en la app móvil'),
+  sanitario('sanitario', 'TES (Técnico en Emergencias Sanitarias)', 'Trabaja en la app móvil'),
 
   /// Mecánico de taller: órdenes de reparación, averías y mantenimiento
   /// - Módulos: mantenimiento, itv, averías, stock/equipamiento, taller y repuestos de taller

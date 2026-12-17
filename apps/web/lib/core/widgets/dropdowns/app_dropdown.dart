@@ -1,9 +1,12 @@
-import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:ambutrack_web/core/theme/app_sizes.dart';
+import 'package:ambutrack_web/core/widgets/dropdowns/app_dropdown_style.dart';
+import 'package:ambutrack_web/core/widgets/gestion/form/gestion_select_menu.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-/// Dropdown personalizado profesional para toda la aplicación
+/// Desplegable con etiqueta flotante e icono (listas cortas, ≤ 10 opciones).
+///
+/// Usa el mismo menú que `GestionDropdownField` (anclado bajo el campo,
+/// ítems compactos, check en la elegida). Para formularios de gestión
+/// usa `GestionDropdownField` directamente.
 class AppDropdown<T> extends StatelessWidget {
   const AppDropdown({
     super.key,
@@ -30,180 +33,53 @@ class AppDropdown<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget dropdown = DropdownButtonHideUnderline(
-      child: DropdownButtonFormField<T>(
-        key: ValueKey<T?>(value),
-        initialValue: value,
-        isExpanded: true,
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: hint,
-          prefixIcon: prefixIcon != null
-              ? Icon(prefixIcon, size: 18, color: AppColors.primary)
-              : null,
-          filled: true,
-          fillColor: enabled ? Colors.white : AppColors.gray50,
-          isDense: true,
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: prefixIcon != null ? 12 : 16,
-            vertical: 12,
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-            borderSide: const BorderSide(color: AppColors.gray300, width: 1.5),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-            borderSide: const BorderSide(color: AppColors.gray300, width: 1.5),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-            borderSide: const BorderSide(color: AppColors.primary, width: 2),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-            borderSide: const BorderSide(color: AppColors.error, width: 1.5),
-          ),
-          focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-            borderSide: const BorderSide(color: AppColors.error, width: 2),
-          ),
-          disabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-            borderSide: const BorderSide(color: AppColors.gray200, width: 1.5),
-          ),
-          labelStyle: GoogleFonts.inter(
-            fontSize: AppSizes.fontSmall,
-            color: AppColors.textSecondaryLight,
-            fontWeight: FontWeight.w500,
-          ),
-          floatingLabelStyle: GoogleFonts.inter(
-            fontSize: AppSizes.fontSmall,
-            color: AppColors.primary,
-            fontWeight: FontWeight.w600,
-          ),
-          hintStyle: GoogleFonts.inter(
-            fontSize: AppSizes.fontSmall,
-            color: AppColors.gray400,
-          ),
-        ),
-        style: GoogleFonts.inter(
-          fontSize: AppSizes.fontSmall,
-          color: AppColors.textPrimaryLight,
-          fontWeight: FontWeight.w500,
-        ),
-        dropdownColor: Colors.white,
-        icon: Icon(
-          Icons.keyboard_arrow_down_rounded,
-          color: enabled ? AppColors.primary : AppColors.gray400,
-          size: 24,
-        ),
-        borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-        items: items.map((AppDropdownItem<T> item) {
-          return DropdownMenuItem<T>(
-            value: item.value,
-            child: Row(
-              children: <Widget>[
-                if (item.icon != null) ...<Widget>[
-                  Icon(
-                    item.icon,
-                    size: 18,
-                    color: item.iconColor ?? AppColors.primary,
-                  ),
-                  const SizedBox(width: 10),
-                ],
-                Expanded(
-                  child: Text(
-                    item.label,
-                    style: GoogleFonts.inter(
-                      fontSize: AppSizes.fontSmall,
-                      color: item.value == value
-                          ? AppColors.primary
-                          : AppColors.textPrimaryLight,
-                      fontWeight:
-                          item.value == value ? FontWeight.w600 : FontWeight.w500,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (item.value == value)
-                  const Icon(
-                    Icons.check,
-                    size: 18,
-                    color: AppColors.primary,
-                  ),
-              ],
+    final bool active = enabled && onChanged != null;
+    final List<GestionOption<T>> options = <GestionOption<T>>[
+      for (final AppDropdownItem<T> i in items) GestionOption<T>(i.value, i.label, icon: i.icon, color: i.iconColor),
+    ];
+    GestionOption<T>? sel;
+    for (final GestionOption<T> o in options) {
+      if (o.value == value) {
+        sel = o;
+      }
+    }
+    final GestionOption<T>? selected = sel;
+
+    final Widget field = GestionSelectMenu<T>(
+      options: options,
+      selected: value,
+      enabled: active,
+      onSelected: (T v) => onChanged?.call(v),
+      builder: (BuildContext context, {required bool open, required VoidCallback toggle}) => InkWell(
+        onTap: active ? toggle : null,
+        borderRadius: BorderRadius.circular(8),
+        hoverColor: Colors.transparent,
+        child: InputDecorator(
+          isEmpty: selected == null,
+          isFocused: open,
+          decoration: AppDropdownStyle.decoration(
+            enabled: active,
+            label: label,
+            hint: hint,
+            prefixIcon: prefixIcon,
+            suffix: AppDropdownSuffix(
+              open: open,
+              enabled: active,
+              onClear: clearable && selected != null && active ? () => onChanged?.call(null) : null,
             ),
-          );
-        }).toList(),
-        onChanged: enabled ? onChanged : null,
-        selectedItemBuilder: (BuildContext context) {
-          return items.map((AppDropdownItem<T> item) {
-            return Row(
-              children: <Widget>[
-                if (item.icon != null && prefixIcon == null) ...<Widget>[
-                  Icon(
-                    item.icon,
-                    size: 18,
-                    color: item.iconColor ?? AppColors.primary,
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                Expanded(
-                  child: Text(
-                    item.label,
-                    style: GoogleFonts.inter(
-                      fontSize: AppSizes.fontSmall,
-                      color: AppColors.textPrimaryLight,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+          ),
+          child: selected == null
+              ? const SizedBox.shrink()
+              : GestionOptionLabel(
+                  // Con icono a la izquierda del campo no se repite el de la opción
+                  option: prefixIcon == null ? selected : GestionOption<T>(selected.value, selected.label),
+                  style: AppDropdownStyle.value,
                 ),
-              ],
-            );
-          }).toList();
-        },
+        ),
       ),
     );
 
-    // Si clearable está activado y hay un valor, envolver en Stack con botón de limpiar
-    final Widget dropdownWithClear = clearable && value != null && enabled
-        ? Stack(
-            alignment: Alignment.centerRight,
-            children: <Widget>[
-              dropdown,
-              Positioned(
-                right: 36,
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () {
-                      if (onChanged != null) {
-                        onChanged!(null);
-                      }
-                    },
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      child: const Icon(
-                        Icons.clear,
-                        size: 16,
-                        color: AppColors.gray500,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          )
-        : dropdown;
-
-    if (width != null) {
-      return SizedBox(width: width, child: dropdownWithClear);
-    }
-
-    return dropdownWithClear;
+    return width == null ? field : SizedBox(width: width, child: field);
   }
 }
 

@@ -6,6 +6,7 @@ import '../../../../core/services/pdf_ruta_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/widgets/dialogs/result_dialog.dart';
+import '../../../../core/widgets/dropdowns/app_dropdown.dart';
 import '../../../../core/widgets/dropdowns/app_searchable_dropdown.dart';
 import '../../../../core/widgets/loading/app_loading_indicator.dart';
 import '../bloc/rutas_bloc.dart';
@@ -233,30 +234,16 @@ class _RutasTecnicosViewState extends State<_RutasTecnicosView> {
     }
 
     // Si hay 10 o menos técnicos, usar dropdown normal
-    return DropdownButtonFormField<String>(
-      initialValue: _tecnicoSeleccionadoId,
-      decoration: InputDecoration(
-        labelText: 'Técnico *',
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSizes.paddingMedium,
-          vertical: AppSizes.paddingSmall,
-        ),
-      ),
-      items: _tecnicos!
-          .map((TPersonalEntity tecnico) => DropdownMenuItem<String>(
-                value: tecnico.id,
-                child: Text(tecnico.nombreCompleto),
-              ))
-          .toList(),
-      onChanged: (String? value) {
-        setState(() {
-          _tecnicoSeleccionadoId = value;
-        });
-      },
-      hint: const Text('Seleccione un técnico'),
+    return AppDropdown<String>(
+      value: _tecnicoSeleccionadoId,
+      label: 'Técnico *',
+      hint: 'Seleccione un técnico',
+      prefixIcon: Icons.badge,
+      items: <AppDropdownItem<String>>[
+        for (final TPersonalEntity tecnico in _tecnicos!)
+          AppDropdownItem<String>(value: tecnico.id, label: tecnico.nombreCompleto),
+      ],
+      onChanged: (String? value) => setState(() => _tecnicoSeleccionadoId = value),
     );
   }
 
@@ -293,29 +280,18 @@ class _RutasTecnicosViewState extends State<_RutasTecnicosView> {
   }
 
   Widget _buildSelectorTurno() {
-    return DropdownButtonFormField<String>(
-      initialValue: _turnoSeleccionado,
-      decoration: InputDecoration(
-        labelText: 'Turno',
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSizes.paddingMedium,
-          vertical: AppSizes.paddingSmall,
-        ),
-      ),
-      items: _turnosDisponibles
-          .map((Map<String, String> turno) => DropdownMenuItem<String>(
-                value: turno['value']!.isEmpty ? null : turno['value'],
-                child: Text(turno['label']!),
-              ))
-          .toList(),
-      onChanged: (String? value) {
-        setState(() {
-          _turnoSeleccionado = value;
-        });
-      },
+    return AppDropdown<String?>(
+      value: _turnoSeleccionado,
+      label: 'Turno',
+      clearable: false,
+      items: <AppDropdownItem<String?>>[
+        for (final Map<String, String> turno in _turnosDisponibles)
+          AppDropdownItem<String?>(
+            value: turno['value']!.isEmpty ? null : turno['value'],
+            label: turno['label']!,
+          ),
+      ],
+      onChanged: (String? value) => setState(() => _turnoSeleccionado = value),
     );
   }
 

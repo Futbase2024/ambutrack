@@ -1,4 +1,6 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/widgets/gestion/form/gestion_compact_select.dart';
+import 'package:ambutrack_web/core/widgets/gestion/form/gestion_select_menu.dart';
 import 'package:flutter/material.dart';
 
 /// Estado de paginación de la barra de estado
@@ -75,20 +77,13 @@ class _PaginationControls extends StatelessWidget {
       children: <Widget>[
         const Text('Filas:', style: style),
         const SizedBox(width: 4),
-        DropdownButtonHideUnderline(
-          child: DropdownButton<int>(
-            value: p.pageSize,
-            isDense: true,
-            focusColor: Colors.transparent,
-            icon: const Icon(Icons.expand_more, size: 14),
-            style: const TextStyle(fontSize: 12, color: AppColors.gray900),
-            items: p.pageSizes.map((int s) => DropdownMenuItem<int>(value: s, child: Text('$s'))).toList(),
-            onChanged: (int? v) {
-              if (v != null) {
-                p.onPageSizeChanged(v);
-              }
-            },
-          ),
+        GestionCompactSelect<int>(
+          value: p.pageSize,
+          height: 26,
+          fontSize: 12,
+          bordered: false,
+          options: <GestionOption<int>>[for (final int s in p.pageSizes) GestionOption<int>(s, '$s')],
+          onChanged: p.onPageSizeChanged,
         ),
         const SizedBox(width: 16),
         Text('${p.firstItem}–${p.lastItem} de ${p.totalItems}', style: style),

@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
+export 'gestion_compact_select.dart';
+export 'gestion_dropdown_field.dart';
+export 'gestion_select_menu.dart';
+
 /// Campo de texto compacto (una o varias líneas)
 class GestionTextField extends StatelessWidget {
   const GestionTextField({
@@ -190,82 +194,6 @@ class _DateFieldBody extends StatelessWidget {
         ).copyWith(errorText: state.errorText),
         child: Text(v == null ? '' : _fmt.format(v), style: GestionFormStyle.text),
       ),
-    );
-  }
-}
-
-/// Opción de desplegable con punto de color opcional
-class GestionOption<T> {
-  const GestionOption(this.value, this.label, {this.color});
-
-  final T value;
-  final String label;
-  final Color? color;
-}
-
-/// Desplegable compacto para listas cortas (≤ 10 opciones)
-class GestionDropdownField<T> extends StatelessWidget {
-  const GestionDropdownField({
-    required this.value,
-    required this.options,
-    required this.onChanged,
-    this.hint = 'Seleccionar…',
-    this.required = false,
-    this.enabled = true,
-    super.key,
-  });
-
-  final T? value;
-  final List<GestionOption<T>> options;
-  final ValueChanged<T?> onChanged;
-  final String hint;
-  final bool required;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    return DropdownButtonFormField<T>(
-      initialValue: value,
-      isExpanded: true,
-      focusColor: Colors.transparent,
-      icon: const Icon(Icons.expand_more, size: 18, color: AppColors.gray500),
-      style: GestionFormStyle.text,
-      decoration: GestionFormStyle.decoration(hint: hint, enabled: enabled),
-      validator: (T? v) => required && v == null ? 'Campo obligatorio' : null,
-      onChanged: enabled ? onChanged : null,
-      items: options
-          .map(
-            (GestionOption<T> o) => DropdownMenuItem<T>(
-              value: o.value,
-              child: _OptionLabel<T>(option: o),
-            ),
-          )
-          .toList(),
-    );
-  }
-}
-
-class _OptionLabel<T> extends StatelessWidget {
-  const _OptionLabel({required this.option});
-
-  final GestionOption<T> option;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        if (option.color != null) ...<Widget>[
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(color: option.color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 8),
-        ],
-        Flexible(
-          child: Text(option.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: GestionFormStyle.text),
-        ),
-      ],
     );
   }
 }

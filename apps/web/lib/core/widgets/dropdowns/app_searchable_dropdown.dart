@@ -1,9 +1,12 @@
-import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:ambutrack_web/core/theme/app_sizes.dart';
+import 'package:ambutrack_web/core/widgets/dropdowns/app_dropdown_style.dart';
+import 'package:ambutrack_web/core/widgets/gestion/form/gestion_search_field.dart';
+import 'package:ambutrack_web/core/widgets/gestion/form/gestion_select_menu.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-/// Dropdown con búsqueda para listas grandes
+/// Desplegable con búsqueda, etiqueta flotante e icono (listas > 10 opciones).
+///
+/// Usa el mismo menú que `GestionSearchField` (buscador arriba y lista
+/// filtrada debajo). Para formularios de gestión usa `GestionSearchField`.
 class AppSearchableDropdown<T extends Object> extends StatefulWidget {
   const AppSearchableDropdown({
     super.key,
@@ -33,299 +36,108 @@ class AppSearchableDropdown<T extends Object> extends StatefulWidget {
   final bool allowClear;
 
   @override
-  State<AppSearchableDropdown<T>> createState() =>
-      _AppSearchableDropdownState<T>();
+  State<AppSearchableDropdown<T>> createState() => _AppSearchableDropdownState<T>();
 }
 
-class _AppSearchableDropdownState<T extends Object>
-    extends State<AppSearchableDropdown<T>> {
-  final TextEditingController _controller = TextEditingController();
-  final FocusNode _focusNode = FocusNode();
+class _AppSearchableDropdownState<T extends Object> extends State<AppSearchableDropdown<T>> {
+  final MenuController _menu = MenuController();
+  final TextEditingController _query = TextEditingController();
+  bool _open = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _updateControllerText();
-  }
-
-  @override
-  void didUpdateWidget(AppSearchableDropdown<T> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.value != widget.value) {
-      // Actualizar después del frame para evitar "setState during build"
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _updateControllerText();
-        }
-      });
-    }
-  }
-
-  void _updateControllerText() {
-    if (widget.value != null) {
-      final AppSearchableDropdownItem<T>? selectedItem = widget.items
-          .where((AppSearchableDropdownItem<T> item) => item.value == widget.value)
-          .firstOrNull;
-      if (selectedItem != null) {
-        _controller.text = selectedItem.label;
-      }
-    } else {
-      _controller.clear();
-    }
-  }
+  bool get _active => widget.enabled && widget.onChanged != null;
 
   @override
   void dispose() {
-    _controller.dispose();
-    _focusNode.dispose();
+    _query.dispose();
     super.dispose();
   }
 
-  String _displayStringForOption(T option) {
-    if (widget.displayStringForOption != null) {
-      return widget.displayStringForOption!(option);
+  List<GestionOption<T>> get _options => <GestionOption<T>>[
+    for (final AppSearchableDropdownItem<T> i in widget.items)
+      GestionOption<T>(i.value, i.label, icon: i.icon, color: i.iconColor),
+  ];
+
+  String? get _selectedLabel {
+    final T? v = widget.value;
+    if (v == null) {
+      return null;
     }
-    final AppSearchableDropdownItem<T>? item = widget.items
-        .where((AppSearchableDropdownItem<T> i) => i.value == option)
-        .firstOrNull;
-    return item?.label ?? '';
+    if (widget.displayStringForOption != null) {
+      return widget.displayStringForOption!(v);
+    }
+    for (final AppSearchableDropdownItem<T> i in widget.items) {
+      if (i.value == v) {
+        return i.label;
+      }
+    }
+    return null;
+  }
+
+  void _toggle() {
+    if (!_active) {
+      return;
+    }
+    _query.clear();
+    _menu.isOpen ? _menu.close() : _menu.open();
+  }
+
+  void _select(T? value) {
+    _menu.close();
+    widget.onChanged?.call(value);
+  }
+
+  Widget _anchor(double width) {
+    final String? label = _selectedLabel;
+    return MenuAnchor(
+      controller: _menu,
+      crossAxisUnconstrained: false,
+      alignmentOffset: const Offset(0, 4),
+      onOpen: () => setState(() => _open = true),
+      onClose: () => setState(() => _open = false),
+      style: GestionMenuStyle.panel(width: width, maxHeight: 340),
+      menuChildren: <Widget>[
+        GestionSearchMenu<T>(
+          width: width - 8,
+          query: _query,
+          options: _options,
+          selected: widget.value,
+          searchHint: widget.searchHint,
+          onSelect: _select,
+        ),
+      ],
+      child: InkWell(
+        onTap: _active ? _toggle : null,
+        borderRadius: BorderRadius.circular(8),
+        hoverColor: Colors.transparent,
+        child: InputDecorator(
+          isEmpty: label == null,
+          isFocused: _open,
+          decoration: AppDropdownStyle.decoration(
+            enabled: _active,
+            label: widget.label,
+            hint: widget.hint ?? widget.searchHint,
+            prefixIcon: widget.prefixIcon,
+            suffix: AppDropdownSuffix(
+              open: _open,
+              enabled: _active,
+              icon: Icons.unfold_more,
+              onClear: widget.allowClear && label != null && _active ? () => _select(null) : null,
+            ),
+          ),
+          child: Text(label ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppDropdownStyle.value),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final Widget searchableDropdown = RawAutocomplete<T>(
-      focusNode: _focusNode,
-      textEditingController: _controller,
-      optionsBuilder: (TextEditingValue textEditingValue) {
-        if (textEditingValue.text.isEmpty) {
-          return widget.items.map((AppSearchableDropdownItem<T> item) => item.value);
-        }
-        final String searchText = textEditingValue.text.toLowerCase();
-        return widget.items
-            .where((AppSearchableDropdownItem<T> item) =>
-                item.label.toLowerCase().contains(searchText))
-            .map((AppSearchableDropdownItem<T> item) => item.value);
-      },
-      displayStringForOption: _displayStringForOption,
-      fieldViewBuilder: (
-        BuildContext context,
-        TextEditingController textEditingController,
-        FocusNode focusNode,
-        VoidCallback onFieldSubmitted,
-      ) {
-        return TextFormField(
-          controller: textEditingController,
-          focusNode: focusNode,
-          enabled: widget.enabled,
-          decoration: InputDecoration(
-            labelText: widget.label,
-            hintText: widget.hint ?? widget.searchHint,
-            prefixIcon: widget.prefixIcon != null
-                ? Icon(widget.prefixIcon, size: 18, color: AppColors.primary)
-                : null,
-            suffixIcon: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                if (widget.value != null && widget.enabled && widget.allowClear)
-                  IconButton(
-                    icon: const Icon(Icons.clear, size: 18),
-                    onPressed: () {
-                      textEditingController.clear();
-                      widget.onChanged?.call(null);
-                    },
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                // ✅ Hacer clic en la flecha abre el dropdown con todos los items
-                IconButton(
-                  icon: const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: 24,
-                  ),
-                  onPressed: widget.enabled
-                      ? () {
-                          // Si el campo está vacío, poner un espacio para mostrar todos
-                          if (textEditingController.text.isEmpty) {
-                            textEditingController.text = ' ';
-                          }
-                          focusNode.requestFocus();
-                          // Limpiar después de un frame para que se muestren todos
-                          Future<void>.delayed(const Duration(milliseconds: 50), () {
-                            if (textEditingController.text == ' ') {
-                              textEditingController.clear();
-                            }
-                          });
-                        }
-                      : null,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  color: widget.enabled ? AppColors.primary : AppColors.gray400,
-                ),
-                const SizedBox(width: 8),
-              ],
-            ),
-            filled: true,
-            fillColor: widget.enabled ? Colors.white : AppColors.gray50,
-            isDense: true,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: widget.prefixIcon != null ? 12 : 16,
-              vertical: 12,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-              borderSide: const BorderSide(color: AppColors.gray300, width: 1.5),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-              borderSide: const BorderSide(color: AppColors.gray300, width: 1.5),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-              borderSide: const BorderSide(color: AppColors.primary, width: 2),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-              borderSide: const BorderSide(color: AppColors.error, width: 1.5),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-              borderSide: const BorderSide(color: AppColors.error, width: 2),
-            ),
-            disabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-              borderSide: const BorderSide(color: AppColors.gray200, width: 1.5),
-            ),
-            labelStyle: GoogleFonts.inter(
-              fontSize: AppSizes.fontSmall,
-              color: AppColors.textSecondaryLight,
-              fontWeight: FontWeight.w500,
-            ),
-            floatingLabelStyle: GoogleFonts.inter(
-              fontSize: AppSizes.fontSmall,
-              color: AppColors.primary,
-              fontWeight: FontWeight.w600,
-            ),
-            hintStyle: GoogleFonts.inter(
-              fontSize: AppSizes.fontSmall,
-              color: AppColors.gray400,
-            ),
-          ),
-          style: GoogleFonts.inter(
-            fontSize: AppSizes.fontSmall,
-            color: AppColors.textPrimaryLight,
-            fontWeight: FontWeight.w500,
-          ),
-        );
-      },
-      optionsViewBuilder: (
-        BuildContext context,
-        AutocompleteOnSelected<T> onSelected,
-        Iterable<T> options,
-      ) {
-        return Align(
-          alignment: Alignment.topLeft,
-          child: Material(
-            elevation: 8,
-            borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-            child: LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints constraints) {
-                // ✅ Usar el ancho del campo padre o el ancho del widget si está definido
-                final double dropdownWidth = widget.width ?? constraints.maxWidth;
-
-                return ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight: 300,
-                    minWidth: dropdownWidth,
-                    maxWidth: dropdownWidth,
-                  ),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-                      border: Border.all(color: AppColors.gray200),
-                    ),
-                    child: ListView.builder(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      shrinkWrap: true,
-                      itemCount: options.length,
-                      itemBuilder: (BuildContext context, int index) {
-                        final T option = options.elementAt(index);
-                        final AppSearchableDropdownItem<T>? item = widget.items
-                            .where((AppSearchableDropdownItem<T> i) => i.value == option)
-                            .firstOrNull;
-
-                        if (item == null) {
-                          return const SizedBox.shrink();
-                        }
-
-                        final bool isSelected = widget.value == option;
-
-                        return InkWell(
-                          onTap: () {
-                            onSelected(option);
-                            widget.onChanged?.call(option);
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
-                            ),
-                            color: isSelected
-                                ? AppColors.primarySurface
-                                : Colors.transparent,
-                            child: Row(
-                              children: <Widget>[
-                                if (item.icon != null) ...<Widget>[
-                                  Icon(
-                                    item.icon,
-                                    size: 18,
-                                    color: item.iconColor ?? AppColors.primary,
-                                  ),
-                                  const SizedBox(width: 10),
-                                ],
-                                Expanded(
-                                  child: Text(
-                                    item.label,
-                                    style: GoogleFonts.inter(
-                                      fontSize: AppSizes.fontSmall,
-                                      color: isSelected
-                                          ? AppColors.primary
-                                          : AppColors.textPrimaryLight,
-                                      fontWeight:
-                                          isSelected ? FontWeight.w600 : FontWeight.w500,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                if (isSelected)
-                                  const Icon(
-                                    Icons.check,
-                                    size: 18,
-                                    color: AppColors.primary,
-                                  ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        );
-      },
-      onSelected: (T selection) {
-        widget.onChanged?.call(selection);
-      },
-    );
-
     if (widget.width != null) {
-      return SizedBox(width: widget.width, child: searchableDropdown);
+      return SizedBox(width: widget.width, child: _anchor(widget.width!));
     }
-
-    return searchableDropdown;
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) => _anchor(c.maxWidth.isFinite ? c.maxWidth : 320),
+    );
   }
 }
 

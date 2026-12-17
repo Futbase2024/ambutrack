@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_web/core/auth/enums/user_role.dart';
 import 'package:flutter/material.dart';
 
 /// Estado editable del formulario de usuario (crear y editar)
@@ -144,8 +145,14 @@ class UsuarioFormValidators {
     return null;
   }
 
-  /// Formatea el nombre del rol: 'jefe_personal' → 'Jefe Personal'
+  /// Nombre visible del rol: usa la etiqueta de [UserRole] ('sanitario' → 'TES (…)');
+  /// si el rol no está en el enum, formatea el nombre: 'jefe_x' → 'Jefe X'
   static String rolLabel(String rolName) {
+    for (final UserRole rol in UserRole.values) {
+      if (rol.value == rolName.toLowerCase()) {
+        return rol.label;
+      }
+    }
     return rolName
         .split('_')
         .map((String word) => word.isNotEmpty ? '${word[0].toUpperCase()}${word.substring(1)}' : word)

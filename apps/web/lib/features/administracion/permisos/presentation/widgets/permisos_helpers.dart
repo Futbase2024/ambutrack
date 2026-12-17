@@ -59,7 +59,7 @@ String rolEtiquetaCorta(UserRole role) {
     case UserRole.conductor:
       return 'Conductor';
     case UserRole.sanitario:
-      return 'Sanitario';
+      return 'TES';
     case UserRole.mecanico:
       return 'Mecánico';
     case UserRole.jefeMantenimiento:

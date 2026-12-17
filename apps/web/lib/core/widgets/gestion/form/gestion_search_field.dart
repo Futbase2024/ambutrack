@@ -1,6 +1,6 @@
 import 'package:ambutrack_web/core/theme/app_colors.dart';
-import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form_fields.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form_style.dart';
+import 'package:ambutrack_web/core/widgets/gestion/form/gestion_select_menu.dart';
 import 'package:flutter/material.dart';
 
 /// Desplegable con búsqueda para listas largas (> 10 opciones).
@@ -111,19 +111,12 @@ class _SearchFieldBodyState<T> extends State<_SearchFieldBody<T>> {
       builder: (BuildContext context, BoxConstraints c) => MenuAnchor(
         controller: _menu,
         crossAxisUnconstrained: false,
-        style: MenuStyle(
-          padding: const WidgetStatePropertyAll<EdgeInsets>(EdgeInsets.zero),
-          backgroundColor: const WidgetStatePropertyAll<Color>(Colors.white),
-          shape: WidgetStatePropertyAll<OutlinedBorder>(
-            RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(6),
-              side: const BorderSide(color: AppColors.gray300),
-            ),
-          ),
-        ),
+        alignmentOffset: const Offset(0, 4),
+        style: GestionMenuStyle.panel(width: c.maxWidth.isFinite ? c.maxWidth : 320, maxHeight: 340),
         menuChildren: <Widget>[
-          _SearchMenu<T>(
-            width: c.maxWidth.isFinite ? c.maxWidth : 320,
+          GestionSearchMenu<T>(
+            // El panel tiene 4px de padding a cada lado
+            width: (c.maxWidth.isFinite ? c.maxWidth : 320) - 8,
             query: _query,
             options: widget.options,
             selected: widget.state.value,
@@ -155,13 +148,19 @@ class _SearchFieldBodyState<T> extends State<_SearchFieldBody<T>> {
   }
 }
 
-class _SearchMenu<T> extends StatefulWidget {
-  const _SearchMenu({
+/// Contenido del menú con buscador: caja de búsqueda + lista filtrada.
+///
+/// Reutilizable dentro de cualquier `MenuAnchor` (lo usan
+/// [GestionSearchField] y `AppSearchableDropdown`).
+class GestionSearchMenu<T> extends StatefulWidget {
+  const GestionSearchMenu({
     required this.width,
     required this.query,
     required this.options,
     required this.selected,
     required this.onSelect,
+    this.searchHint = 'Escribe para buscar…',
+    super.key,
   });
 
   final double width;
@@ -169,12 +168,13 @@ class _SearchMenu<T> extends StatefulWidget {
   final List<GestionOption<T>> options;
   final T? selected;
   final ValueChanged<T?> onSelect;
+  final String searchHint;
 
   @override
-  State<_SearchMenu<T>> createState() => _SearchMenuState<T>();
+  State<GestionSearchMenu<T>> createState() => _GestionSearchMenuState<T>();
 }
 
-class _SearchMenuState<T> extends State<_SearchMenu<T>> {
+class _GestionSearchMenuState<T> extends State<GestionSearchMenu<T>> {
   List<GestionOption<T>> get _filtered {
     final String q = widget.query.text.trim().toLowerCase();
     if (q.isEmpty) {
@@ -204,7 +204,7 @@ class _SearchMenuState<T> extends State<_SearchMenu<T>> {
                   widget.onSelect(items.first.value);
                 }
               },
-              decoration: GestionFormStyle.decoration(hint: 'Escribe para buscar…').copyWith(
+              decoration: GestionFormStyle.decoration(hint: widget.searchHint).copyWith(
                 prefixIcon: const Icon(Icons.search, size: 16, color: AppColors.gray500),
                 prefixIconConstraints: const BoxConstraints(minWidth: 30),
               ),
@@ -212,7 +212,7 @@ class _SearchMenuState<T> extends State<_SearchMenu<T>> {
           ),
           const Divider(height: 1, color: AppColors.gray200),
           ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 260),
+            constraints: const BoxConstraints(maxHeight: 280),
             child: items.isEmpty
                 ? const Padding(
                     padding: EdgeInsets.all(14),
@@ -227,7 +227,7 @@ class _SearchMenuState<T> extends State<_SearchMenu<T>> {
                       children: <Widget>[
                         for (final GestionOption<T> o in items)
                           SizedBox(
-                            height: 32,
+                            height: GestionMenuStyle.itemHeight,
                             child: _SearchItem<T>(
                               option: o,
                               selected: o.value == widget.selected,
@@ -254,35 +254,29 @@ class _SearchItem<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.primarySurface : Colors.white,
+      color: selected ? AppColors.primarySurface : Colors.transparent,
+      borderRadius: BorderRadius.circular(5),
       child: InkWell(
         onTap: onTap,
         hoverColor: AppColors.gray100,
+        borderRadius: BorderRadius.circular(5),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Row(
             children: <Widget>[
-              if (option.color != null) ...<Widget>[
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(color: option.color, shape: BoxShape.circle),
-                ),
-                const SizedBox(width: 8),
+              if (GestionOptionLeading.has(option)) ...<Widget>[
+                GestionOptionLeading(option: option),
+                const SizedBox(width: 10),
               ],
               Expanded(
                 child: Text(
                   option.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    color: AppColors.gray900,
-                  ),
+                  style: GestionMenuStyle.itemText(selected: selected),
                 ),
               ),
-              if (selected) const Icon(Icons.check, size: 15, color: AppColors.primary),
+              if (selected) const Icon(Icons.check, size: 16, color: AppColors.primary),
             ],
           ),
         ),
