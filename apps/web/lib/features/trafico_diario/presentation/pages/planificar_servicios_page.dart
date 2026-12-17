@@ -64,6 +64,9 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
   /// Evita pedir los traslados en cada reconstrucción
   bool _trasladosSolicitados = false;
   bool _show14DaysView = false;
+
+  /// Contrato por el que se filtran los traslados ('' = todos)
+  String _contratoId = '';
   PlanificarVistaPrefs _vista = const PlanificarVistaPrefs();
 
   List<RecursoTurno> _recursos = <RecursoTurno>[];
@@ -214,7 +217,9 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
     final DateTime d = _selectedDay;
     return todos.where((TrasladoEntity t) {
       final DateTime? f = t.fecha;
-      return f != null && f.year == d.year && f.month == d.month && f.day == d.day;
+      final bool delDia = f != null && f.year == d.year && f.month == d.month && f.day == d.day;
+      final String? contrato = t.contratoId ?? _serviciosPorTraslado[t.id]?.contratoId;
+      return delDia && (_contratoId.isEmpty || contrato == _contratoId);
     }).toList();
   }
 
@@ -278,6 +283,13 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
                     barraInicio: PlanificarBarraFecha(
                       selectedDay: _selectedDay,
                       onDayChanged: (DateTime dia) => _cambiarDia(context, serviciosState, dia),
+                      contratoId: _contratoId,
+                      contratos: _aux.contratos,
+                      hospitalesPorId: _aux.hospitalesPorId,
+                      onContratoChanged: (String id) => setState(() {
+                        _contratoId = id;
+                        _seleccionados.clear();
+                      }),
                     ),
                     barraFin: _barraAcciones(),
                     onCerrarDeshacer: () => _registrarDeshacer(null),

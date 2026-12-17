@@ -45,6 +45,10 @@ abstract class ServicioEntity with _$ServicioEntity {
     @MotivoTrasladoJsonConverter()
     MotivoTrasladoEntity? motivoTraslado,
 
+    /// Contrato al que se imputa el servicio (obligatorio en servicios nuevos)
+    @JsonKey(name: 'contrato_id')
+    String? contratoId,
+
     /// Tipo de recurrencia del servicio
     /// Valores: 'unico', 'diario', 'semanal', 'semanas_alternas', 'dias_alternos', 'mensual', 'especifico'
     @JsonKey(name: 'tipo_recurrencia')

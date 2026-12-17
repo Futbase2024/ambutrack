@@ -70,6 +70,7 @@ class TrasladoEntity extends Equatable {
     this.requiereAcompanante,
     this.modoTraslado,
     this.numAcompanantes = 0,
+    this.contratoId,
     this.observacionesMedicas,
     this.idTipoAmbulancia,
     this.origenUbicacionCentro,
@@ -193,6 +194,9 @@ class TrasladoEntity extends Equatable {
   /// Cómo viaja el paciente: 'sentado', 'silla_ruedas', 'camilla',
   /// 'camilla_palas', 'silla_electrica', 'otros' (heredado del servicio)
   final String? modoTraslado;
+
+  /// Contrato al que se imputa (heredado del servicio por la BD)
+  final String? contratoId;
 
   /// Número de acompañantes del paciente (heredado del servicio)
   final int numAcompanantes;
@@ -431,6 +435,7 @@ class TrasladoEntity extends Equatable {
     bool? requiereAcompanante,
     String? modoTraslado,
     int? numAcompanantes,
+    String? contratoId,
     String? observacionesMedicas,
     String? idTipoAmbulancia,
     String? origenUbicacionCentro,
@@ -499,6 +504,7 @@ class TrasladoEntity extends Equatable {
       requiereAcompanante: requiereAcompanante ?? this.requiereAcompanante,
       modoTraslado: modoTraslado ?? this.modoTraslado,
       numAcompanantes: numAcompanantes ?? this.numAcompanantes,
+      contratoId: contratoId ?? this.contratoId,
       observacionesMedicas: observacionesMedicas ?? this.observacionesMedicas,
       idTipoAmbulancia: idTipoAmbulancia ?? this.idTipoAmbulancia,
       origenUbicacionCentro: origenUbicacionCentro ?? this.origenUbicacionCentro,
@@ -570,6 +576,7 @@ class TrasladoEntity extends Equatable {
         requiereAcompanante,
         modoTraslado,
         numAcompanantes,
+        contratoId,
         observacionesMedicas,
         idTipoAmbulancia,
         origenUbicacionCentro,

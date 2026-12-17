@@ -241,7 +241,7 @@ void main() {
       });
 
       test('Sin el módulo servicios no hay acceso a sus subrutas', () {
-        expect(RolePermissions.hasAccessToRoute(UserRole.tecnico, '/servicios/estado'), isFalse);
+        expect(RolePermissions.hasAccessToRoute(UserRole.mecanico, '/servicios/estado'), isFalse);
         expect(RolePermissions.hasAccessToRoute(UserRole.operador, '/serviciosx'), isFalse);
       });
     });
@@ -260,10 +260,10 @@ void main() {
       });
     });
 
-    group('Técnico', () {
+    group('Mecánico', () {
       test('Mantiene taller y repuestos de taller', () {
         for (final String ruta in <String>['/taller/repuestos', '/taller/ordenes-reparacion', '/flota/itv-revisiones']) {
-          expect(RolePermissions.hasAccessToRoute(UserRole.tecnico, ruta), isTrue, reason: ruta);
+          expect(RolePermissions.hasAccessToRoute(UserRole.mecanico, ruta), isTrue, reason: ruta);
         }
       });
 
@@ -276,7 +276,7 @@ void main() {
           '/almacen/proveedores',
           '/almacen/productos',
         ]) {
-          expect(RolePermissions.hasAccessToRoute(UserRole.tecnico, ruta), isFalse, reason: ruta);
+          expect(RolePermissions.hasAccessToRoute(UserRole.mecanico, ruta), isFalse, reason: ruta);
         }
       });
     });
@@ -320,7 +320,7 @@ void main() {
           UserRole.sanitario,
           UserRole.jefeMantenimiento,
           UserRole.responsableFarmacia,
-          UserRole.tecnico,
+          UserRole.mecanico,
           UserRole.operador,
         ];
 

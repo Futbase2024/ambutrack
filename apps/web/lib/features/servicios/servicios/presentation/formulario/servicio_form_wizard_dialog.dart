@@ -7,6 +7,8 @@ import '../../../../../core/di/locator.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/widgets/dialogs/result_dialog.dart';
 import '../../../../../core/widgets/dropdowns/app_searchable_dropdown.dart';
+import '../../../../contratos/domain/repositories/contrato_repository.dart';
+import '../../../../contratos/presentation/contrato_etiqueta.dart';
 import '../../../../tablas/centros_hospitalarios/domain/repositories/centro_hospitalario_repository.dart';
 import '../../../../tablas/facultativos/domain/repositories/facultativo_repository.dart';
 import '../../../../tablas/localidades/domain/repositories/localidad_repository.dart';
@@ -91,6 +93,9 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
   List<MotivoTrasladoEntity> _motivosTraslado = <MotivoTrasladoEntity>[];
   bool _loadingMotivosTraslado = true;
   MotivoTrasladoEntity? _motivoTrasladoSeleccionado;
+  String? _contratoId;
+  List<ContratoEntity> _contratos = <ContratoEntity>[];
+  bool _loadingContratos = true;
 
   // Datos maestros
   List<PacienteEntity> _pacientes = <PacienteEntity>[];
@@ -136,6 +141,7 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
       _loadLocalidades(),
       _loadTiposVehiculo(),
       _loadFacultativos(),
+      _loadContratos(),
     ]);
 
     // Una vez cargados los datos maestros, cargar el servicio si estamos en modo edición
@@ -290,6 +296,39 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
     }
   }
 
+  Future<void> _loadContratos() async {
+    try {
+      final List<ContratoEntity> contratos = await getIt<ContratoRepository>().getAll();
+      if (mounted) {
+        setState(() {
+          _contratos = contratos..sort((ContratoEntity a, ContratoEntity b) => a.codigo.compareTo(b.codigo));
+          _loadingContratos = false;
+          // Con un único contrato activo se propone directamente
+          final List<ContratoEntity> activos = _contratos.where((ContratoEntity c) => c.activo).toList();
+          if (!_isEditMode && _contratoId == null && activos.length == 1) {
+            _contratoId = activos.first.id;
+          }
+        });
+      }
+    } catch (e) {
+      debugPrint('❌ Error cargando contratos: $e');
+      if (mounted) {
+        setState(() => _loadingContratos = false);
+      }
+    }
+  }
+
+  /// Etiqueta del contrato elegido para el resumen del paso 4
+  String? get _contratoEtiqueta {
+    final ContratoEntity? c = _contratos.where((ContratoEntity c) => c.id == _contratoId).firstOrNull;
+    return c == null ? null : contratoEtiqueta(c, _hospitalesPorId);
+  }
+
+  /// Nombre de cada hospital por id (para la etiqueta del contrato)
+  Map<String, String> get _hospitalesPorId => <String, String>{
+    for (final CentroHospitalarioEntity c in _centrosHospitalarios) c.id: c.nombre,
+  };
+
   Future<void> _loadPacientes() async {
     try {
       final PacienteRepository repository = getIt<PacienteRepository>();
@@ -331,6 +370,7 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
       _pacienteSeleccionado = servicio.paciente;
       _fechaInicioTratamiento = servicio.fechaServicioInicio;
       _fechaFinTratamiento = servicio.fechaServicioFin;
+      _contratoId = servicio.contratoId;
 
       // Facultativo
       if (servicio.medicoId != null && _facultativos.isNotEmpty) {
@@ -810,6 +850,20 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
       _showError('Selecciona la fecha de inicio del tratamiento');
       return false;
     }
+    return _validarContrato();
+  }
+
+  /// El contrato es obligatorio y debe cubrir la fecha de inicio del servicio
+  bool _validarContrato() {
+    final ContratoEntity? contrato = _contratos.where((ContratoEntity c) => c.id == _contratoId).firstOrNull;
+    if (contrato == null) {
+      _showError('Selecciona el contrato al que va el servicio');
+      return false;
+    }
+    if (!_isEditMode && !contratoCubreFecha(contrato, _fechaInicioTratamiento!)) {
+      _showError('El contrato ${contrato.codigo} no está vigente en la fecha de inicio del servicio');
+      return false;
+    }
     return true;
   }
 
@@ -1208,6 +1262,7 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
       fechaInicio: _fechaInicioTratamiento!,
       fechaFin: _fechaFinTratamiento,
       trayectos: _trayectos,
+      contratoId: _contratoId!,
       medicoId: _facultativoSeleccionado?.id, // ✅ ID del médico/facultativo seleccionado
       motivoTrasladoId: _motivoTrasladoSeleccionado?.id, // ✅ ID del motivo de traslado
       tipoAmbulancia: _tipoAmbulancia,
@@ -1358,6 +1413,7 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
       // ✅ Datos del médico y motivo de traslado
       medicoId: _facultativoSeleccionado?.id,
       idMotivoTraslado: _motivoTrasladoSeleccionado?.id,
+      contratoId: _contratoId,
 
       // ✅ Fechas y horas
       fechaServicioFin: _fechaFinTratamiento,
@@ -1530,6 +1586,11 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
           motivoTrasladoSeleccionado: _motivoTrasladoSeleccionado,
           motivosTraslado: _motivosTraslado,
           loadingMotivosTraslado: _loadingMotivosTraslado,
+          contratoId: _contratoId,
+          contratos: _contratos,
+          hospitalesPorId: _hospitalesPorId,
+          loadingContratos: _loadingContratos,
+          onContratoChanged: (String? id) => setState(() => _contratoId = id),
           fechaInicioTratamiento: _fechaInicioTratamiento,
           fechaFinTratamiento: _fechaFinTratamiento,
           horaEnCentro: _horaEnCentro,
@@ -1703,6 +1764,7 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
         return Step4Revision(
           paciente: _pacienteSeleccionado,
           motivoTraslado: _motivoTrasladoSeleccionado,
+          contrato: _contratoEtiqueta,
           fechaInicio: _fechaInicioTratamiento,
           fechaFin: _fechaFinTratamiento,
           observaciones: _observacionesGenerales,

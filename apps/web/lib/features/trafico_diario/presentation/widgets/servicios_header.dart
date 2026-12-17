@@ -1,6 +1,8 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/gestion_frame/gestion_frame.dart';
+import 'package:ambutrack_web/features/contratos/presentation/contrato_etiqueta.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_bloc.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_event.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_state.dart';
@@ -12,12 +14,26 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 /// Inicio de la barra de la planificación: día (anterior/siguiente,
-/// calendario al pulsar la fecha) y "Hoy"
+/// calendario al pulsar la fecha), "Hoy" y contrato
 class PlanificarBarraFecha extends StatelessWidget {
-  const PlanificarBarraFecha({required this.selectedDay, required this.onDayChanged, super.key});
+  const PlanificarBarraFecha({
+    required this.selectedDay,
+    required this.onDayChanged,
+    required this.contratoId,
+    required this.contratos,
+    required this.hospitalesPorId,
+    required this.onContratoChanged,
+    super.key,
+  });
 
   final DateTime selectedDay;
   final ValueChanged<DateTime> onDayChanged;
+
+  /// Contrato filtrado ('' = todos)
+  final String contratoId;
+  final List<ContratoEntity> contratos;
+  final Map<String, String> hospitalesPorId;
+  final ValueChanged<String> onContratoChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +51,21 @@ class PlanificarBarraFecha extends StatelessWidget {
         const SizedBox(width: 2),
         PlanificarBarraBoton(icon: Icons.today, tooltip: 'Ir a hoy', onPressed: () => onDayChanged(DateTime.now())),
         const PlanificarBarraSeparador(),
+        if (contratos.isNotEmpty) ...<Widget>[
+          Tooltip(
+            message: 'Contrato',
+            child: GestionCompactSelect<String>(
+              value: contratoId,
+              options: <GestionOption<String>>[
+                const GestionOption<String>('', 'Todos los contratos'),
+                for (final ContratoEntity c in contratos)
+                  GestionOption<String>(c.id, contratoEtiqueta(c, hospitalesPorId)),
+              ],
+              onChanged: onContratoChanged,
+            ),
+          ),
+          const PlanificarBarraSeparador(),
+        ],
       ],
     );
   }

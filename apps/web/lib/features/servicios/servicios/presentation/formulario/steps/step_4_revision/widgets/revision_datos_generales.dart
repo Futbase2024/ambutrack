@@ -13,6 +13,7 @@ class RevisionDatosGenerales extends StatelessWidget {
   const RevisionDatosGenerales({
     required this.paciente,
     this.motivoTraslado,
+    this.contrato,
     this.fechaInicio,
     this.fechaFin,
     this.observaciones,
@@ -22,6 +23,7 @@ class RevisionDatosGenerales extends StatelessWidget {
 
   final PacienteEntity? paciente;
   final MotivoTrasladoEntity? motivoTraslado;
+  final String? contrato;
   final DateTime? fechaInicio;
   final DateTime? fechaFin;
   final String? observaciones;
@@ -211,6 +213,12 @@ class RevisionDatosGenerales extends StatelessWidget {
           icono: Icons.category,
           label: 'Tipo de Servicio',
           valor: motivoTraslado?.nombre ?? 'No seleccionado',
+        ),
+        const SizedBox(height: 10),
+        RevisionItemCompacto(
+          icono: Icons.description_outlined,
+          label: 'Contrato',
+          valor: contrato ?? 'No seleccionado',
         ),
         const SizedBox(height: 10),
         RevisionItemCompacto(

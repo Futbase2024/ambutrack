@@ -1,5 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
+import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/steps/step_1_datos_generales/widgets/contrato_selector_widget.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/steps/step_1_datos_generales/widgets/detalles_medicos_widget.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/steps/step_1_datos_generales/widgets/fechas_tratamiento_widget.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/steps/step_1_datos_generales/widgets/observaciones_field_widget.dart';
@@ -21,6 +22,10 @@ class Step1DatosGenerales extends StatelessWidget {
     required this.motivoTrasladoSeleccionado,
     required this.motivosTraslado,
     required this.loadingMotivosTraslado,
+    required this.contratoId,
+    required this.contratos,
+    required this.hospitalesPorId,
+    required this.loadingContratos,
     required this.fechaInicioTratamiento,
     required this.fechaFinTratamiento,
     required this.horaEnCentro,
@@ -40,6 +45,7 @@ class Step1DatosGenerales extends StatelessWidget {
     required this.onPacienteChanged,
     required this.onFacultativoChanged,
     required this.onMotivoTrasladoChanged,
+    required this.onContratoChanged,
     required this.onFechaInicioChanged,
     required this.onFechaFinChanged,
     required this.onHoraEnCentroChanged,
@@ -66,6 +72,10 @@ class Step1DatosGenerales extends StatelessWidget {
   final MotivoTrasladoEntity? motivoTrasladoSeleccionado;
   final List<MotivoTrasladoEntity> motivosTraslado;
   final bool loadingMotivosTraslado;
+  final String? contratoId;
+  final List<ContratoEntity> contratos;
+  final Map<String, String> hospitalesPorId;
+  final bool loadingContratos;
   final DateTime? fechaInicioTratamiento;
   final DateTime? fechaFinTratamiento;
   final TimeOfDay? horaEnCentro;
@@ -85,6 +95,7 @@ class Step1DatosGenerales extends StatelessWidget {
   final ValueChanged<PacienteEntity?> onPacienteChanged;
   final ValueChanged<FacultativoEntity?> onFacultativoChanged;
   final ValueChanged<MotivoTrasladoEntity?> onMotivoTrasladoChanged;
+  final ValueChanged<String?> onContratoChanged;
   final ValueChanged<DateTime?> onFechaInicioChanged;
   final ValueChanged<DateTime?> onFechaFinChanged;
   final ValueChanged<TimeOfDay?> onHoraEnCentroChanged;
@@ -126,6 +137,14 @@ class Step1DatosGenerales extends StatelessWidget {
                     motivos: motivosTraslado,
                     loading: loadingMotivosTraslado,
                     onChanged: onMotivoTrasladoChanged,
+                  ),
+                  ContratoSelectorWidget(
+                    contratoId: contratoId,
+                    contratos: contratos,
+                    hospitalesPorId: hospitalesPorId,
+                    fechaInicio: fechaInicioTratamiento,
+                    loading: loadingContratos,
+                    onChanged: onContratoChanged,
                   ),
                   FechasTratamientoWidget(
                     fechaInicio: fechaInicioTratamiento,

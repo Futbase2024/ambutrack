@@ -1,5 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.dart';
+import 'package:ambutrack_web/features/contratos/domain/repositories/contrato_repository.dart';
 import 'package:ambutrack_web/features/personal/domain/entities/personal_entity.dart';
 import 'package:ambutrack_web/features/personal/domain/repositories/personal_repository.dart';
 import 'package:ambutrack_web/features/tablas/centros_hospitalarios/domain/repositories/centro_hospitalario_repository.dart';
@@ -7,15 +8,16 @@ import 'package:ambutrack_web/features/tablas/localidades/domain/repositories/lo
 import 'package:flutter/foundation.dart';
 
 /// Nombres que necesita la rejilla de planificación (localidades, personal
-/// y hospitales), cargados una vez con sus repositorios
+/// hospitales y contratos), cargados una vez con sus repositorios
 class PlanificarDatosAuxiliares {
   final Map<String, String> localidadesPorId = <String, String>{};
   final Map<String, String> personalPorId = <String, String>{};
   final Map<String, String> hospitalesPorId = <String, String>{};
   final Map<String, String> localidadesPorNombreHospital = <String, String>{};
+  final List<ContratoEntity> contratos = <ContratoEntity>[];
 
   Future<void> cargar() async {
-    await Future.wait<void>(<Future<void>>[_localidades(), _personal(), _hospitales()]);
+    await Future.wait<void>(<Future<void>>[_localidades(), _personal(), _hospitales(), _contratos()]);
   }
 
   Future<void> _localidades() async {
@@ -39,6 +41,18 @@ class PlanificarDatosAuxiliares {
       debugPrint('✅ Cargado ${personalPorId.length} registros de personal');
     } catch (e) {
       debugPrint('⚠️ Error cargando personal: $e');
+    }
+  }
+
+  Future<void> _contratos() async {
+    try {
+      final List<ContratoEntity> lista = await getIt<ContratoRepository>().getAll();
+      contratos
+        ..clear()
+        ..addAll(lista..sort((ContratoEntity a, ContratoEntity b) => a.codigo.compareTo(b.codigo)));
+      debugPrint('✅ Cargados ${contratos.length} contratos');
+    } catch (e) {
+      debugPrint('⚠️ Error cargando contratos: $e');
     }
   }
 

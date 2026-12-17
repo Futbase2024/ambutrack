@@ -21,6 +21,7 @@ class Step4Revision extends StatelessWidget {
   const Step4Revision({
     required this.paciente,
     required this.motivoTraslado,
+    this.contrato,
     required this.fechaInicio,
     this.fechaFin,
     this.observaciones,
@@ -37,6 +38,9 @@ class Step4Revision extends StatelessWidget {
   // Datos generales (Step 1)
   final PacienteEntity? paciente;
   final MotivoTrasladoEntity? motivoTraslado;
+
+  /// Etiqueta del contrato elegido ("1 · PROGRAMADO · H. PTO. REAL")
+  final String? contrato;
   final DateTime? fechaInicio;
   final DateTime? fechaFin;
   final String? observaciones;
@@ -92,6 +96,7 @@ class Step4Revision extends StatelessWidget {
                   RevisionDatosGenerales(
                     paciente: paciente,
                     motivoTraslado: motivoTraslado,
+                    contrato: contrato,
                     fechaInicio: fechaInicio,
                     fechaFin: fechaFin,
                     observaciones: observaciones,

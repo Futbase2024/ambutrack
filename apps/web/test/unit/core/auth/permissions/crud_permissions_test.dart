@@ -233,8 +233,8 @@ void main() {
       });
     });
 
-    group('Técnico', () {
-      const UserRole role = UserRole.tecnico;
+    group('Mecánico', () {
+      const UserRole role = UserRole.mecanico;
 
       test('NO tiene acceso a Personal', () {
         expect(CrudPermissions.canCreate(role, AppModule.personal), false);

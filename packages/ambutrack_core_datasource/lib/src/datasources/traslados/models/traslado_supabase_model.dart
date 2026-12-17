@@ -96,6 +96,7 @@ class TrasladoSupabaseModel {
     this.requiereAcompanante,
     this.modoTraslado,
     this.numAcompanantes,
+    this.contratoId,
     this.observacionesMedicas,
     this.idTipoAmbulancia,
     this.origenUbicacionCentro,
@@ -283,6 +284,9 @@ class TrasladoSupabaseModel {
   @JsonKey(name: 'num_acompanantes', includeToJson: false)
   final int? numAcompanantes;
 
+  @JsonKey(name: 'contrato_id', includeToJson: false)
+  final String? contratoId;
+
   // SOLO LECTURA (detalle): no se envían al guardar para no pisar valores
   @JsonKey(name: 'observaciones_medicas', includeToJson: false)
   final String? observacionesMedicas;
@@ -373,6 +377,7 @@ class TrasladoSupabaseModel {
       requiereAcompanante: entity.requiereAcompanante,
       modoTraslado: entity.modoTraslado,
       numAcompanantes: entity.numAcompanantes,
+      contratoId: entity.contratoId,
       observacionesMedicas: entity.observacionesMedicas,
       idTipoAmbulancia: entity.idTipoAmbulancia,
       origenUbicacionCentro: entity.origenUbicacionCentro,
@@ -466,6 +471,7 @@ class TrasladoSupabaseModel {
       requiereAcompanante: requiereAcompanante,
       modoTraslado: modoTraslado,
       numAcompanantes: numAcompanantes ?? 0,
+      contratoId: contratoId,
       observacionesMedicas: observacionesMedicas,
       idTipoAmbulancia: idTipoAmbulancia,
       origenUbicacionCentro: origenUbicacionCentro,

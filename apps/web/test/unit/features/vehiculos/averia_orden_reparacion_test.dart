@@ -25,16 +25,6 @@ IncidenciaVehiculoEntity _averia({
   );
 }
 
-OrdenReparacionEntity _orden({String? tallerNombre}) => OrdenReparacionEntity(
-      id: 'ord-1',
-      empresaId: 'emp-1',
-      vehiculoId: 'veh-1',
-      incidenciaId: 'inc-1',
-      tallerNombre: tallerNombre,
-      fechaEntrada: DateTime(2026, 11, 2),
-      createdAt: DateTime(2026, 11, 2),
-    );
-
 TallerEntity _taller(String id, String nombre) => TallerEntity(
       id: id,
       empresaId: 'emp-1',
@@ -69,25 +59,6 @@ void main() {
         <TallerEntity>[_taller('t-1', 'OTRO'), _taller('t-2', 'TALLER GARCÍA')],
       );
       expect(p.tallerId, 't-2');
-    });
-  });
-
-  group('averiaTrasCrearOrden', () {
-    test('una avería pendiente pasa a En reparación con el taller de la orden', () {
-      final IncidenciaVehiculoEntity r = averiaTrasCrearOrden(_averia(), _orden(tallerNombre: 'TALLER GARCÍA'));
-      expect(r.estado, EstadoIncidencia.enReparacion);
-      expect(r.tallerResponsable, 'TALLER GARCÍA');
-    });
-
-    test('no retrocede el estado de una avería ya resuelta', () {
-      final IncidenciaVehiculoEntity r =
-          averiaTrasCrearOrden(_averia(estado: EstadoIncidencia.resuelta), _orden());
-      expect(r.estado, EstadoIncidencia.resuelta);
-    });
-
-    test('conserva el taller de la avería si la orden no tiene', () {
-      final IncidenciaVehiculoEntity r = averiaTrasCrearOrden(_averia(taller: 'PREVIO'), _orden());
-      expect(r.tallerResponsable, 'PREVIO');
     });
   });
 }

@@ -27,6 +27,7 @@ class ServicioCreator {
     required DateTime fechaInicio,
     DateTime? fechaFin,
     required List<TrayectoData> trayectos,
+    required String contratoId,
     String? medicoId, // ✅ ID del médico/facultativo asignado
     String? motivoTrasladoId, // ✅ NUEVO: ID del motivo de traslado
     String? tipoAmbulancia,
@@ -72,6 +73,7 @@ class ServicioCreator {
     final Map<String, dynamic> servicioData = <String, dynamic>{
       'codigo': 'SRV-${const Uuid().v4().substring(0, 8).toUpperCase()}',
       'id_paciente': paciente.id,
+      'contrato_id': contratoId,
       if (medicoId != null && medicoId.isNotEmpty) 'medico_id': medicoId, // ✅ ID del médico (opcional)
       if (motivoTrasladoId != null && motivoTrasladoId.isNotEmpty) 'id_motivo_traslado': motivoTrasladoId, // ✅ ID del motivo de traslado
       'tipo_recurrencia': tipoRecurrencia,
