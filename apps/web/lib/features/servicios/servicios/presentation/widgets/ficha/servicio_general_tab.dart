@@ -1,6 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/servicios/servicios/domain/entities/servicio_entity.dart';
+import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/steps/step_1_datos_generales/widgets/solicitud_servicio_widget.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/widgets/gestion/servicio_gestion_columns.dart';
 import 'package:ambutrack_web/features/tablas/tipos_vehiculo/presentation/bloc/tipo_vehiculo_bloc.dart';
 import 'package:ambutrack_web/features/tablas/tipos_vehiculo/presentation/bloc/tipo_vehiculo_state.dart';
@@ -20,6 +21,7 @@ class ServicioGeneralTab extends StatelessWidget {
     return GestionDetailBody(
       children: <Widget>[
         const GestionDetailSection(title: 'Servicio'),
+        GestionDetailField(label: 'Referencia', value: s.referencia),
         GestionDetailField(label: 'Código', value: s.codigo),
         GestionDetailField(
           label: 'Estado',
@@ -32,6 +34,8 @@ class ServicioGeneralTab extends StatelessWidget {
           ),
         ),
         GestionDetailField(label: 'Tipo servicio', value: s.motivoTraslado?.nombre),
+        GestionDetailField(label: 'Canal', value: canalesSolicitud[s.canalSolicitud]),
+        GestionDetailField(label: 'Ref. solicitante', value: s.referenciaSolicitante),
         _TipoAmbulanciaField(tipoId: s.tipoAmbulancia),
         const GestionDetailSection(title: 'Programación'),
         GestionDetailField(label: 'Recurrencia', value: s.tipoRecurrencia?.toUpperCase()),

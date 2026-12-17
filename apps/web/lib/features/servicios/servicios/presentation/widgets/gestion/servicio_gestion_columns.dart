@@ -76,6 +76,13 @@ final List<GestionColumn<ServicioEntity>> servicioGestionColumns = <GestionColum
     filterValue: (ServicioEntity s) => s.codigo ?? '',
   ),
   GestionColumn<ServicioEntity>(
+    label: 'Referencia',
+    width: 120,
+    sortValue: (ServicioEntity s) => s.referencia ?? '',
+    cell: (ServicioEntity s) => TrasladoCellText(GestionFormatters.texto(s.referencia)),
+    filterValue: (ServicioEntity s) => s.referencia ?? '',
+  ),
+  GestionColumn<ServicioEntity>(
     label: 'Paciente',
     flex: 3,
     minWidth: 180,

@@ -22,6 +22,9 @@ class Step4Revision extends StatelessWidget {
     required this.paciente,
     required this.motivoTraslado,
     this.contrato,
+    this.canalSolicitud,
+    this.referencia,
+    this.referenciaSolicitante,
     required this.fechaInicio,
     this.fechaFin,
     this.observaciones,
@@ -41,6 +44,9 @@ class Step4Revision extends StatelessWidget {
 
   /// Etiqueta del contrato elegido ("1 · PROGRAMADO · H. PTO. REAL")
   final String? contrato;
+  final String? canalSolicitud;
+  final String? referencia;
+  final String? referenciaSolicitante;
   final DateTime? fechaInicio;
   final DateTime? fechaFin;
   final String? observaciones;
@@ -97,6 +103,9 @@ class Step4Revision extends StatelessWidget {
                     paciente: paciente,
                     motivoTraslado: motivoTraslado,
                     contrato: contrato,
+                    canalSolicitud: canalSolicitud,
+                    referencia: referencia,
+                    referenciaSolicitante: referenciaSolicitante,
                     fechaInicio: fechaInicio,
                     fechaFin: fechaFin,
                     observaciones: observaciones,

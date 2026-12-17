@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../../../../../core/theme/app_colors.dart';
+import '../../step_1_datos_generales/widgets/solicitud_servicio_widget.dart';
 import 'revision_section_header.dart';
 
 /// Sección de revisión de paciente y servicio
@@ -14,6 +15,9 @@ class RevisionDatosGenerales extends StatelessWidget {
     required this.paciente,
     this.motivoTraslado,
     this.contrato,
+    this.canalSolicitud,
+    this.referencia,
+    this.referenciaSolicitante,
     this.fechaInicio,
     this.fechaFin,
     this.observaciones,
@@ -24,6 +28,9 @@ class RevisionDatosGenerales extends StatelessWidget {
   final PacienteEntity? paciente;
   final MotivoTrasladoEntity? motivoTraslado;
   final String? contrato;
+  final String? canalSolicitud;
+  final String? referencia;
+  final String? referenciaSolicitante;
   final DateTime? fechaInicio;
   final DateTime? fechaFin;
   final String? observaciones;
@@ -219,6 +226,21 @@ class RevisionDatosGenerales extends StatelessWidget {
           icono: Icons.description_outlined,
           label: 'Contrato',
           valor: contrato ?? 'No seleccionado',
+        ),
+        const SizedBox(height: 10),
+        RevisionItemCompacto(
+          icono: Icons.tag,
+          label: 'Referencia',
+          valor: referencia ?? '—',
+        ),
+        const SizedBox(height: 10),
+        RevisionItemCompacto(
+          icono: Icons.inbox_outlined,
+          label: 'Solicitud',
+          valor: <String>[
+            canalesSolicitud[canalSolicitud] ?? 'Canal sin indicar',
+            if (referenciaSolicitante != null) 'Ref. $referenciaSolicitante',
+          ].join(' · '),
         ),
         const SizedBox(height: 10),
         RevisionItemCompacto(

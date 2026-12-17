@@ -5,6 +5,7 @@ import 'package:ambutrack_web/features/servicios/servicios/presentation/formular
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/steps/step_1_datos_generales/widgets/fechas_tratamiento_widget.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/steps/step_1_datos_generales/widgets/observaciones_field_widget.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/steps/step_1_datos_generales/widgets/paciente_selector_widget.dart';
+import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/steps/step_1_datos_generales/widgets/solicitud_servicio_widget.dart';
 import 'package:ambutrack_web/features/servicios/servicios/presentation/formulario/steps/step_1_datos_generales/widgets/tipo_servicio_config_widget.dart';
 import 'package:flutter/material.dart';
 
@@ -26,6 +27,13 @@ class Step1DatosGenerales extends StatelessWidget {
     required this.contratos,
     required this.hospitalesPorId,
     required this.loadingContratos,
+    required this.canalSolicitud,
+    required this.referenciaSolicitante,
+    required this.referencia,
+    required this.proximaReferencia,
+    required this.onCanalSolicitudChanged,
+    required this.onReferenciaSolicitanteChanged,
+    required this.onReferenciaChanged,
     required this.fechaInicioTratamiento,
     required this.fechaFinTratamiento,
     required this.horaEnCentro,
@@ -76,6 +84,13 @@ class Step1DatosGenerales extends StatelessWidget {
   final List<ContratoEntity> contratos;
   final Map<String, String> hospitalesPorId;
   final bool loadingContratos;
+  final String? canalSolicitud;
+  final String? referenciaSolicitante;
+  final String? referencia;
+  final String? proximaReferencia;
+  final ValueChanged<String?> onCanalSolicitudChanged;
+  final ValueChanged<String?> onReferenciaSolicitanteChanged;
+  final ValueChanged<String?> onReferenciaChanged;
   final DateTime? fechaInicioTratamiento;
   final DateTime? fechaFinTratamiento;
   final TimeOfDay? horaEnCentro;
@@ -186,6 +201,16 @@ class Step1DatosGenerales extends StatelessWidget {
                     onRequiereMedicoChanged: onRequiereMedicoChanged,
                     onRequiereDueChanged: onRequiereDueChanged,
                     onRequiereAyudanteChanged: onRequiereAyudanteChanged,
+                  ),
+                  const GestionFormSection(title: 'Solicitud'),
+                  SolicitudServicioWidget(
+                    canal: canalSolicitud,
+                    referenciaSolicitante: referenciaSolicitante,
+                    referencia: referencia,
+                    proximaReferencia: proximaReferencia,
+                    onCanalChanged: onCanalSolicitudChanged,
+                    onReferenciaSolicitanteChanged: onReferenciaSolicitanteChanged,
+                    onReferenciaChanged: onReferenciaChanged,
                   ),
                 ],
               ),

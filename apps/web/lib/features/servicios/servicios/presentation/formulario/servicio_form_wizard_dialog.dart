@@ -94,6 +94,10 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
   bool _loadingMotivosTraslado = true;
   MotivoTrasladoEntity? _motivoTrasladoSeleccionado;
   String? _contratoId;
+  String? _canalSolicitud;
+  String? _referencia;
+  String? _referenciaSolicitante;
+  String? _proximaReferencia;
   List<ContratoEntity> _contratos = <ContratoEntity>[];
   bool _loadingContratos = true;
 
@@ -142,6 +146,7 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
       _loadTiposVehiculo(),
       _loadFacultativos(),
       _loadContratos(),
+      if (!_isEditMode) _loadProximaReferencia(),
     ]);
 
     // Una vez cargados los datos maestros, cargar el servicio si estamos en modo edición
@@ -318,10 +323,23 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
     }
   }
 
+  Future<void> _loadProximaReferencia() async {
+    final String? ref = await ServicioCreator.proximaReferencia();
+    if (mounted) {
+      setState(() => _proximaReferencia = ref);
+    }
+  }
+
   /// Etiqueta del contrato elegido para el resumen del paso 4
   String? get _contratoEtiqueta {
     final ContratoEntity? c = _contratos.where((ContratoEntity c) => c.id == _contratoId).firstOrNull;
     return c == null ? null : contratoEtiqueta(c, _hospitalesPorId);
+  }
+
+  /// Texto recortado; vacío → null
+  static String? _textoONull(String? v) {
+    final String t = v?.trim() ?? '';
+    return t.isEmpty ? null : t;
   }
 
   /// Nombre de cada hospital por id (para la etiqueta del contrato)
@@ -371,6 +389,9 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
       _fechaInicioTratamiento = servicio.fechaServicioInicio;
       _fechaFinTratamiento = servicio.fechaServicioFin;
       _contratoId = servicio.contratoId;
+      _canalSolicitud = servicio.canalSolicitud;
+      _referencia = servicio.referencia;
+      _referenciaSolicitante = servicio.referenciaSolicitante;
 
       // Facultativo
       if (servicio.medicoId != null && _facultativos.isNotEmpty) {
@@ -1263,6 +1284,9 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
       fechaFin: _fechaFinTratamiento,
       trayectos: _trayectos,
       contratoId: _contratoId!,
+      canalSolicitud: _canalSolicitud,
+      referencia: _textoONull(_referencia),
+      referenciaSolicitante: _textoONull(_referenciaSolicitante),
       medicoId: _facultativoSeleccionado?.id, // ✅ ID del médico/facultativo seleccionado
       motivoTrasladoId: _motivoTrasladoSeleccionado?.id, // ✅ ID del motivo de traslado
       tipoAmbulancia: _tipoAmbulancia,
@@ -1414,6 +1438,9 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
       medicoId: _facultativoSeleccionado?.id,
       idMotivoTraslado: _motivoTrasladoSeleccionado?.id,
       contratoId: _contratoId,
+      canalSolicitud: _canalSolicitud,
+      referencia: _textoONull(_referencia),
+      referenciaSolicitante: _textoONull(_referenciaSolicitante),
 
       // ✅ Fechas y horas
       fechaServicioFin: _fechaFinTratamiento,
@@ -1591,6 +1618,13 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
           hospitalesPorId: _hospitalesPorId,
           loadingContratos: _loadingContratos,
           onContratoChanged: (String? id) => setState(() => _contratoId = id),
+          canalSolicitud: _canalSolicitud,
+          referenciaSolicitante: _referenciaSolicitante,
+          referencia: _referencia,
+          proximaReferencia: _proximaReferencia,
+          onCanalSolicitudChanged: (String? v) => setState(() => _canalSolicitud = v),
+          onReferenciaSolicitanteChanged: (String? v) => setState(() => _referenciaSolicitante = v),
+          onReferenciaChanged: (String? v) => setState(() => _referencia = v),
           fechaInicioTratamiento: _fechaInicioTratamiento,
           fechaFinTratamiento: _fechaFinTratamiento,
           horaEnCentro: _horaEnCentro,
@@ -1765,6 +1799,9 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
           paciente: _pacienteSeleccionado,
           motivoTraslado: _motivoTrasladoSeleccionado,
           contrato: _contratoEtiqueta,
+          canalSolicitud: _canalSolicitud,
+          referencia: _textoONull(_referencia) ?? (_isEditMode ? null : 'Automática (${_proximaReferencia ?? '…'})'),
+          referenciaSolicitante: _textoONull(_referenciaSolicitante),
           fechaInicio: _fechaInicioTratamiento,
           fechaFin: _fechaFinTratamiento,
           observaciones: _observacionesGenerales,

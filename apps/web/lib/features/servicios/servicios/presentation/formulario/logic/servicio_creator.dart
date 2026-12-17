@@ -28,6 +28,9 @@ class ServicioCreator {
     DateTime? fechaFin,
     required List<TrayectoData> trayectos,
     required String contratoId,
+    String? canalSolicitud,
+    String? referencia,
+    String? referenciaSolicitante,
     String? medicoId, // ✅ ID del médico/facultativo asignado
     String? motivoTrasladoId, // ✅ NUEVO: ID del motivo de traslado
     String? tipoAmbulancia,
@@ -74,6 +77,10 @@ class ServicioCreator {
       'codigo': 'SRV-${const Uuid().v4().substring(0, 8).toUpperCase()}',
       'id_paciente': paciente.id,
       'contrato_id': contratoId,
+      'canal_solicitud': canalSolicitud,
+      // Vacía → la BD asigna el siguiente correlativo AAAA/NNNNNN
+      'referencia': referencia,
+      'referencia_solicitante': referenciaSolicitante,
       if (medicoId != null && medicoId.isNotEmpty) 'medico_id': medicoId, // ✅ ID del médico (opcional)
       if (motivoTrasladoId != null && motivoTrasladoId.isNotEmpty) 'id_motivo_traslado': motivoTrasladoId, // ✅ ID del motivo de traslado
       'tipo_recurrencia': tipoRecurrencia,
@@ -146,6 +153,16 @@ class ServicioCreator {
     } catch (e) {
       debugPrint('📦 ServicioCreator: ❌ Error al crear servicio padre: $e');
       rethrow;
+    }
+  }
+
+  /// Próxima referencia correlativa de la empresa (solo consulta, no la reserva)
+  static Future<String?> proximaReferencia() async {
+    try {
+      return await Supabase.instance.client.rpc<String?>('fn_servicio_proxima_referencia');
+    } catch (e) {
+      debugPrint('📦 ServicioCreator: ⚠️ No se pudo obtener la próxima referencia: $e');
+      return null;
     }
   }
 

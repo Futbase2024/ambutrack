@@ -84,7 +84,7 @@ class _ServicioFicha extends StatelessWidget {
       title: s.paciente?.nombreCompleto ?? s.codigo ?? 'Servicio',
       badges: <Widget>[
         Text(
-          GestionFormatters.texto(s.codigo),
+          GestionFormatters.texto(s.referencia ?? s.codigo),
           style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.gray600),
         ),
         GestionDotLabel(label: ServicioGestion.estadoLabel(s.estado), color: ServicioGestion.estadoColor(s.estado)),

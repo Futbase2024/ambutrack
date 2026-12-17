@@ -49,6 +49,17 @@ abstract class ServicioEntity with _$ServicioEntity {
     @JsonKey(name: 'contrato_id')
     String? contratoId,
 
+    /// Cómo llegó la solicitud: 'fax', 'telefono', 'email', 'otro'
+    @JsonKey(name: 'canal_solicitud')
+    String? canalSolicitud,
+
+    /// Referencia propia (la BD asigna AAAA/NNNNNN si se deja vacía)
+    String? referencia,
+
+    /// Referencia que trae la solicitud del hospital/cliente
+    @JsonKey(name: 'referencia_solicitante')
+    String? referenciaSolicitante,
+
     /// Tipo de recurrencia del servicio
     /// Valores: 'unico', 'diario', 'semanal', 'semanas_alternas', 'dias_alternos', 'mensual', 'especifico'
     @JsonKey(name: 'tipo_recurrencia')

@@ -346,7 +346,11 @@ class ServicioRepositoryImpl implements ServicioRepository {
         ..remove('tmotivos_traslado') // Objeto anidado JOIN (no es columna real)
         // ✅ Actualizar solo campos que no sean null o que explícitamente deban setearse a null
         // ignore: always_specify_types
-        ..removeWhere((String key, value) => value == null);
+        ..removeWhere((String key, value) => value == null)
+        // Datos de la solicitud: se pueden vaciar (la BD conserva la referencia)
+        ..['canal_solicitud'] = servicio.canalSolicitud
+        ..['referencia'] = servicio.referencia
+        ..['referencia_solicitante'] = servicio.referenciaSolicitante;
 
       debugPrint('📊 Campos a actualizar: ${updateData.keys.join(", ")}');
 
