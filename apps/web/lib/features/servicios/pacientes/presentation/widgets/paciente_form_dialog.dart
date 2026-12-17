@@ -41,10 +41,18 @@ class _PacienteFormDialogState extends State<PacienteFormDialog> {
 
   bool get _isEditing => widget.paciente != null;
 
+  /// Id fijo desde que se abre: al crear, el punto se guarda con él tras el alta
+  late final String _id = widget.paciente?.id ?? const Uuid().v4();
+
+  final UbicacionesDireccionDataSource _ubicaciones = UbicacionesDireccionDataSourceFactory.createSupabase();
+
   @override
   void initState() {
     super.initState();
     _loadData();
+    if (_isEditing) {
+      unawaited(_data.ubicacion.cargar(_ubicaciones.getPaciente(_id)));
+    }
   }
 
   @override
@@ -88,8 +96,32 @@ class _PacienteFormDialogState extends State<PacienteFormDialog> {
     });
   }
 
+  /// Tras guardar la ficha: punto del usuario, o búsqueda automática si falta
+  /// o cambió la dirección (la BD borra el punto antiguo al cambiarla)
+  void _persistirUbicacion() {
+    final PacienteEntity? original = widget.paciente;
+    final String direccion = _data.domicilioDireccion.text.trim();
+    final String? localidad = _localidades
+        .where((LocalidadEntity l) => l.id == _data.localidadId)
+        .map((LocalidadEntity l) => l.nombre)
+        .firstOrNull;
+    unawaited(
+      _data.ubicacion.persistir(
+        guardar: (UbicacionDireccionEntity? u) => _ubicaciones.guardarPaciente(_id, u),
+        direccionCambiada: original == null ||
+            (original.domicilioDireccion ?? '').trim() != direccion ||
+            original.localidadId != _data.localidadId,
+        consulta: direccion,
+        contexto: localidad,
+      ),
+    );
+  }
+
   void _onBlocState(BuildContext context, PacientesState state) {
     if (state is PacientesLoaded) {
+      if (_isSaving) {
+        _persistirUbicacion();
+      }
       CrudOperationHandler.handleSuccess(
         context: context,
         isSaving: _isSaving,
@@ -152,9 +184,10 @@ class _PacienteFormDialogState extends State<PacienteFormDialog> {
 
   PacienteEntity _buildEntity() {
     final PacienteFormData d = _data;
+    final PacienteEntity? o = widget.paciente;
     String? v(TextEditingController c) => PacienteFormData.valueOf(c);
     return PacienteEntity(
-      id: _isEditing ? widget.paciente!.id : const Uuid().v4(),
+      id: _id,
       identificacion: _identificacion(),
       nombre: d.nombre.text.trim(),
       primerApellido: d.primerApellido.text.trim(),
@@ -182,6 +215,24 @@ class _PacienteFormDialogState extends State<PacienteFormDialog> {
       consentimientoRgpd: d.consentimientoRgpd,
       consentimientoRgpdFecha: d.consentimientoRgpd ? DateTime.now() : widget.paciente?.consentimientoRgpdFecha,
       observaciones: v(d.observaciones),
+      // Campos que este formulario no muestra: se conservan (antes se borraban al editar)
+      recogidaLunes: o?.recogidaLunes ?? false,
+      recogidaMartes: o?.recogidaMartes ?? false,
+      recogidaMiercoles: o?.recogidaMiercoles ?? false,
+      recogidaJueves: o?.recogidaJueves ?? false,
+      recogidaViernes: o?.recogidaViernes ?? false,
+      recogidaSabado: o?.recogidaSabado ?? false,
+      recogidaDomingo: o?.recogidaDomingo ?? false,
+      recogidaFestivos: o?.recogidaFestivos ?? false,
+      recogidaPiso: o?.recogidaPiso,
+      recogidaPuerta: o?.recogidaPuerta,
+      recogidaLatitud: o?.recogidaLatitud,
+      recogidaLongitud: o?.recogidaLongitud,
+      domicilioPiso: o?.domicilioPiso,
+      domicilioPuerta: o?.domicilioPuerta,
+      centroHospitalarioId: o?.centroHospitalarioId,
+      facultativoId: o?.facultativoId,
+      activo: o?.activo ?? true,
     );
   }
 

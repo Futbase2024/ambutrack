@@ -6,6 +6,8 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
+import 'package:ambutrack_web/core/widgets/ubicacion/ubicacion_direccion_controller.dart';
+import 'package:ambutrack_web/core/widgets/ubicacion/ubicacion_mapa_field.dart';
 import 'package:ambutrack_web/features/tablas/centros_hospitalarios/presentation/bloc/centro_hospitalario_bloc.dart';
 import 'package:ambutrack_web/features/tablas/centros_hospitalarios/presentation/bloc/centro_hospitalario_event.dart';
 import 'package:ambutrack_web/features/tablas/centros_hospitalarios/presentation/bloc/centro_hospitalario_state.dart';
@@ -45,6 +47,11 @@ class _CentroHospitalarioFormDialogState extends State<CentroHospitalarioFormDia
   bool _isSaving = false;
   bool get _isEditing => widget.centro != null;
 
+  /// Id fijo desde que se abre: al crear, el punto se guarda con él tras el alta
+  late final String _id = widget.centro?.id ?? const Uuid().v4();
+  final UbicacionDireccionController _ubicacion = UbicacionDireccionController();
+  final UbicacionesDireccionDataSource _ubicaciones = UbicacionesDireccionDataSourceFactory.createSupabase();
+
   // Tipos de centro disponibles
   static const List<GestionOption<String>> _tiposCentro = <GestionOption<String>>[
     GestionOption<String>('HOSPITAL', 'HOSPITAL'),
@@ -79,6 +86,9 @@ class _CentroHospitalarioFormDialogState extends State<CentroHospitalarioFormDia
     _activo = c?.activo ?? true;
 
     _loadData();
+    if (c != null) {
+      unawaited(_ubicacion.cargar(_ubicaciones.getCentro(c.id)));
+    }
   }
 
   /// Carga provincias y localidades
@@ -154,6 +164,7 @@ class _CentroHospitalarioFormDialogState extends State<CentroHospitalarioFormDia
     _direccionController.dispose();
     _telefonoController.dispose();
     _emailController.dispose();
+    _ubicacion.dispose();
     super.dispose();
   }
 
@@ -163,7 +174,7 @@ class _CentroHospitalarioFormDialogState extends State<CentroHospitalarioFormDia
     }
 
     final CentroHospitalarioEntity centro = CentroHospitalarioEntity(
-      id: widget.centro?.id ?? const Uuid().v4(),
+      id: _id,
       nombre: _nombreController.text.trim(),
       direccion: _direccionController.text.trim().isEmpty
           ? null
@@ -175,6 +186,8 @@ class _CentroHospitalarioFormDialogState extends State<CentroHospitalarioFormDia
       email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
       tipoCentro: _tipoCentro,
       activo: _activo,
+      // No se edita aquí: se conserva (antes se borraba al editar)
+      especialidades: widget.centro?.especialidades,
       createdAt: widget.centro?.createdAt ?? DateTime.now(),
       updatedAt: DateTime.now(),
     );
@@ -210,6 +223,7 @@ class _CentroHospitalarioFormDialogState extends State<CentroHospitalarioFormDia
       return;
     }
     if (state is CentroHospitalarioLoaded) {
+      _persistirUbicacion();
       debugPrint('✅ CentroHospitalarioFormDialog: Centro guardado exitosamente, cerrando diálogo');
       CrudOperationHandler.handleSuccess(
         context: context,
@@ -229,6 +243,31 @@ class _CentroHospitalarioFormDialogState extends State<CentroHospitalarioFormDia
         onClose: _resetSaving,
       );
     }
+  }
+
+  /// Texto que se busca: la dirección o, si no hay, el nombre del centro
+  String _consulta() {
+    final String direccion = _direccionController.text.trim();
+    return direccion.isNotEmpty ? direccion : _nombreController.text.trim();
+  }
+
+  String? _localidad() =>
+      _todasLasLocalidades.where((LocalidadEntity l) => l.id == _localidadId).map((LocalidadEntity l) => l.nombre).firstOrNull;
+
+  /// Tras guardar la ficha: punto del usuario, o búsqueda automática si falta
+  /// o cambió la dirección (la BD borra el punto antiguo al cambiarla)
+  void _persistirUbicacion() {
+    final CentroHospitalarioEntity? o = widget.centro;
+    unawaited(
+      _ubicacion.persistir(
+        guardar: (UbicacionDireccionEntity? u) => _ubicaciones.guardarCentro(_id, u),
+        direccionCambiada: o == null ||
+            (o.direccion ?? '').trim() != _direccionController.text.trim() ||
+            o.localidadId != _localidadId,
+        consulta: _consulta(),
+        contexto: _localidad(),
+      ),
+    );
   }
 
   void _resetSaving() {
@@ -277,6 +316,7 @@ class _CentroHospitalarioFormDialogState extends State<CentroHospitalarioFormDia
               },
               onLocalidadChanged: (String? value) => setState(() => _localidadId = value),
               onActivoChanged: (bool value) => setState(() => _activo = value),
+              ubicacion: UbicacionMapaField(controller: _ubicacion, consulta: _consulta, contexto: _localidad),
             ),
         ],
       ),

@@ -1,3 +1,4 @@
+import 'package:ambutrack_web/core/widgets/mapa/capa_teselas_osm.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -76,11 +77,7 @@ class _MapaRutaWidgetState extends State<MapaRutaWidget> {
               ),
               children: <Widget>[
                 // Capa de tiles (OpenStreetMap)
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.ambutrack.web',
-                  maxZoom: 19,
-                ),
+                const CapaTeselasOsm(),
 
                 // Polilínea de la ruta
                 // ignore: always_specify_types

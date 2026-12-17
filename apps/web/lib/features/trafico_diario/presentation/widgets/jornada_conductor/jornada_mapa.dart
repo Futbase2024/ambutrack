@@ -1,5 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/widgets/mapa/capa_teselas_osm.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/models/traslado_con_ruta_info.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_format.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_mapa_marcadores.dart';
@@ -169,11 +170,7 @@ class _Mapa extends StatelessWidget {
             : null,
       ),
       children: <Widget>[
-        TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'com.ambutrack.web',
-          maxZoom: 19,
-        ),
+        const CapaTeselasOsm(),
         PolylineLayer<Object>(
           polylines: <Polyline<Object>>[
             for (final TrasladoConRutaInfo t in ruta)

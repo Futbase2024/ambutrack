@@ -3,6 +3,7 @@ import 'package:ambutrack_web/core/services/geocoding_service.dart';
 import 'package:ambutrack_web/core/services/routing_service.dart';
 import 'package:ambutrack_web/core/services/ruta_service.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/models/traslado_con_ruta_info.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/domicilios_guardados.dart';
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -19,13 +20,18 @@ class CalculadorRutaTraslados {
     required RutaService rutaService,
     required GeocodingService geocodingService,
     required RoutingService routingService,
-  }) : _rutaService = rutaService,
+    DomiciliosGuardados? domicilios,
+  }) : _domicilios = domicilios,
+       _rutaService = rutaService,
        _geocodingService = geocodingService,
        _routingService = routingService;
 
   final RutaService _rutaService;
   final GeocodingService _geocodingService;
   final RoutingService _routingService;
+
+  /// Punto guardado del domicilio (ficha del paciente), antes que el buscador
+  final DomiciliosGuardados? _domicilios;
 
   static String _origenPorDefecto(TrasladoEntity t) => t.origen ?? 'Origen desconocido';
 
@@ -42,10 +48,13 @@ class CalculadorRutaTraslados {
     bool descartarSinUbicar = false,
   }) async {
     final List<TrasladoConRutaInfo> ruta = <TrasladoConRutaInfo>[];
+    await _domicilios?.cargar(traslados);
     for (int i = 0; i < traslados.length; i++) {
       final TrasladoEntity t = traslados[i];
-      final PuntoUbicacion? a = await _punto(origen(t), t.tipoOrigen, aproximar: !descartarSinUbicar);
-      final PuntoUbicacion? b = await _punto(destino(t), t.tipoDestino, aproximar: !descartarSinUbicar);
+      final PuntoUbicacion? a = _guardado(t, origen(t), origen: true) ??
+          await _punto(origen(t), t.tipoOrigen, aproximar: !descartarSinUbicar);
+      final PuntoUbicacion? b = _guardado(t, destino(t), origen: false) ??
+          await _punto(destino(t), t.tipoDestino, aproximar: !descartarSinUbicar);
       if (a == null || b == null) {
         debugPrint('📍 Ruta: traslado ${t.id} sin ubicar, se omite del mapa');
         continue;
@@ -92,6 +101,18 @@ class CalculadorRutaTraslados {
       tiempoTotalTrasladoMinutos: tiempo,
       geometriaRuta: geometria,
     );
+  }
+
+  PuntoUbicacion? _guardado(TrasladoEntity t, String nombre, {required bool origen}) {
+    final LatLng? p = _domicilios?.de(t, origen: origen);
+    return p == null
+        ? null
+        : PuntoUbicacion(
+            nombre: nombre,
+            latitud: p.latitude,
+            longitud: p.longitude,
+            tipo: origen ? t.tipoOrigen : t.tipoDestino,
+          );
   }
 
   /// Ruta real por carretera (null = se dibuja en línea recta)

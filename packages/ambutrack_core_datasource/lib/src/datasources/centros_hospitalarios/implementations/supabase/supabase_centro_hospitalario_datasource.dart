@@ -117,6 +117,10 @@ class SupabaseCentroHospitalarioDataSource
       // Remover campos calculados (JOIN)
       data.remove('localidad_nombre');
       data.remove('provincia_nombre');
+      // El punto del centro solo se escribe con UbicacionesDireccionDataSource:
+      // así editar la ficha nunca lo borra (si cambia la dirección lo borra la BD)
+      data.remove('coordenadas_gps');
+      data.remove('coordenadas_geo_fuente');
 
       final Map<String, dynamic> response = await _supabase
           .from(tableName)

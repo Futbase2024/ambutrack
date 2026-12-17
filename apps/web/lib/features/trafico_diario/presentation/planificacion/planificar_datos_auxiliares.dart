@@ -6,6 +6,7 @@ import 'package:ambutrack_web/features/personal/domain/repositories/personal_rep
 import 'package:ambutrack_web/features/tablas/centros_hospitalarios/domain/repositories/centro_hospitalario_repository.dart';
 import 'package:ambutrack_web/features/tablas/localidades/domain/repositories/localidad_repository.dart';
 import 'package:flutter/foundation.dart';
+import 'package:latlong2/latlong.dart';
 
 /// Nombres que necesita la rejilla de planificación (localidades, personal
 /// hospitales y contratos), cargados una vez con sus repositorios
@@ -14,6 +15,10 @@ class PlanificarDatosAuxiliares {
   final Map<String, String> personalPorId = <String, String>{};
   final Map<String, String> hospitalesPorId = <String, String>{};
   final Map<String, String> localidadesPorNombreHospital = <String, String>{};
+
+  /// Coordenadas guardadas de cada centro, por id y por nombre en mayúsculas
+  /// (el mapa las usa en lugar de buscar el nombre, que puede dar con otro sitio)
+  final Map<String, LatLng> coordenadasCentros = <String, LatLng>{};
   final List<ContratoEntity> contratos = <ContratoEntity>[];
 
   Future<void> cargar() async {
@@ -61,6 +66,11 @@ class PlanificarDatosAuxiliares {
       final List<CentroHospitalarioEntity> lista = await getIt<CentroHospitalarioRepository>().getAll();
       for (final CentroHospitalarioEntity h in lista) {
         hospitalesPorId[h.id] = h.nombre;
+        final LatLng? gps = _leerPunto(h.coordenadasGps);
+        if (gps != null) {
+          coordenadasCentros[h.id] = gps;
+          coordenadasCentros[h.nombre.trim().toUpperCase()] = gps;
+        }
         final String? localidad = h.localidadNombre;
         if (localidad != null && localidad.isNotEmpty) {
           localidadesPorNombreHospital[h.nombre] = localidad;
@@ -70,5 +80,17 @@ class PlanificarDatosAuxiliares {
     } catch (e) {
       debugPrint('⚠️ Error cargando hospitales: $e');
     }
+  }
+
+  /// Lee un `point` de Postgres, "(lng,lat)"
+  static LatLng? _leerPunto(String? texto) {
+    final List<double> n = RegExp(r'-?\d+(?:\.\d+)?')
+        .allMatches(texto ?? '')
+        .map((RegExpMatch m) => double.parse(m.group(0)!))
+        .toList();
+    if (n.length != 2 || n[1].abs() > 90 || n[0].abs() > 180) {
+      return null;
+    }
+    return LatLng(n[1], n[0]);
   }
 }

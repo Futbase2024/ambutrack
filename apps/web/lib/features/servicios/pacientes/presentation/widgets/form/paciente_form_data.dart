@@ -1,6 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
+import 'package:ambutrack_web/core/widgets/ubicacion/ubicacion_direccion_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -53,6 +54,9 @@ class PacienteFormData {
   final TextEditingController domicilioDireccion;
   final TextEditingController recogidaDireccion;
 
+  /// Punto del domicilio en el minimapa (se guarda tras guardar la ficha)
+  final UbicacionDireccionController ubicacion = UbicacionDireccionController();
+
   // Administrativo
   final TextEditingController mutuaAseguradora;
   final TextEditingController numPoliza;
@@ -85,6 +89,7 @@ class PacienteFormData {
     for (final TextEditingController c in _controllers) {
       c.dispose();
     }
+    ubicacion.dispose();
   }
 }
 

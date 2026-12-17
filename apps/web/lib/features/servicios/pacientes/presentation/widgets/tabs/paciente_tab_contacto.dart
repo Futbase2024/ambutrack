@@ -1,6 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
+import 'package:ambutrack_web/core/widgets/ubicacion/ubicacion_mapa_field.dart';
 import 'package:ambutrack_web/features/servicios/pacientes/presentation/widgets/form/paciente_form_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,6 +32,16 @@ class PacienteTabContacto extends StatelessWidget {
       final bool valid = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$').hasMatch(value);
       if (!valid) {
         return 'Email no válido';
+      }
+    }
+    return null;
+  }
+
+  /// Nombre de la localidad elegida (afina la búsqueda de la dirección)
+  String? _localidad() {
+    for (final LocalidadEntity l in localidadesFiltradas) {
+      if (l.id == data.localidadId) {
+        return l.nombre;
       }
     }
     return null;
@@ -116,6 +127,15 @@ class PacienteTabContacto extends StatelessWidget {
             inputFormatters: _upper,
             validator: (String? v) =>
                 (v == null || v.trim().isEmpty) ? 'La dirección es obligatoria' : null,
+          ),
+        ),
+        GestionFormRow(
+          label: 'Ubicación',
+          multiline: true,
+          child: UbicacionMapaField(
+            controller: data.ubicacion,
+            consulta: () => data.domicilioDireccion.text,
+            contexto: _localidad,
           ),
         ),
         GestionFormRow(

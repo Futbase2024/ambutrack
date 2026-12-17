@@ -22,7 +22,6 @@ class FacultativoSelectorWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestionFormRow(
       label: 'Facultativo',
-      required: true,
       child: GestionSearchField<FacultativoEntity>(
         value: facultativo,
         hint: 'Nombre, apellidos o nº colegiado',

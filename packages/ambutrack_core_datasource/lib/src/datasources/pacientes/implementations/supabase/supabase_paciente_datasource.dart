@@ -116,6 +116,11 @@ class SupabasePacienteDataSource implements PacienteDataSource {
       json.remove('created_at');
       json.remove('created_by');
       json.remove('updated_at'); // Trigger lo actualiza automáticamente
+      // El punto del domicilio solo se escribe con UbicacionesDireccionDataSource:
+      // así editar la ficha nunca lo borra (si cambia la dirección lo borra la BD)
+      json.remove('domicilio_latitud');
+      json.remove('domicilio_longitud');
+      json.remove('domicilio_geo_fuente');
 
       final response =
           await _supabase.from(_tableName).update(json).eq('id', paciente.id).select().single();

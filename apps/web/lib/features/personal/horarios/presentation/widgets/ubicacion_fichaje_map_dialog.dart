@@ -1,6 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_sizes.dart';
+import 'package:ambutrack_web/core/widgets/mapa/capa_teselas_osm.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:intl/intl.dart';
@@ -199,12 +200,7 @@ class UbicacionFichajeMapDialog extends StatelessWidget {
                   ),
                   children: <Widget>[
                     // Capa de tiles (OpenStreetMap)
-                    TileLayer(
-                      urlTemplate:
-                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      userAgentPackageName:
-                          'com.ambutrack.ambutrack_web', // WEB: cambio de mobile
-                      maxZoom: 19,
+                    CapaTeselasOsm(
                       tileBuilder: (BuildContext context, Widget tileWidget,
                           TileImage tile) {
                         return ColorFiltered(

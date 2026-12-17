@@ -22,6 +22,7 @@ class CentroHospitalarioFormBody extends StatelessWidget {
     required this.onProvinciaChanged,
     required this.onLocalidadChanged,
     required this.onActivoChanged,
+    required this.ubicacion,
     super.key,
   });
 
@@ -42,6 +43,9 @@ class CentroHospitalarioFormBody extends StatelessWidget {
   final ValueChanged<String?> onProvinciaChanged;
   final ValueChanged<String?> onLocalidadChanged;
   final ValueChanged<bool> onActivoChanged;
+
+  /// Minimapa con el punto del centro
+  final Widget ubicacion;
 
   @override
   Widget build(BuildContext context) {
@@ -110,6 +114,7 @@ class CentroHospitalarioFormBody extends StatelessWidget {
             ),
           ],
         ),
+        GestionFormRow(label: 'Ubicación', multiline: true, child: ubicacion),
         const GestionFormSection(title: 'Contacto'),
         GestionFormColumns(
           children: <Widget>[
