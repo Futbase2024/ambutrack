@@ -4,6 +4,8 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_mapa_partes.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/servicios_table.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 
 /// Marcador que se pulsa para ver la ficha y se arrastra (pulsación larga) al panel de conductores.
 ///
@@ -99,6 +101,37 @@ class MapaSinTraslados extends StatelessWidget {
           child: Text('No hay traslados este día', style: TextStyle(color: AppColors.gray600)),
         ),
       ),
+    );
+  }
+}
+
+/// Línea discontinua del traslado seleccionado hasta su destino, con el destino marcado
+class CapaDestinoSeleccionado extends StatelessWidget {
+  const CapaDestinoSeleccionado({required this.origen, required this.destino, required this.color, super.key});
+
+  final LatLng origen;
+  final LatLng destino;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        PolylineLayer<Object>(
+          polylines: <Polyline<Object>>[
+            Polyline<Object>(
+              points: <LatLng>[origen, destino],
+              color: color,
+              strokeWidth: 3,
+              pattern: StrokePattern.dashed(segments: const <double>[10, 6]),
+            ),
+          ],
+        ),
+        MarkerLayer(
+          markers: <Marker>[Marker(point: destino, child: Icon(Icons.place, size: 30, color: color))],
+        ),
+      ],
     );
   }
 }

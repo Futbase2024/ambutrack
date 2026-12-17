@@ -11,6 +11,8 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_mapa_marcador.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_mapa_partes.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/capa_rutas_guardadas.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/panel_ruta_mapa.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/ruta_compartida_apertura.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/ruta_manual_barra.dart';
 import 'package:flutter/foundation.dart';
@@ -24,6 +26,7 @@ import 'package:latlong2/latlong.dart';
 /// - Al pulsar un marcador se ve su ficha y la línea hasta el destino.
 /// - Mantener pulsado y arrastrar un marcador al panel de conductores lo asigna.
 /// - "Crear ruta": se eligen hasta 4 traslados pulsándolos y se calcula el orden de paradas.
+/// - "Sugerir rutas" propone grupos y "Rutas guardadas" dibuja las ya hechas.
 class PlanificarMapa extends StatefulWidget {
   const PlanificarMapa({
     required this.traslados,
@@ -35,6 +38,7 @@ class PlanificarMapa extends StatefulWidget {
     required this.dia,
     this.controles,
     this.soloMarcados = false,
+    this.onAsignar,
     super.key,
   });
 
@@ -56,6 +60,9 @@ class PlanificarMapa extends StatefulWidget {
   /// [traslados] son solo los marcados en la tabla: "Crear ruta" empieza con ellos
   final bool soloMarcados;
 
+  /// Asignar traslados a un vehículo (al aplicar una ruta con vehículo elegido)
+  final AsignarRuta? onAsignar;
+
   @override
   State<PlanificarMapa> createState() => _PlanificarMapaState();
 }
@@ -75,6 +82,7 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
   bool _encuadrado = false;
 
   final SeleccionRutaManual _ruta = SeleccionRutaManual();
+  bool _verGuardadas = false;
 
   @override
   void initState() {
@@ -115,6 +123,7 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
     dia: widget.dia,
     nombre: widget.valores.paciente,
     lugar: _lugar,
+    onAsignar: widget.onAsignar,
   );
 
   static List<String> _ids(List<TrasladoEntity> l) => l.map((TrasladoEntity t) => t.id).toList();
@@ -260,24 +269,15 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
             ),
             children: <Widget>[
               const CapaTeselasOsm(),
+              if (_verGuardadas) CapaRutasGuardadas(rutas: RutaGuardadaMapa.desde(widget.traslados, _punto)),
               if (sel != null && destinoSel != null && puntos[sel.id] != null)
-                PolylineLayer<Object>(
-                  polylines: <Polyline<Object>>[
-                    Polyline<Object>(
-                      points: <LatLng>[puntos[sel.id]!, destinoSel],
-                      color: colorTrasladoMapa(sel, widget.analisis),
-                      strokeWidth: 3,
-                      pattern: StrokePattern.dashed(segments: const <double>[10, 6]),
-                    ),
-                  ],
+                CapaDestinoSeleccionado(
+                  origen: puntos[sel.id]!,
+                  destino: destinoSel,
+                  color: colorTrasladoMapa(sel, widget.analisis),
                 ),
               MarkerLayer(
                 markers: <Marker>[
-                  if (sel != null && destinoSel != null)
-                    Marker(
-                      point: destinoSel,
-                      child: Icon(Icons.place, size: 30, color: colorTrasladoMapa(sel, widget.analisis)),
-                    ),
                   for (final TrasladoEntity t in _visibles)
                     if (puntos[t.id] != null)
                       Marker(
@@ -316,15 +316,17 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
           Positioned(
             right: 12,
             bottom: 12,
-            child: _ruta.activa
-                ? BarraRutaManual(
-                    elegidos: _ruta.elegidos(widget.traslados),
-                    nombre: widget.valores.paciente,
-                    onQuitar: (TrasladoEntity t) => setState(() => _ruta.alternar(t.id)),
-                    onCalcular: _calcularRuta,
-                    onCancelar: () => setState(_ruta.salir),
-                  )
-                : BotonCrearRuta(onPressed: () => setState(() => _ruta.empezar(widget.soloMarcados ? widget.traslados : null))),
+            child: PanelRutaMapa(
+              ruta: _ruta,
+              traslados: widget.traslados,
+              nombre: widget.valores.paciente,
+              punto: _punto,
+              soloMarcados: widget.soloMarcados,
+              verGuardadas: _verGuardadas,
+              onCambio: setState,
+              onCalcular: _calcularRuta,
+              onVerGuardadas: () => setState(() => _verGuardadas = !_verGuardadas),
+            ),
           ),
           if (sel != null)
             Positioned(

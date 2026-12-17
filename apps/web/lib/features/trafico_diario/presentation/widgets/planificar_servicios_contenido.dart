@@ -314,6 +314,7 @@ class _Mapa extends StatelessWidget {
       onDetalle: c._detalle(context).mostrarDetalles,
       recursos: c.recursos,
       dia: c.selectedDay,
+      onAsignar: (List<String> ids, RecursoTurno r) => c.acciones.asignar(ids, r.conductorConVehiculo),
       controles: ControlesVistaMapa(
         ampliado: c.mapaAmpliado,
         onAmpliar: c.onMapaAmpliado,

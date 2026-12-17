@@ -85,6 +85,19 @@ menor tiempo a bordo acumulado de los pacientes.
 - Corregido: editar un paciente borraba coordenadas, días de recogida,
   piso/puerta, centro y facultativo; editar un centro borraba coordenadas y especialidades.
 
+- **Mejoras 17/12** (todo salvo IA y proveedor de pago):
+  - `traslados.hora_cita` = *Hora en centro* del formulario (solo idas; trigger `trg_1_hora_cita`
+    la copia de `hora_programada` y la sigue mientras sean iguales). Las vueltas no tienen cita.
+  - `traslados.ruta_hora_estimada`: la RPC guarda la hora prevista de cada recogida.
+  - Parámetros por empresa (Configuración → Parámetros): adelanto máx. (30), margen de retraso (15),
+    parada (5) y parada con camilla (10) min, en `empresas.configuracion.parametros`.
+  - En la ventana de ruta: elegir vehículo (y asignar al aplicar), quitar pacientes, reordenar
+    arrastrando (recalcula sin volver a pedir tiempos; rechaza dejar antes de recoger), *Orden óptimo*.
+  - Mapa: *Sugerir rutas* (`SugeridorRutas`: sin asignar, mismo destino u origen < 2 km, horas
+    < 45 min, domicilios < 15 km, máx. 4) y *Rutas guardadas* (línea por conductor en el orden guardado).
+  - Móvil F4: lista en orden de paradas + tarjeta "Siguiente parada" (hecho). Falta: Inicio
+    "próximos servicios" en orden de ruta y cita/recogida estimada en el detalle del traslado.
+
 Diseño original:
 - Al calcular, geocodificar lo que falte y **guardarlo**
   (`pacientes.domicilio_latitud/longitud`, `tcentros_hospitalarios.coordenadas_gps`)
@@ -100,13 +113,25 @@ Diseño original:
   y programada, mapa numerado; **Aplicar orden** → RPC `fn_guardar_ruta_compartida`.
 - Migración `20261217200000_traslados_orden_ruta_compartida.sql`:
   `traslados.ruta_orden_recogida/entrega` + RPC (SECURITY INVOKER, RLS de traslados).
-- Pendiente (no hecho): reordenar a mano arrastrando; sugerencia al asignar desde la rejilla.
 - **Crear ruta desde el mapa** (17/12): botón *Crear ruta* en la vista Mapa de Planificar servicios;
   se pulsan 1–4 traslados sin empezar (número 1…4 en el marcador), *Calcular ruta* abre el mismo
   `RutaCompartidaDialog` (plazas del vehículo si todos son del mismo conductor; si no, 1 camilla + 2
   sentados; sale de la primera recogida). El asa *Asignar N* se arrastra al panel para asignarlos juntos.
   Archivos: `ruta_compartida/ruta_manual_barra.dart`, `planificar_mapa_marcador.dart`,
   `RutaCompartidaApertura.abrirSeleccion`.
+
+- **Mejoras 17/12** (todo salvo IA y proveedor de pago):
+  - `traslados.hora_cita` = *Hora en centro* del formulario (solo idas; trigger `trg_1_hora_cita`
+    la copia de `hora_programada` y la sigue mientras sean iguales). Las vueltas no tienen cita.
+  - `traslados.ruta_hora_estimada`: la RPC guarda la hora prevista de cada recogida.
+  - Parámetros por empresa (Configuración → Parámetros): adelanto máx. (30), margen de retraso (15),
+    parada (5) y parada con camilla (10) min, en `empresas.configuracion.parametros`.
+  - En la ventana de ruta: elegir vehículo (y asignar al aplicar), quitar pacientes, reordenar
+    arrastrando (recalcula sin volver a pedir tiempos; rechaza dejar antes de recoger), *Orden óptimo*.
+  - Mapa: *Sugerir rutas* (`SugeridorRutas`: sin asignar, mismo destino u origen < 2 km, horas
+    < 45 min, domicilios < 15 km, máx. 4) y *Rutas guardadas* (línea por conductor en el orden guardado).
+  - Móvil F4: lista en orden de paradas + tarjeta "Siguiente parada" (hecho). Falta: Inicio
+    "próximos servicios" en orden de ruta y cita/recogida estimada en el detalle del traslado.
 
 Diseño original:
 - En **Jornada del conductor**: botón **"Optimizar ruta compartida"**.

@@ -18,6 +18,7 @@ class PropuestaRutaCompartida {
     required this.avisos,
     this.geometria,
     this.horaSalida,
+    this.datos,
   });
 
   final RutaCompartida ruta;
@@ -38,26 +39,53 @@ class PropuestaRutaCompartida {
   /// Hora a la que hay que salir para que todos lleguen a su cita
   final DateTime? horaSalida;
 
+  /// Lo necesario para reordenar a mano sin volver a pedir tiempos (null = no se puede)
+  final DatosCalculoRuta? datos;
+
   DateTime? horaDe(ParadaRuta p) => horaSalida?.add(Duration(seconds: p.llegadaSegundos.round()));
 
   /// Posiciones 1…n de cada traslado para guardar en BD
   List<OrdenRutaTrasladoEntity> get orden {
     final Map<String, int> recogida = <String, int>{};
+    final Map<String, DateTime?> hora = <String, DateTime?>{};
     final List<OrdenRutaTrasladoEntity> res = <OrdenRutaTrasladoEntity>[];
     for (int i = 0; i < ruta.paradas.length; i++) {
       final ParadaRuta p = ruta.paradas[i];
       if (p.esRecogida) {
         recogida[p.pasajero.id] = i + 1;
+        hora[p.pasajero.id] = horaDe(p);
       } else {
         res.add(OrdenRutaTrasladoEntity(
           trasladoId: p.pasajero.id,
           ordenRecogida: recogida[p.pasajero.id]!,
           ordenEntrega: i + 1,
+          horaRecogida: hora[p.pasajero.id],
         ));
       }
     }
     return res;
   }
+}
+
+/// Datos de un cálculo que se reutilizan al reordenar a mano
+class DatosCalculoRuta {
+  const DatosCalculoRuta({
+    required this.pasajeros,
+    required this.matriz,
+    required this.capacidad,
+    required this.dia,
+    required this.avisosBase,
+    this.salidaMinima,
+  });
+
+  final List<PasajeroRuta> pasajeros;
+  final MatrizTiempos matriz;
+  final CapacidadVehiculo capacidad;
+  final DateTime dia;
+
+  /// Avisos que no dependen del orden (sin ubicar, en curso, sin GPS…)
+  final List<String> avisosBase;
+  final double? salidaMinima;
 }
 
 /// Calcula la ruta compartida de un conductor con sus traslados del día
@@ -105,7 +133,8 @@ class CalculoRutaCompartida {
           destino: p.destino,
           camilla: p.traslado.requiereCamilla ?? false,
           plazasSentado: (p.traslado.requiereAcompanante ?? false) ? 2 : 1,
-          citaSegundos: _segundosDelDia(p.traslado.horaProgramada),
+          citaSegundos: _segundosDelDia(p.traslado.horaCita),
+          recogidaSegundos: _segundosDelDia(p.traslado.horaProgramada),
         ),
     ];
     final PuntoRuta? gps = posicion;
@@ -118,28 +147,76 @@ class CalculoRutaCompartida {
         : await _matriz.matriz(<PuntoRuta>[inicio, for (final PasajeroRuta p in pasajeros) ...<PuntoRuta>[p.recogida, p.destino]]);
     // Sin GPS la salida es libre: se empieza en la recogida que mejor convenga
     final MatrizTiempos m = gps != null ? leida : _salidaLibre(leida);
+    // Desde el GPS de hoy no se puede salir antes de ahora
+    final double? salidaMinima = gps != null && _esHoy(dia) ? _segundosDelDia(DateTime.now()) : null;
     final RutaCompartida ruta = optimizador.optimizar(
       pasajeros: pasajeros,
       matriz: m,
       capacidad: capacidad,
-      // Desde el GPS de hoy no se puede salir antes de ahora
-      salidaMinimaSegundos: gps != null && _esHoy(dia) ? _segundosDelDia(DateTime.now()) : null,
+      salidaMinimaSegundos: salidaMinima,
     );
-    avisos.addAll(ruta.avisos);
+    return _propuesta(
+      ruta: ruta,
+      gps: gps,
+      inicio: inicio,
+      traslados: <String, TrasladoEntity>{for (final PuntosTraslado p in r.puntos) p.traslado.id: p.traslado},
+      datos: DatosCalculoRuta(
+        pasajeros: pasajeros,
+        matriz: m,
+        capacidad: capacidad,
+        dia: dia,
+        avisosBase: avisos,
+        salidaMinima: salidaMinima,
+      ),
+    );
+  }
+
+  /// Recalcula horas y avisos con el orden puesto a mano (sin pedir tiempos otra vez).
+  /// null si el orden no es válido (dejar a alguien antes de recogerlo).
+  Future<PropuestaRutaCompartida?> reordenar(PropuestaRutaCompartida p, List<ParadaRuta> orden) async {
+    final DatosCalculoRuta? d = p.datos;
+    if (d == null) {
+      return null;
+    }
+    final RutaCompartida? ruta = optimizador.conOrden(
+      pasajeros: d.pasajeros,
+      matriz: d.matriz,
+      orden: <(String, bool)>[for (final ParadaRuta x in orden) (x.pasajero.id, x.esRecogida)],
+      capacidad: d.capacidad,
+      salidaMinimaSegundos: d.salidaMinima,
+    );
+    if (ruta == null) {
+      return null;
+    }
+    return _propuesta(
+      ruta: ruta,
+      gps: p.salidaGps ? p.salida : null,
+      inicio: p.salida,
+      traslados: p.traslados,
+      datos: d,
+    );
+  }
+
+  Future<PropuestaRutaCompartida> _propuesta({
+    required RutaCompartida ruta,
+    required PuntoRuta? gps,
+    required PuntoRuta inicio,
+    required Map<String, TrasladoEntity> traslados,
+    required DatosCalculoRuta datos,
+  }) async {
     final PuntoRuta salida = gps ?? (ruta.paradas.isEmpty ? inicio : ruta.paradas.first.punto);
-    final Map<String, TrasladoEntity> porId = <String, TrasladoEntity>{
-      for (final PuntosTraslado p in r.puntos) p.traslado.id: p.traslado,
-    };
+    final DateTime dia = datos.dia;
     return PropuestaRutaCompartida(
       ruta: ruta,
       salida: salida,
       salidaGps: gps != null,
-      traslados: porId,
-      avisos: avisos,
+      traslados: traslados,
+      avisos: <String>[...datos.avisosBase, ...ruta.avisos],
       geometria: await _trazado(salida, ruta),
       horaSalida: ruta.salidaSegundos == null
           ? null
           : DateTime(dia.year, dia.month, dia.day).add(Duration(seconds: ruta.salidaSegundos!.round())),
+      datos: datos,
     );
   }
 

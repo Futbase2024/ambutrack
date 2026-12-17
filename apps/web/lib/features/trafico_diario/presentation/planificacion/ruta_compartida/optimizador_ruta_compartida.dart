@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/ruta_compartida/horario_ruta.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/ruta_compartida/ruta_compartida_modelos.dart';
 
+part 'optimizador_busquedas.dart';
+
 /// Ordena las paradas de un vehículo que lleva a varios pacientes a la vez.
 ///
 /// Reglas (decididas 17/12/2026):
@@ -56,7 +58,7 @@ class OptimizadorRutaCompartida {
     final List<String> avisos = <String>[];
     final _Problema p = _Problema(
       this,
-      pasajeros,
+      _conCitas(pasajeros, matriz),
       matriz,
       _capacidadUtil(pasajeros, capacidad, avisos),
       salidaMinimaSegundos,
@@ -79,6 +81,55 @@ class OptimizadorRutaCompartida {
       salidaSegundos: mejor.salida,
     );
   }
+
+  /// Evalúa un orden fijado a mano ([orden]: id del traslado y si es la recogida).
+  /// null si no respeta "recoger antes de dejar" o no están todas las paradas.
+  /// Si se superan las plazas, se calcula igual y se avisa.
+  RutaCompartida? conOrden({
+    required List<PasajeroRuta> pasajeros,
+    required MatrizTiempos matriz,
+    required List<(String, bool)> orden,
+    CapacidadVehiculo capacidad = CapacidadVehiculo.porDefecto,
+    double? salidaMinimaSegundos,
+  }) {
+    final Map<String, int> indice = <String, int>{for (int i = 0; i < pasajeros.length; i++) pasajeros[i].id: i};
+    final List<int> nodos = <int>[
+      for (final (String id, bool recogida) in orden)
+        if (indice[id] case final int i) ParadaRuta.indice(i, recogida: recogida),
+    ];
+    if (nodos.length != 2 * pasajeros.length || nodos.toSet().length != nodos.length) {
+      return null;
+    }
+    final _Problema p = _Problema(this, _conCitas(pasajeros, matriz), matriz, capacidad, salidaMinimaSegundos);
+    final _Evaluacion? e = p.evaluar(nodos, comprobarPlazas: false);
+    if (e == null) {
+      return null;
+    }
+    final List<ParadaRuta> paradas = p.paradas(nodos, e);
+    final List<int> separado = <int>[for (int i = 0; i < pasajeros.length; i++) ...<int>[1 + 2 * i, 2 + 2 * i]];
+    return RutaCompartida(
+      paradas: paradas,
+      segundosTotales: e.total,
+      segundosPorSeparado: p.evaluar(separado, comprobarPlazas: false)!.total,
+      optima: false,
+      avisos: <String>[
+        if (p.evaluar(nodos) == null) 'Con este orden se superan las plazas del vehículo',
+        ...avisosHorarioRuta(paradas, e.salida, margen: margenRetrasoSegundos),
+      ],
+      salidaSegundos: e.salida,
+    );
+  }
+
+  /// Los que no tienen cita pero sí hora de recogida: cita = recogida + viaje directo
+  List<PasajeroRuta> _conCitas(List<PasajeroRuta> pasajeros, MatrizTiempos m) => <PasajeroRuta>[
+    for (int i = 0; i < pasajeros.length; i++)
+      if (pasajeros[i].citaSegundos == null && pasajeros[i].recogidaSegundos != null)
+        pasajeros[i].conCitaDesdeRecogida(
+          m.entre(1 + 2 * i, 2 + 2 * i) + (pasajeros[i].camilla ? paradaCamillaSegundos : paradaSegundos),
+        )
+      else
+        pasajeros[i],
+  ];
 
   /// Si un paciente no cabe ni solo (p. ej. camilla en vehículo sin camilla),
   /// se amplía la capacidad para él y se avisa: así la ruta sigue calculándose.
@@ -233,104 +284,5 @@ class _Problema {
           aBordo: dentro += esRecogida(orden[i]) ? 1 : -1,
         ),
     ];
-  }
-}
-
-/// Búsqueda en profundidad con poda: óptimo exacto para pocos pacientes
-class _Exhaustivo {
-  _Exhaustivo(this.p);
-
-  final _Problema p;
-  List<int> _mejorOrden = const <int>[];
-  _Evaluacion? _mejor;
-
-  List<int> buscar() {
-    _paso(<int>[], <int>{}, 0, 0, 0, 0);
-    return _mejorOrden;
-  }
-
-  void _paso(List<int> orden, Set<int> hechos, int actual, double t, int camillas, int asientos) {
-    final _Evaluacion? mejor = _mejor;
-    if (mejor != null && mejor.dentroDeMargen && t > mejor.total + 0.5) {
-      return; // poda: ya es peor que la mejor ruta válida encontrada
-    }
-    if (orden.length == 2 * p.n) {
-      final _Evaluacion? e = p.evaluar(orden);
-      if (e != null && e.mejorQue(_mejor)) {
-        _mejor = e;
-        _mejorOrden = List<int>.of(orden);
-      }
-      return;
-    }
-    for (int nodo = 1; nodo <= 2 * p.n; nodo++) {
-      final bool recogida = p.esRecogida(nodo);
-      if (hechos.contains(nodo) || (!recogida && !hechos.contains(nodo - 1))) {
-        continue;
-      }
-      final PasajeroRuta x = p.pasajeroDe(nodo);
-      final int signo = recogida ? 1 : -1;
-      final int c = camillas + signo * x.camillas;
-      final int a = asientos + signo * x.asientos;
-      if (c > p.capacidad.camillas || a > p.capacidad.asientos) {
-        continue;
-      }
-      orden.add(nodo);
-      hechos.add(nodo);
-      _paso(orden, hechos, nodo, t + p.matriz.entre(actual, nodo) + p.parada(nodo), c, a);
-      orden.removeLast();
-      hechos.remove(nodo);
-    }
-  }
-}
-
-/// Inserción más barata + reinserción de cada paciente hasta no mejorar
-class _Insercion {
-  _Insercion(this.p);
-
-  final _Problema p;
-
-  List<int> buscar() {
-    final List<int> porCercania = List<int>.generate(p.n, (int i) => i)
-      ..sort((int a, int b) => p.matriz.entre(0, 1 + 2 * a).compareTo(p.matriz.entre(0, 1 + 2 * b)));
-    List<int> orden = <int>[];
-    for (final int i in porCercania) {
-      orden = _insertar(orden, i);
-    }
-    for (int vuelta = 0; vuelta < 5; vuelta++) {
-      bool mejora = false;
-      for (int i = 0; i < p.n; i++) {
-        final List<int> sin = orden.where((int nodo) => (nodo - 1) ~/ 2 != i).toList();
-        final List<int> nuevo = _insertar(sin, i);
-        if (p.evaluar(nuevo)!.mejorQue(p.evaluar(orden))) {
-          orden = nuevo;
-          mejora = true;
-        }
-      }
-      if (!mejora) {
-        break;
-      }
-    }
-    return orden;
-  }
-
-  /// Mejor hueco para la recogida y el destino del pasajero [i] en [orden].
-  /// Siempre hay al menos uno válido: al final, recoger y dejar seguidos.
-  List<int> _insertar(List<int> orden, int i) {
-    final int recogida = 1 + 2 * i;
-    List<int> mejorOrden = <int>[...orden, recogida, recogida + 1];
-    _Evaluacion? mejor = p.evaluar(mejorOrden);
-    for (int a = 0; a <= orden.length; a++) {
-      for (int b = a; b <= orden.length; b++) {
-        final List<int> candidato = List<int>.of(orden)
-          ..insert(b, recogida + 1)
-          ..insert(a, recogida);
-        final _Evaluacion? e = p.evaluar(candidato);
-        if (e != null && e.mejorQue(mejor)) {
-          mejor = e;
-          mejorOrden = candidato;
-        }
-      }
-    }
-    return mejorOrden;
   }
 }

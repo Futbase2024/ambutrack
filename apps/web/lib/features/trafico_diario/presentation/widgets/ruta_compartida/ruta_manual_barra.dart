@@ -37,6 +37,14 @@ class SeleccionRutaManual {
       ..addAll(orden.map((TrasladoEntity t) => t.id));
   }
 
+  /// Activa el modo ruta con unos traslados concretos (p. ej. una sugerencia)
+  void empezarCon(List<String> ids) {
+    activa = true;
+    _ids
+      ..clear()
+      ..addAll(ids.take(maxTrasladosRutaManual));
+  }
+
   void salir() {
     activa = false;
     _ids.clear();

@@ -64,59 +64,142 @@ class _Dato extends StatelessWidget {
   }
 }
 
-/// Lista de paradas en orden, con salida, hora estimada y pacientes a bordo
+/// Lista de paradas en orden, con salida, hora estimada y pacientes a bordo.
+///
+/// Con [onReordenar] las paradas se arrastran para cambiar el orden; con [onQuitar]
+/// cada recogida tiene un botón para sacar ese traslado de la ruta.
 class RutaCompartidaParadas extends StatelessWidget {
-  const RutaCompartidaParadas({required this.propuesta, super.key});
+  const RutaCompartidaParadas({required this.propuesta, this.onQuitar, this.onReordenar, super.key});
 
   final PropuestaRutaCompartida propuesta;
+  final ValueChanged<String>? onQuitar;
+  final ValueChanged<List<ParadaRuta>>? onReordenar;
+
+  /// `hasta` ya viene ajustado tras quitar el elemento (onReorderItem)
+  void _mover(int desde, int hasta) {
+    final List<ParadaRuta> orden = List<ParadaRuta>.of(propuesta.ruta.paradas);
+    final ParadaRuta p = orden.removeAt(desde);
+    orden.insert(hasta, p);
+    onReordenar?.call(orden);
+  }
 
   @override
   Widget build(BuildContext context) {
     final List<ParadaRuta> paradas = propuesta.ruta.paradas;
-    return ListView.separated(
-      itemCount: paradas.length + 1,
-      separatorBuilder: (BuildContext _, int _) => const Divider(height: 1, color: AppColors.gray200),
-      itemBuilder: (BuildContext _, int i) {
-        if (i == 0) {
-          return _FilaParada(
-            numero: null,
-            color: AppColors.gray800,
-            titulo: propuesta.salidaGps ? 'Salida desde la posición actual' : 'Salida (sin GPS)',
-            subtitulo: propuesta.salidaGps ? 'Última posición GPS del vehículo' : 'Se empieza en la primera recogida',
-            hora: _hora(propuesta.horaSalida),
-          );
-        }
-        final ParadaRuta p = paradas[i - 1];
-        final TrasladoEntity? t = propuesta.traslados[p.pasajero.id];
-        final DateTime? cita = t?.horaProgramada?.toLocal();
-        final DateTime? llegada = propuesta.horaDe(p);
-        final int retraso = _minutosTarde(p, llegada, cita);
-        return _FilaParada(
-          numero: i,
-          color: p.esRecogida ? AppColors.primary : AppColors.success,
-          titulo: '${p.esRecogida ? 'Recoger' : 'Dejar'} · ${p.pasajero.nombre ?? ''}',
-          subtitulo: p.punto.nombre ?? '',
-          hora: _hora(llegada),
-          horaColor: retraso > 0 ? AppColors.error : AppColors.gray900,
-          detalle: <String>[
-            if (p.esperaSegundos >= 60) 'espera ${(p.esperaSegundos / 60).round()} min',
-            if (!p.esRecogida && cita != null) 'cita ${_hora(cita)}',
-            if (retraso > 0) '$retraso min tarde',
-            '${p.aBordo} a bordo',
-            if (p.pasajero.camilla) 'camilla',
-          ].join(' · '),
-        );
-      },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _FilaParada(
+          numero: null,
+          color: AppColors.gray800,
+          titulo: propuesta.salidaGps ? 'Salida desde la posición actual' : 'Salida (sin GPS)',
+          subtitulo: propuesta.salidaGps ? 'Última posición GPS del vehículo' : 'Se empieza en la primera recogida',
+          hora: _hora(propuesta.horaSalida),
+        ),
+        const Divider(height: 1, color: AppColors.gray200),
+        Expanded(
+          child: ReorderableListView.builder(
+            buildDefaultDragHandles: false,
+            itemCount: paradas.length,
+            onReorderItem: onReordenar == null ? (int _, int _) {} : _mover,
+            itemBuilder: (BuildContext _, int i) {
+              final ParadaRuta p = paradas[i];
+              return _ParadaArrastrable(
+                key: ValueKey<String>('${p.pasajero.id}-${p.esRecogida}'),
+                indice: i,
+                parada: p,
+                propuesta: propuesta,
+                arrastrable: onReordenar != null,
+                onQuitar: p.esRecogida && onQuitar != null ? () => onQuitar!(p.pasajero.id) : null,
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
 
-/// Minutos de retraso al dejar al paciente respecto a su cita (0 = a tiempo)
-int _minutosTarde(ParadaRuta p, DateTime? llegada, DateTime? cita) {
-  if (p.esRecogida || llegada == null || cita == null) {
+/// Una parada de la lista con su asa de arrastre y, en las recogidas, "quitar"
+class _ParadaArrastrable extends StatelessWidget {
+  const _ParadaArrastrable({
+    required this.indice,
+    required this.parada,
+    required this.propuesta,
+    required this.arrastrable,
+    required this.onQuitar,
+    super.key,
+  });
+
+  final int indice;
+  final ParadaRuta parada;
+  final PropuestaRutaCompartida propuesta;
+  final bool arrastrable;
+  final VoidCallback? onQuitar;
+
+  @override
+  Widget build(BuildContext context) {
+    final ParadaRuta p = parada;
+    final TrasladoEntity? t = propuesta.traslados[p.pasajero.id];
+    final DateTime? cita = t?.horaCita;
+    final DateTime? programada = t?.horaProgramada?.toLocal();
+    final DateTime? llegada = propuesta.horaDe(p);
+    // Retraso: al dejar, sobre la cita; sin cita, al recoger, sobre la hora programada
+    final int retraso = p.esRecogida
+        ? (cita == null ? _minutosTarde(llegada, programada) : 0)
+        : _minutosTarde(llegada, cita);
+    return DecoratedBox(
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.gray200))),
+      child: Row(
+        children: <Widget>[
+          if (arrastrable)
+            ReorderableDragStartListener(
+              index: indice,
+              child: const MouseRegion(
+                cursor: SystemMouseCursors.grab,
+                child: Padding(
+                  padding: EdgeInsets.only(right: 2),
+                  child: Icon(Icons.drag_indicator, size: 18, color: AppColors.gray400),
+                ),
+              ),
+            ),
+          Expanded(
+            child: _FilaParada(
+              numero: indice + 1,
+              color: p.esRecogida ? AppColors.primary : AppColors.success,
+              titulo: '${p.esRecogida ? 'Recoger' : 'Dejar'} · ${p.pasajero.nombre ?? ''}',
+              subtitulo: p.punto.nombre ?? '',
+              hora: _hora(llegada),
+              horaColor: retraso > 0 ? AppColors.error : AppColors.gray900,
+              detalle: <String>[
+                if (p.esperaSegundos >= 60) 'espera ${(p.esperaSegundos / 60).round()} min',
+                if (p.esRecogida && programada != null) 'programada ${_hora(programada)}',
+                if (!p.esRecogida && cita != null) 'cita ${_hora(cita)}',
+                if (retraso > 0) '$retraso min tarde',
+                '${p.aBordo} a bordo',
+                if (p.pasajero.camilla) 'camilla',
+              ].join(' · '),
+            ),
+          ),
+          if (onQuitar != null)
+            IconButton(
+              tooltip: 'Quitar de la ruta',
+              visualDensity: VisualDensity.compact,
+              onPressed: onQuitar,
+              icon: const Icon(Icons.remove_circle_outline, size: 18, color: AppColors.gray500),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Minutos de retraso de [llegada] sobre la hora [objetivo] (0 = a tiempo)
+int _minutosTarde(DateTime? llegada, DateTime? objetivo) {
+  if (llegada == null || objetivo == null) {
     return 0;
   }
-  final DateTime c = DateTime(llegada.year, llegada.month, llegada.day, cita.hour, cita.minute);
+  final DateTime c = DateTime(llegada.year, llegada.month, llegada.day, objetivo.hour, objetivo.minute);
   final int min = llegada.difference(c).inMinutes;
   return min > 0 ? min : 0;
 }

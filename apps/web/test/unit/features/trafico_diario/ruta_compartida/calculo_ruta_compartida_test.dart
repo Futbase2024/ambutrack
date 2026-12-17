@@ -53,10 +53,11 @@ class _SinTrazado extends RoutingService {
   }) async => throw Exception('sin red');
 }
 
-TrasladoEntity _t(String id, {String estado = 'asignado', int hora = 10}) => TrasladoEntity(
+TrasladoEntity _t(String id, {String estado = 'asignado', int hora = 10, DateTime? cita}) => TrasladoEntity(
   id: id,
   estado: estado,
   horaProgramada: DateTime(2026, 12, 18, hora),
+  horaCita: cita,
 );
 
 void main() {
@@ -81,14 +82,57 @@ void main() {
     expect(p.salidaGps, isTrue);
     expect(p.geometria, isNull);
     expect(p.ruta.minutosTotales, 10);
-    expect(p.orden, const <OrdenRutaTrasladoEntity>[
-      OrdenRutaTrasladoEntity(trasladoId: 'A', ordenRecogida: 1, ordenEntrega: 3),
-      OrdenRutaTrasladoEntity(trasladoId: 'B', ordenRecogida: 2, ordenEntrega: 4),
+    expect(p.orden, <OrdenRutaTrasladoEntity>[
+      OrdenRutaTrasladoEntity(trasladoId: 'A', ordenRecogida: 1, ordenEntrega: 3, horaRecogida: DateTime(2026, 12, 18, 9, 59)),
+      OrdenRutaTrasladoEntity(trasladoId: 'B', ordenRecogida: 2, ordenEntrega: 4, horaRecogida: DateTime(2026, 12, 18, 10)),
     ]);
-    // Los dos tienen cita a las 10:00 y se llega al hospital 10 min después de salir → salir a las 9:50
+    // Sin hora de cita, las 10:00 son la RECOGIDA: se recogen hacia las 10:00 y se llega a las 10:08
+    expect(p.horaSalida, DateTime(2026, 12, 18, 9, 58));
+    expect(p.horaDe(p.ruta.paradas.last), DateTime(2026, 12, 18, 10, 8));
+    expect(p.avisos, isEmpty);
+  });
+
+  test('con hora de cita, sale para que todos lleguen a la cita', () async {
+    final PropuestaRutaCompartida p = await calculo(<String, (double, double)>{'A': (1, 10), 'B': (2, 10)}).calcular(
+      traslados: <TrasladoEntity>[
+        _t('A', hora: 9, cita: DateTime(2026, 12, 18, 10)),
+        _t('B', hora: 9, cita: DateTime(2026, 12, 18, 10)),
+      ],
+      nombre: (TrasladoEntity t) => t.id,
+      capacidad: const CapacidadVehiculo(camillas: 1, asientos: 4),
+      dia: dia,
+      posicion: const PuntoRuta(latitud: 0, longitud: 0),
+    );
+
     expect(p.horaSalida, DateTime(2026, 12, 18, 9, 50));
     expect(p.horaDe(p.ruta.paradas.last), DateTime(2026, 12, 18, 10));
     expect(p.avisos, isEmpty);
+  });
+
+  test('reordenar a mano recalcula horas y rechaza dejar antes de recoger', () async {
+    final CalculoRutaCompartida c = calculo(<String, (double, double)>{'A': (1, 10), 'B': (2, 10)});
+    final PropuestaRutaCompartida p = await c.calcular(
+      traslados: <TrasladoEntity>[_t('A'), _t('B')],
+      nombre: (TrasladoEntity t) => t.id,
+      capacidad: const CapacidadVehiculo(camillas: 1, asientos: 4),
+      dia: dia,
+      posicion: const PuntoRuta(latitud: 0, longitud: 0),
+    );
+    final List<ParadaRuta> optimo = p.ruta.paradas;
+
+    // B antes que A: se recoge a B primero y el orden guardado cambia
+    final PropuestaRutaCompartida? manual = await c.reordenar(p, <ParadaRuta>[
+      optimo.firstWhere((ParadaRuta x) => x.pasajero.id == 'B' && x.esRecogida),
+      optimo.firstWhere((ParadaRuta x) => x.pasajero.id == 'A' && x.esRecogida),
+      ...optimo.where((ParadaRuta x) => !x.esRecogida),
+    ]);
+    expect(manual, isNotNull);
+    expect(manual!.orden.firstWhere((OrdenRutaTrasladoEntity o) => o.trasladoId == 'B').ordenRecogida, 1);
+    expect(manual.orden.firstWhere((OrdenRutaTrasladoEntity o) => o.trasladoId == 'A').ordenRecogida, 2);
+
+    // Dejar a A antes de recogerlo no es válido
+    final PropuestaRutaCompartida? invalido = await c.reordenar(p, optimo.reversed.toList());
+    expect(invalido, isNull);
   });
 
   test('deja fuera los traslados en curso y los que no se ubican, con aviso', () async {

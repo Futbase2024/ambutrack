@@ -23,7 +23,13 @@ List<String> avisosHorarioRuta(List<ParadaRuta> paradas, double? salida, {requir
     final double retraso = salida + x.llegadaSegundos - cita;
     if (retraso > 60) {
       final String supera = retraso > margen ? ' (supera el margen de ${(margen / 60).round()} min)' : '';
-      avisos.add('${x.pasajero.nombre ?? x.pasajero.id} llegaría ${(retraso / 60).round()} min tarde a su cita$supera');
+      final String quien = x.pasajero.nombre ?? x.pasajero.id;
+      final int min = (retraso / 60).round();
+      avisos.add(
+        x.pasajero.citaDesdeRecogida
+            ? '$quien se recogería unos $min min más tarde de su hora$supera'
+            : '$quien llegaría $min min tarde a su cita$supera',
+      );
     }
   }
   return avisos;

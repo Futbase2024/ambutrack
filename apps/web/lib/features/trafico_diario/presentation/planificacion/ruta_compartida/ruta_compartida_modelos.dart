@@ -25,7 +25,22 @@ class PasajeroRuta {
     this.camilla = false,
     this.plazasSentado = 1,
     this.citaSegundos,
+    this.recogidaSegundos,
+    this.citaDesdeRecogida = false,
   });
+
+  /// Sin cita pero con hora de recogida: cita equivalente = recogida + viaje directo
+  PasajeroRuta conCitaDesdeRecogida(double viajeDirectoSegundos) => PasajeroRuta(
+    id: id,
+    nombre: nombre,
+    recogida: recogida,
+    destino: destino,
+    camilla: camilla,
+    plazasSentado: plazasSentado,
+    citaSegundos: recogidaSegundos! + viajeDirectoSegundos,
+    recogidaSegundos: recogidaSegundos,
+    citaDesdeRecogida: true,
+  );
 
   /// Id del traslado
   final String id;
@@ -41,6 +56,12 @@ class PasajeroRuta {
 
   /// Hora de la cita en destino, en segundos desde las 00:00 del día (null = sin hora)
   final double? citaSegundos;
+
+  /// Hora de recogida programada, en segundos desde las 00:00 (se usa si no hay cita)
+  final double? recogidaSegundos;
+
+  /// true = [citaSegundos] se ha calculado desde la hora de recogida
+  final bool citaDesdeRecogida;
 
   int get asientos => camilla ? plazasSentado - 1 : plazasSentado;
 
