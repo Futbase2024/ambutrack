@@ -1,8 +1,13 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.config.dart';
+import 'package:ambutrack_web/features/almacen/data/repositories/cima_repository_impl.dart';
 import 'package:ambutrack_web/features/almacen/data/repositories/reposicion_repository_impl.dart';
+import 'package:ambutrack_web/features/almacen/domain/repositories/cima_repository.dart';
+import 'package:ambutrack_web/features/almacen/domain/repositories/producto_repository.dart';
 import 'package:ambutrack_web/features/almacen/domain/repositories/reposicion_repository.dart';
 import 'package:ambutrack_web/features/almacen/domain/repositories/stock_repository.dart';
+import 'package:ambutrack_web/features/almacen/presentation/cubit/cima/asignar_cn_cubit.dart';
+import 'package:ambutrack_web/features/almacen/presentation/cubit/cima/cima_cubit.dart';
 import 'package:ambutrack_web/features/almacen/presentation/cubit/transferencia/mover_vehiculo_cubit.dart';
 import 'package:ambutrack_web/features/almacen/presentation/cubit/transferencia/transferencia_vehiculo_cubit.dart';
 import 'package:ambutrack_web/features/cuadrante/importacion/data/repositories/importacion_cuadrante_repository_impl.dart';
@@ -123,6 +128,13 @@ Future<void> initializeDependencies() async {
         getIt<EquipamientoVehiculoRepository>(),
       ),
     );
+  }
+  if (!getIt.isRegistered<CimaRepository>()) {
+    // Almacén: consulta de medicamentos en CIMA (AEMPS) por código nacional o nombre
+    getIt
+      ..registerLazySingleton<CimaRepository>(CimaRepositoryImpl.new)
+      ..registerFactory<CimaCubit>(() => CimaCubit(getIt<CimaRepository>()))
+      ..registerFactory<AsignarCnCubit>(() => AsignarCnCubit(getIt<ProductoRepository>()));
   }
   if (!getIt.isRegistered<LotesLineaCubit>()) {
     // Equipamiento de vehículo: pestaña de lotes de la línea

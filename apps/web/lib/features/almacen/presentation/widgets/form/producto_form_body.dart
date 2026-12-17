@@ -1,6 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
+import 'package:ambutrack_web/features/almacen/presentation/widgets/cima/producto_cn_cima_field.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/form/producto_form_data.dart';
 import 'package:flutter/material.dart';
 
@@ -104,10 +105,10 @@ class ProductoFormBody extends StatelessWidget {
           const GestionFormSection(title: 'Medicación'),
           GestionFormRow(
             label: 'Código Nacional',
-            child: GestionTextField(
+            child: ProductoCnCimaField(
               controller: data.codigoNacional,
-              hint: 'CN de la caja, ej.: 652437.4',
-              validator: CodigoNacional.validar,
+              nombreProducto: data.nombre.text,
+              onPresentacion: (PresentacionCimaEntity p) => _set(() => data.aplicarCima(p)),
             ),
           ),
           GestionFormColumns(

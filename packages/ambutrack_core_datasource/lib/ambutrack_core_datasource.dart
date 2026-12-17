@@ -347,6 +347,10 @@ export 'src/datasources/almacen/implementations/supabase/supabase_almacen_dataso
 // ✅ Almacén (NUEVO sistema simplificado)
 export 'src/datasources/almacen/entities/almacen_entity.dart';
 export 'src/datasources/almacen/entities/codigo_nacional.dart';
+// ✅ CIMA (AEMPS) - consulta de medicamentos por código nacional o nombre
+export 'src/datasources/cima/cima_contract.dart';
+export 'src/datasources/cima/cima_factory.dart' show CimaDataSourceFactory;
+export 'src/datasources/cima/entities/presentacion_cima_entity.dart';
 export 'src/datasources/almacen/entities/producto_entity.dart';
 export 'src/datasources/almacen/entities/stock_entity.dart';
 export 'src/datasources/almacen/entities/movimiento_stock_entity.dart' hide MovimientoStockEntity;

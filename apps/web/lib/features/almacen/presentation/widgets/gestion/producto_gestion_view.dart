@@ -8,6 +8,7 @@ import 'package:ambutrack_web/features/almacen/presentation/bloc/producto/produc
 import 'package:ambutrack_web/features/almacen/presentation/bloc/proveedores/proveedores_bloc.dart';
 import 'package:ambutrack_web/features/almacen/presentation/bloc/proveedores/proveedores_event.dart';
 import 'package:ambutrack_web/features/almacen/presentation/bloc/proveedores/proveedores_state.dart';
+import 'package:ambutrack_web/features/almacen/presentation/widgets/cima/asignar_cn_dialog.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/almacen_gestion_common.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/producto_detail_panel.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/gestion/producto_gestion_columns.dart';
@@ -113,6 +114,13 @@ class _ProductoGestionViewState extends State<ProductoGestionView> {
     );
   }
 
+  Future<void> _asignarCn() async {
+    final int? asignados = await mostrarAsignarCnDialog(context, _productos ?? <ProductoEntity>[]);
+    if ((asignados ?? 0) > 0 && mounted) {
+      _refresh();
+    }
+  }
+
   Future<void> _confirmDelete(ProductoEntity producto) async {
     final bool? confirmed = await showConfirmationDialog(
       context: context,
@@ -186,6 +194,14 @@ class _ProductoGestionViewState extends State<ProductoGestionView> {
               onDelete: () => _confirmDelete(selected!),
               onRefresh: _refresh,
               onPrint: visibles.isEmpty ? null : () => imprimirProductos(visibles),
+              extraActions: <GestionToolbarAction>[
+                GestionToolbarAction(
+                  icon: Icons.qr_code_2,
+                  label: 'Asignar CN',
+                  tooltip: 'Asignar el Código Nacional a los medicamentos que no lo tienen (CIMA)',
+                  onPressed: _productos == null ? null : _asignarCn,
+                ),
+              ],
             ),
             filterBar: _ProductoFilters(
               searchController: _searchController,

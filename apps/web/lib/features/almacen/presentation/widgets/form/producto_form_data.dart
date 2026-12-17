@@ -78,6 +78,26 @@ class ProductoFormData {
       categoria == CategoriaProducto.medicacion ? CodigoNacional.normalizar(codigoNacional.text) : null;
   String get unidadMedidaValue => textOrNull(unidadMedida) ?? 'unidades';
 
+  /// Rellena el formulario con la presentación elegida en CIMA.
+  ///
+  /// El CN, el principio activo y la receta se sobrescriben; nombre y nombre comercial solo si están vacíos.
+  void aplicarCima(PresentacionCimaEntity p) {
+    final String? cn = p.codigoNacional;
+    if (cn != null) {
+      codigoNacional.text = CodigoNacional.formatear(cn);
+    }
+    if (p.principioActivo != null) {
+      principioActivo.text = p.principioActivo!;
+    }
+    requiereReceta = p.receta;
+    if (nombreComercial.text.trim().isEmpty) {
+      nombreComercial.text = p.nombre;
+    }
+    if (nombre.text.trim().isEmpty) {
+      nombre.text = p.nombre;
+    }
+  }
+
   void dispose() {
     for (final TextEditingController c in <TextEditingController>[
       codigo,
