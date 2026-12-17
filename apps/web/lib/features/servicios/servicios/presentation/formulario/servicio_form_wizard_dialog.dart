@@ -98,6 +98,10 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
   String? _referencia;
   String? _referenciaSolicitante;
   String? _proximaReferencia;
+
+  /// En edición, pasa a true al volcar el servicio: reconstruye el paso 1
+  /// para que los campos de texto (que leen su valor inicial una vez) lo muestren
+  bool _edicionCargada = false;
   List<ContratoEntity> _contratos = <ContratoEntity>[];
   bool _loadingContratos = true;
 
@@ -146,7 +150,7 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
       _loadTiposVehiculo(),
       _loadFacultativos(),
       _loadContratos(),
-      if (!_isEditMode) _loadProximaReferencia(),
+      if (widget.servicio?.referencia == null) _loadProximaReferencia(),
     ]);
 
     // Una vez cargados los datos maestros, cargar el servicio si estamos en modo edición
@@ -388,6 +392,7 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
       _pacienteSeleccionado = servicio.paciente;
       _fechaInicioTratamiento = servicio.fechaServicioInicio;
       _fechaFinTratamiento = servicio.fechaServicioFin;
+      _edicionCargada = true;
       _contratoId = servicio.contratoId;
       _canalSolicitud = servicio.canalSolicitud;
       _referencia = servicio.referencia;
@@ -1603,6 +1608,7 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
     switch (_currentStep) {
       case 0:
         return Step1DatosGenerales(
+          key: ValueKey<bool>(_edicionCargada),
           formKey: _formKeyStep1,
           pacienteSeleccionado: _pacienteSeleccionado,
           pacientes: _pacientes,
@@ -1800,7 +1806,7 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
           motivoTraslado: _motivoTrasladoSeleccionado,
           contrato: _contratoEtiqueta,
           canalSolicitud: _canalSolicitud,
-          referencia: _textoONull(_referencia) ?? (_isEditMode ? null : 'Automática (${_proximaReferencia ?? '…'})'),
+          referencia: _textoONull(_referencia) ?? 'Automática (${_proximaReferencia ?? '…'})',
           referenciaSolicitante: _textoONull(_referenciaSolicitante),
           fechaInicio: _fechaInicioTratamiento,
           fechaFin: _fechaFinTratamiento,
