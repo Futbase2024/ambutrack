@@ -56,6 +56,26 @@ class AlertasMantenimientoAccionFailure extends AlertasMantenimientoLoaded {
   List<Object?> get props => <Object?>[alertas, accion, message, timestamp];
 }
 
+/// Resultado de una acción masiva: cuántas se aplicaron y cuántas fallaron
+class AlertasMantenimientoAccionMasivaResult extends AlertasMantenimientoLoaded {
+  AlertasMantenimientoAccionMasivaResult({
+    required super.alertas,
+    required this.accion,
+    required this.aplicadas,
+    required this.errores,
+  }) : timestamp = DateTime.now().microsecondsSinceEpoch;
+
+  final AccionAlertaMantenimiento accion;
+  final int aplicadas;
+
+  /// Mensaje de error de cada alerta que no se pudo actualizar
+  final List<String> errores;
+  final int timestamp;
+
+  @override
+  List<Object?> get props => <Object?>[alertas, accion, aplicadas, errores, timestamp];
+}
+
 class AlertasMantenimientoError extends AlertasMantenimientoState {
   const AlertasMantenimientoError({required this.message});
 

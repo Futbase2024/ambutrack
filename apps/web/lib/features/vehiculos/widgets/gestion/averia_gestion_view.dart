@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.dart';
-import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
@@ -13,6 +14,7 @@ import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_blo
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_event.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_state.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/widgets/incidencias/incidencia_form_modal.dart';
+import 'package:ambutrack_web/features/vehiculos/widgets/gestion/averia_acciones.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/averia_detail_panel.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/averia_gestion_bars.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/averia_gestion_columns.dart';
@@ -53,6 +55,22 @@ class _AveriaGestionViewState extends State<AveriaGestionView> {
   /// Último listado recibido del BLoC (evita parpadeos durante recargas)
   AveriasSnapshot? _data;
 
+  /// Nombre de cada mecánico asignable por ID (columna "Asignado" y ficha)
+  Map<String, String> _mecanicos = const <String, String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_cargarMecanicos());
+  }
+
+  Future<void> _cargarMecanicos() async {
+    final Map<String, String> nombres = await cargarNombresMecanicos();
+    if (mounted) {
+      setState(() => _mecanicos = nombres);
+    }
+  }
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -83,9 +101,9 @@ class _AveriaGestionViewState extends State<AveriaGestionView> {
   }
 
   void _onColumnFiltersChanged(GestionColumnFilters f) => setState(() {
-        _colFilters = f;
-        _page = 0;
-      });
+    _colFilters = f;
+    _page = 0;
+  });
 
   /// Lanza un filtro del BLoC volviendo a la primera página
   void _filterBloc(IncidenciaVehiculoEvent event) {
@@ -122,55 +140,22 @@ class _AveriaGestionViewState extends State<AveriaGestionView> {
     );
   }
 
-  /// Crea una orden de reparación desde la avería y la pasa a "En reparación"
+  /// Crea una orden de reparación desde la avería. La BD pasa la avería a
+  /// "En reparación" y le asigna el mecánico; aquí solo se recarga.
   Future<void> _crearOrden(IncidenciaVehiculoEntity incidencia) async {
     final OrdenReparacionEntity? orden = await crearOrdenDesdeAveria(context, incidencia);
     if (orden == null || !mounted) {
       return;
     }
     setState(() => _ordenesRefresh++);
-    _bloc.add(IncidenciaVehiculoEvent.updateIncidencia(averiaTrasCrearOrden(incidencia, orden)));
+    _bloc.add(const IncidenciaVehiculoEvent.loadIncidencias());
   }
 
-  /// Vuelve a enviar el aviso de la avería (notificación + push) a los gestores de flota
-  Future<void> _reenviarAviso(IncidenciaVehiculoEntity incidencia) async {
-    final bool? confirmed = await showSimpleConfirmationDialog(
-      context: context,
-      title: 'Reenviar aviso',
-      message: 'Se volverá a notificar la avería "${incidencia.titulo}" a los gestores de flota '
-          '(también en el móvil).\n\n¿Quieres reenviar el aviso?',
-      confirmText: 'Reenviar',
-      icon: Icons.notifications_active_outlined,
-      iconColor: AppColors.warning,
-      confirmButtonColor: AppColors.warning,
-    );
-    if (confirmed != true || !mounted) {
-      return;
-    }
-    try {
-      final int avisados = await getIt<IncidenciaVehiculoRepository>().reenviarAviso(incidencia.id);
-      if (!mounted) {
-        return;
-      }
-      await showResultDialog(
-        context: context,
-        title: avisados > 0 ? 'Aviso reenviado' : 'Nadie a quien avisar',
-        message: avisados > 0
-            ? 'Se ha avisado a $avisados ${avisados == 1 ? 'gestor' : 'gestores'} de flota.'
-            : 'No hay otros gestores de flota activos a los que enviar el aviso.',
-        type: avisados > 0 ? ResultType.success : ResultType.warning,
-      );
-    } catch (e) {
-      if (!mounted) {
-        return;
-      }
-      await showResultDialog(
-        context: context,
-        title: 'No se pudo reenviar el aviso',
-        message: 'Ha ocurrido un error al reenviar el aviso de la avería.',
-        details: e.toString(),
-        type: ResultType.error,
-      );
+  /// Asigna la avería a un mecánico (la BD le avisa)
+  Future<void> _asignarMecanico(IncidenciaVehiculoEntity incidencia) async {
+    final IncidenciaVehiculoEntity? asignada = await asignarMecanicoAveria(context, incidencia);
+    if (asignada != null && mounted) {
+      _bloc.add(IncidenciaVehiculoEvent.updateIncidencia(asignada));
     }
   }
 
@@ -243,14 +228,20 @@ class _AveriaGestionViewState extends State<AveriaGestionView> {
       if (vState is VehiculosLoaded)
         for (final VehiculoEntity v in vState.vehiculos) v.id: v,
     };
-    final List<GestionColumn<IncidenciaVehiculoEntity>> columns = averiaGestionColumns(vehiculos);
+    final List<GestionColumn<IncidenciaVehiculoEntity>> columns = averiaGestionColumns(
+      vehiculos,
+      mecanicos: _mecanicos,
+    );
     return BlocConsumer<IncidenciaVehiculoBloc, IncidenciaVehiculoState>(
       listener: _onStateChanged,
       builder: (BuildContext context, IncidenciaVehiculoState state) {
         final AveriasSnapshot? data = _data;
         // Base: búsqueda aplicada (valores posibles de los filtros de columna)
-        final List<IncidenciaVehiculoEntity> base =
-            buscarAverias(data?.incidencias ?? <IncidenciaVehiculoEntity>[], vehiculos, _query);
+        final List<IncidenciaVehiculoEntity> base = buscarAverias(
+          data?.incidencias ?? <IncidenciaVehiculoEntity>[],
+          vehiculos,
+          _query,
+        );
         final List<IncidenciaVehiculoEntity> visibles = _sort.apply(_colFilters.apply(base, columns), columns);
         final IncidenciaVehiculoEntity? selected = _selected;
         final int page = _page.clamp(0, visibles.isEmpty ? 0 : (visibles.length - 1) ~/ _pageSize);
@@ -307,10 +298,12 @@ class _AveriaGestionViewState extends State<AveriaGestionView> {
           detailPanel: AveriaDetailPanel(
             incidencia: selected,
             vehiculos: vehiculos,
+            mecanicos: _mecanicos,
+            onAsignar: () => _asignarMecanico(selected!),
             onEdit: () => _openForm(selected),
             onDelete: () => _confirmDelete(selected!, vehiculos),
             onCrearOrden: () => _crearOrden(selected!),
-            onReenviarAviso: () => _reenviarAviso(selected!),
+            onReenviarAviso: () => reenviarAvisoAveria(context, selected!),
             urlFoto: getIt<IncidenciaVehiculoRepository>().getUrlFoto,
             ordenesRefresh: _ordenesRefresh,
           ),

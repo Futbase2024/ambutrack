@@ -15,4 +15,10 @@ abstract class OrdenReparacionRepository {
   Future<RepuestoOrdenEntity> createRepuesto(RepuestoOrdenEntity entity);
   Future<RepuestoOrdenEntity> updateRepuesto(RepuestoOrdenEntity entity);
   Future<void> deleteRepuesto(String id);
+
+  /// Línea de tiempo de estados de la orden
+  Future<List<CambioEstadoOrdenEntity>> getHistorial(String ordenId);
+
+  /// Mecánicos y jefes de mantenimiento activos a los que se puede asignar trabajo
+  Future<List<MecanicoTallerEntity>> getMecanicos();
 }

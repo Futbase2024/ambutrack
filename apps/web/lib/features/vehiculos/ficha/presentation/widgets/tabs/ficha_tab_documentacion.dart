@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/storage_documento.dart';
 import 'package:ambutrack_web/features/itv_revisiones/presentation/bloc/itv_revision_bloc.dart';
 import 'package:ambutrack_web/features/itv_revisiones/presentation/bloc/itv_revision_state.dart';
 import 'package:ambutrack_web/features/itv_revisiones/presentation/widgets/gestion/itv_gestion_columns.dart';
@@ -12,9 +15,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Pestaña "Documentación": seguros, permisos y demás documentos + ITV y revisiones
 class FichaTabDocumentacion extends StatelessWidget {
-  const FichaTabDocumentacion({required this.vehiculoId, super.key});
+  const FichaTabDocumentacion({required this.vehiculoId, this.fichaTecnica, super.key});
 
   final String vehiculoId;
+
+  /// Datos de la tarjeta ITV (para enlazar su documento)
+  final FichaTecnicaVehiculo? fichaTecnica;
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +28,8 @@ class FichaTabDocumentacion extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _Documentos(vehiculoId: vehiculoId),
+        const SizedBox(height: 24),
+        _FichaTecnica(ficha: fichaTecnica),
         const SizedBox(height: 24),
         _Itv(vehiculoId: vehiculoId),
       ],
@@ -120,6 +128,41 @@ class _Itv extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Tarjeta ITV (ficha técnica) adjunta al vehículo
+class _FichaTecnica extends StatelessWidget {
+  const _FichaTecnica({required this.ficha});
+
+  final FichaTecnicaVehiculo? ficha;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? url = ficha?.fichaTecnicaUrl;
+    final String? tarjeta = ficha?.tarjetaItv;
+    return FichaSeccion(
+      title: 'Ficha técnica (tarjeta ITV)',
+      trailing: url == null
+          ? null
+          : TextButton.icon(
+              onPressed: () => unawaited(StorageDocumento.abrir(url)),
+              icon: const Icon(Icons.picture_as_pdf_outlined, size: 18, color: AppColors.info),
+              label: const Text('Ver ficha técnica'),
+            ),
+      children: <Widget>[
+        if (url == null)
+          const FichaVacio('Sin ficha técnica: súbela desde "Editar vehículo" → "Leer ficha técnica"')
+        else
+          FichaFila(
+            leading: 'Tarjeta ITV',
+            title: 'Ficha técnica',
+            subtitle: tarjeta == null ? null : 'Nº de serie $tarjeta',
+            estado: const FichaEstadoPill(text: 'Adjunta', color: AppColors.success),
+            onTap: () => unawaited(StorageDocumento.abrir(url)),
+          ),
+      ],
     );
   }
 }

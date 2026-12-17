@@ -1,5 +1,4 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
-import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
@@ -11,7 +10,9 @@ import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/orden
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/orden_gestion_filters.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_common.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/kanban/orden_kanban_board.dart';
+import 'package:ambutrack_web/features/taller/presentation/widgets/mecanicos/taller_permisos.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_dialogs.dart';
+import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_ui_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -32,6 +33,10 @@ class _OrdenGestionViewState extends State<OrdenGestionView> {
   String? _enlaceAplicado;
   String _estado = ordenFiltroTodas;
   PrioridadOrdenReparacion? _prioridad;
+
+  /// Solo las órdenes asignadas al usuario actual (por defecto para el mecánico)
+  bool _misOrdenes = TallerPermisos.esSoloMecanico();
+  final String? _usuarioId = TallerPermisos.usuarioId();
 
   /// Filtros por columna (estilo Excel, varios valores por columna)
   GestionColumnFilters _colFilters = const GestionColumnFilters();
@@ -77,7 +82,12 @@ class _OrdenGestionViewState extends State<OrdenGestionView> {
       _soloId == null ? items : items.where((OrdenReparacionEntity e) => e.id == _soloId).toList();
 
   bool get _hasFilters =>
-      _soloId != null || _query.isNotEmpty || _estado != ordenFiltroTodas || _prioridad != null || !_colFilters.isEmpty;
+      _soloId != null ||
+      _query.isNotEmpty ||
+      _estado != ordenFiltroTodas ||
+      _prioridad != null ||
+      _misOrdenes ||
+      !_colFilters.isEmpty;
 
   OrdenReparacionEntity? get _selected {
     for (final OrdenReparacionEntity o in _ordenes ?? const <OrdenReparacionEntity>[]) {
@@ -94,7 +104,7 @@ class _OrdenGestionViewState extends State<OrdenGestionView> {
     query: _query,
     estado: _estado,
     prioridad: _prioridad,
-  );
+  ).where((OrdenReparacionEntity o) => !_misOrdenes || o.mecanicoAsignado == _usuarioId).toList();
 
   List<OrdenReparacionEntity> get _visibles =>
       _sort.apply(_colFilters.apply(_base, ordenGestionColumns), ordenGestionColumns);
@@ -110,6 +120,7 @@ class _OrdenGestionViewState extends State<OrdenGestionView> {
     _query = '';
     _estado = ordenFiltroTodas;
     _prioridad = null;
+    _misOrdenes = false;
     _colFilters = const GestionColumnFilters();
   });
 
@@ -150,22 +161,8 @@ class _OrdenGestionViewState extends State<OrdenGestionView> {
   }
 
   Future<void> _cambiarEstado(OrdenReparacionEntity orden, EstadoOrdenReparacion destino) async {
-    if (destino == EstadoOrdenReparacion.anulada || destino == EstadoOrdenReparacion.cerrada) {
-      final bool anular = destino == EstadoOrdenReparacion.anulada;
-      final bool? ok = await showSimpleConfirmationDialog(
-        context: context,
-        title: anular ? 'Anular orden' : 'Cerrar orden',
-        message: anular
-            ? '¿Seguro que deseas anular esta orden?\n\nNo podrá modificarse después.'
-            : '¿Seguro que deseas cerrar esta orden?\n\nLos repuestos y datos quedarán bloqueados.',
-        confirmText: anular ? 'Anular' : 'Cerrar orden',
-        icon: anular ? Icons.block : Icons.lock_outline,
-        iconColor: anular ? AppColors.error : AppColors.secondaryDark,
-        confirmButtonColor: anular ? AppColors.error : AppColors.secondaryDark,
-      );
-      if (ok != true || !mounted) {
-        return;
-      }
+    if (!await confirmarCambioEstadoOrden(context, orden.estado, destino) || !mounted) {
+      return;
     }
     setState(() => _pendingOp = OrdenOperacion.cambiarEstado);
     context.read<OrdenReparacionBloc>().add(OrdenReparacionEstadoChangeRequested(id: orden.id, estado: destino));
@@ -192,9 +189,8 @@ class _OrdenGestionViewState extends State<OrdenGestionView> {
       });
       showResultDialog(
         context: context,
-        title: pending == OrdenOperacion.eliminar ? 'Error al eliminar' : 'Error al cambiar estado',
-        message: 'No se pudo completar la operación sobre la orden.',
-        details: state.message,
+        title: pending == OrdenOperacion.eliminar ? 'Error al eliminar' : 'No se pudo cambiar el estado',
+        message: mensajeErrorOrden(state.message),
         type: ResultType.error,
       );
     } else if (state is OrdenReparacionError && _ordenes != null) {
@@ -252,6 +248,8 @@ class _OrdenGestionViewState extends State<OrdenGestionView> {
             onEstadoChanged: (String v) => _updateFilters(() => _estado = v),
             prioridad: _prioridad,
             onPrioridadChanged: (PrioridadOrdenReparacion? v) => _updateFilters(() => _prioridad = v),
+            misOrdenes: _misOrdenes,
+            onMisOrdenesChanged: (bool v) => _updateFilters(() => _misOrdenes = v),
             columnFilters: _colFilters,
             onColumnFiltersChanged: _onColumnFiltersChanged,
             onClear: _hasFilters ? _clearFilters : null,
@@ -275,7 +273,9 @@ class _OrdenGestionViewState extends State<OrdenGestionView> {
                   firstRowNumber: _page * _pageSize + 1,
                   selectedId: _selectedId,
                   sort: _sort,
-                  emptyMessage: _hasFilters
+                  emptyMessage: _misOrdenes
+                      ? 'No tienes órdenes asignadas. Desmarca "Mis órdenes" para ver todas.'
+                      : _hasFilters
                       ? 'Ninguna orden coincide con los filtros'
                       : 'No hay órdenes de reparación. Pulsa "Nuevo" para crear una.',
                   onSelect: (OrdenReparacionEntity o) => setState(() => _selectedId = o.id),

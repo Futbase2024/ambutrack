@@ -2,6 +2,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_typography.dart';
 import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/ficha_comunes.dart';
+import 'package:ambutrack_web/features/vehiculos/ficha/presentation/widgets/ficha_datos_tecnicos.dart';
 import 'package:ambutrack_web/features/vehiculos/widgets/gestion/flota_gestion_common.dart';
 import 'package:flutter/material.dart';
 
@@ -55,6 +56,11 @@ class FichaTabGeneral extends StatelessWidget {
               ],
             ),
           ],
+        ),
+        const SizedBox(height: 24),
+        FichaDatosTecnicos(
+          ficha: v.fichaTecnica,
+          columnas: (List<Widget> i, List<Widget> d) => _DosColumnas(izquierda: i, derecha: d),
         ),
         const SizedBox(height: 24),
         FichaSeccion(

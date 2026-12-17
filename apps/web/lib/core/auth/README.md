@@ -74,7 +74,7 @@ if (role.isAdmin) {
 | **Sanitario** | `sanitario` | Trabaja en la app móvil | Ninguno: ve `/usa-app-movil` |
 | **Jefe Mantenimiento** | `jefe_mantenimiento` | Gestión de flota | Flota, ITS, taller, repuestos, tablas |
 | **Resp. Farmacia** | `responsable_farmacia` | Almacén sanitario | Almacén, stock/plantillas de equipamiento, ITS |
-| **Técnico** | `tecnico` | Mantenimiento | Mantenimiento, ITV, averías, taller y repuestos de taller |
+| **Mecánico** | `mecanico` | Taller | Mantenimiento, ITV, averías, taller y repuestos de taller |
 | **Operador** | `operador` | Solo lectura | Personal, vehículos y servicios (consulta) |
 
 La fuente de verdad es `permissions/role_permissions.dart`; los permisos CRUD están en

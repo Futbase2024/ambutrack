@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_sizes.dart';
-import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/orden_reparacion_bloc.dart';
@@ -11,7 +10,10 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/orden_reparacion
 import 'package:ambutrack_web/features/taller/presentation/bloc/orden_reparacion_state.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_orden_bloc.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_orden_state.dart';
+import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_confirmar_averia.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_detail_sections.dart';
+import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_dialogs.dart';
+import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_historial_timeline.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_repuestos_section.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_ui_helpers.dart';
 import 'package:flutter/material.dart';
@@ -31,25 +33,15 @@ class OrdenDetailDialog extends StatefulWidget {
 class _OrdenDetailDialogState extends State<OrdenDetailDialog> {
   bool _cambiandoEstado = false;
 
+  /// Orden con los últimos datos del BLoC (la del widget puede estar desfasada)
+  OrdenReparacionEntity get _ordenActual {
+    final OrdenReparacionState s = context.read<OrdenReparacionBloc>().state;
+    return (s is OrdenReparacionLoaded ? s.byId(widget.orden.id) : null) ?? widget.orden;
+  }
+
   Future<void> _onCambiarEstado(EstadoOrdenReparacion destino) async {
-    final bool requiereConfirmacion =
-        destino == EstadoOrdenReparacion.anulada || destino == EstadoOrdenReparacion.cerrada;
-    if (requiereConfirmacion) {
-      final bool anular = destino == EstadoOrdenReparacion.anulada;
-      final bool? ok = await showSimpleConfirmationDialog(
-        context: context,
-        title: anular ? 'Anular orden' : 'Cerrar orden',
-        message: anular
-            ? '¿Seguro que deseas anular esta orden?\n\nNo podrá modificarse después.'
-            : '¿Seguro que deseas cerrar esta orden?\n\nLos repuestos y datos quedarán bloqueados.',
-        confirmText: anular ? 'Anular' : 'Cerrar orden',
-        icon: anular ? Icons.block : Icons.lock_outline,
-        iconColor: anular ? AppColors.error : AppColors.secondaryDark,
-        confirmButtonColor: anular ? AppColors.error : AppColors.secondaryDark,
-      );
-      if (ok != true || !mounted) {
-        return;
-      }
+    if (!await confirmarCambioEstadoOrden(context, _ordenActual.estado, destino) || !mounted) {
+      return;
     }
     setState(() => _cambiandoEstado = true);
     unawaited(
@@ -75,10 +67,9 @@ class _OrdenDetailDialogState extends State<OrdenDetailDialog> {
     if (state is OrdenReparacionOperationFailure) {
       await showResultDialog(
         context: context,
-        title: 'Error al cambiar estado',
-        message: 'No se pudo actualizar el estado de la orden.',
+        title: 'No se pudo cambiar el estado',
+        message: mensajeErrorOrden(state.message),
         type: ResultType.error,
-        details: state.message,
       );
     }
   }
@@ -140,6 +131,7 @@ class _OrdenDetailContent extends StatelessWidget {
                 OrdenDetailHeader(orden: orden),
                 const SizedBox(height: AppSizes.spacingMedium),
                 OrdenEstadoActions(estado: orden.estado, onCambiar: onCambiarEstado),
+                OrdenAveriaPendienteAviso(orden: orden),
                 const Divider(height: AppSizes.spacingXl),
                 Flexible(
                   child: SingleChildScrollView(
@@ -150,6 +142,9 @@ class _OrdenDetailContent extends StatelessWidget {
                         _gap,
                         const OrdenSectionTitle(title: 'Costes'),
                         OrdenCostesSection(orden: orden),
+                        _gap,
+                        const OrdenSectionTitle(title: 'Línea de tiempo'),
+                        OrdenHistorialTimeline(ordenId: orden.id, estado: orden.estado),
                         _gap,
                         OrdenRepuestosSection(ordenId: orden.id, readOnly: ordenBloqueada(orden.estado)),
                       ],

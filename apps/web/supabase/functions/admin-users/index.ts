@@ -25,11 +25,11 @@ const corsHeaders = {
 
 const ROLES_VALIDOS = [
   'admin', 'administrativo', 'conductor', 'coordinador', 'jefe_mantenimiento',
-  'jefe_personal', 'jefe_trafico', 'operador', 'responsable_farmacia', 'sanitario', 'tecnico',
+  'jefe_personal', 'jefe_trafico', 'operador', 'mecanico', 'responsable_farmacia', 'sanitario',
 ];
 
 /** Roles que el jefe de personal puede crear y gestionar */
-const ROLES_OPERATIVOS = ['administrativo', 'conductor', 'operador', 'sanitario', 'tecnico'];
+const ROLES_OPERATIVOS = ['administrativo', 'conductor', 'mecanico', 'operador', 'sanitario'];
 
 const GESTORES = ['admin', 'jefe_personal'];
 

@@ -13,6 +13,7 @@ class OrdenFormFields extends StatelessWidget {
     required this.callbacks,
     required this.vehiculos,
     required this.talleres,
+    required this.mecanicos,
     required this.isEditing,
     super.key,
   });
@@ -22,6 +23,9 @@ class OrdenFormFields extends StatelessWidget {
   final OrdenFormCallbacks callbacks;
   final List<VehiculoEntity> vehiculos;
   final List<TallerEntity> talleres;
+
+  /// Opciones del selector de mecánico
+  final List<GestionOption<String>> mecanicos;
   final bool isEditing;
 
   @override
@@ -32,7 +36,13 @@ class OrdenFormFields extends StatelessWidget {
         const GestionFormSection(title: 'Entrada en taller', first: true),
         _EntradaSection(selection: selection, callbacks: callbacks, vehiculos: vehiculos, talleres: talleres),
         const GestionFormSection(title: 'Trabajo'),
-        _TrabajoSection(controllers: controllers, isEditing: isEditing),
+        _TrabajoSection(
+          controllers: controllers,
+          isEditing: isEditing,
+          mecanicos: mecanicos,
+          selection: selection,
+          callbacks: callbacks,
+        ),
         const GestionFormSection(title: 'Costes'),
         _CostesSection(controllers: controllers, selection: selection, callbacks: callbacks),
         GestionFormRow(
@@ -131,10 +141,19 @@ class _EntradaSection extends StatelessWidget {
 }
 
 class _TrabajoSection extends StatelessWidget {
-  const _TrabajoSection({required this.controllers, required this.isEditing});
+  const _TrabajoSection({
+    required this.controllers,
+    required this.isEditing,
+    required this.mecanicos,
+    required this.selection,
+    required this.callbacks,
+  });
 
   final OrdenFormControllers controllers;
   final bool isEditing;
+  final List<GestionOption<String>> mecanicos;
+  final OrdenFormSelection selection;
+  final OrdenFormCallbacks callbacks;
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +177,12 @@ class _TrabajoSection extends StatelessWidget {
         ),
         GestionFormRow(
           label: 'Mecánico',
-          child: GestionTextField(controller: controllers.mecanico, hint: 'NOMBRE Y APELLIDOS'),
+          child: GestionSearchField<String>(
+            value: selection.mecanicoId,
+            hint: mecanicos.isEmpty ? 'No hay mecánicos activos' : 'Sin asignar (buscar mecánico)',
+            options: mecanicos,
+            onChanged: callbacks.onMecanico,
+          ),
         ),
         GestionFormRow(
           label: 'Diagnóstico',

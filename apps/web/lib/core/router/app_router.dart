@@ -9,6 +9,7 @@ import 'package:ambutrack_web/features/administracion/configuracion/presentation
 import 'package:ambutrack_web/features/administracion/multicentro/presentation/pages/multicentro_page.dart';
 import 'package:ambutrack_web/features/administracion/permisos/presentation/pages/permisos_acceso_page.dart';
 import 'package:ambutrack_web/features/agenda_pendientes/presentation/pages/agenda_pendientes_page.dart';
+import 'package:ambutrack_web/features/almacen/control_farmacia/presentation/pages/control_farmacia_page.dart';
 import 'package:ambutrack_web/features/almacen/presentation/pages/almacen_dashboard_page.dart';
 import 'package:ambutrack_web/features/almacen/presentation/pages/checklist_productos_page.dart';
 import 'package:ambutrack_web/features/almacen/presentation/pages/movimientos_stock_page.dart';
@@ -1117,6 +1118,15 @@ final GoRouter appRouter = GoRouter(
           pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
             key: state.pageKey,
             child: const OxigenoFlotaPage(),
+          ),
+        ),
+        // Control de caducidades de farmacia (revisión mensual del almacén sanitario)
+        GoRoute(
+          path: '/almacen/control-farmacia',
+          name: 'almacen_control_farmacia',
+          pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
+            key: state.pageKey,
+            child: const ControlFarmaciaPage(),
           ),
         ),
         // Enlace checklist ↔ productos (un ítem ausente pide reposición)

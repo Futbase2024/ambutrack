@@ -1,6 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/theme/app_sizes.dart';
+import 'package:ambutrack_web/features/taller/presentation/widgets/mecanicos/taller_permisos.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -63,21 +64,18 @@ Color estadoRepuestoColor(EstadoRepuesto estado) {
   }
 }
 
-/// Transiciones de estado permitidas desde el estado actual
-List<EstadoOrdenReparacion> transicionesPermitidas(EstadoOrdenReparacion actual) {
-  switch (actual) {
-    case EstadoOrdenReparacion.abierta:
-      return <EstadoOrdenReparacion>[EstadoOrdenReparacion.enProceso, EstadoOrdenReparacion.anulada];
-    case EstadoOrdenReparacion.enProceso:
-      return <EstadoOrdenReparacion>[EstadoOrdenReparacion.esperandoRepuestos, EstadoOrdenReparacion.finalizada];
-    case EstadoOrdenReparacion.esperandoRepuestos:
-      return <EstadoOrdenReparacion>[EstadoOrdenReparacion.enProceso];
-    case EstadoOrdenReparacion.finalizada:
-      return <EstadoOrdenReparacion>[EstadoOrdenReparacion.cerrada];
-    case EstadoOrdenReparacion.cerrada:
-    case EstadoOrdenReparacion.anulada:
-      return <EstadoOrdenReparacion>[];
-  }
+/// Transiciones de estado que puede hacer el usuario actual desde [actual].
+/// Mismas reglas que el trigger de la BD: cerrar, anular y reabrir solo el jefe.
+List<EstadoOrdenReparacion> transicionesPermitidas(EstadoOrdenReparacion actual, {bool? esJefe}) =>
+    actual.siguientesPara(esJefe: esJefe ?? TallerPermisos.esJefe());
+
+/// Mensaje de error apto para el usuario (sin el prefijo `Exception: `)
+String mensajeErrorOrden(String error) => error.replaceFirst(RegExp('^(Exception: )+'), '').trim();
+
+/// Texto del botón para pasar a [destino] (reabrir cuando se sale de finalizada/anulada)
+String etiquetaTransicion(EstadoOrdenReparacion actual, EstadoOrdenReparacion destino) {
+  final bool reabrir = actual == EstadoOrdenReparacion.finalizada || actual == EstadoOrdenReparacion.anulada;
+  return reabrir ? 'Reabrir (${destino.displayName.toLowerCase()})' : destino.displayName;
 }
 
 /// La orden ya no admite cambios (cerrada o anulada)

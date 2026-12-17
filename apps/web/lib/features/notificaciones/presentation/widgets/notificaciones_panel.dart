@@ -313,8 +313,17 @@ class _NotificacionesContent extends StatelessWidget {
           break;
         case NotificacionTipo.incidenciaVehiculoReportada:
         case NotificacionTipo.incidenciaVehiculoActualizada:
+        case NotificacionTipo.incidenciaVehiculoAsignada:
+        case NotificacionTipo.incidenciaVehiculoCritica:
+        case NotificacionTipo.incidenciaVehiculoSinAtender:
           // Navegar a historial de averías/incidencias
           context.go('/flota/historial-averias');
+          break;
+        case NotificacionTipo.ordenReparacionAsignada:
+        case NotificacionTipo.ordenReparacionFinalizada:
+        case NotificacionTipo.ordenReparacionEsperandoRepuestos:
+        case NotificacionTipo.ordenReparacionReabierta:
+          context.go('/taller/ordenes-reparacion');
           break;
         default:
           // Para otros tipos, quedarse en la página actual

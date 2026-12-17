@@ -41,6 +41,17 @@ List<GestionColumn<VehiculoEntity>> buildVehiculoGestionColumns({VehiculoInlineE
     filterValue: (VehiculoEntity v) => v.matricula,
   ),
   GestionColumn<VehiculoEntity>(
+    label: 'Nº bastidor',
+    shortLabel: 'Bastidor',
+    headerIcon: Icons.qr_code_2_outlined,
+    minWidth: 190,
+    hiddenByDefault: true,
+    sortValue: (VehiculoEntity v) => v.numeroBastidor.toLowerCase(),
+    cell: (VehiculoEntity v) => FlotaCellText(GestionFormatters.texto(v.numeroBastidor)),
+    exportValue: (VehiculoEntity v) => v.numeroBastidor,
+    filterValue: (VehiculoEntity v) => v.numeroBastidor,
+  ),
+  GestionColumn<VehiculoEntity>(
     label: 'Marca',
     headerIcon: Icons.factory_outlined,
     minWidth: 130,

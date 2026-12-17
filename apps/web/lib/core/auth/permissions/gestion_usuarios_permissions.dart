@@ -17,7 +17,7 @@ class GestionUsuariosPermissions {
     'conductor',
     'operador',
     'sanitario',
-    'tecnico',
+    'mecanico',
   ];
 
   /// Puede dar de alta usuarios

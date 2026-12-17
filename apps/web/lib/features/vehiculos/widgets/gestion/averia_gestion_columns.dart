@@ -6,12 +6,7 @@ import 'package:flutter/material.dart';
 
 /// Listado completo de incidencias (ya filtrado por el BLoC) y sus filtros
 class AveriasSnapshot {
-  const AveriasSnapshot({
-    required this.incidencias,
-    this.filtroEstado,
-    this.filtroPrioridad,
-    this.filtroTipo,
-  });
+  const AveriasSnapshot({required this.incidencias, this.filtroEstado, this.filtroPrioridad, this.filtroTipo});
 
   final List<IncidenciaVehiculoEntity> incidencias;
   final EstadoIncidencia? filtroEstado;
@@ -66,10 +61,20 @@ String averiaVehiculo(IncidenciaVehiculoEntity i, Map<String, VehiculoEntity> ve
 /// Texto de filtro: el de la celda, sin el marcador de vacío
 String _fv(String celda) => celda == GestionFormatters.vacio ? '' : celda;
 
+/// Nombre del mecánico asignado ('' si no hay; ID corto si no está en [mecanicos])
+String averiaAsignado(IncidenciaVehiculoEntity i, Map<String, String> mecanicos) {
+  final String? id = i.asignadoA;
+  if (id == null || id.isEmpty) {
+    return '';
+  }
+  return mecanicos[id] ?? (id.length > 8 ? '#${id.substring(0, 8)}…' : '#$id');
+}
+
 /// Columnas de la rejilla de averías
 List<GestionColumn<IncidenciaVehiculoEntity>> averiaGestionColumns(
-  Map<String, VehiculoEntity> vehiculos,
-) {
+  Map<String, VehiculoEntity> vehiculos, {
+  Map<String, String> mecanicos = const <String, String>{},
+}) {
   return <GestionColumn<IncidenciaVehiculoEntity>>[
     GestionColumn<IncidenciaVehiculoEntity>(
       label: 'Fecha',
@@ -106,10 +111,8 @@ List<GestionColumn<IncidenciaVehiculoEntity>> averiaGestionColumns(
       sortValue: (IncidenciaVehiculoEntity i) => i.prioridad.index,
       filterValue: (IncidenciaVehiculoEntity i) => i.prioridad.nombre,
       filterKind: GestionFilterKind.lista,
-      cell: (IncidenciaVehiculoEntity i) => GestionDotLabel(
-        label: i.prioridad.nombre,
-        color: averiaPrioridadColor(i.prioridad),
-      ),
+      cell: (IncidenciaVehiculoEntity i) =>
+          GestionDotLabel(label: i.prioridad.nombre, color: averiaPrioridadColor(i.prioridad)),
     ),
     GestionColumn<IncidenciaVehiculoEntity>(
       label: 'Estado',
@@ -117,8 +120,7 @@ List<GestionColumn<IncidenciaVehiculoEntity>> averiaGestionColumns(
       sortValue: (IncidenciaVehiculoEntity i) => i.estado.index,
       filterValue: (IncidenciaVehiculoEntity i) => i.estado.nombre,
       filterKind: GestionFilterKind.lista,
-      cell: (IncidenciaVehiculoEntity i) =>
-          GestionDotLabel(label: i.estado.nombre, color: averiaEstadoColor(i.estado)),
+      cell: (IncidenciaVehiculoEntity i) => GestionDotLabel(label: i.estado.nombre, color: averiaEstadoColor(i.estado)),
     ),
     GestionColumn<IncidenciaVehiculoEntity>(
       label: 'Reportado por',
@@ -126,6 +128,14 @@ List<GestionColumn<IncidenciaVehiculoEntity>> averiaGestionColumns(
       sortValue: (IncidenciaVehiculoEntity i) => i.reportadoPorNombre.toLowerCase(),
       filterValue: (IncidenciaVehiculoEntity i) => i.reportadoPorNombre,
       cell: (IncidenciaVehiculoEntity i) => FlotaCellText(GestionFormatters.texto(i.reportadoPorNombre)),
+    ),
+    GestionColumn<IncidenciaVehiculoEntity>(
+      label: 'Asignado',
+      flex: 2,
+      sortValue: (IncidenciaVehiculoEntity i) => averiaAsignado(i, mecanicos).toLowerCase(),
+      filterValue: (IncidenciaVehiculoEntity i) => averiaAsignado(i, mecanicos),
+      filterKind: GestionFilterKind.lista,
+      cell: (IncidenciaVehiculoEntity i) => FlotaCellText(GestionFormatters.texto(averiaAsignado(i, mecanicos))),
     ),
     GestionColumn<IncidenciaVehiculoEntity>(
       label: 'Coste',
@@ -158,9 +168,8 @@ List<IncidenciaVehiculoEntity> buscarAverias(
 
 /// Resumen para la barra de estado (sobre el listado completo filtrado)
 List<String> resumenAverias(AveriasSnapshot data, int visibles) {
-  int count(List<EstadoIncidencia> estados) => data.incidencias
-      .where((IncidenciaVehiculoEntity i) => estados.contains(i.estado))
-      .length;
+  int count(List<EstadoIncidencia> estados) =>
+      data.incidencias.where((IncidenciaVehiculoEntity i) => estados.contains(i.estado)).length;
   return <String>[
     flotaResumenRegistros(data.incidencias.length, visibles),
     'Pendientes ${count(<EstadoIncidencia>[EstadoIncidencia.reportada, EstadoIncidencia.enRevision])}',
@@ -170,15 +179,10 @@ List<String> resumenAverias(AveriasSnapshot data, int visibles) {
 }
 
 /// Imprime todas las averías visibles (filtradas y ordenadas, sin paginar)
-Future<void> imprimirAverias(
-  List<IncidenciaVehiculoEntity> items,
-  Map<String, VehiculoEntity> vehiculos,
-) {
+Future<void> imprimirAverias(List<IncidenciaVehiculoEntity> items, Map<String, VehiculoEntity> vehiculos) {
   return GestionPrint.listado(
     title: 'Historial de Averías',
-    headers: const <String>[
-      'Fecha', 'Vehículo', 'Título', 'Tipo', 'Prioridad', 'Estado', 'Reportado por', 'Coste',
-    ],
+    headers: const <String>['Fecha', 'Vehículo', 'Título', 'Tipo', 'Prioridad', 'Estado', 'Reportado por', 'Coste'],
     rows: items
         .map(
           (IncidenciaVehiculoEntity i) => <String>[

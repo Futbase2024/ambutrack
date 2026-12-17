@@ -89,7 +89,12 @@ class _GridRowState<T> extends State<_GridRow<T>> {
               view: widget.view,
               background: bg,
               leading: <Widget>[
-                _RowNumber(number: widget.number, accent: accent, width: grid.numberWidth, visible: grid.showRowNumbers),
+                _RowNumber(
+                  number: widget.number,
+                  accent: accent,
+                  width: grid.numberWidth,
+                  visible: grid.showRowNumbers,
+                ),
                 if (widget.checked != null)
                   _GridCell(
                     width: _kCheckWidth,

@@ -205,7 +205,7 @@ class _FichaTabContenido extends StatelessWidget {
       case FichaTab.general:
         return FichaTabGeneral(vehiculo: vehiculo);
       case FichaTab.documentacion:
-        return FichaTabDocumentacion(vehiculoId: vehiculo.id);
+        return FichaTabDocumentacion(vehiculoId: vehiculo.id, fichaTecnica: vehiculo.fichaTecnica);
       case FichaTab.its:
         return FichaTabIts(vehiculoId: vehiculo.id);
       case FichaTab.mantenimiento:

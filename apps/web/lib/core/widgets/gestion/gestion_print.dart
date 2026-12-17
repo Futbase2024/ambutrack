@@ -1,3 +1,4 @@
+import 'package:ambutrack_web/core/pdf/pdf_tema.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_formatters.dart';
 import 'package:flutter/foundation.dart';
@@ -19,7 +20,7 @@ class GestionPrint {
     String? subtitle,
   }) async {
     debugPrint('🖨️ GestionPrint: imprimiendo "$title" (${rows.length} filas)');
-    final pw.Document doc = pw.Document();
+    final pw.Document doc = pw.Document(theme: await PdfTema.cargar());
     final String fecha = GestionFormatters.fecha(DateTime.now());
 
     doc.addPage(
@@ -38,6 +39,7 @@ class GestionPrint {
           pw.TableHelper.fromTextArray(
             headers: headers,
             data: rows,
+            columnWidths: _anchosColumnas(headers, rows),
             border: const pw.TableBorder(
               horizontalInside: pw.BorderSide(color: _border, width: 0.5),
               bottom: pw.BorderSide(color: _border, width: 0.5),
@@ -58,6 +60,25 @@ class GestionPrint {
       name: '${title.replaceAll(' ', '_')}_$fecha',
       onLayout: (PdfPageFormat format) async => doc.save(),
     );
+  }
+
+  /// Columnas cortas (cantidad, stock, estado...) con ancho fijo para que la
+  /// cabecera no se parta a mitad de palabra; las largas se reparten el resto.
+  static Map<int, pw.TableColumnWidth> _anchosColumnas(List<String> headers, List<List<String>> rows) {
+    const int maxCorta = 14;
+    final Map<int, pw.TableColumnWidth> anchos = <int, pw.TableColumnWidth>{};
+    for (int i = 0; i < headers.length; i++) {
+      int largo = headers[i].length;
+      for (final List<String> fila in rows) {
+        if (i < fila.length && fila[i].length > largo) {
+          largo = fila[i].length;
+        }
+      }
+      if (largo <= maxCorta) {
+        anchos[i] = pw.FixedColumnWidth(largo * 5.2 + 12);
+      }
+    }
+    return anchos;
   }
 
   static final PdfColor _primary = PdfColor.fromInt(AppColors.primary.toARGB32());

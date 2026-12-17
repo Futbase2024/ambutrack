@@ -57,6 +57,7 @@ class _Cabecera extends StatelessWidget {
         ),
         for (final EstadoSolicitudReposicion? e in <EstadoSolicitudReposicion?>[
           EstadoSolicitudReposicion.pendiente,
+          EstadoSolicitudReposicion.preparada,
           EstadoSolicitudReposicion.servida,
           EstadoSolicitudReposicion.rechazada,
           null,

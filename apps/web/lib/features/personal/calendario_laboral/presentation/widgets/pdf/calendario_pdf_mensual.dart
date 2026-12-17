@@ -18,8 +18,7 @@ abstract final class CalendarioPdfMensual {
   static final PdfColor _aviso = pdfColor(AppColors.warning);
 
   /// Color mezclado con blanco (el PDF no respeta bien la transparencia)
-  static PdfColor _tinte(Color c, double alpha) =>
-      pdfColor(Color.alphaBlend(c.withValues(alpha: alpha), Colors.white));
+  static PdfColor _tinte(Color c, double alpha) => pdfColor(Color.alphaBlend(c.withValues(alpha: alpha), Colors.white));
 
   // ───────────────────────── Rejilla del mes ─────────────────────────
 
@@ -223,7 +222,9 @@ abstract final class CalendarioPdfMensual {
     padding: const pw.EdgeInsets.symmetric(vertical: 1.2),
     child: pw.Row(
       children: <pw.Widget>[
-        pw.Expanded(child: pw.Text(etiqueta, style: pw.TextStyle(fontSize: 7.5, color: _gris600))),
+        pw.Expanded(
+          child: pw.Text(etiqueta, style: pw.TextStyle(fontSize: 7.5, color: _gris600)),
+        ),
         pw.Text(
           valor,
           style: pw.TextStyle(
@@ -258,9 +259,16 @@ abstract final class CalendarioPdfMensual {
             height: 3,
             child: pw.Row(
               children: <pw.Widget>[
-                if (lleno > 0) pw.Expanded(flex: lleno, child: pw.Container(color: pdfColor(color))),
+                if (lleno > 0)
+                  pw.Expanded(
+                    flex: lleno,
+                    child: pw.Container(color: pdfColor(color)),
+                  ),
                 if (lleno < 100)
-                  pw.Expanded(flex: 100 - lleno, child: pw.Container(color: CalendarioPdfBloques.gris200)),
+                  pw.Expanded(
+                    flex: 100 - lleno,
+                    child: pw.Container(color: CalendarioPdfBloques.gris200),
+                  ),
               ],
             ),
           ),

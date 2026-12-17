@@ -17,6 +17,7 @@ class AlertasMantenimientoBloc extends Bloc<AlertasMantenimientoEvent, AlertasMa
   AlertasMantenimientoBloc(this._repository) : super(const AlertasMantenimientoInitial()) {
     on<AlertasMantenimientoLoadRequested>(_onLoadRequested);
     on<AlertasMantenimientoAccionRequested>(_onAccionRequested);
+    on<AlertasMantenimientoAccionMasivaRequested>(_onAccionMasivaRequested);
   }
 
   final AlertaMantenimientoRepository _repository;
@@ -55,22 +56,58 @@ class AlertasMantenimientoBloc extends Bloc<AlertasMantenimientoEvent, AlertasMa
     }
   }
 
+  Future<void> _aplicar(AccionAlertaMantenimiento accion, String id, DateTime? hasta, String? nota) async {
+    switch (accion) {
+      case AccionAlertaMantenimiento.marcarVista:
+        await _repository.marcarVista(id);
+      case AccionAlertaMantenimiento.posponer:
+        await _repository.posponer(id, hasta!, nota: nota);
+      case AccionAlertaMantenimiento.reactivar:
+        await _repository.reactivar(id);
+      case AccionAlertaMantenimiento.nota:
+        await _repository.guardarNota(id, nota);
+    }
+  }
+
+  Future<void> _onAccionMasivaRequested(
+    AlertasMantenimientoAccionMasivaRequested event,
+    Emitter<AlertasMantenimientoState> emit,
+  ) async {
+    debugPrint('🔔 AlertasMantenimientoBloc: ${event.accion.name} sobre ${event.ids.length} alertas');
+    int aplicadas = 0;
+    final List<String> errores = <String>[];
+    for (final String id in event.ids) {
+      try {
+        await _aplicar(event.accion, id, event.hasta, event.nota);
+        aplicadas++;
+      } catch (e) {
+        debugPrint('❌ AlertasMantenimientoBloc: Error en ${event.accion.name} ($id): $e');
+        errores.add(e.toString().replaceFirst('Exception: ', ''));
+      }
+    }
+    List<AlertaMantenimientoEntity> alertas = _actuales;
+    try {
+      alertas = await _cargar();
+    } catch (e) {
+      debugPrint('❌ AlertasMantenimientoBloc: Error al recargar tras acción masiva: $e');
+    }
+    emit(
+      AlertasMantenimientoAccionMasivaResult(
+        alertas: alertas,
+        accion: event.accion,
+        aplicadas: aplicadas,
+        errores: errores,
+      ),
+    );
+  }
+
   Future<void> _onAccionRequested(
     AlertasMantenimientoAccionRequested event,
     Emitter<AlertasMantenimientoState> emit,
   ) async {
     debugPrint('🔔 AlertasMantenimientoBloc: ${event.accion.name} sobre ${event.id}');
     try {
-      switch (event.accion) {
-        case AccionAlertaMantenimiento.marcarVista:
-          await _repository.marcarVista(event.id);
-        case AccionAlertaMantenimiento.posponer:
-          await _repository.posponer(event.id, event.hasta!, nota: event.nota);
-        case AccionAlertaMantenimiento.reactivar:
-          await _repository.reactivar(event.id);
-        case AccionAlertaMantenimiento.nota:
-          await _repository.guardarNota(event.id, event.nota);
-      }
+      await _aplicar(event.accion, event.id, event.hasta, event.nota);
       emit(AlertasMantenimientoAccionSuccess(alertas: await _cargar(), accion: event.accion));
     } catch (e) {
       debugPrint('❌ AlertasMantenimientoBloc: Error en ${event.accion.name}: $e');

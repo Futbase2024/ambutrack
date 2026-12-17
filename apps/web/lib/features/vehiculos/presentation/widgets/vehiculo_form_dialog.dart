@@ -2,12 +2,13 @@ import 'dart:async';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
+import 'package:ambutrack_web/core/utils/storage_subida.dart';
+import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
 import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart';
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/auth/data/mappers/user_mapper.dart';
-import 'package:ambutrack_web/features/auth/domain/entities/user_entity.dart'
-    as auth;
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_bloc.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_event.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_state.dart';
@@ -73,7 +74,7 @@ class _VehiculoFormDialogState extends State<VehiculoFormDialog> {
         formKey: _formKey,
         isEditing: _isEditing,
         isSaving: _isSaving,
-        onSave: _onSave,
+        onSave: () => unawaited(_onSave()),
         children: <Widget>[
           VehiculoFormBody(data: _data, onChanged: () => setState(() {})),
         ],
@@ -81,132 +82,117 @@ class _VehiculoFormDialogState extends State<VehiculoFormDialog> {
     );
   }
 
-  void _onSave() {
-    if (_formKey.currentState!.validate()) {
-      debugPrint('🚗 VehiculoFormDialog: Validación exitosa, creando entidad...');
-
-      // Capacidades
-      final int? camillas = _data.camillasValue;
-      final int? pasajeros = _data.sentadosValue;
-
-      // Valores por defecto para campos obligatorios
-      final String matricula = _data.matricula.text.trim();
-      final String tipoVehiculo = _data.tipo.text.trim();
-      final String marca = _data.marca.text.trim();
-      final String modelo = _data.modelo.text.trim();
-      final int anioFabricacion = int.parse(_data.anio.text.trim());
-
-      // Generar número de bastidor temporal si no se proporciona (solo para crear)
-      final String numeroBastidor = _data.numeroSerie.text.isNotEmpty
-          ? _data.numeroSerie.text.trim()
-          : (_isEditing ? widget.vehiculo!.numeroBastidor : 'BASTIDOR-${DateTime.now().millisecondsSinceEpoch}');
-
-      // Obtener usuario autenticado y su empresa_id
-      final User? currentUser = Supabase.instance.client.auth.currentUser;
-      final String? userId = currentUser?.id;
-
-      // DEBUG: Ver metadata del usuario
-      debugPrint('🔐 Usuario actual: ${currentUser?.email}');
-      debugPrint('🔐 app_metadata: ${currentUser?.appMetadata}');
-      debugPrint('🔐 user_metadata: ${currentUser?.userMetadata}');
-
-      // Obtener empresa_id del usuario autenticado
-      String empresaId;
-      if (_isEditing) {
-        empresaId = widget.vehiculo!.empresaId;
-      } else if (currentUser != null) {
-        final auth.UserEntity userEntity =
-            UserMapper.fromSupabaseUser(currentUser);
-        debugPrint('🔐 empresa_id extraído: ${userEntity.empresaId}');
-        // Usar empresa_id del usuario o fallback a valor por defecto
-        empresaId = userEntity.empresaId ?? '00000000-0000-0000-0000-000000000001';
-      } else {
-        empresaId = '00000000-0000-0000-0000-000000000001';
-      }
-      debugPrint('🔐 empresa_id final: $empresaId');
-
-      final VehiculoEntity vehiculo = VehiculoEntity(
-        // ID: vacío para crear, existente para editar
-        id: widget.vehiculo?.id ?? '',
-
-        // CAMPOS OBLIGATORIOS
-        matricula: matricula,
-        tipoVehiculo: tipoVehiculo,
-        categoria: _isEditing ? widget.vehiculo!.categoria : 'Ambulancia',
-        marca: marca,
-        modelo: modelo,
-        anioFabricacion: anioFabricacion,
-        numeroBastidor: numeroBastidor,
-        estado: _data.estado,
-        empresaId: empresaId,
-        proximaItv: _data.fechaProximaItv ?? (_isEditing ? widget.vehiculo!.proximaItv : DateTime.now().add(const Duration(days: 365))),
-        fechaVencimientoSeguro: _isEditing ? widget.vehiculo!.fechaVencimientoSeguro : DateTime.now().add(const Duration(days: 365)),
-        homologacionSanitaria: _isEditing ? widget.vehiculo!.homologacionSanitaria : 'PENDIENTE',
-        fechaVencimientoHomologacion: _isEditing ? widget.vehiculo!.fechaVencimientoHomologacion : DateTime.now().add(const Duration(days: 365)),
-        createdAt: widget.vehiculo?.createdAt ?? DateTime.now(),
-
-        // CAMPOS OPCIONALES
-        // Campos que el formulario no edita: se conservan del original
-        numeroInterno: widget.vehiculo?.numeroInterno,
-        alias: widget.vehiculo?.alias,
-        clasificacion: widget.vehiculo?.clasificacion,
-        equipamiento: widget.vehiculo?.equipamiento,
-        capacidadPasajeros: pasajeros,
-        capacidadCamilla: camillas,
-        requiereCap: _data.requiereCap,
-        numeroCarros: _data.numeroCarros,
-        tieneSoporteSillaElectrica: _data.tieneSoporteSilla,
-        kmActual: _data.kmActualValue,
-        fechaAdquisicion: _data.fechaAdquisicion,
-        fechaCaducidad: _data.fechaCaducidad,
-        ubicacionActual: _data.ubicacionValue,
-        observaciones: _data.observacionesValue,
-
-        // Mantenimiento
-        ultimoMantenimiento: _data.fechaUltimoMantenimiento,
-        proximoMantenimiento: _data.proximoMantenimiento,
-        kmProximoMantenimiento: _data.kmProxMantenimientoValue,
-
-        updatedAt: DateTime.now(),
-
-        // Auditoría
-        createdBy: _isEditing ? widget.vehiculo!.createdBy : userId,
-        updatedBy: _isEditing ? userId : null,
-      );
-
-      debugPrint('🚗 VehiculoFormDialog: ${_isEditing ? "Actualizando" : "Creando"} vehículo - Matrícula: ${vehiculo.matricula}');
-      debugPrint('🚗 VehiculoFormDialog: Estado: ${vehiculo.estado}, Marca: ${vehiculo.marca} ${vehiculo.modelo}');
-      debugPrint('🚗 VehiculoFormDialog: Número Bastidor: ${vehiculo.numeroBastidor}');
-      debugPrint('🚗 VehiculoFormDialog: Created By: ${vehiculo.createdBy}, Updated By: ${vehiculo.updatedBy}');
-
-      // Marcar como guardando
-      setState(() {
-        _isSaving = true;
-      });
-
-      // Mostrar loading overlay
-      unawaited(showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (BuildContext context) {
-          return AppLoadingOverlay(
-            message: _isEditing ? 'Actualizando vehículo...' : 'Creando vehículo...',
-            color: _isEditing ? AppColors.secondary : AppColors.primary,
-            icon: _isEditing ? Icons.edit : Icons.directions_car,
-          );
-        },
-      ));
-
-      // Enviar el evento correcto según el modo
-      if (_isEditing) {
-        debugPrint('🚗 VehiculoFormDialog: Enviando evento VehiculoUpdateRequested al BLoC...');
-        context.read<VehiculosBloc>().add(VehiculoUpdateRequested(vehiculo: vehiculo));
-      } else {
-        debugPrint('🚗 VehiculoFormDialog: Enviando evento VehiculoCreateRequested al BLoC...');
-        context.read<VehiculosBloc>().add(VehiculoCreateRequested(vehiculo: vehiculo));
-      }
-    } else {
+  Future<void> _onSave() async {
+    if (!_formKey.currentState!.validate()) {
       debugPrint('❌ VehiculoFormDialog: Validación fallida');
+      return;
     }
+    final User? currentUser = Supabase.instance.client.auth.currentUser;
+    final String empresaId = _empresaId(currentUser);
+
+    setState(() => _isSaving = true);
+    unawaited(showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AppLoadingOverlay(
+          message: _isEditing ? 'Actualizando vehículo...' : 'Creando vehículo...',
+          color: _isEditing ? AppColors.secondary : AppColors.primary,
+          icon: _isEditing ? Icons.edit : Icons.directions_car,
+        );
+      },
+    ));
+
+    // La ficha técnica se sube antes: su URL va en el propio vehículo
+    String? fichaUrl;
+    final ArchivoElegido? fichaNueva = _data.ficha.archivoNuevo;
+    if (fichaNueva != null) {
+      try {
+        fichaUrl = await StorageSubida.subir(carpeta: 'itv/$empresaId/fichas_tecnicas', archivo: fichaNueva);
+      } on Exception catch (e) {
+        debugPrint('❌ VehiculoFormDialog: error subiendo la ficha técnica: $e');
+        if (!mounted) {
+          return;
+        }
+        Navigator.of(context).pop();
+        setState(() => _isSaving = false);
+        await showResultDialog(
+          context: context,
+          title: 'No se pudo subir la ficha técnica',
+          message: 'El vehículo no se ha guardado. Inténtalo de nuevo o quita el documento.',
+          details: e.toString(),
+          type: ResultType.error,
+        );
+        return;
+      }
+    }
+    if (!mounted) {
+      return;
+    }
+
+    final VehiculoEntity vehiculo = _construir(empresaId: empresaId, userId: currentUser?.id, fichaUrl: fichaUrl);
+    debugPrint('🚗 VehiculoFormDialog: ${_isEditing ? "Actualizando" : "Creando"} ${vehiculo.matricula}');
+    if (_isEditing) {
+      context.read<VehiculosBloc>().add(VehiculoUpdateRequested(vehiculo: vehiculo));
+    } else {
+      context.read<VehiculosBloc>().add(VehiculoCreateRequested(vehiculo: vehiculo));
+    }
+  }
+
+  /// Empresa del vehículo: la del original al editar, la del usuario al crear
+  String _empresaId(User? currentUser) {
+    if (_isEditing) {
+      return widget.vehiculo!.empresaId;
+    }
+    final String? empresa = currentUser == null ? null : UserMapper.fromSupabaseUser(currentUser).empresaId;
+    return empresa ?? '00000000-0000-0000-0000-000000000001';
+  }
+
+  VehiculoEntity _construir({required String empresaId, required String? userId, required String? fichaUrl}) {
+    final VehiculoEntity? original = widget.vehiculo;
+    final DateTime enUnAnio = DateTime.now().add(const Duration(days: 365));
+    // Bastidor temporal si no se indica (solo al crear)
+    final String bastidor = _data.numeroSerie.text.trim().isNotEmpty
+        ? _data.numeroSerie.text.trim()
+        : (original?.numeroBastidor ?? 'BASTIDOR-${DateTime.now().millisecondsSinceEpoch}');
+    return VehiculoEntity(
+      id: original?.id ?? '',
+      matricula: _data.matricula.text.trim().toUpperCase(),
+      tipoVehiculo: _data.tipo.text.trim(),
+      categoria: original?.categoria ?? 'Ambulancia',
+      marca: _data.marca.text.trim(),
+      modelo: _data.modelo.text.trim(),
+      anioFabricacion: int.parse(_data.anio.text.trim()),
+      numeroBastidor: bastidor,
+      estado: _data.estado,
+      empresaId: empresaId,
+      proximaItv: _data.fechaProximaItv ?? original?.proximaItv ?? enUnAnio,
+      fechaVencimientoSeguro: original?.fechaVencimientoSeguro ?? enUnAnio,
+      homologacionSanitaria: original?.homologacionSanitaria ?? 'PENDIENTE',
+      fechaVencimientoHomologacion: original?.fechaVencimientoHomologacion ?? enUnAnio,
+      createdAt: original?.createdAt ?? DateTime.now(),
+      updatedAt: DateTime.now(),
+      // Campos que el formulario no edita: se conservan del original
+      numeroInterno: original?.numeroInterno,
+      alias: original?.alias,
+      clasificacion: original?.clasificacion,
+      equipamiento: original?.equipamiento,
+      capacidadPasajeros: _data.sentadosValue,
+      capacidadCamilla: _data.camillasValue,
+      requiereCap: _data.requiereCap,
+      numeroCarros: _data.numeroCarros,
+      tieneSoporteSillaElectrica: _data.tieneSoporteSilla,
+      kmActual: _data.kmActualValue,
+      fechaAdquisicion: _data.fechaAdquisicion,
+      fechaCaducidad: _data.fechaCaducidad,
+      ubicacionActual: _data.ubicacionValue,
+      observaciones: _data.observacionesValue,
+      ultimoMantenimiento: _data.fechaUltimoMantenimiento,
+      proximoMantenimiento: _data.proximoMantenimiento,
+      kmProximoMantenimiento: _data.kmProxMantenimientoValue,
+      fichaTecnica: _data.ficha.toEntity(url: fichaUrl),
+      createdBy: original?.createdBy ?? userId,
+      updatedBy: original == null ? null : userId,
+    );
   }
 }

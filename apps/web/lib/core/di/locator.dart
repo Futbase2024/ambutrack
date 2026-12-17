@@ -1,5 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.config.dart';
+import 'package:ambutrack_web/features/almacen/control_farmacia/data/repositories/control_farmacia_repository_impl.dart';
+import 'package:ambutrack_web/features/almacen/control_farmacia/domain/repositories/control_farmacia_repository.dart';
 import 'package:ambutrack_web/features/almacen/data/repositories/cima_repository_impl.dart';
 import 'package:ambutrack_web/features/almacen/data/repositories/reposicion_repository_impl.dart';
 import 'package:ambutrack_web/features/almacen/domain/repositories/cima_repository.dart';
@@ -21,12 +23,16 @@ import 'package:ambutrack_web/features/informes/presentation/bloc/satisfaccion_i
 import 'package:ambutrack_web/features/personal/importacion/data/repositories/importacion_personal_repository_impl.dart';
 import 'package:ambutrack_web/features/personal/importacion/domain/repositories/importacion_personal_repository.dart';
 import 'package:ambutrack_web/features/personal/importacion/presentation/cubit/importacion_personal_cubit.dart';
+import 'package:ambutrack_web/features/taller/data/repositories/cita_mantenimiento_repository_impl.dart';
 import 'package:ambutrack_web/features/taller/data/repositories/repuesto_taller_repository_impl.dart';
+import 'package:ambutrack_web/features/taller/domain/repositories/cita_mantenimiento_repository.dart';
 import 'package:ambutrack_web/features/taller/domain/repositories/repuesto_taller_repository.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/repuesto_taller_bloc.dart';
 import 'package:ambutrack_web/features/vehiculos/domain/repositories/vehiculo_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/domain/repositories/equipamiento_vehiculo_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/equipamiento/presentation/cubit/lotes_linea_cubit.dart';
+import 'package:ambutrack_web/features/vehiculos/ficha_tecnica/data/repositories/ficha_tecnica_repository_impl.dart';
+import 'package:ambutrack_web/features/vehiculos/ficha_tecnica/domain/repositories/ficha_tecnica_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/its/data/repositories/its_repository_impl.dart';
 import 'package:ambutrack_web/features/vehiculos/its/domain/repositories/its_repository.dart';
 import 'package:ambutrack_web/features/vehiculos/its/presentation/cubit/its_edicion_cubit.dart';
@@ -103,6 +109,14 @@ Future<void> initializeDependencies() async {
   _registrarSatisfaccion();
   _registrarImportacionCuadrante();
   _registrarImportacionPersonal();
+  if (!getIt.isRegistered<ControlFarmaciaRepository>()) {
+    // Almacén: control de caducidades de farmacia (revisión mensual)
+    getIt.registerLazySingleton<ControlFarmaciaRepository>(ControlFarmaciaRepositoryImpl.new);
+  }
+  if (!getIt.isRegistered<FichaTecnicaRepository>()) {
+    // Vehículos: lectura con IA de la tarjeta ITV
+    getIt.registerLazySingleton<FichaTecnicaRepository>(FichaTecnicaRepositoryImpl.new);
+  }
   if (!getIt.isRegistered<FlotaMaterialCubit>()) {
     // Dashboard: tarjetas de ITS y solicitudes de reposición
     getIt.registerFactory<FlotaMaterialCubit>(
@@ -135,6 +149,10 @@ Future<void> initializeDependencies() async {
       ..registerLazySingleton<CimaRepository>(CimaRepositoryImpl.new)
       ..registerFactory<CimaCubit>(() => CimaCubit(getIt<CimaRepository>()))
       ..registerFactory<AsignarCnCubit>(() => AsignarCnCubit(getIt<ProductoRepository>()));
+  }
+  if (!getIt.isRegistered<CitaMantenimientoRepository>()) {
+    // Taller: programar citas de revisión/reparación/ITV con aviso a tráfico
+    getIt.registerLazySingleton<CitaMantenimientoRepository>(CitaMantenimientoRepositoryImpl.new);
   }
   if (!getIt.isRegistered<LotesLineaCubit>()) {
     // Equipamiento de vehículo: pestaña de lotes de la línea

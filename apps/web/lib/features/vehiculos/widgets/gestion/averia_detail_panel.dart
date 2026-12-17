@@ -13,17 +13,25 @@ class AveriaDetailPanel extends StatelessWidget {
   const AveriaDetailPanel({
     required this.incidencia,
     required this.vehiculos,
+    required this.onAsignar,
     required this.onEdit,
     required this.onDelete,
     required this.onCrearOrden,
     required this.onReenviarAviso,
     required this.urlFoto,
+    this.mecanicos = const <String, String>{},
     this.ordenesRefresh = 0,
     super.key,
   });
 
   final IncidenciaVehiculoEntity? incidencia;
   final Map<String, VehiculoEntity> vehiculos;
+
+  /// Nombre de cada mecánico por ID
+  final Map<String, String> mecanicos;
+
+  /// Asigna la avería a un mecánico
+  final VoidCallback onAsignar;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -39,8 +47,7 @@ class AveriaDetailPanel extends StatelessWidget {
   /// Cambia para recargar la pestaña de órdenes vinculadas
   final int ordenesRefresh;
 
-  static bool _admiteOrden(EstadoIncidencia e) =>
-      e != EstadoIncidencia.resuelta && e != EstadoIncidencia.cerrada;
+  static bool _admiteOrden(EstadoIncidencia e) => e != EstadoIncidencia.resuelta && e != EstadoIncidencia.cerrada;
 
   @override
   Widget build(BuildContext context) {
@@ -61,9 +68,17 @@ class AveriaDetailPanel extends StatelessWidget {
       tabs: <GestionDetailTab>[
         GestionDetailTab(
           label: 'General',
-          child: _AveriaGeneralTab(incidencia: i, vehiculo: vehiculos[i.vehiculoId], urlFoto: urlFoto),
+          child: _AveriaGeneralTab(
+            incidencia: i,
+            vehiculo: vehiculos[i.vehiculoId],
+            asignado: averiaAsignado(i, mecanicos),
+            urlFoto: urlFoto,
+          ),
         ),
-        GestionDetailTab(label: 'Resolución', child: _AveriaResolucionTab(incidencia: i)),
+        GestionDetailTab(
+          label: 'Resolución',
+          child: _AveriaResolucionTab(incidencia: i, asignado: averiaAsignado(i, mecanicos)),
+        ),
         GestionDetailTab(
           label: 'Taller',
           child: AveriaOrdenesTab(averia: i, refreshToken: ordenesRefresh),
@@ -74,6 +89,12 @@ class AveriaDetailPanel extends StatelessWidget {
         ),
       ],
       actions: <Widget>[
+        if (_admiteOrden(i.estado))
+          FlotaPanelButton(
+            icon: Icons.engineering_outlined,
+            label: i.asignadoA == null ? 'Asignar' : 'Reasignar',
+            onPressed: onAsignar,
+          ),
         if (_admiteOrden(i.estado))
           FlotaPanelButton(
             icon: Icons.build_outlined,
@@ -95,10 +116,16 @@ class AveriaDetailPanel extends StatelessWidget {
 }
 
 class _AveriaGeneralTab extends StatelessWidget {
-  const _AveriaGeneralTab({required this.incidencia, required this.vehiculo, required this.urlFoto});
+  const _AveriaGeneralTab({
+    required this.incidencia,
+    required this.vehiculo,
+    required this.asignado,
+    required this.urlFoto,
+  });
 
   final IncidenciaVehiculoEntity incidencia;
   final VehiculoEntity? vehiculo;
+  final String asignado;
   final AveriaUrlFoto urlFoto;
 
   @override
@@ -119,6 +146,7 @@ class _AveriaGeneralTab extends StatelessWidget {
         ),
         GestionDetailField(label: 'Fecha reporte', value: GestionFormatters.fecha(i.fechaReporte)),
         GestionDetailField(label: 'Reportado por', value: i.reportadoPorNombre),
+        GestionDetailField(label: 'Mecánico', value: asignado.isEmpty ? 'Sin asignar' : asignado),
         const GestionDetailSection(title: 'Vehículo'),
         GestionDetailField(label: 'Matrícula', value: v?.matricula ?? i.vehiculoId),
         GestionDetailField(label: 'Marca/Modelo', value: v == null ? null : '${v.marca} ${v.modelo}'),
@@ -130,11 +158,7 @@ class _AveriaGeneralTab extends StatelessWidget {
         const GestionDetailSection(title: 'Descripción'),
         FlotaNotes(i.descripcion),
         GestionDetailSection(title: 'Fotos (${i.fotosUrls?.length ?? 0})'),
-        AveriaFotos(
-          rutas: i.fotosUrls ?? const <String>[],
-          urlFoto: urlFoto,
-          titulo: v?.matricula ?? i.titulo,
-        ),
+        AveriaFotos(rutas: i.fotosUrls ?? const <String>[], urlFoto: urlFoto, titulo: v?.matricula ?? i.titulo),
         const GestionDetailSection(title: 'Registro'),
         GestionDetailField(label: 'Alta', value: GestionFormatters.fecha(i.createdAt)),
         GestionDetailField(
@@ -147,9 +171,10 @@ class _AveriaGeneralTab extends StatelessWidget {
 }
 
 class _AveriaResolucionTab extends StatelessWidget {
-  const _AveriaResolucionTab({required this.incidencia});
+  const _AveriaResolucionTab({required this.incidencia, required this.asignado});
 
   final IncidenciaVehiculoEntity incidencia;
+  final String asignado;
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +182,7 @@ class _AveriaResolucionTab extends StatelessWidget {
     return GestionDetailBody(
       children: <Widget>[
         const GestionDetailSection(title: 'Asignación'),
-        GestionDetailField(label: 'Asignado a', value: i.asignadoA),
+        GestionDetailField(label: 'Asignado a', value: asignado.isEmpty ? null : asignado),
         GestionDetailField(
           label: 'Fecha asignación',
           value: i.fechaAsignacion == null ? null : GestionFormatters.fecha(i.fechaAsignacion),
@@ -168,10 +193,7 @@ class _AveriaResolucionTab extends StatelessWidget {
           label: 'Fecha resolución',
           value: i.fechaResolucion == null ? null : GestionFormatters.fecha(i.fechaResolucion),
         ),
-        GestionDetailField(
-          label: 'Coste',
-          value: i.costoReparacion == null ? null : flotaMoneda(i.costoReparacion),
-        ),
+        GestionDetailField(label: 'Coste', value: i.costoReparacion == null ? null : flotaMoneda(i.costoReparacion)),
         const GestionDetailSection(title: 'Solución aplicada'),
         FlotaNotes(i.solucionAplicada),
       ],

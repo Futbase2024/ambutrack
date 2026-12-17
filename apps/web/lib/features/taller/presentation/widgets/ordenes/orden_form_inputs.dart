@@ -26,7 +26,6 @@ class OrdenFormControllers {
   final TextEditingController kmSalida = TextEditingController();
   final TextEditingController diagnostico = TextEditingController();
   final TextEditingController trabajos = TextEditingController();
-  final TextEditingController mecanico = TextEditingController();
   final TextEditingController horas = TextEditingController();
   final TextEditingController costeManoObra = TextEditingController();
   final TextEditingController costeGrua = TextEditingController();
@@ -38,7 +37,6 @@ class OrdenFormControllers {
     kmSalida,
     diagnostico,
     trabajos,
-    mecanico,
     horas,
     costeManoObra,
     costeGrua,
@@ -51,7 +49,6 @@ class OrdenFormControllers {
     kmSalida.text = enteroATexto(o.kilometrajeSalida);
     diagnostico.text = o.diagnostico ?? '';
     trabajos.text = o.trabajosRealizados ?? '';
-    mecanico.text = o.mecanicoNombre ?? '';
     horas.text = numeroATexto(o.manoObraHoras);
     costeManoObra.text = numeroATexto(o.costoManoObra);
     costeGrua.text = numeroATexto(o.costoGrua);
@@ -104,6 +101,7 @@ class OrdenFormSelection {
   const OrdenFormSelection({
     required this.vehiculoId,
     required this.tallerId,
+    required this.mecanicoId,
     required this.origen,
     required this.prioridad,
     required this.fechaEntrada,
@@ -112,6 +110,9 @@ class OrdenFormSelection {
 
   final String? vehiculoId;
   final String? tallerId;
+
+  /// Usuario (mecánico o jefe de mantenimiento) asignado
+  final String? mecanicoId;
   final OrigenOrdenReparacion origen;
   final PrioridadOrdenReparacion prioridad;
   final DateTime fechaEntrada;
@@ -123,6 +124,7 @@ class OrdenFormCallbacks {
   const OrdenFormCallbacks({
     required this.onVehiculo,
     required this.onTaller,
+    required this.onMecanico,
     required this.onOrigen,
     required this.onPrioridad,
     required this.onFecha,
@@ -131,6 +133,7 @@ class OrdenFormCallbacks {
 
   final ValueChanged<String?> onVehiculo;
   final ValueChanged<String?> onTaller;
+  final ValueChanged<String?> onMecanico;
   final ValueChanged<OrigenOrdenReparacion> onOrigen;
   final ValueChanged<PrioridadOrdenReparacion> onPrioridad;
   final ValueChanged<DateTime> onFecha;

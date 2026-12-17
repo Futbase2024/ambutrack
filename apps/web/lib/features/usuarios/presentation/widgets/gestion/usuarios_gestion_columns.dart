@@ -21,6 +21,8 @@ Color usuarioRolColor(String? rol) {
       return AppColors.secondary;
     case 'jefe_mantenimiento':
       return AppColors.warning;
+    case 'mecanico':
+      return AppColors.secondaryLight;
     case 'responsable_farmacia':
       return AppColors.secondaryDark;
     default:
@@ -43,6 +45,8 @@ String usuarioRolNombre(String rol) {
       return 'Jefe de Personal';
     case 'jefe_mantenimiento':
       return 'Jefe de Mantenimiento';
+    case 'mecanico':
+      return 'Mecánico';
     case 'responsable_farmacia':
       return 'Responsable de Farmacia y Material';
     default:

@@ -6,6 +6,8 @@ import 'package:ambutrack_web/features/taller/presentation/bloc/alertas_mantenim
 import 'package:ambutrack_web/features/taller/presentation/bloc/alertas_mantenimiento_state.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alerta_gestion_dialog.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alerta_presentacion.dart';
+import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alertas_acciones_masivas.dart';
+import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alertas_agrupadas_view.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alertas_columns.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alertas_detail_panel.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/alertas/alertas_filters.dart';
@@ -44,6 +46,12 @@ class _AlertasGestionViewState extends State<AlertasGestionView> {
   int _pageSize = 25;
   String? _selectedId;
   bool _accionEnCurso = false;
+
+  /// Alertas marcadas con casilla para acciones masivas
+  Set<String> _checked = <String>{};
+
+  /// Vista agrupada por vehículo en lugar de la rejilla
+  bool _agrupar = false;
 
   /// Últimos datos cargados (evita parpadeos durante recargas)
   List<AlertaMantenimientoEntity>? _alertas;
@@ -110,6 +118,25 @@ class _AlertasGestionViewState extends State<AlertasGestionView> {
     );
   }
 
+  /// IDs marcados que siguen visibles y sin resolver (los únicos gestionables)
+  List<String> _marcadasGestionables(List<AlertaMantenimientoEntity> visibles) => visibles
+      .where((AlertaMantenimientoEntity a) => a.abierta && _checked.contains(a.id))
+      .map((AlertaMantenimientoEntity a) => a.id)
+      .toList();
+
+  Future<void> _accionMasiva(List<String> ids, AccionAlertaMantenimiento accion) async {
+    final AlertasMantenimientoAccionMasivaRequested? evento = await pedirAccionMasivaAlertas(
+      context,
+      accion: accion,
+      ids: ids,
+    );
+    if (evento == null || !mounted) {
+      return;
+    }
+    setState(() => _accionEnCurso = true);
+    context.read<AlertasMantenimientoBloc>().add(evento);
+  }
+
   void _onStateChanged(BuildContext context, AlertasMantenimientoState state) {
     if (state is AlertasMantenimientoLoaded) {
       setState(() {
@@ -117,7 +144,10 @@ class _AlertasGestionViewState extends State<AlertasGestionView> {
         _accionEnCurso = false;
       });
     }
-    if (state is AlertasMantenimientoAccionSuccess) {
+    if (state is AlertasMantenimientoAccionMasivaResult) {
+      setState(() => _checked = <String>{});
+      mostrarResultadoAccionMasiva(context, state);
+    } else if (state is AlertasMantenimientoAccionSuccess) {
       showResultDialog(
         context: context,
         title: 'Alerta actualizada',
@@ -158,6 +188,7 @@ class _AlertasGestionViewState extends State<AlertasGestionView> {
       builder: (BuildContext context, AlertasMantenimientoState state) {
         final List<AlertaMantenimientoEntity> visibles = _visibles;
         final AlertaMantenimientoEntity? selected = _selected;
+        final List<String> marcadas = _marcadasGestionables(visibles);
         return GestionLayout(
           toolbar: TallerConsultaToolbar(
             title: 'Alertas de Mantenimiento',
@@ -171,6 +202,27 @@ class _AlertasGestionViewState extends State<AlertasGestionView> {
                 tooltip: 'Abrir la pantalla relacionada con la alerta (doble clic / Intro)',
                 onPressed: selected == null ? null : () => _abrir(selected),
               ),
+              GestionToolbarAction(
+                icon: Icons.done_all,
+                label: marcadas.isEmpty ? 'Marcar vistas' : 'Marcar vistas (${marcadas.length})',
+                tooltip: 'Marcar como vistas las alertas seleccionadas con la casilla',
+                onPressed: marcadas.isEmpty
+                    ? null
+                    : () => _accionMasiva(marcadas, AccionAlertaMantenimiento.marcarVista),
+              ),
+              GestionToolbarAction(
+                icon: Icons.snooze_outlined,
+                label: marcadas.isEmpty ? 'Posponer' : 'Posponer (${marcadas.length})',
+                tooltip: 'Posponer hasta una fecha las alertas seleccionadas con la casilla',
+                onPressed: marcadas.isEmpty ? null : () => _accionMasiva(marcadas, AccionAlertaMantenimiento.posponer),
+              ),
+              GestionToolbarAction(
+                icon: Icons.local_shipping_outlined,
+                label: 'Por vehículo',
+                tooltip: _agrupar ? 'Volver a la rejilla' : 'Agrupar las alertas por vehículo',
+                active: _agrupar,
+                onPressed: () => setState(() => _agrupar = !_agrupar),
+              ),
             ],
           ),
           filterBar: AlertasFilters(
@@ -181,41 +233,54 @@ class _AlertasGestionViewState extends State<AlertasGestionView> {
             onColumnFiltersChanged: _onColumnFiltersChanged,
             onClear: _hasFilters ? _clearFilters : null,
           ),
-          content: TallerGestionGridContent<AlertaMantenimientoEntity>(
-            hasData: _alertas != null,
-            isLoading: state is AlertasMantenimientoLoading || _accionEnCurso,
-            errorTitle: 'Error al cargar alertas',
-            errorMessage: state is AlertasMantenimientoError ? state.message : null,
-            columns: alertasColumns,
-            rows: tallerPageOf(visibles, _page, _pageSize),
-            rowId: (AlertaMantenimientoEntity a) => a.id,
-            firstRowNumber: _page * _pageSize + 1,
-            selectedId: _selectedId,
-            sort: _sort,
-            emptyMessage: _hasFilters
-                ? 'Ninguna alerta coincide con los filtros'
-                : 'No hay alertas de mantenimiento sin resolver',
-            onSelect: (AlertaMantenimientoEntity a) => setState(() => _selectedId = a.id),
-            onActivate: _abrir,
-            onSort: (GestionSort s) => setState(() => _sort = s),
-            onRetry: _refresh,
-            filters: _colFilters,
-            onFiltersChanged: _onColumnFiltersChanged,
-            filterSource: _base,
-          ),
+          content: _agrupar && _alertas != null
+              ? AlertasAgrupadasView(
+                  alertas: visibles,
+                  checkedIds: _checked,
+                  onCheckedChanged: (Set<String> ids) => setState(() => _checked = ids),
+                  selectedId: _selectedId,
+                  onSelect: (AlertaMantenimientoEntity a) => setState(() => _selectedId = a.id),
+                  onOpen: _abrir,
+                )
+              : TallerGestionGridContent<AlertaMantenimientoEntity>(
+                  hasData: _alertas != null,
+                  isLoading: state is AlertasMantenimientoLoading || _accionEnCurso,
+                  errorTitle: 'Error al cargar alertas',
+                  errorMessage: state is AlertasMantenimientoError ? state.message : null,
+                  columns: alertasColumns,
+                  rows: tallerPageOf(visibles, _page, _pageSize),
+                  rowId: (AlertaMantenimientoEntity a) => a.id,
+                  firstRowNumber: _page * _pageSize + 1,
+                  selectedId: _selectedId,
+                  sort: _sort,
+                  emptyMessage: _hasFilters
+                      ? 'Ninguna alerta coincide con los filtros'
+                      : 'No hay alertas de mantenimiento sin resolver',
+                  onSelect: (AlertaMantenimientoEntity a) => setState(() => _selectedId = a.id),
+                  onActivate: _abrir,
+                  onSort: (GestionSort s) => setState(() => _sort = s),
+                  onRetry: _refresh,
+                  filters: _colFilters,
+                  onFiltersChanged: _onColumnFiltersChanged,
+                  filterSource: _base,
+                  checkedIds: _checked,
+                  onCheckedChanged: (Set<String> ids) => setState(() => _checked = ids),
+                ),
           detailPanel: AlertasDetailPanel(alerta: selected, onAbrir: _abrir, onAccion: _accion),
           statusBar: GestionStatusBar(
             items: resumenAlertas(_todas, visibles),
-            pagination: GestionPagination(
-              page: _page,
-              pageSize: _pageSize,
-              totalItems: visibles.length,
-              onPageChanged: (int p) => setState(() => _page = p),
-              onPageSizeChanged: (int s) => setState(() {
-                _pageSize = s;
-                _page = 0;
-              }),
-            ),
+            pagination: _agrupar
+                ? null
+                : GestionPagination(
+                    page: _page,
+                    pageSize: _pageSize,
+                    totalItems: visibles.length,
+                    onPageChanged: (int p) => setState(() => _page = p),
+                    onPageSizeChanged: (int s) => setState(() {
+                      _pageSize = s;
+                      _page = 0;
+                    }),
+                  ),
           ),
         );
       },

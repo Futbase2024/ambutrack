@@ -1,4 +1,5 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_web/core/pdf/pdf_tema.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pdf/pdf.dart';
@@ -11,7 +12,7 @@ import 'package:printing/printing.dart';
 /// iniciar turno y busca el vehículo por id, matrícula o nº interno.
 Future<void> imprimirQrVehiculo(VehiculoEntity vehiculo) async {
   debugPrint('🖨️ QR vehículo: generando etiqueta de ${vehiculo.matricula} (${vehiculo.id})');
-  final pw.Document doc = pw.Document()
+  final pw.Document doc = pw.Document(theme: await PdfTema.cargar())
     ..addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,

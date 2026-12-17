@@ -66,7 +66,7 @@ class DashboardRoleConfig {
     UserRole.responsableFarmacia: DashboardFlotaCards.responsableFarmacia,
 
     // ===== TÉCNICO =====
-    UserRole.tecnico: _tecnicoCards,
+    UserRole.mecanico: _mecanicoCards,
 
     // ===== OPERADOR =====
     UserRole.operador: _operadorCards,
@@ -290,9 +290,9 @@ class DashboardRoleConfig {
     ),
   ];
 
-  // ─── Cards: Técnico (4 cards) ─────────────────────────────────────
+  // ─── Cards: Mecánico (4 cards) ────────────────────────────────────
 
-  static const List<DashboardCardConfig> _tecnicoCards = <DashboardCardConfig>[
+  static const List<DashboardCardConfig> _mecanicoCards = <DashboardCardConfig>[
     DashboardCardConfig(
       cardType: DashboardCardType.mantenimiento,
       title: 'Mantenimiento',

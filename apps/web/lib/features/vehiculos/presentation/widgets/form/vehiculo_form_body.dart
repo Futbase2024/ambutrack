@@ -1,5 +1,8 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
+import 'package:ambutrack_web/features/vehiculos/ficha_tecnica/presentation/widgets/ficha_tecnica_form_section.dart';
+import 'package:ambutrack_web/features/vehiculos/ficha_tecnica/presentation/widgets/itv_form_section.dart';
+import 'package:ambutrack_web/features/vehiculos/ficha_tecnica/presentation/widgets/leer_ficha_tecnica_banner.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/widgets/form/vehiculo_form_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,9 +23,13 @@ class VehiculoFormBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // La clave cambia tras leer una ficha técnica: así los campos de fecha,
+    // que guardan su valor inicial, se recrean con los datos leídos
     return Column(
+      key: ValueKey<int>(data.lecturas),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        LeerFichaTecnicaBanner(data: data, onAplicada: onChanged),
         const GestionFormSection(title: 'Información básica', first: true),
         GestionFormColumns(
           children: <Widget>[
@@ -182,15 +189,10 @@ class VehiculoFormBody extends StatelessWidget {
                 onChanged: (DateTime? v) => _set(() => data.fechaCaducidad = v),
               ),
             ),
-            GestionFormRow(
-              label: 'Próxima ITV',
-              child: GestionDateField(
-                value: data.fechaProximaItv,
-                onChanged: (DateTime? v) => _set(() => data.fechaProximaItv = v),
-              ),
-            ),
           ],
         ),
+        ItvFormSection(data: data, onChanged: onChanged),
+        FichaTecnicaFormSection(ficha: data.ficha, onChanged: onChanged),
         const GestionFormSection(title: 'Ubicación y observaciones'),
         GestionFormRow(
           label: 'Ubicación',

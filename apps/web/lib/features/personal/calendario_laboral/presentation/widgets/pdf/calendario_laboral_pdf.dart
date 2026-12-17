@@ -1,4 +1,5 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_web/core/pdf/pdf_tema.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/domain/calendario_laboral.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/calendario_estilo.dart';
 import 'package:ambutrack_web/features/personal/calendario_laboral/presentation/widgets/pdf/calendario_pdf_anual.dart';
@@ -41,7 +42,7 @@ class CalendarioLaboralPdf {
 
   Future<Uint8List> generar() async {
     debugPrint('📄 CalendarioLaboralPdf: ${persona.nombreCompleto} · $_periodo');
-    final pw.ThemeData tema = await _tema();
+    final pw.ThemeData tema = await PdfTema.cargar();
     final List<DiaLaboral> diasPeriodo = _anual
         ? dias.values.toList()
         : CalendarioLaboralCalculator.delMes(dias, anio, mes!);
@@ -98,15 +99,6 @@ class CalendarioLaboralPdf {
       ],
     ),
   );
-
-  static Future<pw.ThemeData> _tema() async {
-    try {
-      return pw.ThemeData.withFont(base: await PdfGoogleFonts.robotoRegular(), bold: await PdfGoogleFonts.robotoBold());
-    } catch (e) {
-      debugPrint('⚠️ CalendarioLaboralPdf: sin Roboto, uso Helvetica ($e)');
-      return pw.ThemeData.base();
-    }
-  }
 
   pw.Widget _pie(pw.Context ctx) => pw.Row(
     mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,

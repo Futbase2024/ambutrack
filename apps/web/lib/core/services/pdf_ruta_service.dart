@@ -1,3 +1,4 @@
+import 'package:ambutrack_web/core/pdf/pdf_tema.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:pdf/pdf.dart';
@@ -16,7 +17,7 @@ class PdfRutaService {
     required List<TrasladoConRutaInfo> traslados,
     required RutaResumen resumen,
   }) async {
-    final pw.Document pdf = pw.Document();
+    final pw.Document pdf = pw.Document(theme: await PdfTema.cargar());
 
     // ignore: cascade_invocations
     pdf.addPage(
@@ -62,11 +63,7 @@ class PdfRutaService {
         children: <pw.Widget>[
           pw.Text(
             'HOJA DE RUTA - TÉCNICO',
-            style: pw.TextStyle(
-              fontSize: 18,
-              fontWeight: pw.FontWeight.bold,
-              color: PdfColors.blue900,
-            ),
+            style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: PdfColors.blue900),
           ),
           pw.SizedBox(height: 8),
           pw.Row(
@@ -75,23 +72,14 @@ class PdfRutaService {
               pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: <pw.Widget>[
-                  pw.Text(
-                    'Técnico: $tecnicoNombre',
-                    style: const pw.TextStyle(fontSize: 12),
-                  ),
+                  pw.Text('Técnico: $tecnicoNombre', style: const pw.TextStyle(fontSize: 12)),
                   if (vehiculoMatricula != null)
-                    pw.Text(
-                      'Vehículo: $vehiculoMatricula',
-                      style: const pw.TextStyle(fontSize: 12),
-                    ),
+                    pw.Text('Vehículo: $vehiculoMatricula', style: const pw.TextStyle(fontSize: 12)),
                 ],
               ),
               pw.Text(
                 'Fecha: ${_formatFecha(fecha)}',
-                style: pw.TextStyle(
-                  fontSize: 12,
-                  fontWeight: pw.FontWeight.bold,
-                ),
+                style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
               ),
             ],
           ),
@@ -111,21 +99,12 @@ class PdfRutaService {
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: <pw.Widget>[
-          pw.Text(
-            'RESUMEN DE RUTA',
-            style: pw.TextStyle(
-              fontSize: 14,
-              fontWeight: pw.FontWeight.bold,
-            ),
-          ),
+          pw.Text('RESUMEN DE RUTA', style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 8),
           pw.Row(
             children: <pw.Widget>[
               pw.Expanded(
-                child: _buildMetricaPdf(
-                  label: 'Total Traslados',
-                  valor: '${resumen.totalTraslados}',
-                ),
+                child: _buildMetricaPdf(label: 'Total Traslados', valor: '${resumen.totalTraslados}'),
               ),
               pw.Expanded(
                 child: _buildMetricaPdf(
@@ -139,10 +118,7 @@ class PdfRutaService {
           pw.Row(
             children: <pw.Widget>[
               pw.Expanded(
-                child: _buildMetricaPdf(
-                  label: 'Tiempo Estimado',
-                  valor: resumen.tiempoTotalFormateado,
-                ),
+                child: _buildMetricaPdf(label: 'Tiempo Estimado', valor: resumen.tiempoTotalFormateado),
               ),
               pw.Expanded(
                 child: _buildMetricaPdf(
@@ -157,16 +133,10 @@ class PdfRutaService {
             pw.Row(
               children: <pw.Widget>[
                 pw.Expanded(
-                  child: _buildMetricaPdf(
-                    label: 'Inicio Estimado',
-                    valor: _formatHora(resumen.horaInicio!),
-                  ),
+                  child: _buildMetricaPdf(label: 'Inicio Estimado', valor: _formatHora(resumen.horaInicio!)),
                 ),
                 pw.Expanded(
-                  child: _buildMetricaPdf(
-                    label: 'Fin Estimado',
-                    valor: _formatHora(resumen.horaFin!),
-                  ),
+                  child: _buildMetricaPdf(label: 'Fin Estimado', valor: _formatHora(resumen.horaFin!)),
                 ),
               ],
             ),
@@ -180,20 +150,8 @@ class PdfRutaService {
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: <pw.Widget>[
-        pw.Text(
-          label,
-          style: const pw.TextStyle(
-            fontSize: 10,
-            color: PdfColors.grey700,
-          ),
-        ),
-        pw.Text(
-          valor,
-          style: pw.TextStyle(
-            fontSize: 12,
-            fontWeight: pw.FontWeight.bold,
-          ),
-        ),
+        pw.Text(label, style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700)),
+        pw.Text(valor, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
       ],
     );
   }
@@ -216,17 +174,10 @@ class PdfRutaService {
         children: <pw.Widget>[
           pw.Row(
             children: <pw.Widget>[
-              pw.Text(
-                '⚠️ ',
-                style: const pw.TextStyle(fontSize: 14),
-              ),
+              pw.Text('⚠ ', style: const pw.TextStyle(fontSize: 14, color: PdfColors.orange900)),
               pw.Text(
                 'ALERTA DE FACTIBILIDAD',
-                style: pw.TextStyle(
-                  fontSize: 12,
-                  fontWeight: pw.FontWeight.bold,
-                  color: PdfColors.orange900,
-                ),
+                style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold, color: PdfColors.orange900),
               ),
             ],
           ),
@@ -257,10 +208,7 @@ class PdfRutaService {
       children: <pw.Widget>[
         pw.Text(
           'TRASLADOS EN ORDEN (${traslados.length})',
-          style: pw.TextStyle(
-            fontSize: 14,
-            fontWeight: pw.FontWeight.bold,
-          ),
+          style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
         ),
         pw.SizedBox(height: 8),
         pw.Table(
@@ -268,9 +216,7 @@ class PdfRutaService {
           children: <pw.TableRow>[
             // Header
             pw.TableRow(
-              decoration: const pw.BoxDecoration(
-                color: PdfColors.grey200,
-              ),
+              decoration: const pw.BoxDecoration(color: PdfColors.grey200),
               children: <pw.Widget>[
                 _buildTableHeader('#'),
                 _buildTableHeader('Origen → Destino'),
@@ -284,13 +230,9 @@ class PdfRutaService {
               return pw.TableRow(
                 children: <pw.Widget>[
                   _buildTableCell('${traslado.orden}'),
+                  _buildTableCell('${traslado.origen.nombre}\n→ ${traslado.destino.nombre}'),
                   _buildTableCell(
-                    '${traslado.origen.nombre}\n→ ${traslado.destino.nombre}',
-                  ),
-                  _buildTableCell(
-                    traslado.horaEstimadaLlegada != null
-                        ? _formatHora(traslado.horaEstimadaLlegada!)
-                        : '-',
+                    traslado.horaEstimadaLlegada != null ? _formatHora(traslado.horaEstimadaLlegada!) : '-',
                   ),
                   _buildTableCell(
                     traslado.distanciaTotalTrasladoKm != null
@@ -298,9 +240,7 @@ class PdfRutaService {
                         : '-',
                   ),
                   _buildTableCell(
-                    traslado.tiempoTotalTrasladoMinutos != null
-                        ? '${traslado.tiempoTotalTrasladoMinutos} min'
-                        : '-',
+                    traslado.tiempoTotalTrasladoMinutos != null ? '${traslado.tiempoTotalTrasladoMinutos} min' : '-',
                   ),
                 ],
               );
@@ -316,10 +256,7 @@ class PdfRutaService {
       padding: const pw.EdgeInsets.all(4),
       child: pw.Text(
         text,
-        style: pw.TextStyle(
-          fontSize: 9,
-          fontWeight: pw.FontWeight.bold,
-        ),
+        style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
         textAlign: pw.TextAlign.center,
       ),
     );
@@ -328,11 +265,7 @@ class PdfRutaService {
   pw.Widget _buildTableCell(String text) {
     return pw.Padding(
       padding: const pw.EdgeInsets.all(4),
-      child: pw.Text(
-        text,
-        style: const pw.TextStyle(fontSize: 8),
-        textAlign: pw.TextAlign.center,
-      ),
+      child: pw.Text(text, style: const pw.TextStyle(fontSize: 8), textAlign: pw.TextAlign.center),
     );
   }
 
@@ -341,27 +274,18 @@ class PdfRutaService {
     return pw.Container(
       padding: const pw.EdgeInsets.only(top: 12),
       decoration: const pw.BoxDecoration(
-        border: pw.Border(
-          top: pw.BorderSide(color: PdfColors.grey300),
-        ),
+        border: pw.Border(top: pw.BorderSide(color: PdfColors.grey300)),
       ),
       child: pw.Column(
         children: <pw.Widget>[
           pw.Text(
             'Generado con EmerTrack',
-            style: pw.TextStyle(
-              fontSize: 10,
-              color: PdfColors.grey600,
-              fontStyle: pw.FontStyle.italic,
-            ),
+            style: pw.TextStyle(fontSize: 10, color: PdfColors.grey600, fontStyle: pw.FontStyle.italic),
           ),
           pw.SizedBox(height: 4),
           pw.Text(
             'Fecha de generación: ${_formatFechaHora(DateTime.now())}',
-            style: const pw.TextStyle(
-              fontSize: 8,
-              color: PdfColors.grey500,
-            ),
+            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey500),
           ),
         ],
       ),

@@ -113,14 +113,8 @@ class GestionGridLayout {
   }
 
   /// Copia con otra densidad (null = la de la rejilla por defecto)
-  GestionGridLayout withDensity(GestionGridDensity? value) => GestionGridLayout(
-    order: order,
-    hidden: hidden,
-    shown: shown,
-    widths: widths,
-    pinned: pinned,
-    density: value,
-  );
+  GestionGridLayout withDensity(GestionGridDensity? value) =>
+      GestionGridLayout(order: order, hidden: hidden, shown: shown, widths: widths, pinned: pinned, density: value);
 
   /// Índices (de [columns]) de todas las columnas en el orden elegido,
   /// visibles u ocultas. Las columnas que no están en [order] van al final

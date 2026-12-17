@@ -315,14 +315,15 @@ class RolePermissions {
       AppModule.almacenMovimientos,
       AppModule.almacenSolicitudes,
       AppModule.almacenOxigeno,
+      AppModule.almacenControlFarmacia,
       AppModule.almacenChecklistProductos,
       AppModule.almacenProveedores,
       AppModule.almacenProductos,
     ],
 
-    // ===== TÉCNICO =====
+    // ===== MECÁNICO =====
     // Mantenimiento + taller y repuestos de taller (el almacén sanitario es de farmacia)
-    UserRole.tecnico: <AppModule>[
+    UserRole.mecanico: <AppModule>[
       AppModule.dashboard,
       AppModule.miPerfil,
       AppModule.mantenimiento,

@@ -218,7 +218,7 @@ class OrdenEstadoActions extends StatelessWidget {
         return OutlinedButton.icon(
           onPressed: () => onCambiar(destino),
           icon: Icon(Icons.arrow_forward, size: 18, color: color),
-          label: Text(destino.displayName, style: TextStyle(color: color)),
+          label: Text(etiquetaTransicion(estado, destino), style: TextStyle(color: color)),
           style: OutlinedButton.styleFrom(side: BorderSide(color: color.withValues(alpha: 0.5))),
         );
       }).toList(),

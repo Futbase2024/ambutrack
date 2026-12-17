@@ -1,6 +1,8 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/utils/selector_archivo.dart';
 import 'package:ambutrack_web/core/widgets/gestion/form/gestion_form.dart';
+import 'package:ambutrack_web/features/vehiculos/ficha_tecnica/presentation/widgets/ficha_tecnica_form_data.dart';
 import 'package:flutter/material.dart';
 
 /// Estado editable del formulario de vehículo (crear y editar)
@@ -32,7 +34,8 @@ class VehiculoFormData {
         kmProxMantenimiento = TextEditingController(
           text: GestionFormParse.formatEntero(original?.kmProximoMantenimiento),
         ),
-        observaciones = TextEditingController(text: original?.observaciones ?? '');
+        observaciones = TextEditingController(text: original?.observaciones ?? ''),
+        ficha = FichaTecnicaFormData(original: original?.fichaTecnica);
 
   VehiculoEstado estado;
   bool requiereCap;
@@ -57,6 +60,13 @@ class VehiculoFormData {
   final TextEditingController kmProxMantenimiento;
   final TextEditingController observaciones;
 
+  /// Datos técnicos de la tarjeta ITV
+  final FichaTecnicaFormData ficha;
+
+  /// Sube cada vez que se rellena desde una lectura, para recrear los campos
+  /// de fecha (que guardan su propio valor inicial)
+  int lecturas = 0;
+
   int? get camillasValue => GestionFormParse.entero(camillas.text);
   int? get sentadosValue => GestionFormParse.entero(sentados.text);
   double? get kmActualValue => GestionFormParse.entero(kmActual.text)?.toDouble();
@@ -65,6 +75,41 @@ class VehiculoFormData {
   String? get observacionesValue => _nullIfEmpty(observaciones.text);
 
   static String? _nullIfEmpty(String v) => v.trim().isEmpty ? null : v.trim();
+
+  /// Rellena el formulario con lo leído de la tarjeta ITV y devuelve las
+  /// etiquetas de los campos rellenados. No toca lo que la tarjeta no trae.
+  List<String> aplicarLectura(LecturaFichaTecnicaEntity l, {required ArchivoElegido archivo}) {
+    final List<String> hechos = <String>[];
+    void texto(TextEditingController c, Object? v, String etiqueta) {
+      if (v != null) {
+        c.text = v.toString();
+        hechos.add(etiqueta);
+      }
+    }
+
+    texto(matricula, l.matricula, 'Matrícula');
+    texto(marca, l.marca, 'Marca');
+    texto(modelo, l.modelo, 'Modelo');
+    texto(numeroSerie, l.numeroBastidor, 'Nº bastidor');
+    texto(anio, l.anioFabricacion, 'Año');
+    texto(sentados, l.plazasSentado, 'Asientos');
+    texto(camillas, l.plazasCamilla, 'Camillas');
+    final String carroceria = '${l.categoria ?? ''} ${l.carroceria ?? ''}';
+    if (tipo.text.trim().isEmpty && carroceria.contains('SC')) {
+      // SC = carrocería de ambulancia en la homologación europea
+      tipo.text = 'Ambulancia';
+      hechos.add('Tipo');
+    }
+    final DateTime? validaHasta = l.ultimaInspeccion?.validaHasta;
+    if (validaHasta != null) {
+      fechaProximaItv = validaHasta;
+      hechos.add('Próxima ITV');
+    }
+    hechos.addAll(ficha.aplicar(l));
+    ficha.archivoNuevo = archivo;
+    lecturas++;
+    return hechos;
+  }
 
   void dispose() {
     for (final TextEditingController c in <TextEditingController>[
@@ -83,6 +128,7 @@ class VehiculoFormData {
     ]) {
       c.dispose();
     }
+    ficha.dispose();
   }
 }
 

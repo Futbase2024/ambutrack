@@ -8,11 +8,13 @@ import 'package:ambutrack_web/core/widgets/handlers/crud_operation_handler.dart'
 import 'package:ambutrack_web/core/widgets/loading/app_loading_indicator.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:ambutrack_web/features/auth/presentation/bloc/auth_state.dart';
+import 'package:ambutrack_web/features/taller/domain/repositories/orden_reparacion_repository.dart';
 import 'package:ambutrack_web/features/taller/domain/repositories/taller_repository.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/orden_reparacion_bloc.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/orden_reparacion_event.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/orden_reparacion_state.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/form/taller_form_components.dart';
+import 'package:ambutrack_web/features/taller/presentation/widgets/mecanicos/asignar_mecanico_dialog.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_form_fields.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_form_inputs.dart';
 import 'package:ambutrack_web/features/vehiculos/domain/repositories/vehiculo_repository.dart';
@@ -44,11 +46,13 @@ class _OrdenFormDialogState extends State<OrdenFormDialog> {
 
   List<VehiculoEntity> _vehiculos = <VehiculoEntity>[];
   List<TallerEntity> _talleres = <TallerEntity>[];
+  List<MecanicoTallerEntity> _mecanicos = <MecanicoTallerEntity>[];
   bool _loadingCatalogos = true;
   bool _isSaving = false;
 
   String? _vehiculoId;
   String? _tallerId;
+  String? _mecanicoId;
   OrigenOrdenReparacion _origen = OrigenOrdenReparacion.averia;
   PrioridadOrdenReparacion _prioridad = PrioridadOrdenReparacion.normal;
   DateTime _fechaEntrada = DateTime.now();
@@ -64,6 +68,7 @@ class _OrdenFormDialogState extends State<OrdenFormDialog> {
       _c.populate(o);
       _vehiculoId = o.vehiculoId;
       _tallerId = o.tallerId;
+      _mecanicoId = o.mecanicoAsignado;
       _origen = o.origen;
       _prioridad = o.prioridad;
       _fechaEntrada = o.fechaEntrada.toLocal();
@@ -79,10 +84,12 @@ class _OrdenFormDialogState extends State<OrdenFormDialog> {
         (Exception _) => <TallerEntity>[],
         (List<TallerEntity> t) => t,
       );
+      final List<MecanicoTallerEntity> mecanicos = await _cargarMecanicos();
       if (mounted) {
         setState(() {
           _vehiculos = vehiculos;
           _talleres = talleres;
+          _mecanicos = mecanicos;
         });
       }
     } catch (e) {
@@ -92,6 +99,40 @@ class _OrdenFormDialogState extends State<OrdenFormDialog> {
         setState(() => _loadingCatalogos = false);
       }
     }
+  }
+
+  /// Mecánicos asignables; si falla, el formulario sigue funcionando sin ellos
+  Future<List<MecanicoTallerEntity>> _cargarMecanicos() async {
+    try {
+      return await getIt<OrdenReparacionRepository>().getMecanicos();
+    } catch (e) {
+      debugPrint('⚠️ OrdenFormDialog: No se pudieron cargar los mecánicos: $e');
+      return <MecanicoTallerEntity>[];
+    }
+  }
+
+  /// Opciones del selector; conserva el asignado actual aunque ya no esté activo
+  List<GestionOption<String>> get _opcionesMecanico {
+    final List<GestionOption<String>> opciones = opcionesMecanicos(_mecanicos);
+    final OrdenReparacionEntity? o = widget.orden ?? widget.plantilla;
+    final String? actual = o?.mecanicoAsignado;
+    if (actual != null && !_mecanicos.any((MecanicoTallerEntity m) => m.id == actual)) {
+      return <GestionOption<String>>[
+        GestionOption<String>(actual, o?.mecanicoNombre ?? 'Asignado actual'),
+        ...opciones,
+      ];
+    }
+    return opciones;
+  }
+
+  /// Nombre del mecánico elegido (la BD lo recalcula a partir del ID)
+  String? get _mecanicoNombre {
+    final String? id = _mecanicoId;
+    if (id == null) {
+      return widget.orden?.mecanicoAsignado == null ? widget.orden?.mecanicoNombre : null;
+    }
+    final MecanicoTallerEntity? m = _mecanicos.where((MecanicoTallerEntity e) => e.id == id).firstOrNull;
+    return m?.nombre ?? (widget.orden ?? widget.plantilla)?.mecanicoNombre;
   }
 
   @override
@@ -107,7 +148,6 @@ class _OrdenFormDialogState extends State<OrdenFormDialog> {
 
   OrdenReparacionEntity _buildEntity() {
     final OrdenReparacionEntity? base = widget.orden;
-    final String? mecanico = textOrNull(_c.mecanico)?.toUpperCase();
     return OrdenReparacionEntity(
       id: base?.id ?? const Uuid().v4(),
       empresaId: base?.empresaId ?? _empresaId(),
@@ -123,8 +163,8 @@ class _OrdenFormDialogState extends State<OrdenFormDialog> {
       trabajosRealizados: _isEditing ? textOrNull(_c.trabajos) : null,
       kilometrajeEntrada: parseEntero(_c.kmEntrada.text),
       kilometrajeSalida: _isEditing ? parseEntero(_c.kmSalida.text) : null,
-      mecanicoAsignado: base?.mecanicoAsignado,
-      mecanicoNombre: mecanico,
+      mecanicoAsignado: _mecanicoId,
+      mecanicoNombre: _mecanicoNombre,
       fechaEntrada: _fechaEntrada,
       fechaInicioTrabajo: base?.fechaInicioTrabajo,
       fechaEsperaRepuestos: base?.fechaEsperaRepuestos,
@@ -195,6 +235,7 @@ class _OrdenFormDialogState extends State<OrdenFormDialog> {
   OrdenFormSelection get _selection => OrdenFormSelection(
     vehiculoId: _vehiculoId,
     tallerId: _tallerId,
+    mecanicoId: _mecanicoId,
     origen: _origen,
     prioridad: _prioridad,
     fechaEntrada: _fechaEntrada,
@@ -204,6 +245,7 @@ class _OrdenFormDialogState extends State<OrdenFormDialog> {
   OrdenFormCallbacks get _callbacks => OrdenFormCallbacks(
     onVehiculo: (String? v) => setState(() => _vehiculoId = v),
     onTaller: (String? v) => setState(() => _tallerId = v),
+    onMecanico: (String? v) => setState(() => _mecanicoId = v),
     onOrigen: (OrigenOrdenReparacion v) => setState(() => _origen = v),
     onPrioridad: (PrioridadOrdenReparacion v) => setState(() => _prioridad = v),
     onFecha: (DateTime v) => setState(() => _fechaEntrada = v),
@@ -226,7 +268,7 @@ class _OrdenFormDialogState extends State<OrdenFormDialog> {
           if (_loadingCatalogos)
             const Padding(
               padding: EdgeInsets.all(32),
-              child: AppLoadingIndicator(message: 'Cargando vehículos y talleres...'),
+              child: AppLoadingIndicator(message: 'Cargando vehículos, talleres y mecánicos...'),
             )
           else
             OrdenFormFields(
@@ -234,6 +276,7 @@ class _OrdenFormDialogState extends State<OrdenFormDialog> {
               isEditing: _isEditing,
               vehiculos: _vehiculos,
               talleres: _talleres,
+              mecanicos: _opcionesMecanico,
               selection: _selection,
               callbacks: _callbacks,
             ),

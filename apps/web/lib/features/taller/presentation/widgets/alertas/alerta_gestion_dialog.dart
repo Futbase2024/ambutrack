@@ -24,12 +24,26 @@ Future<AlertaGestionResultado?> showAlertaGestionDialog(
   );
 }
 
+/// Pide la fecha (y nota opcional) para posponer [cantidad] alertas a la vez.
+/// Devuelve null si se cancela.
+Future<AlertaGestionResultado?> showPosponerAlertasDialog(BuildContext context, {required int cantidad}) {
+  return showDialog<AlertaGestionResultado>(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext context) => AlertaGestionDialog(posponer: true, cantidad: cantidad),
+  );
+}
+
 /// Formulario para posponer (fecha obligatoria + nota opcional) o anotar una alerta
 class AlertaGestionDialog extends StatefulWidget {
-  const AlertaGestionDialog({required this.alerta, required this.posponer, super.key});
+  const AlertaGestionDialog({required this.posponer, this.alerta, this.cantidad = 1, super.key});
 
-  final AlertaMantenimientoEntity alerta;
+  /// Alerta gestionada; null en la acción masiva (ver [cantidad])
+  final AlertaMantenimientoEntity? alerta;
   final bool posponer;
+
+  /// Número de alertas afectadas (acción masiva)
+  final int cantidad;
 
   @override
   State<AlertaGestionDialog> createState() => _AlertaGestionDialogState();
@@ -37,7 +51,7 @@ class AlertaGestionDialog extends StatefulWidget {
 
 class _AlertaGestionDialogState extends State<AlertaGestionDialog> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  late final TextEditingController _nota = TextEditingController(text: widget.alerta.nota ?? '');
+  late final TextEditingController _nota = TextEditingController(text: widget.alerta?.nota ?? '');
   DateTime? _hasta;
 
   DateTime get _manana {
@@ -68,11 +82,16 @@ class _AlertaGestionDialogState extends State<AlertaGestionDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final AlertaMantenimientoEntity a = widget.alerta;
+    final AlertaMantenimientoEntity? a = widget.alerta;
+    final String titulo = widget.posponer
+        ? (a == null ? 'Posponer ${widget.cantidad} alertas' : 'Posponer alerta')
+        : 'Nota de la alerta';
     return SafeArea(
       child: GestionFormDialog(
-        title: widget.posponer ? 'Posponer alerta' : 'Nota de la alerta',
-        subtitle: a.vehiculoMatricula == null ? a.tipo.displayName : '${a.tipo.displayName} · ${a.vehiculoMatricula}',
+        title: titulo,
+        subtitle: a == null
+            ? null
+            : (a.vehiculoMatricula == null ? a.tipo.displayName : '${a.tipo.displayName} · ${a.vehiculoMatricula}'),
         icon: widget.posponer ? Icons.snooze_outlined : Icons.sticky_note_2_outlined,
         size: GestionFormSize.small,
         formKey: _formKey,
@@ -80,7 +99,10 @@ class _AlertaGestionDialogState extends State<AlertaGestionDialog> {
         saveLabel: widget.posponer ? 'Posponer' : 'Guardar nota',
         onSave: _guardar,
         children: <Widget>[
-          GestionFormSection(title: a.detalle, first: true),
+          GestionFormSection(
+            title: a?.detalle ?? 'Volverán a pendiente en la fecha indicada o si pasan a críticas',
+            first: true,
+          ),
           if (widget.posponer)
             GestionFormRow(
               label: 'Hasta',

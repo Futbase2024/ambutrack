@@ -4,7 +4,9 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/administracion/auditoria/presentation/widgets/historial/registro_historial_tab.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/orden_repuestos_tab.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/gestion/taller_gestion_common.dart';
+import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_confirmar_averia.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_detail_sections.dart';
+import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_historial_timeline.dart';
 import 'package:ambutrack_web/features/taller/presentation/widgets/ordenes/orden_ui_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -41,19 +43,34 @@ class OrdenDetailPanel extends StatelessWidget {
       title: o.numeroOrden.isEmpty ? 'Orden sin número' : 'Orden ${o.numeroOrden}',
       badges: <Widget>[
         GestionDotLabel(label: o.estado.displayName, color: estadoOrdenColor(o.estado)),
-        GestionDotLabel(
-          label: 'Prioridad ${o.prioridad.displayName}',
-          color: prioridadOrdenColor(o.prioridad),
-        ),
+        GestionDotLabel(label: 'Prioridad ${o.prioridad.displayName}', color: prioridadOrdenColor(o.prioridad)),
       ],
       tabs: <GestionDetailTab>[
         GestionDetailTab(
           label: 'General',
           child: _OrdenGeneralTab(orden: o, onCambiarEstado: onCambiarEstado),
         ),
-        GestionDetailTab(label: 'Costes', child: _OrdenCostesTab(orden: o)),
-        GestionDetailTab(label: 'Repuestos', child: OrdenRepuestosTab(orden: o)),
-        GestionDetailTab(label: 'Cambios', child: RegistroHistorialTab(tabla: 'tordenes_reparacion', registroId: o.id)),
+        GestionDetailTab(
+          label: 'Costes',
+          child: _OrdenCostesTab(orden: o),
+        ),
+        GestionDetailTab(
+          label: 'Repuestos',
+          child: OrdenRepuestosTab(orden: o),
+        ),
+        GestionDetailTab(
+          label: 'Estados',
+          child: GestionDetailBody(
+            children: <Widget>[
+              const GestionDetailSection(title: 'Línea de tiempo'),
+              OrdenHistorialTimeline(ordenId: o.id, estado: o.estado),
+            ],
+          ),
+        ),
+        GestionDetailTab(
+          label: 'Cambios',
+          child: RegistroHistorialTab(tabla: 'tordenes_reparacion', registroId: o.id),
+        ),
       ],
       actions: <Widget>[
         TallerDetailEditButton(onPressed: onEdit),
@@ -88,6 +105,7 @@ class _OrdenGeneralTab extends StatelessWidget {
     final bool hayTransiciones = transicionesPermitidas(o.estado).isNotEmpty;
     return GestionDetailBody(
       children: <Widget>[
+        OrdenAveriaPendienteAviso(orden: o),
         if (hayTransiciones) ...<Widget>[
           const GestionDetailSection(title: 'Cambiar estado'),
           Padding(
@@ -110,10 +128,7 @@ class _OrdenGeneralTab extends StatelessWidget {
         GestionDetailField(label: 'Finalización', value: _fh(o.fechaFinalizacion)),
         GestionDetailField(label: 'Cierre', value: _fh(o.fechaCierre)),
         const GestionDetailSection(title: 'Garantía'),
-        GestionDetailField(
-          label: 'Meses',
-          value: o.garantiaMeses == null ? null : '${o.garantiaMeses} meses',
-        ),
+        GestionDetailField(label: 'Meses', value: o.garantiaMeses == null ? null : '${o.garantiaMeses} meses'),
         GestionDetailField(
           label: 'Fin garantía',
           value: o.fechaFinGarantia == null ? null : GestionFormatters.fecha(o.fechaFinGarantia),

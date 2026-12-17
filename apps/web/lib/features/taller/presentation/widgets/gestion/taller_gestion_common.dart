@@ -101,6 +101,8 @@ class TallerGestionGridContent<T> extends StatelessWidget {
     this.filters = const GestionColumnFilters(),
     this.onFiltersChanged,
     this.filterSource,
+    this.checkedIds,
+    this.onCheckedChanged,
     super.key,
   });
 
@@ -129,6 +131,10 @@ class TallerGestionGridContent<T> extends StatelessWidget {
   /// Filas base (sin filtros de columna ni paginación) para los valores posibles
   final List<T>? filterSource;
 
+  /// Filas marcadas con casilla (null = sin columna de casillas)
+  final Set<String>? checkedIds;
+  final ValueChanged<Set<String>>? onCheckedChanged;
+
   @override
   Widget build(BuildContext context) {
     final String? error = errorMessage;
@@ -154,6 +160,8 @@ class TallerGestionGridContent<T> extends StatelessWidget {
           filters: filters,
           onFiltersChanged: onFiltersChanged,
           filterSource: filterSource,
+          checkedIds: checkedIds,
+          onCheckedChanged: onCheckedChanged,
         ),
         if (isLoading)
           const Positioned(

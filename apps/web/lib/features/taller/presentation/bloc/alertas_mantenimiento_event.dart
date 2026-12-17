@@ -29,3 +29,16 @@ class AlertasMantenimientoAccionRequested extends AlertasMantenimientoEvent {
   @override
   List<Object?> get props => <Object?>[id, accion, hasta, nota];
 }
+
+/// Misma acción sobre varias alertas (se aplica una a una con `fn_gestionar_alerta_mantenimiento`)
+class AlertasMantenimientoAccionMasivaRequested extends AlertasMantenimientoEvent {
+  const AlertasMantenimientoAccionMasivaRequested({required this.ids, required this.accion, this.hasta, this.nota});
+
+  final List<String> ids;
+  final AccionAlertaMantenimiento accion;
+  final DateTime? hasta;
+  final String? nota;
+
+  @override
+  List<Object?> get props => <Object?>[ids, accion, hasta, nota];
+}

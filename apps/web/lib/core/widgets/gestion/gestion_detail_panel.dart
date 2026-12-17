@@ -95,10 +95,7 @@ class _FilaAcciones extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              for (int i = 0; i < actions.length; i++) ...<Widget>[
-                if (i > 0) const SizedBox(height: 8),
-                actions[i],
-              ],
+              for (int i = 0; i < actions.length; i++) ...<Widget>[if (i > 0) const SizedBox(height: 8), actions[i]],
             ],
           );
         }

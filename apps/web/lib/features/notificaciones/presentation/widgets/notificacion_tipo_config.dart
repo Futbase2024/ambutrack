@@ -105,6 +105,55 @@ NotificacionTipoConfig getNotificacionTipoConfig(NotificacionTipo tipo) {
         label: 'Incidencia Actualizada',
         routeName: 'flota_historial_averias',
       );
+    case NotificacionTipo.incidenciaVehiculoAsignada:
+      return const NotificacionTipoConfig(
+        icon: Icons.assignment_ind_outlined,
+        color: AppColors.info,
+        label: 'Avería Asignada',
+        routeName: 'flota_historial_averias',
+      );
+    case NotificacionTipo.incidenciaVehiculoCritica:
+      return const NotificacionTipoConfig(
+        icon: Icons.no_crash_outlined,
+        color: AppColors.emergency,
+        label: 'Vehículo Inmovilizado',
+        routeName: 'flota_historial_averias',
+      );
+    case NotificacionTipo.incidenciaVehiculoSinAtender:
+      return const NotificacionTipoConfig(
+        icon: Icons.alarm_outlined,
+        color: AppColors.warning,
+        label: 'Avería sin Atender',
+        routeName: 'flota_historial_averias',
+      );
+    case NotificacionTipo.ordenReparacionAsignada:
+      return const NotificacionTipoConfig(
+        icon: Icons.car_repair_outlined,
+        color: AppColors.info,
+        label: 'Orden Asignada',
+        routeName: 'taller_ordenes_reparacion',
+      );
+    case NotificacionTipo.ordenReparacionFinalizada:
+      return const NotificacionTipoConfig(
+        icon: Icons.task_alt_outlined,
+        color: AppColors.success,
+        label: 'Orden Finalizada',
+        routeName: 'taller_ordenes_reparacion',
+      );
+    case NotificacionTipo.ordenReparacionEsperandoRepuestos:
+      return const NotificacionTipoConfig(
+        icon: Icons.inventory_2_outlined,
+        color: AppColors.warning,
+        label: 'Esperando Repuestos',
+        routeName: 'taller_ordenes_reparacion',
+      );
+    case NotificacionTipo.ordenReparacionReabierta:
+      return const NotificacionTipoConfig(
+        icon: Icons.replay_outlined,
+        color: AppColors.warning,
+        label: 'Orden Reabierta',
+        routeName: 'taller_ordenes_reparacion',
+      );
     case NotificacionTipo.ausenciaSolicitada:
       return const NotificacionTipoConfig(
         icon: Icons.calendar_today_outlined,

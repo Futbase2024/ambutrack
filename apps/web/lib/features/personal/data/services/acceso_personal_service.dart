@@ -21,7 +21,7 @@ class AccesoPersonalService {
   static const Map<String, String> rolesAsignables = <String, String>{
     'conductor': 'Conductor',
     'sanitario': 'Sanitario',
-    'tecnico': 'Técnico',
+    'mecanico': 'Mecánico',
     'operador': 'Operador',
     'administrativo': 'Administrativo',
   };

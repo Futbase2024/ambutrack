@@ -12,6 +12,8 @@ import 'package:ambutrack_web/features/mantenimiento/presentation/widgets/manten
 import 'package:ambutrack_web/features/mantenimiento/presentation/widgets/mantenimiento_form_dialog.dart';
 import 'package:ambutrack_web/features/mantenimiento/presentation/widgets/mantenimiento_view_dialog.dart';
 import 'package:ambutrack_web/features/taller/presentation/bloc/taller_bloc.dart';
+import 'package:ambutrack_web/features/taller/presentation/bloc/taller_state.dart';
+import 'package:ambutrack_web/features/taller/presentation/widgets/citas/programar_cita_dialog.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_bloc.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_event.dart';
 import 'package:ambutrack_web/features/vehiculos/presentation/bloc/vehiculos_state.dart';
@@ -102,6 +104,28 @@ class _MantenimientoGestionViewState extends State<MantenimientoGestionView> {
 
   Future<void> _openEdit(MantenimientoEntity item) => _openDialog(MantenimientoEditDialog(mantenimiento: item));
 
+  /// Programa una cita de revisión/reparación/ITV (crea el registro y avisa a tráfico)
+  Future<void> _programarCita(List<VehiculoEntity> vehiculos, String? vehiculoId) async {
+    final TallerState tState = context.read<TallerBloc>().state;
+    final bool? creada = await showProgramarCitaDialog(
+      context,
+      vehiculos: vehiculos,
+      talleres: tState is TallerLoaded ? tState.talleres : const <TallerEntity>[],
+      vehiculoId: vehiculoId,
+    );
+    if (creada != true || !mounted) {
+      return;
+    }
+    context.read<MantenimientoBloc>().add(const MantenimientoLoadRequested());
+    await showResultDialog(
+      context: context,
+      title: 'Cita programada',
+      message: 'La cita ha quedado registrada y se ha avisado a quien corresponda.',
+      type: ResultType.success,
+      durationMs: 2000,
+    );
+  }
+
   Future<void> _openView(MantenimientoEntity item) {
     return showDialog<void>(
       context: context,
@@ -178,6 +202,7 @@ class _MantenimientoGestionViewState extends State<MantenimientoGestionView> {
             onRefresh: _refresh,
             onPrint: visibles.isEmpty ? null : () => imprimirMantenimientos(visibles, vehiculos),
             onView: () => _openView(selected!),
+            onProgramarCita: () => _programarCita(vehiculos.values.toList(), selected?.vehiculoId),
           ),
           filterBar: MantenimientoGestionFilters(
             searchController: _searchController,

@@ -1,3 +1,4 @@
+import 'package:ambutrack_web/core/pdf/pdf_tema.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/export/gestion_report.dart';
 import 'package:flutter/foundation.dart';
@@ -28,7 +29,7 @@ class GestionReportPdf {
   /// Genera los bytes del PDF
   static Future<Uint8List> generar(List<GestionReport> reports) async {
     debugPrint('📄 GestionReportPdf: generando ${reports.length} informe(s)');
-    final pw.ThemeData theme = await _theme();
+    final pw.ThemeData theme = await PdfTema.cargar();
     final String generado = DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now());
     final pw.Document doc = pw.Document(title: reports.first.title, author: 'EmerTrack', theme: theme);
     for (final GestionReport r in reports) {
@@ -46,27 +47,6 @@ class GestionReportPdf {
       );
     }
     return doc.save();
-  }
-
-  static pw.ThemeData? _cachedTheme;
-
-  /// Roboto (soporta €, acentos, ñ). Si no se puede descargar, Helvetica.
-  static Future<pw.ThemeData> _theme() async {
-    final pw.ThemeData? cached = _cachedTheme;
-    if (cached != null) {
-      return cached;
-    }
-    try {
-      final pw.ThemeData theme = pw.ThemeData.withFont(
-        base: await PdfGoogleFonts.robotoRegular(),
-        bold: await PdfGoogleFonts.robotoBold(),
-        italic: await PdfGoogleFonts.robotoItalic(),
-      );
-      return _cachedTheme = theme;
-    } catch (e) {
-      debugPrint('⚠️ GestionReportPdf: no se pudo cargar Roboto, uso Helvetica ($e)');
-      return pw.ThemeData.base();
-    }
   }
 }
 

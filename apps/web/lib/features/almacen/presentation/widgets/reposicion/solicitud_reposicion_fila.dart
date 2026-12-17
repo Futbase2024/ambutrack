@@ -68,7 +68,7 @@ class SolicitudReposicionFila extends StatelessWidget {
               ],
             ),
           ),
-          if (s.pendiente) ...<Widget>[
+          if (s.abierta) ...<Widget>[
             TextButton(
               onPressed: procesando ? null : () => _rechazar(context),
               child: const Text('Rechazar', style: TextStyle(color: AppColors.error)),
@@ -139,6 +139,7 @@ class _EstadoBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color color = switch (estado) {
       EstadoSolicitudReposicion.pendiente => AppColors.warning,
+      EstadoSolicitudReposicion.preparada => AppColors.info,
       EstadoSolicitudReposicion.servida => AppColors.success,
       EstadoSolicitudReposicion.rechazada => AppColors.error,
       EstadoSolicitudReposicion.anulada => AppColors.gray500,

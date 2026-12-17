@@ -1,4 +1,5 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_web/core/pdf/pdf_tema.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/almacen/presentation/cubit/transferencia/transferencia_modelos.dart';
 import 'package:ambutrack_web/features/almacen/presentation/widgets/transferencia/transferencia_comun.dart';
@@ -88,7 +89,7 @@ class AlbaranTransferenciaPdf {
     final DateTime ahora = DateTime.now();
     final String numero = '$prefijo-${DateFormat('yyyyMMdd-HHmm').format(ahora)}-${referencia.replaceAll(' ', '')}';
     debugPrint('🖨️ AlbaranTransferenciaPdf: $numero (${lineas.length} lotes)');
-    final pw.Document doc = pw.Document()
+    final pw.Document doc = pw.Document(theme: await PdfTema.cargar())
       ..addPage(
         pw.MultiPage(
           pageFormat: PdfPageFormat.a4,
@@ -96,7 +97,10 @@ class AlbaranTransferenciaPdf {
           header: (pw.Context _) => _cabecera(numero, ahora),
           footer: (pw.Context ctx) => pw.Align(
             alignment: pw.Alignment.centerRight,
-            child: pw.Text('Página ${ctx.pageNumber} de ${ctx.pagesCount}', style: pw.TextStyle(fontSize: 8, color: _gray)),
+            child: pw.Text(
+              'Página ${ctx.pageNumber} de ${ctx.pagesCount}',
+              style: pw.TextStyle(fontSize: 8, color: _gray),
+            ),
           ),
           build: (pw.Context _) => <pw.Widget>[
             _datos(origen, destino, motivo, responsable, ahora),
@@ -123,7 +127,9 @@ class AlbaranTransferenciaPdf {
     return pw.Container(
       margin: const pw.EdgeInsets.only(bottom: 16),
       padding: const pw.EdgeInsets.only(bottom: 8),
-      decoration: pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: _primary, width: 1.5))),
+      decoration: pw.BoxDecoration(
+        border: pw.Border(bottom: pw.BorderSide(color: _primary, width: 1.5)),
+      ),
       child: pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         crossAxisAlignment: pw.CrossAxisAlignment.end,
@@ -131,9 +137,14 @@ class AlbaranTransferenciaPdf {
           pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: <pw.Widget>[
-              pw.Text('EmerTrack', style: pw.TextStyle(fontSize: 10, color: _primary, fontWeight: pw.FontWeight.bold)),
-              pw.Text('Albarán de entrega de material sanitario',
-                  style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
+              pw.Text(
+                'EmerTrack',
+                style: pw.TextStyle(fontSize: 10, color: _primary, fontWeight: pw.FontWeight.bold),
+              ),
+              pw.Text(
+                'Albarán de entrega de material sanitario',
+                style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold),
+              ),
             ],
           ),
           pw.Column(
@@ -153,8 +164,13 @@ class AlbaranTransferenciaPdf {
       padding: const pw.EdgeInsets.only(bottom: 4),
       child: pw.Row(
         children: <pw.Widget>[
-          pw.SizedBox(width: 90, child: pw.Text(label, style: pw.TextStyle(fontSize: 9, color: _gray))),
-          pw.Expanded(child: pw.Text(valor, style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold))),
+          pw.SizedBox(
+            width: 90,
+            child: pw.Text(label, style: pw.TextStyle(fontSize: 9, color: _gray)),
+          ),
+          pw.Expanded(
+            child: pw.Text(valor, style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
+          ),
         ],
       ),
     );
@@ -163,7 +179,10 @@ class AlbaranTransferenciaPdf {
   static pw.Widget _datos(String origen, String destino, String motivo, String responsable, DateTime fecha) {
     return pw.Container(
       padding: const pw.EdgeInsets.all(12),
-      decoration: pw.BoxDecoration(border: pw.Border.all(color: _border), borderRadius: pw.BorderRadius.circular(6)),
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: _border),
+        borderRadius: pw.BorderRadius.circular(6),
+      ),
       child: pw.Column(
         children: <pw.Widget>[
           _dato('Origen', origen),
@@ -214,7 +233,12 @@ class AlbaranTransferenciaPdf {
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: <pw.Widget>[
-          pw.Container(height: 60, decoration: pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: _gray)))),
+          pw.Container(
+            height: 60,
+            decoration: pw.BoxDecoration(
+              border: pw.Border(bottom: pw.BorderSide(color: _gray)),
+            ),
+          ),
           pw.SizedBox(height: 4),
           pw.Text(titulo, style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold)),
           pw.Text('Nombre, DNI y firma', style: pw.TextStyle(fontSize: 8, color: _gray)),
@@ -224,12 +248,6 @@ class AlbaranTransferenciaPdf {
   }
 
   static pw.Widget _firmas(String entrega, String recibe) {
-    return pw.Row(
-      children: <pw.Widget>[
-        _firma(entrega),
-        pw.SizedBox(width: 40),
-        _firma(recibe),
-      ],
-    );
+    return pw.Row(children: <pw.Widget>[_firma(entrega), pw.SizedBox(width: 40), _firma(recibe)]);
   }
 }

@@ -23,7 +23,9 @@ PrioridadOrdenReparacion prioridadOrdenDesdeAveria(PrioridadIncidencia prioridad
 }
 
 /// Orden prerrellenada con los datos de la avería (vehículo, taller, km,
-/// diagnóstico y prioridad) y vinculada a ella mediante `incidenciaId`.
+/// diagnóstico, prioridad y mecánico asignado) y vinculada a ella mediante `incidenciaId`.
+///
+/// Al crearla, la BD pasa la avería a "En reparación" y le asigna el mecánico de la orden.
 OrdenReparacionEntity plantillaOrdenDesdeAveria(IncidenciaVehiculoEntity averia, List<TallerEntity> talleres) {
   final String? tallerNombre = averia.tallerResponsable;
   final String? tallerId = talleres.where((TallerEntity t) => t.nombre == tallerNombre).firstOrNull?.id;
@@ -37,6 +39,7 @@ OrdenReparacionEntity plantillaOrdenDesdeAveria(IncidenciaVehiculoEntity averia,
     prioridad: prioridadOrdenDesdeAveria(averia.prioridad),
     diagnostico: '${averia.titulo}\n\n${averia.descripcion}'.trim(),
     kilometrajeEntrada: averia.kilometrajeReporte?.round(),
+    mecanicoAsignado: averia.asignadoA,
     fechaEntrada: ahora,
     createdAt: ahora,
   );
@@ -63,24 +66,11 @@ Future<OrdenReparacionEntity?> crearOrdenDesdeAveria(BuildContext context, Incid
     if (state is! OrdenReparacionOperationSuccess || state.operacion != OrdenOperacion.crear) {
       return null;
     }
-    final List<OrdenReparacionEntity> vinculadas = state.ordenes
-        .where((OrdenReparacionEntity o) => o.incidenciaId == averia.id)
-        .toList()
-      ..sort((OrdenReparacionEntity a, OrdenReparacionEntity b) => b.createdAt.compareTo(a.createdAt));
+    final List<OrdenReparacionEntity> vinculadas =
+        state.ordenes.where((OrdenReparacionEntity o) => o.incidenciaId == averia.id).toList()
+          ..sort((OrdenReparacionEntity a, OrdenReparacionEntity b) => b.createdAt.compareTo(a.createdAt));
     return vinculadas.firstOrNull;
   } finally {
     await bloc.close();
   }
-}
-
-/// Avería actualizada tras crear su orden: pasa a "En reparación" (si aún no
-/// estaba en reparación o resuelta) y toma el taller de la orden.
-IncidenciaVehiculoEntity averiaTrasCrearOrden(IncidenciaVehiculoEntity averia, OrdenReparacionEntity orden) {
-  final bool pendiente =
-      averia.estado == EstadoIncidencia.reportada || averia.estado == EstadoIncidencia.enRevision;
-  return averia.copyWith(
-    estado: pendiente ? EstadoIncidencia.enReparacion : averia.estado,
-    tallerResponsable: orden.tallerNombre ?? averia.tallerResponsable,
-    updatedAt: DateTime.now(),
-  );
 }

@@ -62,4 +62,11 @@ class OrdenReparacionRepositoryImpl implements OrdenReparacionRepository {
 
   @override
   Future<void> deleteRepuesto(String id) => _run('deleteRepuesto $id', () => _dataSource.deleteRepuesto(id));
+
+  @override
+  Future<List<CambioEstadoOrdenEntity>> getHistorial(String ordenId) =>
+      _run('getHistorial $ordenId', () => _dataSource.getHistorial(ordenId));
+
+  @override
+  Future<List<MecanicoTallerEntity>> getMecanicos() => _run('getMecanicos', _dataSource.getMecanicos);
 }

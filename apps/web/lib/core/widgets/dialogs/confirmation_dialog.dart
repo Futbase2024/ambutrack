@@ -371,7 +371,8 @@ class _ConfirmationDialogState extends State<_ConfirmationDialog> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             _buildHeader(),
-            _buildContent(),
+            // El contenido hace scroll si no cabe (mensajes o detalles largos)
+            Flexible(child: SingleChildScrollView(child: _buildContent())),
             _buildActions(context),
           ],
         ),

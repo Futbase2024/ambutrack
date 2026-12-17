@@ -136,7 +136,7 @@ class CrudPermissions {
     // Responsable de farmacia: solo ITS (lo no listado es false)
     UserRole.responsableFarmacia: <AppModule, bool>{AppModule.its: true},
 
-    UserRole.tecnico: <AppModule, bool>{
+    UserRole.mecanico: <AppModule, bool>{
       AppModule.personal: false,
       AppModule.vehiculos: false,
       AppModule.servicios: false,
@@ -214,7 +214,7 @@ class CrudPermissions {
     // Consulta de vehículos (dotación e ITS)
     UserRole.responsableFarmacia: <AppModule, bool>{AppModule.vehiculos: true, AppModule.its: true},
 
-    UserRole.tecnico: <AppModule, bool>{
+    UserRole.mecanico: <AppModule, bool>{
       AppModule.personal: false,
       AppModule.vehiculos: true,
       AppModule.servicios: false,
@@ -296,7 +296,7 @@ class CrudPermissions {
     // El intervalo de ITS se edita desde el módulo ITS
     UserRole.responsableFarmacia: <AppModule, bool>{AppModule.its: true},
 
-    UserRole.tecnico: <AppModule, bool>{
+    UserRole.mecanico: <AppModule, bool>{
       AppModule.personal: false,
       AppModule.vehiculos: true, // Solo mantenimiento
       AppModule.servicios: false,
@@ -346,7 +346,7 @@ class CrudPermissions {
     UserRole.conductor: <AppModule, bool>{},
     UserRole.sanitario: <AppModule, bool>{},
     UserRole.responsableFarmacia: <AppModule, bool>{}, // ITS: borrar solo admin
-    UserRole.tecnico: <AppModule, bool>{},
+    UserRole.mecanico: <AppModule, bool>{},
     UserRole.operador: <AppModule, bool>{},
   };
 }

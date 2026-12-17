@@ -39,10 +39,10 @@ enum UserRole {
   /// - Web: ningún módulo; si solo tiene roles operativos ve `/usa-app-movil`
   sanitario('sanitario', 'Sanitario', 'Trabaja en la app móvil'),
 
-  /// Mantenimiento de vehículos
+  /// Mecánico de taller: órdenes de reparación, averías y mantenimiento
   /// - Módulos: mantenimiento, itv, averías, stock/equipamiento, taller y repuestos de taller
   ///   (el almacén sanitario es del responsable de farmacia)
-  tecnico('tecnico', 'Técnico', 'Mantenimiento de vehículos'),
+  mecanico('mecanico', 'Mecánico', 'Taller y mantenimiento de vehículos'),
 
   /// Gestión de flota y mantenimiento
   /// - Módulos: vehículos, mantenimiento, itv, its, documentación, consumo, averías,

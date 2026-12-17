@@ -12,6 +12,7 @@ class MantenimientoGestionToolbar extends StatelessWidget {
     required this.onRefresh,
     required this.onPrint,
     required this.onView,
+    required this.onProgramarCita,
     super.key,
   });
 
@@ -22,6 +23,9 @@ class MantenimientoGestionToolbar extends StatelessWidget {
   final VoidCallback onRefresh;
   final VoidCallback? onPrint;
   final VoidCallback onView;
+
+  /// Programa una cita de taller/ITV con aviso a tráfico
+  final VoidCallback onProgramarCita;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +69,12 @@ class MantenimientoGestionToolbar extends StatelessWidget {
             label: 'Ver',
             tooltip: 'Ver el detalle completo del mantenimiento seleccionado',
             onPressed: hasSelection ? onView : null,
+          ),
+          GestionToolbarAction(
+            icon: Icons.event_available_outlined,
+            label: 'Programar cita',
+            tooltip: 'Programar revisión, reparación o ITV y avisar a tráfico',
+            onPressed: onProgramarCita,
           ),
         ],
       ],

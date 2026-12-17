@@ -45,14 +45,7 @@ class GestionToolbarAction {
 /// Con [modulo], las acciones marcadas con `crud` se ocultan si el usuario no
 /// tiene ese permiso en el módulo; sin [modulo] se muestran todas.
 class GestionToolbar extends StatelessWidget {
-  const GestionToolbar({
-    required this.title,
-    required this.groups,
-    this.icon,
-    this.trailing,
-    this.modulo,
-    super.key,
-  });
+  const GestionToolbar({required this.title, required this.groups, this.icon, this.trailing, this.modulo, super.key});
 
   final String title;
   final IconData? icon;
@@ -67,8 +60,7 @@ class GestionToolbar extends StatelessWidget {
     final GestionPermisos permisos = GestionPermisos.de(modulo);
     final List<Widget> children = <Widget>[_ToolbarTitle(title: title, icon: icon)];
     for (final List<GestionToolbarAction> group in groups) {
-      final Iterable<GestionToolbarAction> visibles =
-          group.where((GestionToolbarAction a) => permisos.permite(a.crud));
+      final Iterable<GestionToolbarAction> visibles = group.where((GestionToolbarAction a) => permisos.permite(a.crud));
       if (visibles.isEmpty) {
         continue;
       }

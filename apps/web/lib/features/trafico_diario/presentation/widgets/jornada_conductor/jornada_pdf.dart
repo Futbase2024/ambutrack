@@ -1,4 +1,5 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
+import 'package:ambutrack_web/core/pdf/pdf_tema.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/models/traslado_con_ruta_info.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/jornada_avisos.dart';
@@ -19,13 +20,7 @@ PdfColor _c(Color c) => PdfColor.fromInt(c.toARGB32());
 /// Informe imprimible de la jornada de un conductor: trayectos con todas
 /// las horas reales, fichaje, totales y alertas (A4 apaisado).
 class JornadaPdf {
-  JornadaPdf({
-    required this.resumen,
-    required this.valores,
-    required this.dia,
-    required this.avisos,
-    this.ruta,
-  });
+  JornadaPdf({required this.resumen, required this.valores, required this.dia, required this.avisos, this.ruta});
 
   final JornadaConductorResumen resumen;
   final PlanificarTrasladoValores valores;
@@ -56,7 +51,7 @@ class JornadaPdf {
 
   Future<Uint8List> generar() async {
     debugPrint('📄 JornadaPdf: generando informe de ${resumen.recurso.nombreConductor}');
-    final pw.ThemeData tema = await _tema();
+    final pw.ThemeData tema = await PdfTema.cargar();
     final pw.Document doc = pw.Document(title: 'Jornada ${resumen.recurso.nombreConductor}', theme: tema)
       ..addPage(
         pw.MultiPage(
@@ -73,15 +68,6 @@ class JornadaPdf {
         ),
       );
     return doc.save();
-  }
-
-  static Future<pw.ThemeData> _tema() async {
-    try {
-      return pw.ThemeData.withFont(base: await PdfGoogleFonts.robotoRegular(), bold: await PdfGoogleFonts.robotoBold());
-    } catch (e) {
-      debugPrint('⚠️ JornadaPdf: sin Roboto, uso Helvetica ($e)');
-      return pw.ThemeData.base();
-    }
   }
 
   pw.Widget _cabecera() {
@@ -147,7 +133,10 @@ class JornadaPdf {
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: <pw.Widget>[
-                  pw.Text(d.$2, style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: _primary)),
+                  pw.Text(
+                    d.$2,
+                    style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: _primary),
+                  ),
                   pw.Text(d.$1, style: pw.TextStyle(fontSize: 8, color: _gray500)),
                 ],
               ),
@@ -180,7 +169,10 @@ class JornadaPdf {
           decoration: pw.BoxDecoration(color: _primary),
           children: <pw.Widget>[
             for (final String h in _cabeceras)
-              _celda(h, estilo: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold, color: PdfColors.white)),
+              _celda(
+                h,
+                estilo: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold, color: PdfColors.white),
+              ),
           ],
         ),
         for (int i = 0; i < filas.length; i++) _fila(filas[i], i < resumen.traslados.length ? '${i + 1}' : '-'),
@@ -223,7 +215,10 @@ class JornadaPdf {
   pw.Widget _alertas() => pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: <pw.Widget>[
-      pw.Text('ALERTAS', style: pw.TextStyle(fontSize: 8, color: _primary, fontWeight: pw.FontWeight.bold)),
+      pw.Text(
+        'ALERTAS',
+        style: pw.TextStyle(fontSize: 8, color: _primary, fontWeight: pw.FontWeight.bold),
+      ),
       pw.SizedBox(height: 4),
       for (final AvisoJornada a in avisos) pw.Bullet(text: a.texto, style: const pw.TextStyle(fontSize: 8)),
     ],

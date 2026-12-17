@@ -168,6 +168,9 @@ enum AppModule {
   /// Niveles de oxígeno de las botellas de toda la flota
   almacenOxigeno('almacen_oxigeno', 'Oxígeno de la flota', '/almacen/oxigeno'),
 
+  /// Control de caducidades de farmacia: revisión mensual (recuento) del almacén sanitario
+  almacenControlFarmacia('almacen_control_farmacia', 'Control de farmacia', '/almacen/control-farmacia'),
+
   /// Enlace de los ítems del checklist de vehículo con productos del catálogo
   almacenChecklistProductos('almacen_checklist_productos', 'Checklist ↔ productos', '/almacen/checklist-productos'),
 
