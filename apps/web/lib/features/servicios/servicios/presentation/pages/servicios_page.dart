@@ -101,7 +101,9 @@ class _ServiciosViewState extends State<_ServiciosView> {
 
   void _select(ServicioEntity s) {
     final String? id = s.id;
-    if (id == null || id == _selectedId) {
+    // Misma fila: solo se ignora si el panel ya tiene sus datos cargados
+    final bool yaCargado = servicioSeleccionado(context.read<ServiciosBloc>().state)?.id == id;
+    if (id == null || (id == _selectedId && yaCargado)) {
       return;
     }
     setState(() => _selectedId = id);

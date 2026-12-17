@@ -52,8 +52,10 @@ class ServiciosBloc extends Bloc<ServiciosEvent, ServiciosState> {
 
   Future<void> _onLoadRequested(Emitter<ServiciosState> emit) async {
     debugPrint('🎯 ServiciosBloc: Carga solicitada');
+    // La selección se guarda antes de pasar a "cargando" para recuperarla
+    final String? seleccionadoId = _seleccionadoId;
     emit(const ServiciosState.loading());
-    await _loadServicios(emit);
+    await _loadServicios(emit, seleccionadoId: seleccionadoId);
   }
 
   Future<void> _onRefreshRequested(Emitter<ServiciosState> emit) async {
@@ -421,13 +423,23 @@ class ServiciosBloc extends Bloc<ServiciosEvent, ServiciosState> {
     }
   }
 
-  Future<void> _loadServicios(Emitter<ServiciosState> emit) async {
+  /// Id del servicio seleccionado en el estado actual (si lo hay)
+  String? get _seleccionadoId => state.maybeWhen(
+    loaded: (List<ServicioEntity> s, String q, int? y, String? e, bool r, ServicioEntity? sel, bool d) => sel?.id,
+    orElse: () => null,
+  );
+
+  /// Recarga la lista conservando el servicio seleccionado (con sus datos nuevos),
+  /// p. ej. al cerrar el formulario de edición
+  Future<void> _loadServicios(Emitter<ServiciosState> emit, {String? seleccionadoId}) async {
+    final String? idSeleccion = seleccionadoId ?? _seleccionadoId;
     try {
       final List<ServicioEntity> servicios = await _repository.getAll();
       debugPrint('🎯 ServiciosBloc: ✅ ${servicios.length} servicios cargados');
 
       emit(ServiciosState.loaded(
         servicios: servicios,
+        selectedServicio: servicios.where((ServicioEntity s) => s.id == idSeleccion).firstOrNull,
       ));
     } catch (e) {
       debugPrint('🎯 ServiciosBloc: ❌ Error: $e');

@@ -98,10 +98,6 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
   String? _referencia;
   String? _referenciaSolicitante;
   String? _proximaReferencia;
-
-  /// En edición, pasa a true al volcar el servicio: reconstruye el paso 1
-  /// para que los campos de texto (que leen su valor inicial una vez) lo muestren
-  bool _edicionCargada = false;
   List<ContratoEntity> _contratos = <ContratoEntity>[];
   bool _loadingContratos = true;
 
@@ -389,10 +385,12 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
       // ========================================================================
 
       // Paciente y fechas
-      _pacienteSeleccionado = servicio.paciente;
+      // El paciente del join trae menos campos: se toma el de la lista para que
+      // el buscador lo reconozca como opción elegida
+      _pacienteSeleccionado = _pacientes.where((PacienteEntity p) => p.id == servicio.idPaciente).firstOrNull ??
+          servicio.paciente;
       _fechaInicioTratamiento = servicio.fechaServicioInicio;
       _fechaFinTratamiento = servicio.fechaServicioFin;
-      _edicionCargada = true;
       _contratoId = servicio.contratoId;
       _canalSolicitud = servicio.canalSolicitud;
       _referencia = servicio.referencia;
@@ -1608,7 +1606,6 @@ class _ServicioFormWizardDialogState extends State<ServicioFormWizardDialog> {
     switch (_currentStep) {
       case 0:
         return Step1DatosGenerales(
-          key: ValueKey<bool>(_edicionCargada),
           formKey: _formKeyStep1,
           pacienteSeleccionado: _pacienteSeleccionado,
           pacientes: _pacientes,
