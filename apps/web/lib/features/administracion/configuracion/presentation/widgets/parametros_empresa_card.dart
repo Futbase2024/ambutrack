@@ -96,11 +96,19 @@ class _FormularioParametros extends StatefulWidget {
 class _FormularioParametrosState extends State<_FormularioParametros> {
   late final TextEditingController _bajo = TextEditingController(text: '${widget.parametros.oxigenoUmbralBajoPct}');
   late final TextEditingController _medio = TextEditingController(text: '${widget.parametros.oxigenoUmbralMedioPct}');
+  late final TextEditingController _adelanto = TextEditingController(text: '${widget.parametros.rutaAdelantoMin}');
+  late final TextEditingController _margen = TextEditingController(text: '${widget.parametros.rutaMargenRetrasoMin}');
+  late final TextEditingController _parada = TextEditingController(text: '${widget.parametros.rutaParadaMin}');
+  late final TextEditingController _camilla = TextEditingController(text: '${widget.parametros.rutaParadaCamillaMin}');
 
   @override
   void dispose() {
     _bajo.dispose();
     _medio.dispose();
+    _adelanto.dispose();
+    _margen.dispose();
+    _parada.dispose();
+    _camilla.dispose();
     super.dispose();
   }
 
@@ -108,6 +116,10 @@ class _FormularioParametrosState extends State<_FormularioParametros> {
     final ParametrosEmpresaEntity nuevos = widget.parametros.copyWith(
       oxigenoUmbralBajoPct: int.tryParse(_bajo.text) ?? -1,
       oxigenoUmbralMedioPct: int.tryParse(_medio.text) ?? -1,
+      rutaAdelantoMin: int.tryParse(_adelanto.text) ?? -1,
+      rutaMargenRetrasoMin: int.tryParse(_margen.text) ?? -1,
+      rutaParadaMin: int.tryParse(_parada.text) ?? -1,
+      rutaParadaCamillaMin: int.tryParse(_camilla.text) ?? -1,
     );
     final String? error = await context.read<ParametrosEmpresaCubit>().guardar(nuevos);
     if (!mounted) {
@@ -118,7 +130,7 @@ class _FormularioParametrosState extends State<_FormularioParametros> {
       title: error == null ? 'Parámetros actualizados' : 'No se han guardado los parámetros',
       message: error ??
           'Los nuevos umbrales de oxígeno se aplican desde ahora en la app móvil, la ficha de vehículo y la '
-              'vista de oxígeno de la flota.',
+              'vista de oxígeno de la flota. Los de la ruta compartida, en el próximo cálculo de ruta.',
       type: error == null ? ResultType.success : ResultType.error,
     );
   }
@@ -128,14 +140,14 @@ class _FormularioParametrosState extends State<_FormularioParametros> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        _CampoPorcentaje(
+        _CampoNumero(
           controller: _bajo,
           label: 'Oxígeno bajo (%)',
           hint: 'Por defecto ${ParametrosEmpresaEntity.porDefectoOxigenoBajo}',
           enabled: widget.editable,
         ),
         const SizedBox(height: 12),
-        _CampoPorcentaje(
+        _CampoNumero(
           controller: _medio,
           label: 'Aviso de oxígeno (%)',
           hint: 'Por defecto ${ParametrosEmpresaEntity.porDefectoOxigenoMedio}',
@@ -146,6 +158,14 @@ class _FormularioParametrosState extends State<_FormularioParametros> {
           'Una botella al nivel de "oxígeno bajo" o menos se pide sola a farmacia al registrar la lectura en el '
           'móvil. Hasta el nivel de aviso se muestra en ámbar.',
           style: TextStyle(fontSize: 11.5, height: 1.35, color: AppColors.gray500),
+        ),
+        const SizedBox(height: 16),
+        _ParametrosRuta(
+          adelanto: _adelanto,
+          margen: _margen,
+          parada: _parada,
+          camilla: _camilla,
+          enabled: widget.editable,
         ),
         if (widget.editable) ...<Widget>[
           const SizedBox(height: 12),
@@ -164,13 +184,20 @@ class _FormularioParametrosState extends State<_FormularioParametros> {
   }
 }
 
-class _CampoPorcentaje extends StatelessWidget {
-  const _CampoPorcentaje({required this.controller, required this.label, required this.hint, required this.enabled});
+class _CampoNumero extends StatelessWidget {
+  const _CampoNumero({
+    required this.controller,
+    required this.label,
+    required this.hint,
+    required this.enabled,
+    this.digitos = 2,
+  });
 
   final TextEditingController controller;
   final String label;
   final String hint;
   final bool enabled;
+  final int digitos;
 
   @override
   Widget build(BuildContext context) {
@@ -183,7 +210,72 @@ class _CampoPorcentaje extends StatelessWidget {
       textInputAction: TextInputAction.next,
       inputFormatters: <TextInputFormatter>[
         FilteringTextInputFormatter.digitsOnly,
-        LengthLimitingTextInputFormatter(2),
+        LengthLimitingTextInputFormatter(digitos),
+      ],
+    );
+  }
+}
+
+/// Parámetros de la ruta compartida (varios pacientes a la vez en un vehículo)
+class _ParametrosRuta extends StatelessWidget {
+  const _ParametrosRuta({
+    required this.adelanto,
+    required this.margen,
+    required this.parada,
+    required this.camilla,
+    required this.enabled,
+  });
+
+  final TextEditingController adelanto;
+  final TextEditingController margen;
+  final TextEditingController parada;
+  final TextEditingController camilla;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const Text(
+          'Ruta compartida',
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.gray800),
+        ),
+        const SizedBox(height: 8),
+        _CampoNumero(
+          controller: adelanto,
+          label: 'Adelanto máximo de recogida (min)',
+          hint: 'Por defecto ${ParametrosEmpresaEntity.porDefectoRutaAdelanto}',
+          enabled: enabled,
+          digitos: 3,
+        ),
+        const SizedBox(height: 12),
+        _CampoNumero(
+          controller: margen,
+          label: 'Margen de retraso sobre la cita (min)',
+          hint: 'Por defecto ${ParametrosEmpresaEntity.porDefectoRutaMargen}',
+          enabled: enabled,
+        ),
+        const SizedBox(height: 12),
+        _CampoNumero(
+          controller: parada,
+          label: 'Tiempo por parada (min)',
+          hint: 'Por defecto ${ParametrosEmpresaEntity.porDefectoRutaParada}',
+          enabled: enabled,
+        ),
+        const SizedBox(height: 12),
+        _CampoNumero(
+          controller: camilla,
+          label: 'Tiempo por parada con camilla (min)',
+          hint: 'Por defecto ${ParametrosEmpresaEntity.porDefectoRutaParadaCamilla}',
+          enabled: enabled,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Al calcular una ruta, nadie se recoge más pronto que el adelanto máximo respecto a ir directo a su '
+          'cita, y se descarta el orden que haga llegar a alguien más tarde que el margen.',
+          style: TextStyle(fontSize: 11.5, height: 1.35, color: AppColors.gray500),
+        ),
       ],
     );
   }

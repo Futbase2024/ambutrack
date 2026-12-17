@@ -46,6 +46,10 @@ class TrasladoSupabaseModel {
     this.tipoTraslado,
     this.fecha,
     this.horaProgramada,
+    this.horaCita,
+    this.rutaOrdenRecogida,
+    this.rutaOrdenEntrega,
+    this.rutaHoraEstimada,
     this.estado,
     this.idPersonalConductor,
     this.idPersonalEnfermero,
@@ -134,6 +138,19 @@ class TrasladoSupabaseModel {
 
   @JsonKey(name: 'hora_programada')
   final String? horaProgramada; // Nullable - puede no tener hora programada
+
+  // Solo lectura: los escriben los triggers (cita) y fn_guardar_ruta_compartida (ruta)
+  @JsonKey(name: 'hora_cita', includeToJson: false)
+  final String? horaCita;
+
+  @JsonKey(name: 'ruta_orden_recogida', includeToJson: false)
+  final int? rutaOrdenRecogida;
+
+  @JsonKey(name: 'ruta_orden_entrega', includeToJson: false)
+  final int? rutaOrdenEntrega;
+
+  @JsonKey(name: 'ruta_hora_estimada', includeToJson: false)
+  final String? rutaHoraEstimada;
 
   final String? estado; // Nullable - puede no tener estado inicial
 
@@ -421,6 +438,10 @@ class TrasladoSupabaseModel {
       tipoTraslado: tipoTraslado,
       fecha: fecha != null ? DateTime.parse(fecha!) : null,
       horaProgramada: horaProgramada != null ? _parseTime(horaProgramada!) : null,
+      horaCita: horaCita != null ? _parseTime(horaCita!) : null,
+      rutaOrdenRecogida: rutaOrdenRecogida,
+      rutaOrdenEntrega: rutaOrdenEntrega,
+      rutaHoraEstimada: rutaHoraEstimada != null ? _parseTime(rutaHoraEstimada!) : null,
       estado: estado,
       idPersonalConductor: idPersonalConductor,
       idPersonalEnfermero: idPersonalEnfermero,

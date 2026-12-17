@@ -18,7 +18,13 @@ class SupabaseRutasCompartidasDataSource implements RutasCompartidasDataSource {
       params: <String, dynamic>{
         'p_paradas': <Map<String, dynamic>>[
           for (final OrdenRutaTrasladoEntity p in paradas)
-            <String, dynamic>{'id': p.trasladoId, 'recogida': p.ordenRecogida, 'entrega': p.ordenEntrega},
+            <String, dynamic>{
+              'id': p.trasladoId,
+              'recogida': p.ordenRecogida,
+              'entrega': p.ordenEntrega,
+              if (p.horaRecogida case final DateTime h)
+                'hora': '${h.hour.toString().padLeft(2, '0')}:${h.minute.toString().padLeft(2, '0')}',
+            },
         ],
         'p_quitar': quitar,
       },

@@ -6,6 +6,7 @@ class OrdenRutaTrasladoEntity extends Equatable {
     required this.trasladoId,
     required this.ordenRecogida,
     required this.ordenEntrega,
+    this.horaRecogida,
   });
 
   final String trasladoId;
@@ -16,6 +17,9 @@ class OrdenRutaTrasladoEntity extends Equatable {
   /// Siempre mayor que [ordenRecogida]
   final int ordenEntrega;
 
+  /// Hora estimada de recogida (solo cuenta la hora y el minuto)
+  final DateTime? horaRecogida;
+
   @override
-  List<Object?> get props => <Object?>[trasladoId, ordenRecogida, ordenEntrega];
+  List<Object?> get props => <Object?>[trasladoId, ordenRecogida, ordenEntrega, horaRecogida];
 }

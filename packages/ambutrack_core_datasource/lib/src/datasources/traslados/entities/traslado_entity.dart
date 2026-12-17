@@ -20,6 +20,10 @@ class TrasladoEntity extends Equatable {
     this.tipoTraslado,
     this.fecha,
     this.horaProgramada,
+    this.horaCita,
+    this.rutaOrdenRecogida,
+    this.rutaOrdenEntrega,
+    this.rutaHoraEstimada,
     this.estado,
     this.idPersonalConductor,
     this.idPersonalEnfermero,
@@ -98,6 +102,19 @@ class TrasladoEntity extends Equatable {
   final String? tipoTraslado; // 'ida' o 'vuelta' (nullable)
   final DateTime? fecha; // Fecha programada del traslado (nullable)
   final DateTime? horaProgramada; // Hora programada de inicio (nullable)
+
+  /// Hora de cita en destino (solo ida, heredada del servicio). [horaProgramada] es la recogida
+  final DateTime? horaCita;
+
+  /// Ruta compartida aceptada por coordinación: posición de recoger y dejar (null = sin ruta)
+  final int? rutaOrdenRecogida;
+  final int? rutaOrdenEntrega;
+
+  /// Hora estimada de recogida calculada en la ruta compartida
+  final DateTime? rutaHoraEstimada;
+
+  /// ¿Forma parte de una ruta compartida?
+  bool get enRutaCompartida => rutaOrdenRecogida != null && rutaOrdenEntrega != null;
 
   // ESTADO DEL TRASLADO
   final String? estado; // 'pendiente', 'asignado', 'enviado', etc. (nullable)
@@ -385,6 +402,10 @@ class TrasladoEntity extends Equatable {
     String? tipoTraslado,
     DateTime? fecha,
     DateTime? horaProgramada,
+    DateTime? horaCita,
+    int? rutaOrdenRecogida,
+    int? rutaOrdenEntrega,
+    DateTime? rutaHoraEstimada,
     String? estado,
     String? idPersonalConductor,
     String? idPersonalEnfermero,
@@ -454,6 +475,10 @@ class TrasladoEntity extends Equatable {
       tipoTraslado: tipoTraslado ?? this.tipoTraslado,
       fecha: fecha ?? this.fecha,
       horaProgramada: horaProgramada ?? this.horaProgramada,
+      horaCita: horaCita ?? this.horaCita,
+      rutaOrdenRecogida: rutaOrdenRecogida ?? this.rutaOrdenRecogida,
+      rutaOrdenEntrega: rutaOrdenEntrega ?? this.rutaOrdenEntrega,
+      rutaHoraEstimada: rutaHoraEstimada ?? this.rutaHoraEstimada,
       estado: estado ?? this.estado,
       idPersonalConductor: idPersonalConductor ?? this.idPersonalConductor,
       idPersonalEnfermero: idPersonalEnfermero ?? this.idPersonalEnfermero,
@@ -526,6 +551,10 @@ class TrasladoEntity extends Equatable {
         tipoTraslado,
         fecha,
         horaProgramada,
+        horaCita,
+        rutaOrdenRecogida,
+        rutaOrdenEntrega,
+        rutaHoraEstimada,
         estado,
         idPersonalConductor,
         idPersonalEnfermero,
