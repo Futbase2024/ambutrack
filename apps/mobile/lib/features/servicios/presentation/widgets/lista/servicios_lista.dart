@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_text_styles.dart';
 import '../../../../../core/widgets/states/states.dart';
+import '../../../domain/ruta_compartida_conductor.dart';
 import '../../bloc/traslados_bloc.dart';
 import '../../bloc/traslados_event.dart';
 import '../../bloc/traslados_state.dart';
@@ -18,6 +19,7 @@ import 'servicios_filtro.dart';
 import 'servicios_franjas.dart';
 import 'servicios_skeleton.dart';
 import 'servicios_vacio.dart';
+import 'siguiente_parada_card.dart';
 
 /// Servicios del día elegido, agrupados en franjas (Mañana, Tarde…)
 ///
@@ -114,15 +116,23 @@ class _Contenido extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Map<FranjaServicio, List<TrasladoEntity>> franjas = FranjaServicio.agrupar(traslados);
+    // Ruta compartida: sus traslados van arriba en el orden de paradas y fuera de las franjas
+    final RutaCompartidaConductor ruta = RutaCompartidaConductor.de(traslados);
+    final Set<String> enRuta = ruta.traslados.map((TrasladoEntity t) => t.id).toSet();
+    final Map<FranjaServicio, List<TrasladoEntity>> franjas =
+        FranjaServicio.agrupar(traslados.where((TrasladoEntity t) => !enRuta.contains(t.id)).toList());
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: <Widget>[
         const _AvisoDeslizar(),
         const SizedBox(height: 16),
+        if (!ruta.vacia) ...<Widget>[
+          if (dia.esHoy) ...<Widget>[SiguienteParadaCard(traslados: ruta.traslados), const SizedBox(height: 24)],
+          _SeccionFranja(titulo: 'Ruta compartida', traslados: ruta.traslados, accionRapida: dia.esHoy),
+        ],
         for (final MapEntry<FranjaServicio, List<TrasladoEntity>> f in franjas.entries)
-          _SeccionFranja(franja: f.key, traslados: f.value, accionRapida: dia.esHoy),
+          _SeccionFranja(titulo: f.key.titulo, traslados: f.value, accionRapida: dia.esHoy),
       ],
     );
   }
@@ -175,9 +185,9 @@ class _AvisoDeslizar extends StatelessWidget {
 
 /// Título de la franja con su contador y sus tarjetas
 class _SeccionFranja extends StatelessWidget {
-  const _SeccionFranja({required this.franja, required this.traslados, required this.accionRapida});
+  const _SeccionFranja({required this.titulo, required this.traslados, required this.accionRapida});
 
-  final FranjaServicio franja;
+  final String titulo;
   final List<TrasladoEntity> traslados;
 
   /// Solo los servicios de hoy permiten cambiar de estado desde la lista
@@ -193,7 +203,7 @@ class _SeccionFranja extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Expanded(child: Text(franja.titulo, style: AppTextStyles.title.copyWith(color: AppColors.onSurface))),
+              Expanded(child: Text(titulo, style: AppTextStyles.title.copyWith(color: AppColors.onSurface))),
               Text(
                 '$n servicio${n == 1 ? '' : 's'}',
                 style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted),

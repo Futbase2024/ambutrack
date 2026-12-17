@@ -8,6 +8,7 @@ import '../estado_traslado_ui.dart';
 import '../traslado_formato.dart';
 import '../traslado_movilidad.dart';
 import 'servicio_estado_badge.dart';
+import 'servicio_ruta_info.dart';
 
 /// Estados en los que el servicio aún no ha empezado (se resalta el borde)
 const Set<EstadoTraslado> _porEmpezar = <EstadoTraslado>{
@@ -98,6 +99,7 @@ class _Contenido extends StatelessWidget {
         _Parada(icon: Icons.flag_outlined, color: AppColors.secondary, texto: traslado.destinoCompleto, muted: true),
         const SizedBox(height: 10),
         _Movilidad(traslado: traslado),
+        ServicioRutaInfo(traslado: traslado),
       ],
     );
   }
