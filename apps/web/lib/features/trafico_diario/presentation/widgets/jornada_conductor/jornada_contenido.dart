@@ -6,6 +6,7 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/jornada_conductor_resumen.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recurso_turno.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/ruta_compartida/calculo_ruta_compartida.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_cabecera.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_format.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_kpis.dart';
@@ -45,6 +46,7 @@ class JornadaContenido extends StatelessWidget {
     required this.onNotificar,
     required this.onImprimir,
     required this.onAmpliarMapa,
+    required this.onRutaCompartida,
     super.key,
   });
 
@@ -71,6 +73,9 @@ class JornadaContenido extends StatelessWidget {
   /// Recibe lo que se está mostrando para generar el informe
   final void Function(JornadaConductorResumen resumen, List<AvisoJornada> avisos) onImprimir;
   final VoidCallback onAmpliarMapa;
+
+  /// Abre la propuesta de ruta compartida con los traslados del día
+  final ValueChanged<List<TrasladoEntity>> onRutaCompartida;
 
   @override
   Widget build(BuildContext context) {
@@ -165,6 +170,8 @@ class JornadaContenido extends StatelessWidget {
           onCopiarTelefono: () => onCopiarTelefono(telefono ?? ''),
           onNotificar: e?.contacto?.usuarioId == null ? null : onNotificar,
           onImprimir: () => onImprimir(resumen, avisos),
+          sinEmpezar: resumen.traslados.where(CalculoRutaCompartida.sinEmpezar).length,
+          onRutaCompartida: () => onRutaCompartida(resumen.traslados),
           reasignables: resumen.reasignables.length,
           onReasignar: () => onReasignar(resumen.reasignables),
           onCerrar: onCerrar,

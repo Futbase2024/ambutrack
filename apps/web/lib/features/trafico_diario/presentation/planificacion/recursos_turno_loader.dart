@@ -46,6 +46,7 @@ class RecursosTurnoLoader {
           inicio: horario.$1,
           fin: horario.$2,
           capacidadCamilla: (v?['capacidad_camilla'] as num?)?.toInt(),
+          capacidadPasajeros: (v?['capacidad_pasajeros'] as num?)?.toInt(),
           tieneSillaElectrica: v?['tiene_silla_electrica'] as bool?,
         );
       }
@@ -63,7 +64,7 @@ class RecursosTurnoLoader {
     }
     final List<Map<String, dynamic>> rows = await _db
         .from('tvehiculos')
-        .select('id, matricula, capacidad_camilla, tiene_silla_electrica')
+        .select('id, matricula, capacidad_camilla, capacidad_pasajeros, tiene_silla_electrica')
         .inFilter('id', ids.toList());
     return <String, Map<String, dynamic>>{for (final Map<String, dynamic> r in rows) r['id'] as String: r};
   }

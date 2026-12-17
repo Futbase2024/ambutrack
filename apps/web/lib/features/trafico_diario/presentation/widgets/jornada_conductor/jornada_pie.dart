@@ -8,6 +8,8 @@ class JornadaPie extends StatelessWidget {
     required this.onCopiarTelefono,
     required this.onNotificar,
     required this.onImprimir,
+    required this.sinEmpezar,
+    required this.onRutaCompartida,
     required this.reasignables,
     required this.onReasignar,
     required this.onCerrar,
@@ -23,6 +25,10 @@ class JornadaPie extends StatelessWidget {
 
   /// Informe PDF de los trayectos del día
   final VoidCallback onImprimir;
+
+  /// Traslados que aún no han empezado (la ruta compartida necesita al menos 2)
+  final int sinEmpezar;
+  final VoidCallback onRutaCompartida;
 
   /// Traslados que se pueden pasar a otro conductor
   final int reasignables;
@@ -57,6 +63,18 @@ class JornadaPie extends StatelessWidget {
             onPressed: onImprimir,
             icon: const Icon(Icons.print_outlined, size: 18),
             label: const Text('Imprimir trayectos'),
+          ),
+          const SizedBox(width: 8),
+          Tooltip(
+            message: sinEmpezar < 2
+                ? 'Hacen falta al menos 2 traslados sin empezar'
+                : 'Orden de paradas para llevar a varios pacientes a la vez',
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(foregroundColor: AppColors.primary),
+              onPressed: sinEmpezar < 2 ? null : onRutaCompartida,
+              icon: const Icon(Icons.alt_route, size: 18),
+              label: const Text('Ruta compartida'),
+            ),
           ),
           const Spacer(),
           Tooltip(

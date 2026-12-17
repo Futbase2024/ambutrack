@@ -1,15 +1,18 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
-import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/servicios/servicios/domain/entities/servicio_entity.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_acciones.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_datos_auxiliares.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_filtros.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_vista_prefs.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recurso_turno.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/incidencias/incidencias_pendientes_banner.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_conductor_dialog.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_contenido_barras.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_cronograma.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_mapa.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_mapa_controles.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_panel_inferior.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_row_actions.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/recursos_panel.dart';
@@ -35,6 +38,9 @@ class PlanificarServiciosContenido extends StatelessWidget {
     required this.show14DaysView,
     required this.cronograma,
     required this.mapa,
+    required this.mapaAmpliado,
+    required this.onMapaAmpliado,
+    required this.onMapaVentana,
     required this.posicionPanel,
     required this.alturaPanel,
     required this.recursos,
@@ -45,6 +51,8 @@ class PlanificarServiciosContenido extends StatelessWidget {
     required this.analisis,
     required this.acciones,
     required this.deshacer,
+    required this.filtros,
+    required this.onFiltros,
     required this.barraInicio,
     required this.barraFin,
     required this.onCerrarDeshacer,
@@ -65,6 +73,13 @@ class PlanificarServiciosContenido extends StatelessWidget {
 
   /// Vista mapa (tiene prioridad sobre tabla y cronograma)
   final bool mapa;
+
+  /// Mapa a toda la página: sin panel de conductores ni vista de 14 días
+  final bool mapaAmpliado;
+  final VoidCallback onMapaAmpliado;
+
+  /// Abre el mapa en otra ventana del navegador
+  final VoidCallback onMapaVentana;
   final PosicionPanelRecursos posicionPanel;
 
   /// Altura del panel de conductores cuando va abajo
@@ -77,6 +92,10 @@ class PlanificarServiciosContenido extends StatelessWidget {
   final PlanificacionAnalisis analisis;
   final PlanificarAcciones acciones;
   final AccionDeshacer? deshacer;
+
+  /// Pestaña de estado y filtros de columna (Ida/Vuelta…): los mismos en tabla y mapa
+  final PlanificarFiltros filtros;
+  final ValueChanged<PlanificarFiltros> onFiltros;
 
   /// Día y acciones de la pantalla: dentro de la barra de la tabla, o en una
   /// barra propia en cronograma y mapa
@@ -92,6 +111,8 @@ class PlanificarServiciosContenido extends StatelessWidget {
 
   bool get _tabla => !mapa && !cronograma;
 
+  bool get _ampliado => mapa && mapaAmpliado;
+
   @override
   Widget build(BuildContext context) {
     final AccionDeshacer? ultima = deshacer;
@@ -101,14 +122,24 @@ class PlanificarServiciosContenido extends StatelessWidget {
       children: <Widget>[
         const IncidenciasPendientesBanner(),
         if (!_tabla) ...<Widget>[
-          _BarraSuelta(inicio: barraInicio, fin: barraFin),
+          PlanificarBarraSuelta(
+            inicio: barraInicio,
+            fin: barraFin,
+            tipo: mapa
+                ? PlanificarTipoMapa(
+                    filtros: filtros,
+                    onFiltros: onFiltros,
+                    columns: columnasFiltroPlanificacion(acciones.valores, analisis),
+                  )
+                : null,
+          ),
           const SizedBox(height: 4),
         ],
-        if (show14DaysView) ...<Widget>[
+        if (show14DaysView && !_ampliado) ...<Widget>[
           Traslados14DaysView(traslados: traslados, selectedDay: selectedDay, onDaySelected: onDaySelected),
           const SizedBox(height: 8),
         ],
-        Expanded(child: _ConPanel(c: this, vista: vista)),
+        Expanded(child: _ampliado ? vista : _ConPanel(c: this, vista: vista)),
         if (ultima != null) ...<Widget>[
           const SizedBox(height: 6),
           ClipRRect(
@@ -163,7 +194,7 @@ class _ConPanel extends StatelessWidget {
           children: <Widget>[
             Expanded(child: vista),
             const SizedBox(height: 4),
-            _PanelOcultoBarra(
+            PlanificarPanelOcultoBarra(
               total: c.recursos.length,
               onAbrir: () => c.onPosicionPanel(PosicionPanelRecursos.abajo),
             ),
@@ -232,6 +263,8 @@ class _Tabla extends StatelessWidget {
       acciones: c.acciones,
       analisis: c.analisis,
       onEditarServicio: c.onEditarServicio,
+      filtros: c.filtros,
+      onFiltros: c.onFiltros,
       barraInicio: c.barraInicio,
       barraFin: c.barraFin,
     );
@@ -267,71 +300,24 @@ class _Mapa extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final List<GestionColumn<TrasladoEntity>> columns = columnasFiltroPlanificacion(c.acciones.valores, c.analisis);
+    // Lo mismo que se ve en la tabla: pestaña de estado, Ida/Vuelta y filtros de columna;
+    // si hay marcados en la tabla, solo esos
+    final List<TrasladoEntity> visibles = c.filtros.aplicar(c.traslados, columns, c.analisis);
+    final bool soloMarcados = c.seleccionados.isNotEmpty;
     return PlanificarMapa(
-      traslados: c.traslados,
+      traslados: soloMarcados ? visibles.where((TrasladoEntity t) => c.seleccionados.contains(t.id)).toList() : visibles,
+      soloMarcados: soloMarcados,
       analisis: c.analisis,
       valores: c.acciones.valores,
+      coordenadasCentros: c.aux.coordenadasCentros,
       onDetalle: c._detalle(context).mostrarDetalles,
-    );
-  }
-}
-
-/// Barra con el día y las acciones en cronograma y mapa (la tabla la lleva dentro)
-class _BarraSuelta extends StatelessWidget {
-  const _BarraSuelta({required this.inicio, required this.fin});
-
-  final Widget inicio;
-  final Widget fin;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 38,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: AppColors.gray200),
-      ),
-      child: Row(children: <Widget>[inicio, const Spacer(), fin]),
-    );
-  }
-}
-
-/// Franja fina bajo la tabla para volver a mostrar los conductores de turno
-class _PanelOcultoBarra extends StatelessWidget {
-  const _PanelOcultoBarra({required this.total, required this.onAbrir});
-
-  final int total;
-  final VoidCallback onAbrir;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.primarySurface,
-      borderRadius: BorderRadius.circular(6),
-      child: InkWell(
-        onTap: onAbrir,
-        borderRadius: BorderRadius.circular(6),
-        child: SizedBox(
-          height: 26,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              const Icon(Icons.keyboard_double_arrow_up, size: 16, color: AppColors.primary),
-              const SizedBox(width: 6),
-              Text(
-                'MOSTRAR CONDUCTORES DE TURNO ($total)',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.3,
-                  color: AppColors.primary,
-                ),
-              ),
-            ],
-          ),
-        ),
+      recursos: c.recursos,
+      dia: c.selectedDay,
+      controles: ControlesVistaMapa(
+        ampliado: c.mapaAmpliado,
+        onAmpliar: c.onMapaAmpliado,
+        onVentana: c.onMapaVentana,
       ),
     );
   }

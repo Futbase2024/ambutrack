@@ -603,6 +603,13 @@ export 'src/datasources/busqueda_global/busqueda_global_factory.dart' show Busqu
 export 'src/datasources/busqueda_global/entities/resultado_busqueda_entity.dart';
 
 // ✅ GPS - Seguimiento en tiempo real de la flota (tabla `thistorial_ubicaciones`)
+export 'src/datasources/rutas_compartidas/entities/orden_ruta_traslado_entity.dart';
+export 'src/datasources/rutas_compartidas/rutas_compartidas_contract.dart';
+export 'src/datasources/rutas_compartidas/rutas_compartidas_factory.dart' show RutasCompartidasDataSourceFactory;
+export 'src/datasources/ubicaciones_direccion/entities/ubicacion_direccion_entity.dart';
+export 'src/datasources/ubicaciones_direccion/ubicaciones_direccion_contract.dart';
+export 'src/datasources/ubicaciones_direccion/ubicaciones_direccion_factory.dart'
+    show UbicacionesDireccionDataSourceFactory;
 export 'src/datasources/ubicaciones_vehiculo/entities/ubicacion_vehiculo_entity.dart';
 export 'src/datasources/ubicaciones_vehiculo/ubicaciones_vehiculo_contract.dart';
 export 'src/datasources/ubicaciones_vehiculo/ubicaciones_vehiculo_factory.dart' show UbicacionesVehiculoDataSourceFactory;

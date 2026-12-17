@@ -196,6 +196,7 @@ class BarraMapa extends StatelessWidget {
     required this.ubicados,
     required this.total,
     required this.sinUbicar,
+    this.marcados = 0,
     super.key,
   });
 
@@ -204,6 +205,9 @@ class BarraMapa extends StatelessWidget {
   final int ubicados;
   final int total;
   final int sinUbicar;
+
+  /// > 0 = el mapa muestra solo los marcados en la tabla
+  final int marcados;
 
   @override
   Widget build(BuildContext context) {
@@ -229,6 +233,11 @@ class BarraMapa extends StatelessWidget {
               selectedColor: AppColors.primary.withValues(alpha: 0.12),
             ),
           const SizedBox(width: 6),
+          if (marcados > 0)
+            Text(
+              'Solo $marcados marcado${marcados == 1 ? '' : 's'} en la tabla',
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary),
+            ),
           if (ubicando) ...<Widget>[
             const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
             Text('Ubicando ${ubicados + sinUbicar}/$total', style: const TextStyle(fontSize: 12, color: AppColors.gray600)),

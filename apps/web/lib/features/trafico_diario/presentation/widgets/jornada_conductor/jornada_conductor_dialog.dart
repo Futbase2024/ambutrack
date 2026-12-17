@@ -9,6 +9,7 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_state.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/models/traslado_con_ruta_info.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/calculador_ruta_traslados.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/domicilios_guardados.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/jornada_avisos.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/jornada_conductor_loader.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/jornada_conductor_resumen.dart';
@@ -20,6 +21,7 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jorna
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_notificar_dialog.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_pdf.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/jornada_conductor/jornada_ruta_dialog.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/ruta_compartida_apertura.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -89,6 +91,7 @@ class _JornadaConductorDialogState extends State<JornadaConductorDialog> {
     rutaService: getIt<RutaService>(),
     geocodingService: getIt<GeocodingService>(),
     routingService: getIt<RoutingService>(),
+    domicilios: DomiciliosGuardados(),
   );
 
   @override
@@ -254,6 +257,17 @@ class _JornadaConductorDialogState extends State<JornadaConductorDialog> {
     );
   }
 
+  /// Orden de paradas para llevar a varios pacientes a la vez
+  void _rutaCompartida(List<TrasladoEntity> traslados) => RutaCompartidaApertura.abrir(
+    context,
+    recurso: widget.recurso,
+    traslados: traslados,
+    dia: widget.dia,
+    ultimaUbicacion: _extras?.ultimaUbicacion,
+    nombre: widget.acciones.valores.paciente,
+    lugar: _lugar,
+  );
+
   @override
   Widget build(BuildContext context) {
     final Size pantalla = MediaQuery.sizeOf(context);
@@ -293,6 +307,7 @@ class _JornadaConductorDialogState extends State<JornadaConductorDialog> {
                 onNotificar: _notificar,
                 onImprimir: _imprimir,
                 onAmpliarMapa: _ampliarMapa,
+                onRutaCompartida: _rutaCompartida,
               );
             },
           ),

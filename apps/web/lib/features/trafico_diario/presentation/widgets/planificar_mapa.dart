@@ -3,11 +3,17 @@ import 'dart:async';
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/di/locator.dart';
 import 'package:ambutrack_web/core/services/geocoding_service.dart';
-import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/widgets/mapa/capa_teselas_osm.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/domicilios_guardados.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recurso_turno.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/ruta_compartida/calculo_ruta_compartida.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_mapa_marcador.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_mapa_partes.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
-import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/servicios_table.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/ruta_compartida_apertura.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/ruta_manual_barra.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -17,19 +23,38 @@ import 'package:latlong2/latlong.dart';
 /// - Las direcciones se geocodifican poco a poco (Nominatim, 1 por segundo) y se guardan en memoria.
 /// - Al pulsar un marcador se ve su ficha y la línea hasta el destino.
 /// - Mantener pulsado y arrastrar un marcador al panel de conductores lo asigna.
+/// - "Crear ruta": se eligen hasta 4 traslados pulsándolos y se calcula el orden de paradas.
 class PlanificarMapa extends StatefulWidget {
   const PlanificarMapa({
     required this.traslados,
     required this.analisis,
     required this.valores,
+    required this.coordenadasCentros,
     required this.onDetalle,
+    required this.recursos,
+    required this.dia,
+    this.controles,
+    this.soloMarcados = false,
     super.key,
   });
 
   final List<TrasladoEntity> traslados;
   final PlanificacionAnalisis analisis;
   final PlanificarTrasladoValores valores;
+
+  /// Coordenadas guardadas de los centros (por id o nombre): se usan antes que el buscador
+  final Map<String, LatLng> coordenadasCentros;
   final ValueChanged<TrasladoEntity> onDetalle;
+
+  /// Vehículos en turno: plazas del vehículo si todos los de la ruta son del mismo conductor
+  final List<RecursoTurno> recursos;
+  final DateTime dia;
+
+  /// Botones de vista (ampliar, otra ventana) en la esquina superior derecha
+  final Widget? controles;
+
+  /// [traslados] son solo los marcados en la tabla: "Crear ruta" empieza con ellos
+  final bool soloMarcados;
 
   @override
   State<PlanificarMapa> createState() => _PlanificarMapaState();
@@ -41,11 +66,15 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
   static const LatLng _centroPorDefecto = LatLng(36.53, -6.19);
 
   final MapController _map = MapController();
+
   final GeocodingService _geo = getIt<GeocodingService>();
+  final DomiciliosGuardados _domicilios = DomiciliosGuardados();
   FiltroMapa _filtro = FiltroMapa.pendientes;
   String? _seleccionado;
   int _version = 0;
   bool _encuadrado = false;
+
+  final SeleccionRutaManual _ruta = SeleccionRutaManual();
 
   @override
   void initState() {
@@ -56,7 +85,9 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
   @override
   void didUpdateWidget(PlanificarMapa old) {
     super.didUpdateWidget(old);
-    if (!identical(old.traslados, widget.traslados)) {
+    // Solo si cambian los traslados (filtros o día), no en cada reconstrucción de la página
+    if (!listEquals(_ids(old.traslados), _ids(widget.traslados))) {
+      _ruta.conservar(_ids(widget.traslados).toSet());
       unawaited(_ubicar());
     }
   }
@@ -68,17 +99,71 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
     super.dispose();
   }
 
+  /// En modo ruta, pulsar un traslado sin empezar lo añade o lo quita; si no, abre su ficha
+  void _pulsar(TrasladoEntity t) => setState(() {
+    final bool elegible = _ruta.activa && CalculoRutaCompartida.sinEmpezar(t);
+    _seleccionado = elegible ? null : t.id;
+    if (elegible) {
+      _ruta.alternar(t.id);
+    }
+  });
+
+  void _calcularRuta() => RutaCompartidaApertura.abrirSeleccion(
+    context,
+    traslados: _ruta.elegidos(widget.traslados),
+    recursos: widget.recursos,
+    dia: widget.dia,
+    nombre: widget.valores.paciente,
+    lugar: _lugar,
+  );
+
+  static List<String> _ids(List<TrasladoEntity> l) => l.map((TrasladoEntity t) => t.id).toList();
+
   List<TrasladoEntity> get _visibles => widget.traslados.where(_filtro.incluye).toList();
 
   String _lugar(TrasladoEntity t, {required bool origen}) => lugarTrasladoMapa(widget.valores, t, origen: origen);
 
+  /// Coordenadas guardadas del centro de ese extremo (null si es domicilio o no tiene)
+  LatLng? _centro(TrasladoEntity t, {required bool origen}) {
+    if ((origen ? t.tipoOrigen : t.tipoDestino) != 'centro_hospitalario') {
+      return null;
+    }
+    final String valor = ((origen ? t.origen : t.destino) ?? '').trim();
+    return widget.coordenadasCentros[valor] ?? widget.coordenadasCentros[valor.toUpperCase()];
+  }
+
+  /// Punto guardado en BD: el del centro o el del domicilio del paciente
+  LatLng? _guardado(TrasladoEntity t, {required bool origen}) =>
+      _centro(t, origen: origen) ?? _domicilios.de(t, origen: origen);
+
+  /// Posición de un extremo: la guardada; si no hay, la encontrada por el buscador
+  LatLng? _punto(TrasladoEntity t, {required bool origen}) =>
+      _guardado(t, origen: origen) ?? _cache[_lugar(t, origen: origen)];
+
+  /// ¿Está pendiente de buscar o ya se sabe que no se encuentra? (los centros con coordenadas no se buscan)
+  bool _sinUbicarExtremo(TrasladoEntity t) {
+    if (_guardado(t, origen: true) != null) {
+      return false;
+    }
+    final String l = _lugar(t, origen: true);
+    return _cache.containsKey(l) && _cache[l] == null;
+  }
+
   /// Geocodifica los orígenes (y destinos) que aún no están en caché, uno a uno
   Future<void> _ubicar() async {
     final int version = ++_version;
+    if (await _domicilios.cargar(widget.traslados)) {
+      if (!mounted || version != _version) {
+        return;
+      }
+      setState(() {});
+      _encuadrado = false;
+      _encuadrar();
+    }
     final List<String> pendientes = <String>{
       for (final TrasladoEntity t in widget.traslados.where(FiltroMapa.todos.incluye)) ...<String>[
-        _lugar(t, origen: true),
-        _lugar(t, origen: false),
+        if (_guardado(t, origen: true) == null) _lugar(t, origen: true),
+        if (_guardado(t, origen: false) == null) _lugar(t, origen: false),
       ],
     }.where((String l) => l.trim().isNotEmpty && !_cache.containsKey(l)).toList();
     for (final String lugar in pendientes) {
@@ -134,7 +219,7 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
     final Map<String, LatLng> r = <String, LatLng>{};
     final Map<String, int> repetidos = <String, int>{};
     for (final TrasladoEntity t in _visibles) {
-      final LatLng? p = _cache[_lugar(t, origen: true)];
+      final LatLng? p = _punto(t, origen: true);
       if (p == null) {
         continue;
       }
@@ -147,15 +232,12 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
 
   int get _sinUbicar => widget.traslados
       .where(FiltroMapa.todos.incluye)
-      .where((TrasladoEntity t) {
-        final String l = _lugar(t, origen: true);
-        return _cache.containsKey(l) && _cache[l] == null;
-      })
+      .where(_sinUbicarExtremo)
       .length;
 
   int get _ubicados => widget.traslados
       .where(FiltroMapa.todos.incluye)
-      .where((TrasladoEntity t) => _cache[_lugar(t, origen: true)] != null)
+      .where((TrasladoEntity t) => _punto(t, origen: true) != null)
       .length;
 
   TrasladoEntity? get _sel => widget.traslados.where((TrasladoEntity t) => t.id == _seleccionado).firstOrNull;
@@ -164,7 +246,7 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
   Widget build(BuildContext context) {
     final Map<String, LatLng> puntos = _puntos;
     final TrasladoEntity? sel = _sel;
-    final LatLng? destinoSel = sel == null ? null : _cache[_lugar(sel, origen: false)];
+    final LatLng? destinoSel = sel == null ? null : _punto(sel, origen: false);
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
       child: Stack(
@@ -177,11 +259,7 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
               onTap: (TapPosition _, LatLng _) => setState(() => _seleccionado = null),
             ),
             children: <Widget>[
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.ambutrack.web',
-                maxZoom: 19,
-              ),
+              const CapaTeselasOsm(),
               if (sel != null && destinoSel != null && puntos[sel.id] != null)
                 PolylineLayer<Object>(
                   polylines: <Polyline<Object>>[
@@ -206,11 +284,12 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
                         point: puntos[t.id]!,
                         width: 52,
                         height: 26,
-                        child: _MarcadorInteractivo(
+                        child: MarcadorInteractivoMapa(
                           traslado: t,
                           color: colorTrasladoMapa(t, widget.analisis),
                           seleccionado: t.id == _seleccionado,
-                          onTap: () => setState(() => _seleccionado = t.id),
+                          numeroRuta: _ruta.numero(t.id),
+                          onTap: () => _pulsar(t),
                         ),
                       ),
                 ],
@@ -229,8 +308,23 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
                 ubicados: _ubicados,
                 total: widget.traslados.where(FiltroMapa.todos.incluye).length,
                 sinUbicar: _sinUbicar,
+                marcados: widget.soloMarcados ? widget.traslados.length : 0,
               ),
             ),
+          ),
+          if (widget.controles != null) Positioned(top: 10, right: 10, child: widget.controles!),
+          Positioned(
+            right: 12,
+            bottom: 12,
+            child: _ruta.activa
+                ? BarraRutaManual(
+                    elegidos: _ruta.elegidos(widget.traslados),
+                    nombre: widget.valores.paciente,
+                    onQuitar: (TrasladoEntity t) => setState(() => _ruta.alternar(t.id)),
+                    onCalcular: _calcularRuta,
+                    onCancelar: () => setState(_ruta.salir),
+                  )
+                : BotonCrearRuta(onPressed: () => setState(() => _ruta.empezar(widget.soloMarcados ? widget.traslados : null))),
           ),
           if (sel != null)
             Positioned(
@@ -244,60 +338,9 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
                 onCerrar: () => setState(() => _seleccionado = null),
               ),
             ),
-          if (widget.traslados.isEmpty)
-            const Center(
-              child: Card(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text('No hay traslados este día', style: TextStyle(color: AppColors.gray600)),
-                ),
-              ),
-            ),
+          if (widget.traslados.isEmpty) const MapaSinTraslados(),
         ],
       ),
-    );
-  }
-}
-
-/// Marcador que se pulsa para ver la ficha y se arrastra (pulsación larga) al panel de conductores
-class _MarcadorInteractivo extends StatelessWidget {
-  const _MarcadorInteractivo({
-    required this.traslado,
-    required this.color,
-    required this.seleccionado,
-    required this.onTap,
-  });
-
-  final TrasladoEntity traslado;
-  final Color color;
-  final bool seleccionado;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final Widget marcador = MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        child: MarcadorTrasladoMapa(traslado: traslado, color: color, seleccionado: seleccionado),
-      ),
-    );
-    final GrupoPlanificacion g = GrupoPlanificacion.of(traslado);
-    if (g != GrupoPlanificacion.sinAsignar && g != GrupoPlanificacion.asignados) {
-      return marcador;
-    }
-    return LongPressDraggable<TrasladosArrastrados>(
-      data: TrasladosArrastrados(<String>[traslado.id]),
-      feedback: Material(
-        color: Colors.transparent,
-        child: SizedBox(
-          width: 52,
-          height: 26,
-          child: MarcadorTrasladoMapa(traslado: traslado, color: color, seleccionado: true),
-        ),
-      ),
-      childWhenDragging: Opacity(opacity: 0.3, child: marcador),
-      child: marcador,
     );
   }
 }

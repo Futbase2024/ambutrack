@@ -13,6 +13,7 @@ class RecursoTurno {
     this.inicio,
     this.fin,
     this.capacidadCamilla,
+    this.capacidadPasajeros,
     this.tieneSillaElectrica,
     this.fichaje,
     this.fichajesCargados = false,
@@ -42,6 +43,7 @@ class RecursoTurno {
     inicio: inicio,
     fin: fin,
     capacidadCamilla: capacidadCamilla,
+    capacidadPasajeros: capacidadPasajeros,
     tieneSillaElectrica: tieneSillaElectrica,
     fichaje: f,
     fichajesCargados: true,
@@ -58,6 +60,9 @@ class RecursoTurno {
 
   /// Plazas de camilla del vehículo (null = desconocido)
   final int? capacidadCamilla;
+
+  /// Asientos para pacientes y acompañantes (`tvehiculos.capacidad_pasajeros`)
+  final int? capacidadPasajeros;
   final bool? tieneSillaElectrica;
 
   /// El vehículo no puede llevar camilla (solo si se sabe con certeza)
