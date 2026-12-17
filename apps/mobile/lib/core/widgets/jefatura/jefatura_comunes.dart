@@ -46,13 +46,24 @@ class JefaturaCargaView extends StatelessWidget {
 
 /// Tarjeta con título de sección (y acción opcional a la derecha)
 class JefaturaSeccion extends StatelessWidget {
-  const JefaturaSeccion({super.key, required this.titulo, required this.child, this.icono, this.color, this.accion});
+  const JefaturaSeccion({
+    super.key,
+    required this.titulo,
+    required this.child,
+    this.icono,
+    this.color,
+    this.accion,
+    this.contador,
+  });
 
   final String titulo;
   final Widget child;
   final IconData? icono;
   final Color? color;
   final Widget? accion;
+
+  /// Número de elementos junto al título (pill de color)
+  final int? contador;
 
   @override
   Widget build(BuildContext context) {
@@ -63,9 +74,23 @@ class JefaturaSeccion extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              if (icono != null) ...<Widget>[Icon(icono, size: 20, color: c), const SizedBox(width: 8)],
+              if (icono != null) ...<Widget>[
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
+                  child: Icon(icono, size: 18, color: c),
+                ),
+                const SizedBox(width: 10),
+              ],
               Expanded(
-                child: Text(titulo, style: AppTextStyles.subtitle.copyWith(color: AppColors.onSurface)),
+                child: Row(
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(titulo, style: AppTextStyles.subtitle.copyWith(color: AppColors.onSurface)),
+                    ),
+                    if (contador case final int n) ...<Widget>[const SizedBox(width: 8), _Contador(valor: n, color: c)],
+                  ],
+                ),
               ),
               ?accion,
             ],
@@ -73,6 +98,26 @@ class JefaturaSeccion extends StatelessWidget {
           const SizedBox(height: 12),
           child,
         ],
+      ),
+    );
+  }
+}
+
+/// Pill con el número de elementos de una sección
+class _Contador extends StatelessWidget {
+  const _Contador({required this.valor, required this.color});
+
+  final int valor;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(999)),
+      child: Text(
+        '$valor',
+        style: AppTextStyles.caption.copyWith(color: color, fontWeight: FontWeight.w700),
       ),
     );
   }

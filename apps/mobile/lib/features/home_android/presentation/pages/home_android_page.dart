@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -37,15 +39,25 @@ class _HomeAndroidPageState extends State<HomeAndroidPage> with WidgetsBindingOb
   /// Se incrementa en cada refresco para recargar servicios y resumen
   int _refreshCount = 0;
 
+  /// Repinta cada minuto (sin recargar datos) para que el aviso de turno
+  /// pasado de hora aparezca aunque la pantalla se quede abierta
+  Timer? _reloj;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _cargarEstadoTurno();
+    _reloj = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) {
+        setState(() {});
+      }
+    });
   }
 
   @override
   void dispose() {
+    _reloj?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

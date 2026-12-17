@@ -1,7 +1,6 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -9,15 +8,10 @@ import '../../../../core/widgets/badges/app_badge_estado.dart';
 import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
 import '../../../../core/widgets/jefatura/jefatura_formato.dart';
 import '../../../../core/widgets/layouts/app_cabecera.dart';
-import '../../../its/presentation/widgets/its_ficha_seccion.dart';
-import '../../../its/routes/its_routes.dart';
 import '../cubit/jm_vehiculo_detalle_cubit.dart';
-import '../utils/jm_resumen_flota.dart';
-import '../widgets/jm_ficha_secciones.dart';
-import '../widgets/jm_tiles.dart';
-import '../widgets/jm_vehiculo_ficha.dart';
+import '../widgets/jm_ficha_contenido.dart';
 
-/// Ficha de un vehículo: datos, ITS, vencimientos e incidencias
+/// Ficha completa de un vehículo en una sola pantalla (orden de Stitch + resto de información)
 class JmVehiculoDetallePage extends StatelessWidget {
   const JmVehiculoDetallePage({super.key, required this.vehiculoId});
 
@@ -51,7 +45,7 @@ class JmVehiculoDetallePage extends StatelessWidget {
                       carga: state.carga,
                       error: state.error,
                       onReintentar: () => context.read<JmVehiculoDetalleCubit>().cargar(vehiculoId),
-                      child: v == null ? const SizedBox.shrink() : _Contenido(vehiculo: v, state: state),
+                      child: v == null ? const SizedBox.shrink() : JmFichaContenido(vehiculo: v, state: state),
                     ),
                   ),
                 ),
@@ -60,71 +54,6 @@ class JmVehiculoDetallePage extends StatelessWidget {
           );
         },
       ),
-    );
-  }
-}
-
-class _Contenido extends StatelessWidget {
-  const _Contenido({required this.vehiculo, required this.state});
-
-  final VehiculoEntity vehiculo;
-  final JmVehiculoDetalleState state;
-
-  Future<void> _abrir(BuildContext context, String id) async {
-    await context.push<void>('/jefe-mantenimiento/incidencias/$id');
-    if (context.mounted) {
-      await context.read<JmVehiculoDetalleCubit>().cargar(vehiculo.id);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final String etiqueta = etiquetaVehiculo(vehiculo);
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: <Widget>[
-        JmVehiculoDatos(vehiculo: vehiculo, checklist: state.checklist),
-        if (state.checklist != null) ...<Widget>[
-          const SizedBox(height: 16),
-          JmChecklistFallos(checklist: state.checklist!),
-        ],
-        const SizedBox(height: 16),
-        JmDocumentacionSeccion(vehiculo: vehiculo, dotacion: state.dotacion),
-        const SizedBox(height: 16),
-        ItsFichaSeccion(vehiculoId: vehiculo.id, rutaIts: rutaItsJefeMantenimiento),
-        const SizedBox(height: 16),
-        JmHistorialMantenimientoSeccion(mantenimientos: state.mantenimientos),
-        const SizedBox(height: 16),
-        JefaturaSeccion(
-          titulo: 'Vencimientos y avisos',
-          icono: Icons.notifications_active_outlined,
-          color: AppColors.warning,
-          child: state.alertas.isEmpty
-              ? const JefaturaVacio('Sin avisos abiertos.')
-              : Column(
-                  children: <Widget>[
-                    for (final AlertaMantenimientoEntity a in state.alertas) JmVencimientoTile(alerta: a),
-                  ],
-                ),
-        ),
-        const SizedBox(height: 16),
-        JefaturaSeccion(
-          titulo: 'Incidencias',
-          icono: Icons.report_problem_outlined,
-          child: state.incidencias.isEmpty
-              ? const JefaturaVacio('Este vehículo no tiene incidencias.')
-              : Column(
-                  children: <Widget>[
-                    for (final IncidenciaVehiculoEntity i in state.incidencias)
-                      JmIncidenciaTile(
-                        item: JmIncidenciaConVehiculo(incidencia: i, vehiculo: etiqueta),
-                        mostrarEstado: true,
-                        onTap: () => _abrir(context, i.id),
-                      ),
-                  ],
-                ),
-        ),
-      ],
     );
   }
 }

@@ -14,6 +14,7 @@ String? rolLabel(String? rol) {
     'enfermero' => 'Enfermero/a',
     'medico' => 'Médico/a',
     'jefe_mantenimiento' => 'Jefe de Mantenimiento',
+    'mecanico' => 'Mecánico de Taller',
     'responsable_farmacia' => 'Responsable de Farmacia y Material',
     'jefe_trafico' => 'Jefe de Tráfico',
     'jefe_personal' => 'Jefe de Personal',
@@ -35,6 +36,7 @@ const Set<String> _rolesSinVehiculo = <String>{
   'admin',
   'administrador',
   'jefe_mantenimiento',
+  'mecanico',
   'responsable_farmacia',
   'jefe_personal',
   'jefe_trafico',
@@ -93,6 +95,12 @@ List<String> _normalizarRoles(Iterable<String> roles) =>
     roles.map((String r) => r.trim().toLowerCase()).where((String r) => r.isNotEmpty).toList();
 
 /// Roles que pueden gestionar incidencias de vehículo (cambiar estado, anotar solución)
-const Set<String> _rolesGestionIncidencias = <String>{'admin', 'administrador', 'jefe_mantenimiento', 'jefe_trafico'};
+const Set<String> _rolesGestionIncidencias = <String>{
+  'admin',
+  'administrador',
+  'jefe_mantenimiento',
+  'mecanico',
+  'jefe_trafico',
+};
 
 bool rolGestionaIncidencias(Iterable<String> roles) => tieneAlgunRol(roles, _rolesGestionIncidencias);

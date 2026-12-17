@@ -26,6 +26,13 @@ enum ModoApp {
     ruta: '/jefe-mantenimiento',
     roles: <String>{'admin', 'jefe_mantenimiento'},
   ),
+  mecanico(
+    etiqueta: 'Mecánico de Taller',
+    resumen: 'Órdenes de reparación, repuestos y averías',
+    icono: Icons.engineering_rounded,
+    ruta: '/mecanico',
+    roles: <String>{'admin', 'mecanico'},
+  ),
   responsableFarmacia(
     etiqueta: 'Farmacia y Material',
     resumen: 'Solicitudes, almacén, caducidades e ITS',

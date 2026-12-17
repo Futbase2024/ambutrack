@@ -16,6 +16,26 @@ abstract class RfReposicionRepository {
     bool retirarCaducado = true,
   });
 
+  /// Reserva el lote y las unidades (la solicitud pasa a `preparada`)
+  Future<void> preparar({
+    required String solicitudId,
+    required String stockId,
+    required int cantidad,
+    String? motivoNoFefo,
+    bool retirarCaducado = true,
+  });
+
+  /// Entrega lo preparado: el stock reservado pasa al vehículo
+  Future<void> entregar(String solicitudId);
+
+  /// Vacía a recarga + llena del almacén + nivel al 100 %
+  Future<void> cambiarBotella({
+    required String stockVehiculoId,
+    required int posicion,
+    required String stockId,
+    String? motivoNoFefo,
+  });
+
   Future<void> rechazar({required String solicitudId, required String motivo});
 
   /// Marca la solicitud como servida sin mover stock del almacén (p. ej. cambio de botella por el proveedor)

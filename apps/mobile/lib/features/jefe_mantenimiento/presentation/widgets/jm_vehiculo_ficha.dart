@@ -3,44 +3,44 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/badges/app_badge_estado.dart';
-import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
 import '../../../../core/widgets/jefatura/jefatura_formato.dart';
+import '../../../../core/widgets/jefatura/jefatura_stitch.dart';
+import '../../../../core/widgets/tarjetas/app_tarjeta.dart';
 
 final DateFormat _fecha = DateFormat('dd/MM/yyyy');
 
-/// Datos generales: tipo, kilometraje, ubicación y último checklist
+/// Datos generales: tipo, marca y modelo, kilometraje, próxima revisión y base
 class JmVehiculoDatos extends StatelessWidget {
-  const JmVehiculoDatos({super.key, required this.vehiculo, this.checklist});
+  const JmVehiculoDatos({super.key, required this.vehiculo});
 
   final VehiculoEntity vehiculo;
-  final ChecklistVehiculoEntity? checklist;
 
   @override
   Widget build(BuildContext context) {
     final double? km = vehiculo.kmActual;
     final int? kmProximo = vehiculo.kmProximoMantenimiento;
     final NumberFormat n = NumberFormat.decimalPattern('es');
-    final ChecklistVehiculoEntity? c = checklist;
-    return JefaturaSeccion(
-      titulo: 'Datos',
-      icono: Icons.airport_shuttle_rounded,
+    final String modelo = '${vehiculo.marca} ${vehiculo.modelo}'.trim();
+    final String? base = vehiculo.ubicacionActual?.trim();
+    return AppTarjeta(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          JefaturaDato(etiqueta: 'Tipo', valor: vehiculo.tipoVehiculo),
-          JefaturaDato(etiqueta: 'Marca y modelo', valor: '${vehiculo.marca} ${vehiculo.modelo}'.trim()),
-          if (km != null) JefaturaDato(etiqueta: 'Kilometraje', valor: '${n.format(km.round())} km'),
-          if (kmProximo != null) JefaturaDato(etiqueta: 'Próx. revisión', valor: '${n.format(kmProximo)} km'),
-          if ((vehiculo.ubicacionActual ?? '').isNotEmpty)
-            JefaturaDato(etiqueta: 'Ubicación', valor: vehiculo.ubicacionActual!),
-          JefaturaDato(
-            etiqueta: 'Último checklist',
-            valor: c == null
-                ? 'Sin checklists'
-                : '${fechaCorta(c.fechaRealizacion)} · ${c.realizadoPorNombre.toUpperCase()}',
-          ),
+          JefaturaFilaDato(etiqueta: 'Tipo', valor: vehiculo.tipoVehiculo),
+          if (modelo.isNotEmpty) JefaturaFilaDato(etiqueta: 'Marca y modelo', valor: modelo),
+          if (km != null)
+            JefaturaFilaDato(
+              etiqueta: 'Kilometraje actual',
+              valor: '${n.format(km.round())} km',
+              estiloValor: JefaturaTexto.monoMd.copyWith(color: AppColors.primary),
+            ),
+          if (kmProximo != null)
+            JefaturaFilaDato(
+              etiqueta: 'Próxima revisión',
+              valor: '${n.format(kmProximo)} km',
+              estiloValor: JefaturaTexto.monoMd,
+            ),
+          if (base != null && base.isNotEmpty) JefaturaFilaDato(etiqueta: 'Base asignada', valor: base),
         ],
       ),
     );
@@ -59,13 +59,12 @@ class JmDocumentacionSeccion extends StatelessWidget {
     final List<StockVehiculoEntity> documentos = dotacion
         .where((StockVehiculoEntity l) => l.esDocumento && !l.excluido && l.fechaCaducidad != null)
         .toList();
-    return JefaturaSeccion(
+    return JefaturaBloque(
       titulo: 'ITV y documentación',
-      icono: Icons.description_outlined,
-      child: Column(
-        children: <Widget>[
+      child: JefaturaListaTarjeta(
+        filas: <Widget>[
           _FilaVencimiento(nombre: 'ITV periódica', fecha: vehiculo.proximaItv),
-          _FilaVencimiento(nombre: 'Seguro obligatorio', fecha: vehiculo.fechaVencimientoSeguro),
+          _FilaVencimiento(nombre: 'Seguro obligatorio', fecha: vehiculo.fechaVencimientoSeguro, renovacion: true),
           _FilaVencimiento(nombre: 'Homologación sanitaria', fecha: vehiculo.fechaVencimientoHomologacion),
           _FilaVencimiento(nombre: 'Caducidad del vehículo', fecha: vehiculo.fechaCaducidad),
           for (final StockVehiculoEntity d in documentos)
@@ -77,33 +76,108 @@ class JmDocumentacionSeccion extends StatelessWidget {
 }
 
 class _FilaVencimiento extends StatelessWidget {
-  const _FilaVencimiento({required this.nombre, required this.fecha});
+  const _FilaVencimiento({required this.nombre, required this.fecha, this.renovacion = false});
 
   final String nombre;
   final DateTime? fecha;
 
+  /// "Renovación dd/mm/aaaa" en lugar de "Válida hasta…"
+  final bool renovacion;
+
   @override
   Widget build(BuildContext context) {
     final DateTime? f = fecha?.toLocal();
+    final String detalle = f == null
+        ? 'Sin fecha registrada'
+        : '${renovacion ? 'Renovación' : 'Válida hasta'} ${_fecha.format(f)}';
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
       child: Row(
         children: <Widget>[
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(nombre, style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurface)),
-                Text(
-                  f == null ? 'Sin fecha registrada' : 'Válida hasta ${_fecha.format(f)}',
-                  style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted),
-                ),
+                Text(nombre, style: JefaturaTexto.labelLg),
+                Text(detalle, style: JefaturaTexto.labelSm),
               ],
             ),
           ),
-          if (f != null) IntrinsicWidth(child: AppBadgeEstado(estilo: estiloVencimiento(f))),
+          const SizedBox(width: 8),
+          if (f != null) AppBadgeEstado(estilo: estiloVencimiento(f)),
         ],
       ),
     );
   }
 }
+
+/// Equipos de la dotación (categorías "Equipos de…") con su cantidad
+class JmEquipamientoSeccion extends StatelessWidget {
+  const JmEquipamientoSeccion({super.key, required this.dotacion});
+
+  final List<StockVehiculoEntity> dotacion;
+
+  static const int _maximo = 8;
+
+  static bool _esEquipo(StockVehiculoEntity l) =>
+      !l.esDocumento && !l.excluido && (l.categoriaNombre?.toLowerCase().startsWith('equipos') ?? false);
+
+  @override
+  Widget build(BuildContext context) {
+    final List<StockVehiculoEntity> equipos = dotacion.where(_esEquipo).toList()
+      ..sort(
+        (StockVehiculoEntity a, StockVehiculoEntity b) => (a.productoNombre ?? '').compareTo(b.productoNombre ?? ''),
+      );
+    final int resto = equipos.length - _maximo;
+    return JefaturaBloque(
+      titulo: 'Equipamiento asignado',
+      child: equipos.isEmpty
+          ? const JefaturaTodoEnOrden('Sin equipos registrados en la dotación.')
+          : JefaturaListaTarjeta(
+              filas: <Widget>[
+                for (final StockVehiculoEntity e in equipos.take(_maximo)) _FilaEquipo(equipo: e),
+                if (resto > 0)
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text('y $resto equipos más', style: JefaturaTexto.labelSm),
+                  ),
+              ],
+            ),
+    );
+  }
+}
+
+class _FilaEquipo extends StatelessWidget {
+  const _FilaEquipo({required this.equipo});
+
+  final StockVehiculoEntity equipo;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool falta = equipo.cantidadActual < (equipo.cantidadMinima ?? 1);
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              (equipo.productoNombre ?? 'Equipo').toUpperCase(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: JefaturaTexto.labelMd,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '× ${equipo.cantidadActual}',
+            style: JefaturaTexto.monoMd.copyWith(color: falta ? AppColors.emergency : AppColors.onSurfaceMuted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Fecha y responsable del último checklist ("Hoy 06:50 · JAVIER RUIZ")
+String? detalleUltimoChecklist(ChecklistVehiculoEntity? c) =>
+    c == null ? null : '${fechaCorta(c.fechaRealizacion)} · ${c.realizadoPorNombre.toUpperCase()}';

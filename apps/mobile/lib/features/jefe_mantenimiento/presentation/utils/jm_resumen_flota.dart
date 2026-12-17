@@ -20,6 +20,9 @@ class JmIncidenciaConVehiculo extends Equatable {
 /// Datos calculados para la pantalla de Inicio del jefe de mantenimiento
 class JmResumenFlota extends Equatable {
   const JmResumenFlota({
+    required this.total,
+    required this.totalUrgentes,
+    required this.totalVencimientos,
     required this.operativos,
     required this.enTaller,
     required this.deBaja,
@@ -48,6 +51,9 @@ class JmResumenFlota extends Equatable {
         alertas.where((AlertaMantenimientoEntity a) => a.abierta && a.esPlazo && a.dias <= 30).toList()
           ..sort((AlertaMantenimientoEntity a, AlertaMantenimientoEntity b) => a.dias.compareTo(b.dias));
     return JmResumenFlota(
+      total: vehiculos.length,
+      totalUrgentes: urgentes.length,
+      totalVencimientos: plazos.length,
       operativos: contar((VehiculoEntity v) => v.estado == VehiculoEstado.activo),
       enTaller: contar(
         (VehiculoEntity v) => v.estado == VehiculoEstado.reparacion || v.estado == VehiculoEstado.mantenimiento,
@@ -65,6 +71,15 @@ class JmResumenFlota extends Equatable {
     );
   }
 
+  /// Vehículos de la flota (todos los estados)
+  final int total;
+
+  /// Incidencias urgentes abiertas (sin recortar)
+  final int totalUrgentes;
+
+  /// Vencimientos en ≤30 días o vencidos (sin recortar)
+  final int totalVencimientos;
+
   final int operativos;
   final int enTaller;
   final int deBaja;
@@ -73,5 +88,15 @@ class JmResumenFlota extends Equatable {
   final List<AlertaMantenimientoEntity> vencimientos;
 
   @override
-  List<Object?> get props => <Object?>[operativos, enTaller, deBaja, incidenciasAbiertas, urgentes, vencimientos];
+  List<Object?> get props => <Object?>[
+    total,
+    totalUrgentes,
+    totalVencimientos,
+    operativos,
+    enTaller,
+    deBaja,
+    incidenciasAbiertas,
+    urgentes,
+    vencimientos,
+  ];
 }

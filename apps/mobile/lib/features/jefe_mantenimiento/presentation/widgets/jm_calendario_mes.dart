@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/jefatura/jefatura_stitch.dart';
 import '../../../../core/widgets/tarjetas/app_tarjeta.dart';
 import '../cubit/jm_planificar_cubit.dart';
 
@@ -48,7 +49,7 @@ class JmCalendarioMes extends StatelessWidget {
                 child: Text(
                   '${titulo[0].toUpperCase()}${titulo.substring(1)}',
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.title.copyWith(color: AppColors.onSurface),
+                  style: JefaturaTexto.headlineMd,
                 ),
               ),
               IconButton(onPressed: () => onMes(1), icon: const Icon(Icons.chevron_right_rounded)),

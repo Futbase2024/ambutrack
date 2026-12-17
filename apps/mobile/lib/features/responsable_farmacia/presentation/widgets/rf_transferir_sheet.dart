@@ -96,7 +96,7 @@ class _TransferirSheetState extends State<_TransferirSheet> {
         _VehiculoDropdown(
           vehiculos: state.vehiculos,
           elegido: _vehiculo,
-          onChanged: state.transfiriendo ? null : (VehiculoEntity? v) => setState(() => _vehiculo = v),
+          onChanged: state.procesando ? null : (VehiculoEntity? v) => setState(() => _vehiculo = v),
         ),
         const SizedBox(height: 12),
         _CantidadYMotivo(
@@ -104,12 +104,12 @@ class _TransferirSheetState extends State<_TransferirSheet> {
           motivo: _motivo,
           maximo: _maximo,
           fefo: fefo,
-          enabled: !state.transfiriendo,
+          enabled: !state.procesando,
           onChanged: () => setState(() {}),
         ),
         const SizedBox(height: 20),
         RfHojaBotones(
-          ocupado: state.transfiriendo,
+          ocupado: state.procesando,
           etiqueta: 'Transferir',
           onConfirmar: _valido(fefo) ? _transferir : null,
         ),

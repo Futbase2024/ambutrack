@@ -8,14 +8,13 @@ import '../../../../core/widgets/badges/app_badge_estado.dart';
 import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
 import '../../../../core/widgets/jefatura/jefatura_formato.dart';
 import '../../../../core/widgets/layouts/app_cabecera.dart';
-import '../../../its/presentation/widgets/its_ficha_seccion.dart';
-import '../../../its/routes/its_routes.dart';
-import '../../../oxigeno/presentation/widgets/oxigeno_vehiculo_seccion.dart';
+import '../../../its/presentation/cubit/its_vehiculo_cubit.dart';
 import '../cubit/rf_vehiculo_cubit.dart';
-import '../widgets/rf_equipamiento_seccion.dart';
+import '../utils/rf_estado_vehiculo.dart';
 import '../widgets/rf_lotes_vehiculo_sheet.dart';
+import '../widgets/rf_vehiculo_secciones.dart';
 
-/// Ficha sanitaria de un vehículo: ITS, dotación y lotes (reponer, devolver, baja)
+/// Ficha sanitaria de un vehículo: botellas de oxígeno, dotación (lotes) e ITS
 class RfVehiculoPage extends StatelessWidget {
   const RfVehiculoPage({super.key, required this.vehiculoId});
 
@@ -23,81 +22,85 @@ class RfVehiculoPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<RfVehiculoCubit>(
-      create: (_) => getIt<RfVehiculoCubit>()..cargar(vehiculoId),
-      child: BlocBuilder<RfVehiculoCubit, RfVehiculoState>(
-        builder: (BuildContext context, RfVehiculoState state) {
-          final VehiculoEntity? v = state.vehiculo;
-          return Scaffold(
-            backgroundColor: AppColors.surface,
-            body: Column(
-              children: <Widget>[
-                AppCabecera(
-                  titulo: v == null ? 'Vehículo' : etiquetaVehiculo(v),
-                  acciones: <Widget>[
-                    if (v != null)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: AppBadgeEstado(estilo: estiloEstadoVehiculo(v.estado)),
-                      ),
-                  ],
-                ),
-                Expanded(
-                  child: SafeArea(
-                    top: false,
-                    child: JefaturaCargaView(
-                      carga: state.carga,
-                      error: state.error,
-                      onReintentar: () => context.read<RfVehiculoCubit>().cargar(vehiculoId),
-                      child: v == null ? const SizedBox.shrink() : _Contenido(vehiculo: v, dotacion: state.dotacion),
-                    ),
-                  ),
-                ),
-              ],
+    return MultiBlocProvider(
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<RfVehiculoCubit>(create: (_) => getIt<RfVehiculoCubit>()..cargar(vehiculoId)),
+        BlocProvider<ItsVehiculoCubit>(create: (_) => getIt<ItsVehiculoCubit>()..cargar(vehiculoId)),
+      ],
+      child: _RfVehiculoView(vehiculoId: vehiculoId),
+    );
+  }
+}
+
+class _RfVehiculoView extends StatelessWidget {
+  const _RfVehiculoView({required this.vehiculoId});
+
+  final String vehiculoId;
+
+  @override
+  Widget build(BuildContext context) {
+    final RfVehiculoState state = context.watch<RfVehiculoCubit>().state;
+    final ItsEstadoVehiculoEntity? its = context.select((ItsVehiculoCubit c) => c.state.estado);
+    final VehiculoEntity? v = state.vehiculo;
+    final AppBadgeEstilo? badge = v == null
+        ? null
+        : RfEstadoVehiculo(vehiculo: v, dotacion: state.dotacion, botellas: state.botellas, its: its).badge;
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      body: Column(
+        children: <Widget>[
+          AppCabecera(
+            titulo: v == null ? 'Vehículo' : etiquetaVehiculo(v),
+            acciones: <Widget>[
+              if (badge != null)
+                Padding(padding: const EdgeInsets.only(right: 8), child: AppBadgeEstado(estilo: badge)),
+            ],
+          ),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: JefaturaCargaView(
+                carga: state.carga,
+                error: state.error,
+                onReintentar: () => context.read<RfVehiculoCubit>().cargar(vehiculoId),
+                child: v == null ? const SizedBox.shrink() : _Contenido(state: state),
+              ),
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
 }
 
 class _Contenido extends StatelessWidget {
-  const _Contenido({required this.vehiculo, required this.dotacion});
+  const _Contenido({required this.state});
 
-  final VehiculoEntity vehiculo;
-  final List<StockVehiculoEntity> dotacion;
+  final RfVehiculoState state;
 
   @override
   Widget build(BuildContext context) {
     final RfVehiculoCubit cubit = context.read<RfVehiculoCubit>();
+    final String id = state.vehiculo!.id;
     return RefreshIndicator(
-      onRefresh: () => cubit.cargar(vehiculo.id),
+      onRefresh: () => Future.wait<void>(<Future<void>>[
+        cubit.cargar(id),
+        context.read<ItsVehiculoCubit>().cargar(id),
+      ]),
       color: AppColors.primary,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: <Widget>[
-          JefaturaSeccion(
-            titulo: 'Datos',
-            icono: Icons.airport_shuttle_rounded,
-            child: Column(
-              children: <Widget>[
-                JefaturaDato(etiqueta: 'Tipo', valor: vehiculo.tipoVehiculo),
-                JefaturaDato(etiqueta: 'Marca y modelo', valor: '${vehiculo.marca} ${vehiculo.modelo}'.trim()),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          ItsFichaSeccion(vehiculoId: vehiculo.id, rutaIts: rutaItsFarmacia),
-          const SizedBox(height: 16),
-          OxigenoVehiculoSeccion(vehiculoId: vehiculo.id),
-          const SizedBox(height: 16),
-          RfEquipamientoSeccion(
-            dotacion: dotacion,
+          RfBotellasSeccion(botellas: state.botellas, procesando: state.procesando),
+          const SizedBox(height: 24),
+          RfDotacionSeccion(
+            dotacion: state.dotacion,
             onLinea: (StockVehiculoEntity linea) =>
-                mostrarLotesVehiculoSheet(context, linea, onCambio: () => cubit.cargar(vehiculo.id)),
+                mostrarLotesVehiculoSheet(context, linea, onCambio: () => cubit.cargar(id)),
           ),
+          const SizedBox(height: 24),
+          RfItsSeccion(vehiculoId: id),
         ],
       ),
     );

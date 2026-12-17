@@ -77,6 +77,20 @@ enum PrioridadMensajeTrafico {
       return (Icons.build_circle_rounded, AppColors.warning);
     case NotificacionTipo.incidenciaVehiculoActualizada:
       return (Icons.handyman_rounded, AppColors.success);
+    case NotificacionTipo.incidenciaVehiculoAsignada:
+      return (Icons.assignment_ind_rounded, AppColors.info);
+    case NotificacionTipo.incidenciaVehiculoCritica:
+      return (Icons.no_crash_rounded, AppColors.emergency);
+    case NotificacionTipo.incidenciaVehiculoSinAtender:
+      return (Icons.alarm_rounded, AppColors.warning);
+    case NotificacionTipo.ordenReparacionAsignada:
+      return (Icons.car_repair_rounded, AppColors.info);
+    case NotificacionTipo.ordenReparacionFinalizada:
+      return (Icons.task_alt_rounded, AppColors.success);
+    case NotificacionTipo.ordenReparacionEsperandoRepuestos:
+      return (Icons.inventory_2_rounded, AppColors.warning);
+    case NotificacionTipo.ordenReparacionReabierta:
+      return (Icons.replay_rounded, AppColors.warning);
     case NotificacionTipo.alertaCaducidad:
       return (Icons.warning_amber_rounded, AppColors.warning);
     case NotificacionTipo.agendaPendiente:

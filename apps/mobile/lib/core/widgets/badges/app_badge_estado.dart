@@ -31,6 +31,14 @@ class AppBadgeEstilo {
         punto: AppColors.error,
       );
 
+  /// En curso (p. ej. solicitud preparada): azul suave
+  factory AppBadgeEstilo.info(String texto) => AppBadgeEstilo._(
+        texto: texto,
+        fondo: AppColors.primarySoft,
+        colorTexto: AppColors.onPrimarySoft,
+        punto: AppColors.info,
+      );
+
   /// Sin dato: gris sin punto
   factory AppBadgeEstilo.neutro(String texto) => AppBadgeEstilo._(
         texto: texto,

@@ -19,9 +19,14 @@ class AvisoJornada extends Equatable {
 /// Calcula los avisos de fin y exceso de jornada (sin dependencias de plataforma)
 ///
 /// Ejemplo turno 07:00-15:00, previo 10, intervalo 15, máx 6:
-/// 14:50 previo · 15:00 fin · 15:15, 15:30 ... 16:30 exceso.
+/// 14:50 previo · 15:00 fin · 15:15, 15:30 ... 16:30 exceso · después, uno
+/// cada hora en punto respecto al fin (17:00, 18:00 ... 21:00) hasta
+/// [horasRecordatorioMax], para que un olvido no quede abierto toda la tarde.
 class CalculadorAvisosJornada {
   const CalculadorAvisosJornada._();
+
+  /// Horas tras la salida prevista hasta las que se sigue recordando (cada hora)
+  static const int horasRecordatorioMax = 6;
 
   /// Total de avisos posibles (previo + fin + repeticiones): límite de IDs
   static const int maxAvisosTotales = 2 + 24;
@@ -60,7 +65,31 @@ class CalculadorAvisosJornada {
               'Si ya has terminado, finaliza la jornada.',
         ),
     ];
+    // Índices 0 (previo), 1 (fin) y 2..repeticiones+1 ya reservados aunque falte el previo
+    avisos.addAll(_recordatoriosPorHora(fin, hora, intervalo * repeticiones, repeticiones + 2));
     return avisos.where((AvisoJornada a) => a.cuando.isAfter(ahora)).toList();
+  }
+
+  /// Recordatorios cada hora tras la tanda frecuente, sin pasar del rango de IDs
+  static List<AvisoJornada> _recordatoriosPorHora(DateTime fin, String hora, int ultimoMin, int usados) {
+    final List<AvisoJornada> avisos = <AvisoJornada>[];
+    for (int h = 1; h <= horasRecordatorioMax; h++) {
+      final int indice = usados + avisos.length;
+      if (h * 60 <= ultimoMin) {
+        continue;
+      }
+      if (indice >= maxAvisosTotales) {
+        break;
+      }
+      avisos.add(AvisoJornada(
+        indice: indice,
+        cuando: fin.add(Duration(hours: h)),
+        titulo: 'Jornada abierta: +${formatearMinutos(h * 60)}',
+        mensaje: 'Tu turno terminaba a las $hora y la jornada sigue abierta. '
+            'Si olvidaste fichar la salida, finaliza indicando la hora real.',
+      ));
+    }
+    return avisos;
   }
 
   /// Minutos trabajados después de la hora prevista (0 si aún no se ha pasado)

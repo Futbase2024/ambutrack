@@ -100,7 +100,10 @@ class _ContenidoNotificacion extends StatelessWidget {
 
   bool get _esIncidencia =>
       notificacion.tipo == NotificacionTipo.incidenciaVehiculoReportada ||
-      notificacion.tipo == NotificacionTipo.incidenciaVehiculoActualizada;
+      notificacion.tipo == NotificacionTipo.incidenciaVehiculoActualizada ||
+      notificacion.tipo == NotificacionTipo.incidenciaVehiculoAsignada ||
+      notificacion.tipo == NotificacionTipo.incidenciaVehiculoCritica ||
+      notificacion.tipo == NotificacionTipo.incidenciaVehiculoSinAtender;
 
   @override
   Widget build(BuildContext context) {

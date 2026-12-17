@@ -7,55 +7,91 @@ import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
 import '../../../../core/widgets/jefatura/jefatura_formato.dart';
 import '../../../its/domain/repositories/its_repository.dart';
 import '../../domain/repositories/rf_flota_repository.dart';
+import '../utils/rf_estado_vehiculo.dart';
+
+/// Filtros de la flota
+enum RfFiltroFlota {
+  todos('Todos'),
+  conFaltas('Con faltas'),
+  oxigenoBajo('Oxígeno bajo'),
+  itsProxima('ITS próxima');
+
+  const RfFiltroFlota(this.etiqueta);
+
+  final String etiqueta;
+}
 
 class RfFlotaState extends Equatable {
   const RfFlotaState({
     this.carga = CargaJefatura.cargando,
     this.vehiculos = const <VehiculoEntity>[],
+    this.resumen = const <String, VehiculoStockResumenEntity>{},
+    this.botellas = const <String, List<BotellaOxigenoEntity>>{},
     this.its = const <String, ItsEstadoVehiculoEntity>{},
-    this.busqueda = '',
+    this.filtro = RfFiltroFlota.todos,
     this.error,
   });
 
   final CargaJefatura carga;
   final List<VehiculoEntity> vehiculos;
 
-  /// Estado de la ITS por ID de vehículo
+  /// Resumen de la dotación, botellas y estado de la ITS por ID de vehículo
+  final Map<String, VehiculoStockResumenEntity> resumen;
+  final Map<String, List<BotellaOxigenoEntity>> botellas;
   final Map<String, ItsEstadoVehiculoEntity> its;
-  final String busqueda;
+  final RfFiltroFlota filtro;
   final String? error;
 
-  List<VehiculoEntity> get visibles {
-    final String q = busqueda.trim().toLowerCase();
-    if (q.isEmpty) {
-      return vehiculos;
-    }
-    return vehiculos
-        .where((VehiculoEntity v) => '${etiquetaVehiculo(v)} ${v.tipoVehiculo}'.toLowerCase().contains(q))
-        .toList();
+  RfEstadoVehiculo estado(VehiculoEntity v) => RfEstadoVehiculo(
+    vehiculo: v,
+    resumen: resumen[v.id],
+    botellas: botellas[v.id] ?? const <BotellaOxigenoEntity>[],
+    its: its[v.id],
+  );
+
+  /// Vehículos filtrados; los que tienen faltas, primero
+  List<RfEstadoVehiculo> get visibles {
+    final List<RfEstadoVehiculo> lista = vehiculos.map(estado).where((RfEstadoVehiculo e) {
+      return switch (filtro) {
+        RfFiltroFlota.todos => true,
+        RfFiltroFlota.conFaltas => e.conFaltas,
+        RfFiltroFlota.oxigenoBajo => e.oxigenoBajo,
+        RfFiltroFlota.itsProxima => e.itsProxima,
+      };
+    }).toList();
+    // sort estable: mantiene el orden de flota dentro de cada gravedad
+    mergeSort<RfEstadoVehiculo>(
+      lista,
+      compare: (RfEstadoVehiculo a, RfEstadoVehiculo b) => a.gravedad.index.compareTo(b.gravedad.index),
+    );
+    return lista;
   }
 
   RfFlotaState copyWith({
     CargaJefatura? carga,
     List<VehiculoEntity>? vehiculos,
+    Map<String, VehiculoStockResumenEntity>? resumen,
+    Map<String, List<BotellaOxigenoEntity>>? botellas,
     Map<String, ItsEstadoVehiculoEntity>? its,
-    String? busqueda,
+    RfFiltroFlota? filtro,
     String? error,
   }) {
     return RfFlotaState(
       carga: carga ?? this.carga,
       vehiculos: vehiculos ?? this.vehiculos,
+      resumen: resumen ?? this.resumen,
+      botellas: botellas ?? this.botellas,
       its: its ?? this.its,
-      busqueda: busqueda ?? this.busqueda,
+      filtro: filtro ?? this.filtro,
       error: error,
     );
   }
 
   @override
-  List<Object?> get props => <Object?>[carga, vehiculos, its, busqueda, error];
+  List<Object?> get props => <Object?>[carga, vehiculos, resumen, botellas, its, filtro, error];
 }
 
-/// Flota para el responsable de farmacia: vehículos con su estado de ITS
+/// Flota del responsable de farmacia: dotación, oxígeno e ITS de cada vehículo
 class RfFlotaCubit extends Cubit<RfFlotaState> {
   RfFlotaCubit(this._flota, this._its) : super(const RfFlotaState());
 
@@ -66,14 +102,44 @@ class RfFlotaCubit extends Cubit<RfFlotaState> {
     try {
       final List<VehiculoEntity> vehiculos = ordenarFlota(await _flota.getVehiculos());
       emit(state.copyWith(carga: CargaJefatura.listo, vehiculos: vehiculos));
-      await _cargarIts();
+      // Datos complementarios: si alguno falla, la flota sigue siendo usable
+      await Future.wait<void>(<Future<void>>[_cargarResumen(vehiculos), _cargarOxigeno(), _cargarIts()]);
     } catch (e) {
       debugPrint('❌ [RfFlotaCubit] Error al cargar: $e');
       emit(state.copyWith(carga: CargaJefatura.error, error: 'No se ha podido cargar la flota.'));
     }
   }
 
-  /// La ITS es informativa en la lista: si falla, la flota sigue siendo usable
+  void filtrar(RfFiltroFlota filtro) => emit(state.copyWith(filtro: filtro));
+
+  Future<void> _cargarResumen(List<VehiculoEntity> vehiculos) async {
+    try {
+      final List<VehiculoStockResumenEntity> r = await _flota.getResumenDotacion(vehiculos);
+      emit(
+        state.copyWith(
+          resumen: <String, VehiculoStockResumenEntity>{for (final VehiculoStockResumenEntity e in r) e.vehiculoId: e},
+        ),
+      );
+    } catch (e) {
+      debugPrint('⚠️ [RfFlotaCubit] Sin resumen de dotación: $e');
+    }
+  }
+
+  Future<void> _cargarOxigeno() async {
+    try {
+      final Map<String, List<BotellaOxigenoEntity>> porVehiculo = <String, List<BotellaOxigenoEntity>>{};
+      for (final BotellaOxigenoEntity b in await _flota.getOxigenoFlota()) {
+        final String? id = b.vehiculoId;
+        if (id != null) {
+          porVehiculo.putIfAbsent(id, () => <BotellaOxigenoEntity>[]).add(b);
+        }
+      }
+      emit(state.copyWith(botellas: porVehiculo));
+    } catch (e) {
+      debugPrint('⚠️ [RfFlotaCubit] Sin estado de oxígeno: $e');
+    }
+  }
+
   Future<void> _cargarIts() async {
     try {
       final List<ItsEstadoVehiculoEntity> estados = await _its.getEstadoFlota();
@@ -86,6 +152,4 @@ class RfFlotaCubit extends Cubit<RfFlotaState> {
       debugPrint('⚠️ [RfFlotaCubit] Sin estado de ITS: $e');
     }
   }
-
-  void buscar(String texto) => emit(state.copyWith(busqueda: texto));
 }

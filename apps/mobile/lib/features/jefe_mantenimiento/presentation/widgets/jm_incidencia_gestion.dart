@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/dialogs/dialogs.dart';
 import '../../../../core/widgets/jefatura/jefatura_formato.dart';
+import '../../../../core/widgets/jefatura/jefatura_stitch.dart';
 import '../cubit/jm_incidencia_detalle_cubit.dart';
 import '../utils/jm_formato.dart';
 import 'jm_estado_sheet.dart';
@@ -63,18 +64,23 @@ class JmIncidenciaAcciones extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        _BotonAccion(
-          icono: Icons.sync_alt_rounded,
-          texto: 'Cambiar estado',
-          color: AppColors.primary,
+        FilledButton.icon(
           onPressed: guardando ? null : () => mostrarEstadoSheet(context, esPropia: esPropia),
+          icon: const Icon(Icons.sync_alt_rounded, size: 20),
+          label: const Text('Cambiar estado'),
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            minimumSize: const Size.fromHeight(48),
+            textStyle: JefaturaTexto.labelLg,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          ),
         ),
         if (v != null && v.estado != VehiculoEstado.baja) ...<Widget>[
           const SizedBox(height: 8),
           _BotonAccion(
-            icono: operativo ? Icons.car_crash_outlined : Icons.check_circle_outline,
+            icono: operativo ? Icons.no_crash_outlined : Icons.check_circle_outline,
             texto: operativo ? 'Marcar vehículo no operativo' : 'Marcar vehículo operativo',
-            color: operativo ? AppColors.warning : AppColors.success,
+            color: operativo ? AppColors.emergency : AppColors.success,
             onPressed: guardando ? null : () => _cambiarVehiculo(context, v),
           ),
         ],
@@ -83,6 +89,7 @@ class JmIncidenciaAcciones extends StatelessWidget {
   }
 }
 
+/// Botón ancho tintado del color de la acción (rojo "no operativo", verde "operativo")
 class _BotonAccion extends StatelessWidget {
   const _BotonAccion({required this.icono, required this.texto, required this.color, required this.onPressed});
 
@@ -95,25 +102,28 @@ class _BotonAccion extends StatelessWidget {
   Widget build(BuildContext context) {
     return OutlinedButton.icon(
       onPressed: onPressed,
-      icon: Icon(icono, color: color),
-      label: Text(texto, style: AppTextStyles.button.copyWith(color: AppColors.onSurface)),
+      icon: Icon(icono, size: 20, color: color),
+      label: Text(texto),
       style: OutlinedButton.styleFrom(
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        side: const BorderSide(color: AppColors.outline),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        minimumSize: const Size.fromHeight(48),
+        backgroundColor: color.withValues(alpha: 0.1),
+        foregroundColor: AppColors.onSurface,
+        textStyle: JefaturaTexto.labelLg,
+        side: BorderSide(color: color.withValues(alpha: 0.4)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );
   }
 }
 
 /// Bloque de cierre: solución aplicada + coste → "Guardar cierre" (pasa a Resuelta).
-/// Si [esPropia], muestra el aviso en lugar del formulario.
+/// Si [esPropia] o [esMecanico], muestra el aviso en lugar del formulario.
 class JmCierreCard extends StatefulWidget {
-  const JmCierreCard({super.key, required this.incidencia, required this.esPropia});
+  const JmCierreCard({super.key, required this.incidencia, required this.esPropia, this.esMecanico = false});
 
   final IncidenciaVehiculoEntity incidencia;
   final bool esPropia;
+  final bool esMecanico;
 
   @override
   State<JmCierreCard> createState() => _JmCierreCardState();
@@ -158,13 +168,23 @@ class _JmCierreCardState extends State<JmCierreCard> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.esMecanico) {
+      return const _AvisoCierre(
+        'Cuando termines la reparación, finaliza la orden de taller: '
+        'el jefe de mantenimiento revisará el trabajo y cerrará la incidencia.',
+      );
+    }
     if (widget.esPropia) {
-      return const _AvisoPropia();
+      return const _AvisoCierre(
+        'Esta incidencia la reportaste tú: no puedes cerrarla. '
+        'Debe cerrarla otro jefe de mantenimiento o un administrador.',
+      );
     }
     final bool guardando = context.select((JmIncidenciaDetalleCubit c) => c.state.guardando);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        const _Etiqueta('Solución aplicada'),
         TextField(
           controller: _solucion,
           enabled: !guardando,
@@ -172,9 +192,10 @@ class _JmCierreCardState extends State<JmCierreCard> {
           maxLines: 5,
           textInputAction: TextInputAction.newline,
           onChanged: (_) => setState(() {}),
-          decoration: _decoracion('Solución aplicada'),
+          decoration: _decoracion('Describe la reparación o diagnóstico realizado...'),
         ),
         const SizedBox(height: 12),
+        const _Etiqueta('Coste (€)'),
         TextField(
           controller: _coste,
           enabled: !guardando,
@@ -182,31 +203,59 @@ class _JmCierreCardState extends State<JmCierreCard> {
           inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
           textInputAction: TextInputAction.done,
           onChanged: (_) => setState(() {}),
-          decoration: _decoracion('Coste (€)').copyWith(errorText: _costeValido ? null : 'Importe no válido'),
+          decoration: _decoracion('0,00').copyWith(errorText: _costeValido ? null : 'Importe no válido'),
         ),
         const SizedBox(height: 16),
-        FilledButton.icon(
+        FilledButton(
           onPressed: guardando || !_valido ? null : _guardar,
-          icon: const Icon(Icons.task_alt_rounded),
-          label: const Text('Guardar cierre'),
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.success,
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            minimumSize: const Size.fromHeight(48),
+            textStyle: JefaturaTexto.labelLg,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
+          child: const Text('Guardar cierre'),
         ),
       ],
     );
   }
 
-  static InputDecoration _decoracion(String etiqueta) => InputDecoration(
-    labelText: etiqueta,
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+  static InputDecoration _decoracion(String pista) => InputDecoration(
+    hintText: pista,
+    hintStyle: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurfaceMuted),
+    filled: true,
+    fillColor: AppColors.surface,
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: AppColors.outline),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+    ),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
   );
 }
 
-class _AvisoPropia extends StatelessWidget {
-  const _AvisoPropia();
+/// Etiqueta encima de un campo (estilo Stitch)
+class _Etiqueta extends StatelessWidget {
+  const _Etiqueta(this.texto);
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text(texto, style: JefaturaTexto.labelMd),
+    );
+  }
+}
+
+class _AvisoCierre extends StatelessWidget {
+  const _AvisoCierre(this.texto);
+
+  final String texto;
 
   @override
   Widget build(BuildContext context) {
@@ -219,11 +268,7 @@ class _AvisoPropia extends StatelessWidget {
           const Icon(Icons.info_outline, size: 18, color: AppColors.info),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              'Esta incidencia la reportaste tú: no puedes cerrarla. '
-              'Debe cerrarla otro jefe de mantenimiento o un administrador.',
-              style: AppTextStyles.caption.copyWith(color: AppColors.onSurface, height: 1.4),
-            ),
+            child: Text(texto, style: AppTextStyles.caption.copyWith(color: AppColors.onSurface, height: 1.4)),
           ),
         ],
       ),

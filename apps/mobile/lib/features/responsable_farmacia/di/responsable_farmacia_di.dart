@@ -21,11 +21,17 @@ void registrarResponsableFarmacia(GetIt getIt) {
     ..registerLazySingleton<RfAlmacenRepository>(RfAlmacenRepositoryImpl.new)
     ..registerLazySingleton<RfReposicionRepository>(RfReposicionRepositoryImpl.new)
     ..registerLazySingleton<RfFlotaRepository>(RfFlotaRepositoryImpl.new)
-    ..registerFactory<RfInicioCubit>(() => RfInicioCubit(getIt<RfAlmacenRepository>(), getIt<RfReposicionRepository>()))
-    ..registerFactory<RfSolicitudesCubit>(() => RfSolicitudesCubit(getIt<RfReposicionRepository>()))
+    ..registerFactory<RfInicioCubit>(
+      () => RfInicioCubit(getIt<RfAlmacenRepository>(), getIt<RfFlotaRepository>(), getIt<ItsRepository>()),
+    )
+    ..registerFactory<RfSolicitudesCubit>(
+      () => RfSolicitudesCubit(getIt<RfReposicionRepository>(), getIt<RfAlmacenRepository>()),
+    )
     ..registerFactory<RfAlmacenCubit>(
       () => RfAlmacenCubit(getIt<RfAlmacenRepository>(), getIt<RfFlotaRepository>(), getIt<RfReposicionRepository>()),
     )
     ..registerFactory<RfFlotaCubit>(() => RfFlotaCubit(getIt<RfFlotaRepository>(), getIt<ItsRepository>()))
-    ..registerFactory<RfVehiculoCubit>(() => RfVehiculoCubit(getIt<RfFlotaRepository>()));
+    ..registerFactory<RfVehiculoCubit>(
+      () => RfVehiculoCubit(getIt<RfFlotaRepository>(), getIt<RfReposicionRepository>()),
+    );
 }

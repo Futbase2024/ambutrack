@@ -83,4 +83,22 @@ class JmIncidenciasCubit extends Cubit<JmIncidenciasState> {
   }
 
   void elegirSegmento(SegmentoIncidencias segmento) => emit(state.copyWith(segmento: segmento));
+
+  /// URLs firmadas ya pedidas (miniaturas de la lista), por ruta en el bucket
+  final Map<String, Future<String?>> _urls = <String, Future<String?>>{};
+
+  /// URL de una foto para su miniatura (null si no está disponible)
+  Future<String?> urlFoto(String ruta) {
+    if (ruta.startsWith('http')) {
+      return Future<String?>.value(ruta);
+    }
+    return _urls.putIfAbsent(ruta, () async {
+      try {
+        return await _incidencias.getUrlFoto(ruta);
+      } catch (e) {
+        debugPrint('⚠️ [JmIncidenciasCubit] Miniatura no disponible ($ruta): $e');
+        return null;
+      }
+    });
+  }
 }

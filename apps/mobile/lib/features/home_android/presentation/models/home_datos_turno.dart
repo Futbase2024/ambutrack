@@ -27,4 +27,15 @@ class HomeDatosTurno {
   final DateTime? entrada;
   final DateTime? finPrevisto;
   final String? matricula;
+
+  /// Minutos que lleva abierta la jornada después de la salida prevista
+  ///
+  /// `null` si no hay turno, no se conoce la salida o aún no ha llegado.
+  int? minutosExcedido(DateTime ahora) {
+    final DateTime? fin = finPrevisto;
+    if (!activo || fin == null || !ahora.isAfter(fin)) {
+      return null;
+    }
+    return ahora.difference(fin).inMinutes;
+  }
 }

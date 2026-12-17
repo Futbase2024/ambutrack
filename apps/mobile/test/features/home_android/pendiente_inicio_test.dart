@@ -53,6 +53,29 @@ void main() {
       expect(tipos(turno), isEmpty);
     });
 
+    test('turno de hoy pasado de hora → turno excedido (tapa el checklist)', () {
+      final HomeDatosTurno turno = HomeDatosTurno(
+        activo: true,
+        entrada: DateTime(2026, 12, 14, 0, 45),
+        finPrevisto: DateTime(2026, 12, 14, 7),
+      );
+      final List<PendienteInicio> p =
+          PendienteInicio.calcular(turno: turno, checklistHecho: false, oficina: false, ahora: ahora);
+      expect(p.map((PendienteInicio e) => e.tipo), <TipoPendienteInicio>[TipoPendienteInicio.turnoExcedido]);
+      expect(p.single.titulo, 'Tu turno terminó a las 07:00');
+      expect(p.single.detalle, startsWith('Llevas 2 h 30 min fuera de horario.'));
+    });
+
+    test('turno de hoy aún dentro de horario → no está excedido', () {
+      final HomeDatosTurno turno = HomeDatosTurno(
+        activo: true,
+        entrada: DateTime(2026, 12, 14, 7),
+        finPrevisto: DateTime(2026, 12, 14, 15),
+      );
+      expect(turno.minutosExcedido(ahora), isNull);
+      expect(tipos(turno), isEmpty);
+    });
+
     test('entrada de días atrás sin salida prevista → turno sin cerrar', () {
       final HomeDatosTurno turno = HomeDatosTurno(activo: true, entrada: DateTime(2026, 12, 11, 7, 42));
       expect(tipos(turno), <TipoPendienteInicio>[TipoPendienteInicio.turnoSinCerrar]);

@@ -12,6 +12,7 @@ final DateFormat _fecha = DateFormat('dd/MM/yyyy HH:mm');
 /// Badge del estado de una solicitud de reposición
 AppBadgeEstilo estiloSolicitudReposicion(EstadoSolicitudReposicion estado) => switch (estado) {
   EstadoSolicitudReposicion.pendiente => AppBadgeEstilo.aviso(estado.nombre),
+  EstadoSolicitudReposicion.preparada => AppBadgeEstilo.info(estado.nombre),
   EstadoSolicitudReposicion.servida => AppBadgeEstilo.ok(estado.nombre),
   EstadoSolicitudReposicion.rechazada => AppBadgeEstilo.error(estado.nombre),
   EstadoSolicitudReposicion.anulada => AppBadgeEstilo.neutro(estado.nombre),

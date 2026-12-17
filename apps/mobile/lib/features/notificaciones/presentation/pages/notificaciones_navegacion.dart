@@ -56,7 +56,20 @@ void navegarSegunTipoNotificacion(BuildContext context, NotificacionEntity notif
 
     case NotificacionTipo.incidenciaVehiculoReportada:
     case NotificacionTipo.incidenciaVehiculoActualizada:
+    case NotificacionTipo.incidenciaVehiculoAsignada:
+    case NotificacionTipo.incidenciaVehiculoCritica:
+    case NotificacionTipo.incidenciaVehiculoSinAtender:
       showIncidenciaDetalleSheet(context, notificacion);
+
+    case NotificacionTipo.ordenReparacionAsignada:
+    case NotificacionTipo.ordenReparacionFinalizada:
+    case NotificacionTipo.ordenReparacionEsperandoRepuestos:
+    case NotificacionTipo.ordenReparacionReabierta:
+      final String? ordenId = notificacion.entidadId;
+      if (ordenId != null) {
+        debugPrint('📍 [Notificaciones] Abriendo orden de reparación $ordenId');
+        context.push('/taller/ordenes/$ordenId');
+      }
 
     case NotificacionTipo.alertaCaducidad:
       debugPrint('📍 [Notificaciones] Navegando a Caducidades');

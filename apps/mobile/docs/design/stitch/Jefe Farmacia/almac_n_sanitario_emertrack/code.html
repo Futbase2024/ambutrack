@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Almacén sanitario — EmerTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E40AF',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFEFFF',
+        'on-primary-soft': '#001453',
+        'secondary': '#059669',
+        'on-secondary': '#002114',
+        'secondary-soft': '#ECFDF5',
+        'success': '#0B835C',
+        'warning': '#A06707',
+        'error': '#D23C3C',
+        'info': '#3370D5',
+        'emergency': '#DC2626',
+        'surface': '#F8FAFC',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F1F5F9',
+        'on-surface': '#111827',
+        'on-surface-muted': '#6B7280',
+        'outline': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-rounded { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Cabecera fija con buscador y filtros -->
+    <header class="sticky top-0 z-20 bg-surface-card border-b border-outline px-gutter-lg pt-12 pb-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h1 data-component-id="typography-headline-lg" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Almacén</h1>
+
+        <button id="open-entrada" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded bg-primary text-on-primary font-label text-label-md shadow-sm">
+          <span class="material-symbols-rounded text-[18px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-md">Entrada</span>
+        </button>
+      </div>
+
+      <div class="relative">
+        <span class="material-symbols-rounded text-[20px] text-on-surface-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+        <input type="search" aria-label="Buscar producto o lote" placeholder="Buscar producto o lote..." class="w-full min-h-[48px] pl-11 pr-4 rounded-md border border-outline bg-surface font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-primary">
+      </div>
+
+      <div class="flex items-center gap-gutter-sm overflow-x-auto pb-0.5">
+        <button type="button" class="shrink-0 min-h-[36px] px-3.5 rounded-full bg-primary text-on-primary font-label text-label-md">Todos</button>
+        <button type="button" class="shrink-0 min-h-[36px] px-3.5 rounded-full bg-surface border border-outline text-on-surface font-label text-label-md">Medicación</button>
+        <button type="button" class="shrink-0 min-h-[36px] px-3.5 rounded-full bg-surface border border-outline text-on-surface font-label text-label-md">Fungible</button>
+        <button type="button" class="shrink-0 min-h-[36px] px-3.5 rounded-full bg-surface border border-outline text-on-surface font-label text-label-md">Oxígeno</button>
+      </div>
+    </header>
+
+    <!-- Listado de productos con lotes y caducidades -->
+    <main class="flex-1 px-gutter-lg pt-gutter-lg pb-28 flex flex-col gap-gutter-md">
+
+      <!-- Producto 1: OK -->
+      <article class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-gutter-sm">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Suero fisiológico 500 ml</h2>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-muted tabular-nums">Lote SF-2026-08 · Cad. 09/2027</span>
+          </div>
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-soft text-on-secondary font-label text-label-sm w-fit shrink-0">
+            <span data-design-text-token="label-sm">OK</span>
+          </span>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">Disponible: 64 uds</span>
+          <button type="button" class="transfer-btn min-h-[40px] px-3 rounded bg-primary-soft text-primary font-label text-label-md">Transferir</button>
+        </div>
+      </article>
+
+      <!-- Producto 2: Caduca pronto -->
+      <article class="p-gutter-lg rounded-lg bg-surface-card border border-warning/40 shadow-sm flex flex-col gap-gutter-sm">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Adrenalina 1 mg/ml</h2>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-muted tabular-nums">Lote A-402 · Cad. 28/12/2026</span>
+          </div>
+          <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center px-2.5 py-1 rounded-full bg-warning/15 text-on-surface font-label text-label-sm w-fit shrink-0">
+            <span data-design-text-token="label-sm">Caduca pronto</span>
+          </span>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">Disponible: 12 uds</span>
+          <button type="button" class="transfer-btn min-h-[40px] px-3 rounded bg-primary-soft text-primary font-label text-label-md">Transferir</button>
+        </div>
+      </article>
+
+      <!-- Producto 3: Caducado -->
+      <article class="p-gutter-lg rounded-lg bg-surface-card border border-error/40 shadow-sm flex flex-col gap-gutter-sm">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Naloxona 0,4 mg/ml</h2>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-emergency tabular-nums">Lote NX-109 · Cad. 10/12/2026</span>
+          </div>
+          <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" class="inline-flex items-center px-2.5 py-1 rounded-full bg-error/15 text-on-surface font-label text-label-sm w-fit shrink-0">
+            <span data-design-text-token="label-sm">Caducado</span>
+          </span>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">Retirar: 4 uds</span>
+          <button type="button" class="retire-btn min-h-[40px] px-3 rounded bg-error/10 text-on-surface font-label text-label-md">Dar de baja</button>
+        </div>
+      </article>
+
+      <!-- Producto 4: Stock bajo -->
+      <article class="p-gutter-lg rounded-lg bg-surface-card border border-outline shadow-sm flex flex-col gap-gutter-sm">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Botella oxígeno 10 L (200 bar)</h2>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-muted tabular-nums">Lote OX-904 · Rev. 04/2028</span>
+          </div>
+          <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center px-2.5 py-1 rounded-full bg-warning/15 text-on-surface font-label text-label-sm w-fit shrink-0">
+            <span data-design-text-token="label-sm">Stock bajo</span>
+          </span>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">Disponible: 3 uds</span>
+          <button type="button" class="transfer-btn min-h-[40px] px-3 rounded bg-primary-soft text-primary font-label text-label-md">Transferir</button>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Hoja inferior (bottom sheet): Registrar entrada -->
+    <div id="entrada-sheet" class="fixed inset-0 z-40 hidden items-end justify-center bg-on-surface/50">
+      <div class="w-full max-w-[390px] bg-surface-card rounded-t-xl p-gutter-xl pb-8 flex flex-col gap-gutter-md shadow-xl">
+        <div class="w-10 h-1 rounded-full bg-outline mx-auto" aria-hidden="true"></div>
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Registrar entrada</h2>
+          <button type="button" id="close-entrada" aria-label="Cerrar" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-muted hover:bg-surface-subtle">
+            <span class="material-symbols-rounded text-[22px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-1.5">
+            <label for="prod-in" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Producto</label>
+            <select id="prod-in" class="w-full min-h-[48px] rounded border border-outline bg-surface px-3 py-2 font-body text-body-md text-on-surface">
+              <option>Naloxona 0,4 mg/ml</option>
+              <option>Adrenalina 1 mg/ml</option>
+              <option>Mascarillas FFP2</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="lote-in" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Lote</label>
+            <input id="lote-in" type="text" placeholder="Ej. NX-2026-12" class="w-full min-h-[48px] rounded border border-outline bg-surface px-3 py-2 font-mono text-mono-md text-on-surface">
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="cant-in" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Cantidad (uds)</label>
+            <input id="cant-in" type="number" min="1" step="1" value="20" class="w-full min-h-[48px] rounded border border-outline bg-surface px-3 py-2 font-body text-body-lg text-on-surface tabular-nums">
+          </div>
+          <button type="button" id="confirm-entrada" class="w-full min-h-[48px] rounded bg-primary text-on-primary font-label text-label-lg">Guardar entrada</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de navegación inferior fija (5 pestañas) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface-card border-t border-outline px-gutter-xs pt-2 pb-6">
+      <div class="grid grid-cols-5 items-center">
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-rounded text-[24px]" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Inicio</span>
+        </a>
+
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-rounded text-[24px]" aria-hidden="true">assignment</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Solicitudes</span>
+        </a>
+
+        <a href="#" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-primary font-label">
+          <span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">inventory_2</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Almacén</span>
+        </a>
+
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-rounded text-[24px]" aria-hidden="true">ambulance</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Flota</span>
+        </a>
+
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-on-surface-muted hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-rounded text-[24px]" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Perfil</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    const entradaSheet = document.getElementById('entrada-sheet');
+    document.getElementById('open-entrada').addEventListener('click', () => {
+      entradaSheet.classList.remove('hidden');
+      entradaSheet.classList.add('flex');
+    });
+    ['close-entrada', 'confirm-entrada'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => {
+        entradaSheet.classList.add('hidden');
+        entradaSheet.classList.remove('flex');
+      });
+    });
+  </script>
+
+
+
+</body></html>

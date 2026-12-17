@@ -45,9 +45,9 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(de
 /// 4. /checklist-ambulancia - Revisión pre-servicio (protegida)
 /// 5. /partes-diarios - Parte diario: resumen de la jornada (protegida)
 /// 6. /incidencias - Redirige a /vehiculo/reportar-incidencia
-/// 7. /notificaciones, /vestuario y /mi-cuadrante (protegidas)
+/// 7. /notificaciones, /vestuario, /mi-cuadrante y /taller/ordenes (protegidas)
 /// 8. Modos de jefatura (multirol), cada uno con su barra inferior:
-///    /jefe-personal/..., /jefe-mantenimiento/..., /farmacia/... y /trafico/... (solo con el rol)
+///    /jefe-personal/..., /jefe-mantenimiento/..., /mecanico/..., /farmacia/... y /trafico/... (solo con el rol)
 ///
 /// Las rutas de cada feature viven en `routes/`.
 GoRouter createAppRouter(AuthBloc authBloc) {
@@ -59,6 +59,7 @@ GoRouter createAppRouter(AuthBloc authBloc) {
       appShellRoute(_rootNavigatorKey),
       jefePersonalShellRoute(_rootNavigatorKey),
       jefeMantenimientoShellRoute(_rootNavigatorKey),
+      mecanicoShellRoute(_rootNavigatorKey),
       responsableFarmaciaShellRoute(_rootNavigatorKey),
       jefeTraficoShellRoute(_rootNavigatorKey),
       registroHorarioRoute(),
@@ -68,6 +69,7 @@ GoRouter createAppRouter(AuthBloc authBloc) {
       notificacionesRoute(),
       vestuarioRoute(),
       miCuadranteRoute(),
+      tallerOrdenesRoute(),
     ],
 
     // Protección de rutas basada en AuthBloc

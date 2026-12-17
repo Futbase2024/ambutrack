@@ -6,10 +6,11 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/jefatura/jefatura_cabecera_inicio.dart';
 import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
 import '../../../../core/widgets/modo/selector_modo.dart';
-import '../../../its/presentation/widgets/its_inicio_tarjeta.dart';
-import '../../../its/routes/its_routes.dart';
 import '../cubit/rf_inicio_cubit.dart';
+import '../cubit/rf_solicitudes_cubit.dart';
+import '../widgets/rf_inicio_flota.dart';
 import '../widgets/rf_inicio_secciones.dart';
+import '../widgets/rf_solicitudes_recientes.dart';
 
 /// Inicio del modo Responsable de Farmacia y Material
 class RfInicioPage extends StatelessWidget {
@@ -17,39 +18,56 @@ class RfInicioPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<RfInicioCubit>(create: (_) => getIt<RfInicioCubit>()..cargar(), child: const _RfInicioView());
+    return MultiBlocProvider(
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<RfInicioCubit>(create: (_) => getIt<RfInicioCubit>()..cargar()),
+        // Solicitudes pendientes y hoja "Preparar" desde el Inicio
+        BlocProvider<RfSolicitudesCubit>(create: (_) => getIt<RfSolicitudesCubit>()..cargar()),
+      ],
+      child: const _RfInicioView(),
+    );
   }
 }
 
 class _RfInicioView extends StatelessWidget {
   const _RfInicioView();
 
+  Future<void> _recargar(BuildContext context) =>
+      Future.wait<void>(<Future<void>>[
+        context.read<RfInicioCubit>().cargar(),
+        context.read<RfSolicitudesCubit>().cargar(),
+      ]);
+
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: AppColors.surface,
-      child: Column(
-        children: <Widget>[
-          const JefaturaCabeceraInicio(acciones: <Widget>[SelectorModoChip()]),
-          Expanded(
-            child: BlocBuilder<RfInicioCubit, RfInicioState>(
-              builder: (BuildContext context, RfInicioState state) {
-                final RfInicioCubit cubit = context.read<RfInicioCubit>();
-                final bool hayDatos = state.carga == CargaJefatura.listo || state.lineas.isNotEmpty;
-                return JefaturaCargaView(
-                  carga: hayDatos ? CargaJefatura.listo : state.carga,
-                  error: state.error,
-                  onReintentar: cubit.cargar,
-                  child: RefreshIndicator(
-                    onRefresh: cubit.cargar,
-                    color: AppColors.primary,
-                    child: _Contenido(state: state),
-                  ),
-                );
-              },
+    return BlocListener<RfSolicitudesCubit, RfSolicitudesState>(
+      // Al preparar se reserva stock: las alertas del almacén cambian
+      listenWhen: (RfSolicitudesState a, RfSolicitudesState b) => a.procesando && !b.procesando,
+      listener: (BuildContext context, _) => context.read<RfInicioCubit>().cargar(),
+      child: ColoredBox(
+        color: AppColors.surface,
+        child: Column(
+          children: <Widget>[
+            const JefaturaCabeceraInicio(etiqueta: 'Farmacia y Material', acciones: <Widget>[SelectorModoChip()]),
+            Expanded(
+              child: BlocBuilder<RfInicioCubit, RfInicioState>(
+                builder: (BuildContext context, RfInicioState state) {
+                  final bool hayDatos = state.carga == CargaJefatura.listo || state.lineas.isNotEmpty;
+                  return JefaturaCargaView(
+                    carga: hayDatos ? CargaJefatura.listo : state.carga,
+                    error: state.error,
+                    onReintentar: () => _recargar(context),
+                    child: RefreshIndicator(
+                      onRefresh: () => _recargar(context),
+                      color: AppColors.primary,
+                      child: _Contenido(state: state),
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -62,31 +80,20 @@ class _Contenido extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final int pendientes = context.select(
+      (RfSolicitudesCubit c) => c.state.grupos(RfPestanaSolicitudes.pendientes).length,
+    );
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: <Widget>[
-        RfIndicadores(state: state),
-        const SizedBox(height: 16),
-        RfPendientesSeccion(pendientes: state.pendientes),
-        const SizedBox(height: 16),
-        RfMaterialAvisoSeccion(
-          titulo: 'Caducidades próximas',
-          icono: Icons.event_busy_rounded,
-          color: AppColors.error,
-          lineas: state.caducidades,
-          vacio: 'Nada caduca en los próximos 30 días.',
-        ),
-        const SizedBox(height: 16),
-        RfMaterialAvisoSeccion(
-          titulo: 'Stock bajo',
-          icono: Icons.trending_down_rounded,
-          color: AppColors.warning,
-          lineas: state.stockBajo,
-          vacio: 'Ningún producto por debajo del mínimo.',
-        ),
-        const SizedBox(height: 16),
-        const ItsInicioTarjeta(rutaIts: rutaItsFarmacia),
+        RfIndicadoresInicio(state: state, pendientes: pendientes),
+        const SizedBox(height: 24),
+        const RfSolicitudesRecientesSeccion(),
+        const SizedBox(height: 24),
+        RfAlertasAlmacenSeccion(alertas: state.alertas),
+        const SizedBox(height: 24),
+        RfFlotaAvisosSeccion(state: state),
       ],
     );
   }

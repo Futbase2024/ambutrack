@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/tarjetas/app_tarjeta.dart';
+import '../../../registro_horario/domain/services/calculador_avisos_jornada.dart';
 import '../../../registro_horario/presentation/utils/turno_activo.dart';
 import '../models/home_datos_turno.dart';
 
@@ -20,6 +21,7 @@ class _Acceso {
     this.colorTitulo = AppColors.onSurface,
     this.icono,
     this.colorIcono = AppColors.primary,
+    this.alerta = false,
   });
 
   /// Ilustración en `lib/assets/images/acceso_*.png` (256 px); vacía si usa [icono]
@@ -34,12 +36,16 @@ class _Acceso {
   final String ruta;
   final bool requiereTurno;
   final Color colorTitulo;
+
+  /// Turno pasado de hora: tarjeta teñida, subtítulo en rojo y marca de alerta
+  final bool alerta;
 }
 
 /// Cuadrícula 2×3 con los accesos más usados: ilustración grande centrada
 ///
 /// "Fichar" cambia según el turno: sin turno → "Iniciar turno"; con turno →
-/// "Finalizar turno" con la hora de entrada. Fichar y Partes diarios siempre
+/// "Finalizar turno" con la hora de entrada (o, pasada la salida prevista, en
+/// alerta con el tiempo fuera de horario). Fichar y Partes diarios siempre
 /// están disponibles; el resto necesita el turno iniciado (ilustración en
 /// gris + candado y, al pulsarlos, se explica por qué).
 ///
@@ -87,6 +93,20 @@ class HomeAccesosRapidos extends StatelessWidget {
           '/registro-horario', requiereTurno: false);
     }
     final DateTime? entrada = turno.entrada;
+    final int? excedido = turno.minutosExcedido(DateTime.now());
+    if (excedido != null) {
+      return _Acceso(
+        '$_ruta/acceso_fichar.png',
+        AppColors.error.withValues(alpha: 0.16),
+        'Finalizar turno',
+        // Corto para caber en media pantalla de móvil; la hora de fin ya sale en cabecera y pendientes
+        'Pasado +${CalculadorAvisosJornada.formatearMinutos(excedido)}',
+        '/registro-horario',
+        requiereTurno: false,
+        colorTitulo: AppColors.error,
+        alerta: true,
+      );
+    }
     return _Acceso(
       '$_ruta/acceso_fichar.png',
       AppColors.error.withValues(alpha: 0.10),
@@ -134,7 +154,10 @@ class _AccesoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool alerta = acceso.alerta && !bloqueado;
     return AppTarjeta(
+      colorBorde: alerta ? AppColors.error.withValues(alpha: 0.8) : null,
+      colorFondo: alerta ? AppColors.error.withValues(alpha: 0.06) : null,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       onTap: () => bloqueado ? avisarRequiereTurno(context, acceso.titulo) : context.push(acceso.ruta),
       child: Stack(
@@ -160,11 +183,21 @@ class _AccesoTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.caption.copyWith(fontSize: 12, color: AppColors.onSurfaceMuted),
+                  style: AppTextStyles.caption.copyWith(
+                    fontSize: 12,
+                    color: alerta ? AppColors.error : AppColors.onSurfaceMuted,
+                    fontWeight: alerta ? FontWeight.w600 : null,
+                  ),
                 ),
               ],
             ),
           ),
+          if (alerta)
+            const Positioned(
+              top: 0,
+              right: 0,
+              child: Icon(Icons.error_rounded, size: 22, color: AppColors.error),
+            ),
           if (bloqueado)
             const Positioned(
               top: 0,

@@ -17,6 +17,46 @@ class RfReposicionRepositoryImpl implements RfReposicionRepository {
       _reposicion.getSolicitudes(estado: estado);
 
   @override
+  Future<void> preparar({
+    required String solicitudId,
+    required String stockId,
+    required int cantidad,
+    String? motivoNoFefo,
+    bool retirarCaducado = true,
+  }) {
+    debugPrint('📦 [RfReposicionRepository] Preparando solicitud $solicitudId desde $stockId');
+    return _reposicion.preparar(
+      solicitudId: solicitudId,
+      stockId: stockId,
+      cantidad: cantidad,
+      motivoNoFefo: motivoNoFefo,
+      retirarCaducado: retirarCaducado,
+    );
+  }
+
+  @override
+  Future<void> entregar(String solicitudId) {
+    debugPrint('📦 [RfReposicionRepository] Entregando solicitud $solicitudId');
+    return _reposicion.entregar(solicitudId);
+  }
+
+  @override
+  Future<void> cambiarBotella({
+    required String stockVehiculoId,
+    required int posicion,
+    required String stockId,
+    String? motivoNoFefo,
+  }) {
+    debugPrint('📦 [RfReposicionRepository] Cambiando botella $stockVehiculoId#$posicion');
+    return _reposicion.cambiarBotella(
+      stockVehiculoId: stockVehiculoId,
+      posicion: posicion,
+      stockId: stockId,
+      motivoNoFefo: motivoNoFefo,
+    );
+  }
+
+  @override
   Future<List<LoteAlmacenEntity>> getLotesAlmacen(String productoId) => _reposicion.getLotesAlmacen(productoId);
 
   @override

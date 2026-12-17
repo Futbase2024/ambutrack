@@ -8,7 +8,7 @@ import '../../../../core/widgets/dialogs/dialogs.dart';
 import '../cubit/jm_incidencia_detalle_cubit.dart';
 import '../utils/jm_formato.dart';
 
-/// Hoja "Cambiar estado". Si [esPropia], los estados que cierran quedan bloqueados.
+/// Hoja "Cambiar estado". Si [esPropia] (o modo mecánico), los estados que cierran quedan bloqueados.
 Future<void> mostrarEstadoSheet(BuildContext context, {required bool esPropia}) {
   final JmIncidenciaDetalleCubit cubit = context.read<JmIncidenciaDetalleCubit>();
   return showModalBottomSheet<void>(
@@ -82,7 +82,8 @@ class _EstadoSheet extends StatelessWidget {
             if (esPropia) ...<Widget>[
               const SizedBox(height: 8),
               Text(
-                'La reportaste tú: Resuelta y Cerrada las pone otro jefe de mantenimiento o un administrador.',
+                'Resuelta y Cerrada las pone un jefe de mantenimiento o un administrador '
+                '(nunca quien reportó la incidencia).',
                 style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted),
               ),
             ],

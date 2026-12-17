@@ -5,12 +5,14 @@ import '../../../core/config/routes/route_transitions.dart';
 import '../../../core/widgets/layouts/app_bottom_nav.dart';
 import '../../its/routes/its_routes.dart';
 import '../../perfil/presentation/pages/perfil_page.dart';
+import '../presentation/cubit/jm_flota_cubit.dart';
 import '../presentation/pages/jm_flota_page.dart';
 import '../presentation/pages/jm_incidencia_detalle_page.dart';
 import '../presentation/pages/jm_incidencias_page.dart';
 import '../presentation/pages/jm_inicio_page.dart';
 import '../presentation/pages/jm_planificar_page.dart';
 import '../presentation/pages/jm_vehiculo_detalle_page.dart';
+import '../presentation/pages/jm_vencimientos_page.dart';
 
 /// Pestañas del modo Jefe de Mantenimiento, en el mismo orden que [jefeMantenimientoBranches]
 const List<AppBottomNavItem> pestanasJefeMantenimiento = <AppBottomNavItem>[
@@ -26,6 +28,9 @@ const List<AppBottomNavItem> pestanasJefeMantenimiento = <AppBottomNavItem>[
 
 /// Ruta de la pantalla "Planificar mantenimiento" (a pantalla completa)
 const String rutaPlanificarMantenimiento = '/jefe-mantenimiento/flota/planificar';
+
+/// Ruta de la lista completa de vencimientos (a pantalla completa)
+const String rutaVencimientosMantenimiento = '/jefe-mantenimiento/vencimientos';
 
 /// Raíces de las pestañas del modo Jefe de Mantenimiento
 const List<String> rutasPestanasJefeMantenimiento = <String>[
@@ -43,7 +48,22 @@ List<StatefulShellBranch> jefeMantenimientoBranches(GlobalKey<NavigatorState> ro
   return <StatefulShellBranch>[
     StatefulShellBranch(
       routes: <RouteBase>[
-        tabRoute(path: '/jefe-mantenimiento', name: 'jm-inicio', builder: (_) => const JmInicioPage()),
+        tabRoute(
+          path: '/jefe-mantenimiento',
+          name: 'jm-inicio',
+          builder: (_) => const JmInicioPage(),
+          routes: <RouteBase>[
+            animatedRoute(
+              parentNavigatorKey: rootKey,
+              path: 'vencimientos',
+              name: 'jm-vencimientos',
+              builder: (GoRouterState state) {
+                final Object? extra = state.extra;
+                return JmVencimientosPage(abrirId: extra is String ? extra : null);
+              },
+            ),
+          ],
+        ),
       ],
     ),
     StatefulShellBranch(
@@ -68,7 +88,10 @@ List<StatefulShellBranch> jefeMantenimientoBranches(GlobalKey<NavigatorState> ro
         tabRoute(
           path: '/jefe-mantenimiento/flota',
           name: 'jm-flota',
-          builder: (_) => const JmFlotaPage(),
+          builder: (GoRouterState state) => JmFlotaPage(
+            filtro: FiltroFlota.values.asNameMap()[state.uri.queryParameters['estado']],
+            marca: state.uri.queryParameters['t'],
+          ),
           routes: <RouteBase>[
             // Antes de ':id' para que "planificar" e "its" no se interpreten como ID de vehículo
             animatedRoute(

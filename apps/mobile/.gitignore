@@ -53,3 +53,7 @@ app.*.map.json
 # Informes de Gradle (AGP 8.13)
 /android/build/
 
+
+# Autoactualización Android: clave de subida y hash del último APK publicado
+scripts/.publicar_android.env
+scripts/.ultimo_libapp_android

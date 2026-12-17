@@ -73,7 +73,7 @@ class HomeHeader extends StatelessWidget {
   }
 }
 
-/// Chip con el horario del turno y la matrícula del vehículo
+/// Chip con el horario del turno y la matrícula del vehículo (en rojo si ya pasó la salida)
 class _TurnoChip extends StatelessWidget {
   const _TurnoChip({required this.turno});
 
@@ -98,28 +98,37 @@ class _TurnoChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool activo = turno.activo;
+    final bool excedido = turno.minutosExcedido(DateTime.now()) != null;
+    final String texto = excedido ? '${_texto()} · terminado' : _texto();
+    final Color colorFondo = excedido
+        ? AppColors.error.withValues(alpha: 0.12)
+        : (activo ? AppColors.primarySoft : AppColors.surfaceSubtle);
+    final Color colorIcono = excedido ? AppColors.error : (activo ? AppColors.primary : AppColors.onSurfaceMuted);
+    final Color colorTexto =
+        excedido ? AppColors.error : (activo ? AppColors.onPrimarySoft : AppColors.onSurfaceMuted);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
-        color: activo ? AppColors.primarySoft : AppColors.surfaceSubtle,
+        color: colorFondo,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Icon(
-            activo ? Icons.schedule_rounded : Icons.schedule_outlined,
+            excedido ? Icons.timer_off_outlined : (activo ? Icons.schedule_rounded : Icons.schedule_outlined),
             size: 15,
-            color: activo ? AppColors.primary : AppColors.onSurfaceMuted,
+            color: colorIcono,
           ),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
-              _texto(),
+              texto,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.caption.copyWith(
-                color: activo ? AppColors.onPrimarySoft : AppColors.onSurfaceMuted,
+                color: colorTexto,
+                fontWeight: excedido ? FontWeight.w600 : null,
                 letterSpacing: 0.1,
                 fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),

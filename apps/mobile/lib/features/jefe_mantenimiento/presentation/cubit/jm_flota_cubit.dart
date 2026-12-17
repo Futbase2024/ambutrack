@@ -60,6 +60,9 @@ class JmFlotaState extends Equatable {
     }).toList();
   }
 
+  /// Vehículos de un filtro de estado (sin aplicar la búsqueda)
+  int contar(FiltroFlota f) => vehiculos.where((VehiculoEntity v) => f.admite(v.estado)).length;
+
   JmFlotaState copyWith({
     CargaJefatura? carga,
     List<VehiculoEntity>? vehiculos,

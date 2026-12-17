@@ -6,6 +6,7 @@ import '../../theme/app_colors.dart';
 ///
 /// - [destacada]: borde primario de 2px y radio 16 (p. ej. siguiente servicio).
 /// - [colorBorde] / [radio]: personalizan el borde de 1px de la tarjeta normal.
+/// - [colorFondo]: fondo teñido para avisos que deben destacar (p. ej. alertas).
 class AppTarjeta extends StatelessWidget {
   const AppTarjeta({
     super.key,
@@ -13,6 +14,7 @@ class AppTarjeta extends StatelessWidget {
     this.onTap,
     this.destacada = false,
     this.colorBorde,
+    this.colorFondo,
     this.radio,
     this.padding = const EdgeInsets.all(16),
   });
@@ -21,6 +23,7 @@ class AppTarjeta extends StatelessWidget {
   final VoidCallback? onTap;
   final bool destacada;
   final Color? colorBorde;
+  final Color? colorFondo;
   final double? radio;
   final EdgeInsetsGeometry padding;
 
@@ -36,7 +39,7 @@ class AppTarjeta extends StatelessWidget {
         ],
       ),
       child: Material(
-        color: AppColors.surfaceCard,
+        color: colorFondo ?? AppColors.surfaceCard,
         shape: RoundedRectangleBorder(
           borderRadius: borde,
           side: destacada

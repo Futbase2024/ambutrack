@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/jefatura/jefatura_stitch.dart';
 
-/// Tira horizontal de fotos de la avería; al tocar una se ve a pantalla completa
+/// Fotos de la avería en rejilla de 2 columnas; al tocar una se ve a pantalla completa
 class JmIncidenciaFotos extends StatelessWidget {
   const JmIncidenciaFotos({super.key, required this.urls});
 
@@ -14,21 +14,17 @@ class JmIncidenciaFotos extends StatelessWidget {
     if (urls.isEmpty) {
       return const SizedBox.shrink();
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text('Fotos', style: AppTextStyles.subtitle.copyWith(color: AppColors.onSurface)),
-        const SizedBox(height: 8),
-        SizedBox(
-          height: 96,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: urls.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (BuildContext context, int i) => _Miniatura(url: urls[i]),
-          ),
-        ),
-      ],
+    return JefaturaBloque(
+      titulo: 'Fotos adjuntas',
+      child: GridView.count(
+        crossAxisCount: 2,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        childAspectRatio: 1.5,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        children: <Widget>[for (final String u in urls) _Miniatura(url: u)],
+      ),
     );
   }
 }
@@ -68,21 +64,20 @@ class _Miniatura extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => _ampliar(context),
-      borderRadius: BorderRadius.circular(12),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+    return Material(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: const BorderSide(color: AppColors.outline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _ampliar(context),
         child: Image.network(
           url,
-          width: 96,
-          height: 96,
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => Container(
-            width: 96,
-            height: 96,
+          errorBuilder: (_, _, _) => const ColoredBox(
             color: AppColors.surfaceSubtle,
-            child: const Icon(Icons.broken_image_outlined, color: AppColors.onSurfaceMuted),
+            child: Center(child: Icon(Icons.broken_image_outlined, color: AppColors.onSurfaceMuted)),
           ),
         ),
       ),

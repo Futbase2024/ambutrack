@@ -16,6 +16,8 @@ class JmVehiculoDetalleState extends Equatable {
     this.checklist,
     this.dotacion = const <StockVehiculoEntity>[],
     this.mantenimientos = const <MantenimientoEntity>[],
+    this.documentos = const <DocumentacionVehiculoEntity>[],
+    this.itv = const <ItvRevisionEntity>[],
     this.error,
   });
 
@@ -34,12 +36,20 @@ class JmVehiculoDetalleState extends Equatable {
 
   /// Mantenimientos completados, más recientes primero
   final List<MantenimientoEntity> mantenimientos;
+
+  /// Documentos del vehículo (seguros, permisos...), por fecha de vencimiento
+  final List<DocumentacionVehiculoEntity> documentos;
+
+  /// ITV y revisiones, más recientes primero
+  final List<ItvRevisionEntity> itv;
   final String? error;
 
   JmVehiculoDetalleState conExtras({
     ChecklistVehiculoEntity? checklist,
     List<StockVehiculoEntity>? dotacion,
     List<MantenimientoEntity>? mantenimientos,
+    List<DocumentacionVehiculoEntity>? documentos,
+    List<ItvRevisionEntity>? itv,
   }) {
     return JmVehiculoDetalleState(
       carga: carga,
@@ -49,6 +59,8 @@ class JmVehiculoDetalleState extends Equatable {
       checklist: checklist ?? this.checklist,
       dotacion: dotacion ?? this.dotacion,
       mantenimientos: mantenimientos ?? this.mantenimientos,
+      documentos: documentos ?? this.documentos,
+      itv: itv ?? this.itv,
       error: error,
     );
   }
@@ -62,6 +74,8 @@ class JmVehiculoDetalleState extends Equatable {
     checklist,
     dotacion,
     mantenimientos,
+    documentos,
+    itv,
     error,
   ];
 }
@@ -105,13 +119,19 @@ class JmVehiculoDetalleCubit extends Cubit<JmVehiculoDetalleState> {
     }
   }
 
-  /// Checklist, dotación e historial: informativos, si alguno falla la ficha sigue siendo usable
+  /// URL que se puede abrir de un documento adjunto
+  Future<String> urlDocumento(String url) => _flota.urlDocumento(url);
+
+  /// Checklist, dotación, documentos e historiales: informativos, si alguno falla la ficha sigue siendo usable
   Future<void> _cargarExtras(String id) async {
     final List<Object?> r = await Future.wait<Object?>(<Future<Object?>>[
       _seguro<ChecklistVehiculoEntity?>(() => _flota.getUltimoChecklist(id), 'checklist'),
       _seguro<List<StockVehiculoEntity>>(() => _flota.getDotacion(id), 'dotación'),
       _seguro<List<MantenimientoEntity>>(() => _flota.getMantenimientos(id), 'mantenimientos'),
+      _seguro<List<DocumentacionVehiculoEntity>>(() => _flota.getDocumentos(id), 'documentación'),
+      _seguro<List<ItvRevisionEntity>>(() => _flota.getItvRevisiones(id), 'ITV'),
     ]);
+    final List<ItvRevisionEntity>? itv = r[4] as List<ItvRevisionEntity>?;
     final List<MantenimientoEntity>? mant = r[2] as List<MantenimientoEntity>?;
     emit(
       state.conExtras(
@@ -121,6 +141,11 @@ class JmVehiculoDetalleCubit extends Cubit<JmVehiculoDetalleState> {
             ? null
             : (mant.where((MantenimientoEntity m) => m.estado == EstadoMantenimiento.completado).toList()
                 ..sort((MantenimientoEntity a, MantenimientoEntity b) => b.fecha.compareTo(a.fecha))),
+        documentos: r[3] as List<DocumentacionVehiculoEntity>?,
+        itv: itv == null
+            ? null
+            : (List<ItvRevisionEntity>.of(itv)
+                ..sort((ItvRevisionEntity a, ItvRevisionEntity b) => b.fecha.compareTo(a.fecha))),
       ),
     );
   }

@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../core/config/router_config.dart';
 import '../core/config/routes/navegacion.dart';
 import '../core/di/injection.dart';
+import '../core/services/actualizacion_android/actualizacion_android.dart';
 import '../core/services/app_lock_service.dart';
 import '../core/services/gps_tracking_service.dart';
 import '../core/services/push_notifications_service.dart';
@@ -52,6 +53,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   late final LocalNotificationsService _notificationsService;
   late final GoRouter _router;
   late final GpsTrackingService _gpsService;
+  late final ActualizacionAndroid _actualizacion;
   final AppLockService _appLock = getIt<AppLockService>();
   final AlertasTurnoCubit _alertasTurno = getIt<AlertasTurnoCubit>();
   final PushNotificationsService _push = getIt<PushNotificationsService>();
@@ -83,6 +85,12 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
     // Crear router
     _router = createAppRouter(_authBloc);
+
+    // Autoactualización del APK (Android prod, fuera de Google Play)
+    _actualizacion = ActualizacionAndroid(
+      contexto: () => _router.routerDelegate.navigatorKey.currentContext,
+      puedeMostrar: () => !_appLock.bloqueada,
+    )..iniciar();
 
     // Verificar sesión existente al iniciar
     _authBloc.add(const AuthCheckRequested());
@@ -224,6 +232,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _appLock.removeListener(_sincronizarBloqueo);
+    _actualizacion.dispose();
     unawaited(_gpsService.dispose());
     _router.dispose();
     super.dispose();

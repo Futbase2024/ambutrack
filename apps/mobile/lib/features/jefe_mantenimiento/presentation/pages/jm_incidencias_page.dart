@@ -12,22 +12,29 @@ import '../cubit/jm_incidencias_cubit.dart';
 import '../utils/jm_formato.dart';
 import '../utils/jm_resumen_flota.dart';
 import '../widgets/jm_incidencia_card.dart';
+import '../widgets/jm_segmentos.dart';
 
-/// Incidencias de vehículo por segmento: Abiertas · En taller · Resueltas
+/// Incidencias de vehículo por segmento: Abiertas · En taller · Resueltas.
+///
+/// [rutaDetalle] = raíz de la ficha (`<rutaDetalle>/<id>`): la del jefe o la del modo Mecánico.
 class JmIncidenciasPage extends StatelessWidget {
-  const JmIncidenciasPage({super.key});
+  const JmIncidenciasPage({super.key, this.rutaDetalle = '/jefe-mantenimiento/incidencias'});
+
+  final String rutaDetalle;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<JmIncidenciasCubit>(
       create: (_) => getIt<JmIncidenciasCubit>()..cargar(),
-      child: const _JmIncidenciasView(),
+      child: _JmIncidenciasView(rutaDetalle: rutaDetalle),
     );
   }
 }
 
 class _JmIncidenciasView extends StatelessWidget {
-  const _JmIncidenciasView();
+  const _JmIncidenciasView({required this.rutaDetalle});
+
+  final String rutaDetalle;
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +62,7 @@ class _JmIncidenciasView extends StatelessWidget {
                   child: RefreshIndicator(
                     onRefresh: cubit.cargar,
                     color: AppColors.primary,
-                    child: _Lista(items: state.visibles, segmento: state.segmento),
+                    child: _Lista(items: state.visibles, segmento: state.segmento, rutaDetalle: rutaDetalle),
                   ),
                 ),
               ),
@@ -77,30 +84,27 @@ class _Segmentos extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: SizedBox(
-        width: double.infinity,
-        child: SegmentedButton<SegmentoIncidencias>(
-          showSelectedIcon: false,
-          segments: <ButtonSegment<SegmentoIncidencias>>[
-            for (final SegmentoIncidencias s in SegmentoIncidencias.values)
-              ButtonSegment<SegmentoIncidencias>(value: s, label: Text('${s.etiqueta} (${state.contar(s)})')),
-          ],
-          selected: <SegmentoIncidencias>{state.segmento},
-          onSelectionChanged: (Set<SegmentoIncidencias> s) => onElegir(s.first),
-        ),
+      child: JmSegmentos<SegmentoIncidencias>(
+        opciones: <JmSegmento<SegmentoIncidencias>>[
+          for (final SegmentoIncidencias s in SegmentoIncidencias.values)
+            JmSegmento<SegmentoIncidencias>(valor: s, etiqueta: s.etiqueta, cantidad: state.contar(s)),
+        ],
+        elegido: state.segmento,
+        onElegir: onElegir,
       ),
     );
   }
 }
 
 class _Lista extends StatelessWidget {
-  const _Lista({required this.items, required this.segmento});
+  const _Lista({required this.items, required this.segmento, required this.rutaDetalle});
 
   final List<JmIncidenciaConVehiculo> items;
   final SegmentoIncidencias segmento;
+  final String rutaDetalle;
 
   Future<void> _abrir(BuildContext context, String id) async {
-    await context.push<void>('/jefe-mantenimiento/incidencias/$id');
+    await context.push<void>('$rutaDetalle/$id');
     if (context.mounted) {
       await context.read<JmIncidenciasCubit>().cargar();
     }
@@ -114,15 +118,20 @@ class _Lista extends StatelessWidget {
         children: <Widget>[
           const SizedBox(height: 48),
           AppEmptyState(
-            icon: Icons.check_circle_outline_rounded,
+            icon: segmento == SegmentoIncidencias.resueltas
+                ? Icons.history_rounded
+                : Icons.check_circle_outline_rounded,
             title: 'Sin incidencias ${segmento.etiqueta.toLowerCase()}',
+            message: segmento == SegmentoIncidencias.resueltas
+                ? 'Aquí aparecerán las incidencias resueltas y cerradas.'
+                : 'Toda la flota está en orden en este apartado.',
           ),
         ],
       );
     }
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       itemCount: items.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (BuildContext context, int i) =>

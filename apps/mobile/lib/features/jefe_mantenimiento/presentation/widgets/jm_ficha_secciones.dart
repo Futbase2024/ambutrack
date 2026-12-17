@@ -3,27 +3,48 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
+import '../../../../core/widgets/jefatura/jefatura_stitch.dart';
+import 'jm_vehiculo_ficha.dart';
 
-/// Elementos que faltaban o estaban dañados en el último checklist
+/// "Último checklist": fallos (faltas y daños) destacados en rojo o "todo correcto"
 class JmChecklistFallos extends StatelessWidget {
   const JmChecklistFallos({super.key, required this.checklist});
 
-  final ChecklistVehiculoEntity checklist;
+  final ChecklistVehiculoEntity? checklist;
 
   @override
   Widget build(BuildContext context) {
-    final List<ItemChecklistEntity> fallos = checklist.items
-        .where((ItemChecklistEntity i) => i.resultado == ResultadoItem.ausente || i.resultado == ResultadoItem.danado)
-        .toList();
-    return JefaturaSeccion(
-      titulo: 'Fallos del último checklist',
-      icono: Icons.fact_check_outlined,
-      color: fallos.isEmpty ? AppColors.success : AppColors.error,
-      child: fallos.isEmpty
-          ? const JefaturaVacio('Todo correcto en el último checklist.')
-          : Column(children: <Widget>[for (final ItemChecklistEntity f in fallos) _FilaFallo(item: f)]),
+    final ChecklistVehiculoEntity? c = checklist;
+    final List<ItemChecklistEntity> fallos = c == null
+        ? const <ItemChecklistEntity>[]
+        : c.items
+              .where(
+                (ItemChecklistEntity i) => i.resultado == ResultadoItem.ausente || i.resultado == ResultadoItem.danado,
+              )
+              .toList();
+    return JefaturaBloque(
+      titulo: 'Último checklist',
+      detalle: detalleUltimoChecklist(c),
+      child: c == null
+          ? const JefaturaTodoEnOrden('Este vehículo aún no tiene checklists.')
+          : fallos.isEmpty
+          ? const JefaturaTodoEnOrden('Todo correcto en el último checklist.')
+          : Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.error.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
+              ),
+              child: Column(
+                children: <Widget>[
+                  for (int i = 0; i < fallos.length; i++) ...<Widget>[
+                    if (i > 0) const SizedBox(height: 8),
+                    _FilaFallo(item: fallos[i]),
+                  ],
+                ],
+              ),
+            ),
     );
   }
 }
@@ -36,32 +57,26 @@ class _FilaFallo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool falta = item.resultado == ResultadoItem.ausente;
-    final Color color = falta ? AppColors.error : AppColors.warning;
-    final String? obs = item.observaciones;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Icon(falta ? Icons.error_outline : Icons.warning_amber_rounded, size: 18, color: color),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  '${item.itemNombre} · ${falta ? 'Falta' : 'Dañado'}',
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurface),
-                ),
-                if (obs != null && obs.trim().isNotEmpty)
-                  Text(obs, style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted)),
-              ],
-            ),
+    final String? obs = item.observaciones?.trim();
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Icon(
+          falta ? Icons.error_rounded : Icons.warning_rounded,
+          size: 20,
+          color: falta ? AppColors.emergency : AppColors.warning,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text('${item.itemNombre} · ${falta ? 'Falta' : 'Dañado'}', style: JefaturaTexto.labelMd),
+              if (obs != null && obs.isNotEmpty) Text(obs, style: JefaturaTexto.labelSm),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -72,19 +87,14 @@ class JmHistorialMantenimientoSeccion extends StatelessWidget {
 
   final List<MantenimientoEntity> mantenimientos;
 
-  static const int _maximo = 5;
-
   @override
   Widget build(BuildContext context) {
-    return JefaturaSeccion(
+    return JefaturaBloque(
       titulo: 'Historial de mantenimiento',
-      icono: Icons.history_rounded,
       child: mantenimientos.isEmpty
-          ? const JefaturaVacio('Sin mantenimientos registrados.')
-          : Column(
-              children: <Widget>[
-                for (final MantenimientoEntity m in mantenimientos.take(_maximo)) _FilaMantenimiento(mantenimiento: m),
-              ],
+          ? const JefaturaTodoEnOrden('Sin mantenimientos registrados.')
+          : JefaturaListaTarjeta(
+              filas: <Widget>[for (final MantenimientoEntity m in mantenimientos) _FilaMantenimiento(mantenimiento: m)],
             ),
     );
   }
@@ -101,22 +111,23 @@ class _FilaMantenimiento extends StatelessWidget {
     final NumberFormat euros = NumberFormat.currency(locale: 'es', symbol: '€');
     final MantenimientoEntity m = mantenimiento;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
       child: Row(
         children: <Widget>[
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(m.descripcion, style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurface)),
+                Text(m.descripcion, style: JefaturaTexto.labelMd),
                 Text(
                   '${DateFormat('d MMM yyyy', 'es').format(m.fecha)} · ${km.format(m.kmVehiculo.round())} km',
-                  style: AppTextStyles.caption.copyWith(color: AppColors.onSurfaceMuted),
+                  style: JefaturaTexto.labelSm,
                 ),
               ],
             ),
           ),
-          Text(euros.format(m.costoTotal), style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w600)),
+          const SizedBox(width: 8),
+          Text(euros.format(m.costoTotal), style: JefaturaTexto.labelMd),
         ],
       ),
     );

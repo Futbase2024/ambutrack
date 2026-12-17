@@ -10,3 +10,4 @@ export 'servicios_routes.dart';
 export 'shell_routes.dart';
 export 'tramites_routes.dart';
 export 'vehiculo_routes.dart';
+export '../../../features/taller/routes/taller_routes.dart';

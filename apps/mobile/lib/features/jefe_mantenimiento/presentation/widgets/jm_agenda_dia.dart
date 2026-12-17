@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
+import '../../../../core/widgets/jefatura/jefatura_stitch.dart';
 import '../../../../core/widgets/tarjetas/app_tarjeta.dart';
 import 'jm_calendario_mes.dart';
 
@@ -21,13 +21,10 @@ class JmAgendaDia extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(
-          '${titulo[0].toUpperCase()}${titulo.substring(1)}',
-          style: AppTextStyles.title.copyWith(color: AppColors.onSurface),
-        ),
+        Text('${titulo[0].toUpperCase()}${titulo.substring(1)}', style: JefaturaTexto.headlineMd),
         const SizedBox(height: 8),
         if (citas.isEmpty)
-          const AppTarjeta(child: JefaturaVacio('No hay mantenimientos ni ITV programados este día.'))
+          const JefaturaTodoEnOrden('No hay mantenimientos ni ITV programados este día.')
         else
           for (final CitaMantenimientoEntity c in citas)
             Padding(
@@ -77,9 +74,9 @@ class JmCitaCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(_titulo, style: AppTextStyles.subtitle.copyWith(color: AppColors.onSurface)),
+                    Text(_titulo, style: JefaturaTexto.labelLg),
                     const SizedBox(height: 2),
-                    Text(_detalle, style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurfaceMuted)),
+                    Text(_detalle, style: JefaturaTexto.monoMd.copyWith(color: AppColors.onSurfaceMuted)),
                   ],
                 ),
               ),

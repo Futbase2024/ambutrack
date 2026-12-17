@@ -98,3 +98,23 @@ flutter {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
+
+// Release solo para ARM (móviles y tablets reales): fuera las librerías x86_64 de emuladores
+// (~6 MB del lector QR de ML Kit). abiFilters en buildTypes lo sobrescribe el plugin de Flutter.
+// Con --target-platform de UNA sola arquitectura (APK de 64 o de 32 bits para la autoactualización),
+// fuera también las librerías de plugins de la otra: si no, un APK de 32 bits con libs arm64 arrancaría
+// en 64 bits sin libflutter.so y se cerraría al abrir.
+val plataformasFlutter = (project.findProperty("target-platform") as String?)?.split(",").orEmpty()
+val abisExcluidas = when (plataformasFlutter) {
+    listOf("android-arm64") -> listOf("armeabi-v7a")
+    listOf("android-arm") -> listOf("arm64-v8a")
+    else -> emptyList()
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.packaging.jniLibs.excludes.add("lib/x86_64/**")
+        variant.packaging.jniLibs.excludes.add("lib/x86/**")
+        abisExcluidas.forEach { abi -> variant.packaging.jniLibs.excludes.add("lib/$abi/**") }
+    }
+}

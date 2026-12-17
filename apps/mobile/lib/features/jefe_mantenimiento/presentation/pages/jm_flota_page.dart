@@ -5,29 +5,66 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/badges/app_badge_estado.dart';
 import '../../../../core/widgets/jefatura/jefatura_comunes.dart';
-import '../../../../core/widgets/jefatura/jefatura_vehiculo_tile.dart';
 import '../../../../core/widgets/layouts/app_cabecera.dart';
 import '../../../../core/widgets/modo/selector_modo.dart';
 import '../../../../core/widgets/states/app_empty_state.dart';
-import '../../../its/presentation/widgets/its_boton_flota.dart';
-import '../../../its/routes/its_routes.dart';
 import '../cubit/jm_flota_cubit.dart';
 import '../widgets/jm_boton_planificar.dart';
+import '../widgets/jm_flota_filtros.dart';
+import '../widgets/jm_vehiculo_card.dart';
 
 /// Lista de la flota con buscador
 class JmFlotaPage extends StatelessWidget {
-  const JmFlotaPage({super.key});
+  const JmFlotaPage({super.key, this.filtro, this.marca});
+
+  /// Filtro de estado pedido al llegar (indicadores del Inicio: `?estado=`)
+  final FiltroFlota? filtro;
+
+  /// Marca de la petición (`?t=`): distingue dos peticiones seguidas del mismo filtro
+  final String? marca;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<JmFlotaCubit>(create: (_) => getIt<JmFlotaCubit>()..cargar(), child: const _JmFlotaView());
+    return BlocProvider<JmFlotaCubit>(
+      create: (_) => getIt<JmFlotaCubit>()..cargar(),
+      child: _JmFlotaView(filtro: filtro, marca: marca),
+    );
   }
 }
 
-class _JmFlotaView extends StatelessWidget {
-  const _JmFlotaView();
+class _JmFlotaView extends StatefulWidget {
+  const _JmFlotaView({required this.filtro, required this.marca});
+
+  final FiltroFlota? filtro;
+  final String? marca;
+
+  @override
+  State<_JmFlotaView> createState() => _JmFlotaViewState();
+}
+
+class _JmFlotaViewState extends State<_JmFlotaView> {
+  @override
+  void initState() {
+    super.initState();
+    _aplicarFiltro();
+  }
+
+  @override
+  void didUpdateWidget(_JmFlotaView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // La pestaña se conserva viva: al volver desde el Inicio con otro filtro hay que aplicarlo
+    if (widget.filtro != oldWidget.filtro || widget.marca != oldWidget.marca) {
+      _aplicarFiltro();
+    }
+  }
+
+  void _aplicarFiltro() {
+    final FiltroFlota? f = widget.filtro;
+    if (f != null) {
+      context.read<JmFlotaCubit>().filtrar(f);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,11 +80,11 @@ class _JmFlotaView extends StatelessWidget {
               subtitulo: total == 0 ? null : '$total unidades',
               mostrarAtras: false,
               acciones: const <Widget>[
-                ItsBotonFlota(rutaIts: rutaItsJefeMantenimiento),
-                JmBotonPlanificar(),
+                JmBotonPlanificar(compactoConSelector: true),
+                SizedBox(width: 8),
                 SelectorModoChip(),
               ],
-              inferior: _Filtros(onBuscar: cubit.buscar),
+              inferior: const JmFlotaFiltros(),
             ),
           ),
           Expanded(
@@ -76,10 +113,6 @@ class _Lista extends StatelessWidget {
   final List<VehiculoEntity> vehiculos;
   final Map<String, int> abiertas;
 
-  static List<AppBadgeEstilo> _avisos(int abiertas) => abiertas == 0
-      ? const <AppBadgeEstilo>[]
-      : <AppBadgeEstilo>[AppBadgeEstilo.aviso('$abiertas incidencia${abiertas == 1 ? '' : 's'}')];
-
   Future<void> _abrir(BuildContext context, String id) async {
     await context.push<void>('/jefe-mantenimiento/flota/$id');
     if (context.mounted) {
@@ -94,67 +127,23 @@ class _Lista extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         children: const <Widget>[
           SizedBox(height: 48),
-          AppEmptyState(icon: Icons.airport_shuttle_outlined, title: 'No hay vehículos'),
+          AppEmptyState(
+            icon: Icons.airport_shuttle_outlined,
+            title: 'No hay vehículos',
+            message: 'Prueba con otra búsqueda o cambia el filtro de estado.',
+          ),
         ],
       );
     }
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       itemCount: vehiculos.length,
-      separatorBuilder: (_, _) => const JefaturaDivisor(),
-      itemBuilder: (BuildContext context, int i) => JefaturaVehiculoTile(
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
+      itemBuilder: (BuildContext context, int i) => JmVehiculoCard(
         vehiculo: vehiculos[i],
-        avisos: _avisos(abiertas[vehiculos[i].id] ?? 0),
+        incidenciasAbiertas: abiertas[vehiculos[i].id] ?? 0,
         onTap: () => _abrir(context, vehiculos[i].id),
-      ),
-    );
-  }
-}
-
-/// Buscador + chips de estado
-class _Filtros extends StatelessWidget {
-  const _Filtros({required this.onBuscar});
-
-  final ValueChanged<String> onBuscar;
-
-  @override
-  Widget build(BuildContext context) {
-    final FiltroFlota filtro = context.select((JmFlotaCubit c) => c.state.filtro);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: Column(
-        children: <Widget>[
-          TextField(
-            onChanged: onBuscar,
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: 'Buscar por indicativo, matrícula o tipo',
-              prefixIcon: const Icon(Icons.search_rounded),
-              isDense: true,
-              filled: true,
-              fillColor: AppColors.surface,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-            ),
-          ),
-          const SizedBox(height: 10),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: <Widget>[
-                for (final FiltroFlota f in FiltroFlota.values)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(f.etiqueta),
-                      selected: f == filtro,
-                      selectedColor: AppColors.primarySoft,
-                      onSelected: (_) => context.read<JmFlotaCubit>().filtrar(f),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

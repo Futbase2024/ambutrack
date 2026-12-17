@@ -7,20 +7,23 @@ void main() {
   final DateTime fin = DateTime(2026, 12, 8, 15);
 
   group('CalculadorAvisosJornada.calcular', () {
-    test('turno 07-15 por defecto: previo 14:50, fin 15:00 y 6 avisos cada 15 min', () {
+    test('turno 07-15 por defecto: previo, fin, 6 avisos cada 15 min y luego cada hora hasta +6 h', () {
       final List<AvisoJornada> avisos = CalculadorAvisosJornada.calcular(
         finPrevisto: fin,
         config: const ConfigJornadaEntity(),
         ahora: DateTime(2026, 12, 8, 7),
       );
 
-      expect(avisos, hasLength(8));
+      expect(avisos, hasLength(13));
       expect(avisos.first.cuando, DateTime(2026, 12, 8, 14, 50));
       expect(avisos[1].cuando, fin);
       expect(avisos[2].cuando, DateTime(2026, 12, 8, 15, 15));
-      expect(avisos.last.cuando, DateTime(2026, 12, 8, 16, 30));
-      expect(avisos.last.titulo, 'Fuera de horario: +1 h 30 min');
-      expect(avisos.map((AvisoJornada a) => a.indice).toSet(), hasLength(8));
+      expect(avisos[7].cuando, DateTime(2026, 12, 8, 16, 30));
+      expect(avisos[7].titulo, 'Fuera de horario: +1 h 30 min');
+      expect(avisos[8].cuando, DateTime(2026, 12, 8, 17));
+      expect(avisos.last.cuando, DateTime(2026, 12, 8, 21));
+      expect(avisos.last.titulo, 'Jornada abierta: +6 h');
+      expect(avisos.map((AvisoJornada a) => a.indice).toSet(), hasLength(13));
     });
 
     test('solo programa los avisos futuros (reprogramar con la jornada ya excedida)', () {
@@ -31,7 +34,7 @@ void main() {
       );
 
       expect(avisos.first.cuando, DateTime(2026, 12, 8, 15, 30));
-      expect(avisos, hasLength(5));
+      expect(avisos, hasLength(10));
     });
 
     test('sin aviso previo y con intervalo personalizado', () {
@@ -45,7 +48,15 @@ void main() {
         fin,
         DateTime(2026, 12, 8, 15, 30),
         DateTime(2026, 12, 8, 16),
+        // Cada hora a partir de la última de la tanda frecuente (+1 h ya cubierta)
+        DateTime(2026, 12, 8, 17),
+        DateTime(2026, 12, 8, 18),
+        DateTime(2026, 12, 8, 19),
+        DateTime(2026, 12, 8, 20),
+        DateTime(2026, 12, 8, 21),
       ]);
+      // Sin aviso previo los índices no se pisan
+      expect(avisos.map((AvisoJornada a) => a.indice).toSet(), hasLength(8));
     });
 
     test('limita el número de avisos al rango de IDs reservado', () {

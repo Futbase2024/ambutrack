@@ -29,7 +29,7 @@ AppBadgeEstilo estiloEstadoVehiculo(VehiculoEstado estado) {
     VehiculoEstado.activo => AppBadgeEstilo.ok('Operativo'),
     VehiculoEstado.mantenimiento => AppBadgeEstilo.aviso('Mantenimiento'),
     VehiculoEstado.reparacion => AppBadgeEstilo.aviso('En taller'),
-    VehiculoEstado.baja => AppBadgeEstilo.error('Baja'),
+    VehiculoEstado.baja => AppBadgeEstilo.error('De baja'),
   };
 }
 

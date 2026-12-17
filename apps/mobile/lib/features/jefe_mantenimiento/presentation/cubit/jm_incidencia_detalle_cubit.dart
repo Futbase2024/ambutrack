@@ -125,6 +125,26 @@ class JmIncidenciaDetalleCubit extends Cubit<JmIncidenciaDetalleState> {
     }
   }
 
+  /// Asigna la avería a un mecánico o jefe de mantenimiento. true si se ha guardado.
+  Future<bool> asignar(String usuarioId) async {
+    final IncidenciaVehiculoEntity? actual = state.incidencia;
+    if (actual == null) {
+      return false;
+    }
+    emit(state.copyWith(guardando: true));
+    try {
+      final IncidenciaVehiculoEntity guardada = await _incidencias.update(
+        actual.copyWith(asignadoA: usuarioId, updatedAt: DateTime.now()),
+      );
+      emit(state.copyWith(incidencia: guardada, guardando: false));
+      return true;
+    } catch (e) {
+      debugPrint('❌ [JmIncidenciaDetalleCubit] Error al asignar: $e');
+      emit(state.copyWith(guardando: false, error: 'No se ha podido asignar la incidencia.'));
+      return false;
+    }
+  }
+
   /// Marca el vehículo como operativo (activo) o no operativo (en taller). true si se ha guardado.
   Future<bool> cambiarEstadoVehiculo(VehiculoEstado estado) async {
     final VehiculoEntity? vehiculo = state.vehiculo;

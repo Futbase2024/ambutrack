@@ -22,22 +22,26 @@ linter:
   # flutter_lints es permisivo: se añaden reglas que evitan fallos reales
   rules:
     # Async / ciclo de vida
-    - unawaited_futures              # Future sin await ni unawaited()
-    - cancel_subscriptions           # StreamSubscription sin cancel()
-    - close_sinks                    # StreamController sin close()
-    - use_build_context_synchronously
+    unawaited_futures: true              # Future sin await ni unawaited()
+    cancel_subscriptions: true           # StreamSubscription sin cancel()
+    close_sinks: true                    # StreamController sin close()
+    use_build_context_synchronously: true
     # Tipado y robustez
-    - avoid_dynamic_calls
-    - always_declare_return_types
-    - only_throw_errors
-    - prefer_final_locals
-    - prefer_final_fields
+    avoid_dynamic_calls: true
+    always_declare_return_types: true
+    only_throw_errors: true
+    prefer_final_locals: true
+    prefer_final_fields: true
     # Estilo / rendimiento
-    - prefer_const_constructors
-    - prefer_const_declarations
-    - prefer_const_literals_to_create_immutables
-    - sort_child_properties_last
-    - avoid_print
-    - prefer_single_quotes
+    prefer_const_constructors: true
+    prefer_const_declarations: true
+    prefer_const_literals_to_create_immutables: true
+    sort_child_properties_last: true
+    avoid_print: true
+    prefer_single_quotes: true
+
+    # Desactivada: con Dart 3.12+ su corrección automática convierte los constructores a
+    # `required this._campo` (private named parameters), que no compila con sdk ^3.9.2
+    prefer_initializing_formals: false
 
 # Más información: https://dart.dev/lints

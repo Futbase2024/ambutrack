@@ -124,7 +124,7 @@ class _Paso extends StatelessWidget {
                   Text(
                     _titulo(paso),
                     style: AppTextStyles.bodySmall.copyWith(
-                      color: activo ? AppColors.onSurface : AppColors.onSurfaceMuted,
+                      color: actual ? AppColors.primary : (activo ? AppColors.onSurface : AppColors.onSurfaceMuted),
                       fontWeight: actual ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),

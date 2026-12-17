@@ -9,7 +9,7 @@ import '../cubit/checklist_hoy_cubit.dart';
 import '../models/home_datos_turno.dart';
 import '../models/pendiente_inicio.dart';
 
-/// Panel "Pendientes de hoy" de Inicio: turno sin iniciar o sin cerrar y
+/// Panel "Pendientes de hoy" de Inicio: turno sin iniciar, sin cerrar o pasado de hora y
 /// checklist pre-servicio. No ocupa espacio si no hay nada pendiente.
 ///
 /// Requiere un [ChecklistHoyCubit] por encima en el árbol.
@@ -72,15 +72,20 @@ class _PendienteTile extends StatelessWidget {
   (Color, IconData) get _estilo => switch (pendiente.tipo) {
         TipoPendienteInicio.turnoSinIniciar => (AppColors.primary, Icons.fingerprint_rounded),
         TipoPendienteInicio.turnoSinCerrar => (AppColors.error, Icons.logout_rounded),
+        TipoPendienteInicio.turnoExcedido => (AppColors.error, Icons.timer_off_outlined),
         TipoPendienteInicio.checklistPreServicio => (AppColors.warning, Icons.fact_check_outlined),
       };
+
+  /// Turno pasado de hora: fondo teñido y borde marcado para que no pase desapercibido
+  bool get _alerta => pendiente.tipo == TipoPendienteInicio.turnoExcedido;
 
   @override
   Widget build(BuildContext context) {
     final (Color color, IconData icono) = _estilo;
     return AppTarjeta(
       onTap: onTap,
-      colorBorde: color.withValues(alpha: 0.4),
+      colorBorde: color.withValues(alpha: _alerta ? 0.8 : 0.4),
+      colorFondo: _alerta ? color.withValues(alpha: 0.06) : null,
       padding: const EdgeInsets.all(14),
       child: Row(
         children: <Widget>[
@@ -88,7 +93,7 @@ class _PendienteTile extends StatelessWidget {
             width: 44,
             height: 44,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.1), shape: BoxShape.circle),
+            decoration: BoxDecoration(color: color.withValues(alpha: _alerta ? 0.16 : 0.1), shape: BoxShape.circle),
             child: Icon(icono, size: 24, color: color),
           ),
           const SizedBox(width: 12),
@@ -100,7 +105,9 @@ class _PendienteTile extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   pendiente.detalle,
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSurfaceMuted),
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: _alerta ? AppColors.onSurface : AppColors.onSurfaceMuted,
+                  ),
                 ),
               ],
             ),

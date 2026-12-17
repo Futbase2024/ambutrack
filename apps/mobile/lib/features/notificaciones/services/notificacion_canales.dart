@@ -76,11 +76,15 @@ abstract final class NotificacionCanales {
       tipo == NotificacionTipo.trasladoAsignado ||
       tipo == NotificacionTipo.trasladoDesadjudicado ||
       tipo == NotificacionTipo.alertaCaducidad ||
-      tipo == NotificacionTipo.incidenciaVehiculoReportada;
+      tipo == NotificacionTipo.incidenciaVehiculoReportada ||
+      tipo == NotificacionTipo.incidenciaVehiculoCritica ||
+      tipo == NotificacionTipo.incidenciaVehiculoSinAtender ||
+      tipo == NotificacionTipo.ordenReparacionAsignada;
 
   static String canalId(NotificacionTipo tipo) {
     switch (tipo) {
       case NotificacionTipo.alerta:
+      case NotificacionTipo.incidenciaVehiculoCritica:
         return emergencias;
       case NotificacionTipo.trasladoAsignado:
       case NotificacionTipo.trasladoDesadjudicado:

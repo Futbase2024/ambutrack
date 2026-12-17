@@ -22,6 +22,7 @@ import '../../features/equipamiento/domain/repositories/equipamiento_repository.
 import '../../features/equipamiento/presentation/bloc/equipamiento_bloc.dart';
 import '../../features/its/di/its_di.dart';
 import '../../features/jefe_mantenimiento/di/jefe_mantenimiento_di.dart';
+import '../../features/taller/di/taller_di.dart';
 import '../../features/jefe_personal/di/jefe_personal_di.dart';
 import '../../features/jefe_trafico/di/jefe_trafico_di.dart';
 import '../../features/notificaciones/data/repositories/notificaciones_repository_impl.dart';
@@ -316,6 +317,7 @@ Future<void> configureDependencies() async {
   registrarIts(getIt);
   registrarJefePersonal(getIt);
   registrarJefeMantenimiento(getIt);
+  registrarTaller(getIt);
   registrarJefeTrafico(getIt);
   registrarResponsableFarmacia(getIt);
 
