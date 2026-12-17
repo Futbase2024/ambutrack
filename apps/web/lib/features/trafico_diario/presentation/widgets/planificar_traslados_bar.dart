@@ -3,6 +3,7 @@ import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_kpi_bar.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_tipo_selector.dart';
 import 'package:flutter/material.dart';
 
 /// Barra única de la planificación (38 px):
@@ -61,6 +62,11 @@ class PlanificarTrasladosBar extends StatelessWidget {
       child: Row(
         children: <Widget>[
           if (inicio != null) Padding(padding: const EdgeInsets.only(left: 6), child: inicio),
+          // Fuera del desplazamiento: siempre visible aunque las pestañas no quepan
+          Padding(
+            padding: const EdgeInsets.only(left: 8, right: 4),
+            child: PlanificarTipoSelector(columns: columns, filters: filters, onFiltersChanged: onFiltersChanged),
+          ),
           Expanded(
             // Si no cabe, se desplaza en horizontal en lugar de desbordarse
             child: SingleChildScrollView(

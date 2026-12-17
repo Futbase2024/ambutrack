@@ -13,12 +13,15 @@ import 'package:ambutrack_web/features/servicios/servicios/presentation/formular
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_bloc.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_event.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/bloc/trafico_diario_state.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/mapa_ventana_canal.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_acciones.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_datos_auxiliares.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_filtros.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_vista_prefs.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recurso_turno.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recursos_turno_loader.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/traslados_del_dia.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_servicios_contenido.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/servicios_header.dart';
@@ -69,11 +72,22 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
   String _contratoId = '';
   PlanificarVistaPrefs _vista = const PlanificarVistaPrefs();
 
+  /// Filtros de la tabla que también usa el mapa (no se pierden al cambiar de vista)
+  PlanificarFiltros _filtros = const PlanificarFiltros();
+
   List<RecursoTurno> _recursos = <RecursoTurno>[];
   bool _cargandoRecursos = true;
 
   AccionDeshacer? _deshacer;
   Timer? _deshacerTimer;
+
+  /// Mapa ampliado a toda la página (sin panel de conductores ni 14 días)
+  bool _mapaAmpliado = false;
+
+  /// Mapa en otra ventana del navegador: se le envían el día y los traslados visibles
+  late final PublicadorMapaVentana _ventanaMapa = PublicadorMapaVentana(
+    onRepublicar: () => mounted ? setState(() {}) : null,
+  );
 
   /// Refresca urgencias (dependen de la hora actual) cada minuto
   Timer? _reloj;
@@ -96,6 +110,7 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
   void dispose() {
     _reloj?.cancel();
     _deshacerTimer?.cancel();
+    _ventanaMapa.cerrar();
     // La pantalla completa es solo de esta pantalla: se quita al salir (tras
     // el frame, porque el shell se reconstruye al cambiar)
     if (ShellPreferences.instance.pantallaCompleta) {
@@ -145,7 +160,7 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
 
   /// Pide los traslados del día a partir de los servicios activos
   void _cargarTraslados(BuildContext context, ServiciosState serviciosState, DateTime dia) {
-    final List<ServicioEntity> servicios = _servicios(serviciosState);
+    final List<ServicioEntity> servicios = serviciosCargados(serviciosState);
     if (servicios.isEmpty) {
       return;
     }
@@ -156,12 +171,6 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
       ),
     );
   }
-
-  static List<ServicioEntity> _servicios(ServiciosState s) => s.maybeWhen(
-    loaded: (List<ServicioEntity> servicios, String q, int? y, String? e, bool r, ServicioEntity? sel, bool d) =>
-        servicios,
-    orElse: () => const <ServicioEntity>[],
-  );
 
   void _cambiarDia(BuildContext context, ServiciosState serviciosState, DateTime dia) {
     setState(() {
@@ -187,7 +196,7 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
   }
 
   void _solicitarTrasladosSiFalta(BuildContext context, ServiciosState serviciosState) {
-    if (_trasladosSolicitados || _servicios(serviciosState).isEmpty) {
+    if (_trasladosSolicitados || serviciosCargados(serviciosState).isEmpty) {
       return;
     }
     _trasladosSolicitados = true;
@@ -198,31 +207,6 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
     });
   }
 
-  /// Traslados del día seleccionado y relación traslado → servicio
-  List<TrasladoEntity> _trasladosDelDia(TraficoDiarioState state, List<ServicioEntity> servicios) {
-    final List<TrasladoEntity> todos = state.maybeWhen(
-      loaded: (List<TrasladoEntity> t, String q, String? e, String? c, bool r, bool g, DateTime? h, String? ea) => t,
-      orElse: () => const <TrasladoEntity>[],
-    );
-    final Map<String, ServicioEntity> porId = <String, ServicioEntity>{
-      for (final ServicioEntity s in servicios)
-        if (s.id != null) s.id!: s,
-    };
-    _serviciosPorTraslado
-      ..clear()
-      ..addAll(<String, ServicioEntity>{
-        for (final TrasladoEntity t in todos)
-          if (porId.containsKey(t.idServicio)) t.id: porId[t.idServicio]!,
-      });
-    final DateTime d = _selectedDay;
-    return todos.where((TrasladoEntity t) {
-      final DateTime? f = t.fecha;
-      final bool delDia = f != null && f.year == d.year && f.month == d.month && f.day == d.day;
-      final String? contrato = t.contratoId ?? _serviciosPorTraslado[t.id]?.contratoId;
-      return delDia && (_contratoId.isEmpty || contrato == _contratoId);
-    }).toList();
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ServiciosBloc, ServiciosState>(
@@ -230,7 +214,13 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
         _solicitarTrasladosSiFalta(context, serviciosState);
         return BlocBuilder<TraficoDiarioBloc, TraficoDiarioState>(
           builder: (BuildContext context, TraficoDiarioState state) {
-            final List<TrasladoEntity> traslados = _trasladosDelDia(state, _servicios(serviciosState));
+            final List<TrasladoEntity> traslados = trasladosDelDia(
+              state: state,
+              servicios: serviciosCargados(serviciosState),
+              dia: _selectedDay,
+              serviciosPorTraslado: _serviciosPorTraslado,
+              contratoId: _contratoId,
+            );
             final PlanificacionAnalisis analisis = PlanificacionAnalisis(
               traslados: traslados,
               recursos: _recursos,
@@ -251,6 +241,11 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
               onSelectionChanged: _setSeleccion,
               onDeshacer: _registrarDeshacer,
             );
+            _ventanaMapa.publicar(
+              _selectedDay,
+              () => _idsVisibles(traslados, acciones, analisis),
+              marcados: _seleccionados.isNotEmpty,
+            );
             return TraficoErrorAccionListener(
               child: CallbackShortcuts(
               bindings: <ShortcutActivator, VoidCallback>{
@@ -270,6 +265,9 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
                     show14DaysView: _show14DaysView,
                     cronograma: _vista.cronograma,
                     mapa: _vista.mapa,
+                    mapaAmpliado: _mapaAmpliado,
+                    onMapaAmpliado: () => setState(() => _mapaAmpliado = !_mapaAmpliado),
+                    onMapaVentana: _ventanaMapa.abrir,
                     posicionPanel: _vista.posicionPanel,
                     alturaPanel: _vista.alturaPanel,
                     recursos: _recursos,
@@ -280,6 +278,8 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
                     analisis: analisis,
                     acciones: acciones,
                     deshacer: _deshacer,
+                    filtros: _filtros,
+                    onFiltros: (PlanificarFiltros f) => setState(() => _filtros = f),
                     barraInicio: PlanificarBarraFecha(
                       selectedDay: _selectedDay,
                       onDayChanged: (DateTime dia) => _cambiarDia(context, serviciosState, dia),
@@ -309,6 +309,15 @@ class _PlanificarServiciosViewState extends State<_PlanificarServiciosView> {
       },
     );
   }
+
+  /// Traslados que se ven con los filtros actuales (los que muestra el mapa)
+  List<String> _idsVisibles(List<TrasladoEntity> t, PlanificarAcciones acciones, PlanificacionAnalisis analisis) =>
+      _filtros
+          .aplicar(t, columnasFiltroPlanificacion(acciones.valores, analisis), analisis)
+          // Si hay marcados en la tabla, el mapa en ventana muestra solo esos
+          .where((TrasladoEntity x) => _seleccionados.isEmpty || _seleccionados.contains(x.id))
+          .map((TrasladoEntity x) => x.id)
+          .toList();
 
   void _setSeleccion(Set<String> ids) => setState(() {
     _seleccionados

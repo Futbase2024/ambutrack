@@ -5,6 +5,7 @@ import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/servicios/servicios/domain/entities/servicio_entity.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_acciones.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificar_filtros.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_kpi_bar.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_row_actions.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
@@ -40,6 +41,8 @@ class ServiciosTable extends StatefulWidget {
     required this.onSelectionChanged,
     required this.acciones,
     required this.analisis,
+    required this.filtros,
+    required this.onFiltros,
     this.onEditarServicio,
     this.barraInicio,
     this.barraFin,
@@ -57,6 +60,10 @@ class ServiciosTable extends StatefulWidget {
   final PlanificacionAnalisis analisis;
   final void Function(ServicioEntity servicio)? onEditarServicio;
 
+  /// Filtros compartidos con el mapa (viven en la página)
+  final PlanificarFiltros filtros;
+  final ValueChanged<PlanificarFiltros> onFiltros;
+
   /// Inicio y final de la barra única (día y acciones de la página)
   final Widget? barraInicio;
   final Widget? barraFin;
@@ -66,10 +73,8 @@ class ServiciosTable extends StatefulWidget {
 }
 
 class _ServiciosTableState extends State<ServiciosTable> {
-  GestionColumnFilters _filters = const GestionColumnFilters();
   GestionSort _sort = const GestionSort(columnIndex: 1);
   String? _selectedId;
-  FiltroRapidoPlanificacion? _rapido;
 
   PlanificarAcciones get _acc => widget.acciones;
 
@@ -193,11 +198,10 @@ class _ServiciosTableState extends State<ServiciosTable> {
       analisis: widget.analisis,
       menu: (TrasladoEntity t) => _menu(builder, t),
     );
-    final FiltroRapidoPlanificacion? rapido = _rapido;
-    final List<TrasladoEntity> base = rapido == null
-        ? widget.traslados
-        : widget.traslados.where((TrasladoEntity t) => rapido.acepta(t, widget.analisis)).toList();
-    final List<TrasladoEntity> visibles = _sort.apply(_filters.apply(base, columns), columns);
+    final PlanificarFiltros filtros = widget.filtros;
+    final List<TrasladoEntity> base = filtros.base(widget.traslados, widget.analisis);
+    final List<TrasladoEntity> visibles = _sort.apply(filtros.columnas.apply(base, columns), columns);
+    void onFilters(GestionColumnFilters f) => widget.onFiltros(filtros.conColumnas(f));
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -212,12 +216,12 @@ class _ServiciosTableState extends State<ServiciosTable> {
           children: <Widget>[
             PlanificarTrasladosBar(
               analisis: widget.analisis,
-              rapido: _rapido,
-              onRapidoChanged: (FiltroRapidoPlanificacion? f) => setState(() => _rapido = f),
+              rapido: filtros.rapido,
+              onRapidoChanged: (FiltroRapidoPlanificacion? f) => widget.onFiltros(filtros.conRapido(f)),
               seleccionados: widget.trasladosSeleccionados.length,
               columns: columns,
-              filters: _filters,
-              onFiltersChanged: (GestionColumnFilters f) => setState(() => _filters = f),
+              filters: filtros.columnas,
+              onFiltersChanged: onFilters,
               onLimpiarSeleccion: () => widget.onSelectionChanged(<String>{}),
               onAsignar: () => _acc.asignarConDialogo(widget.trasladosSeleccionados.toList()),
               onDesasignar: () => _acc.desasignar(widget.trasladosSeleccionados.toList()),
@@ -236,8 +240,8 @@ class _ServiciosTableState extends State<ServiciosTable> {
                 onActivate: builder.mostrarDetalles,
                 sort: _sort,
                 onSort: (GestionSort s) => setState(() => _sort = s),
-                filters: _filters,
-                onFiltersChanged: (GestionColumnFilters f) => setState(() => _filters = f),
+                filters: filtros.columnas,
+                onFiltersChanged: onFilters,
                 filterSource: base,
                 checkedIds: widget.trasladosSeleccionados,
                 onCheckedChanged: widget.onSelectionChanged,

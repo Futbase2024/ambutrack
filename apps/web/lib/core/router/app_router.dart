@@ -90,6 +90,7 @@ import 'package:ambutrack_web/features/taller/presentation/pages/proveedores_tal
 import 'package:ambutrack_web/features/taller/presentation/pages/repuestos_taller_page.dart';
 import 'package:ambutrack_web/features/taller/presentation/pages/talleres_page.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/pages/incidencias_servicio_page.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/pages/planificar_mapa_ventana_page.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/pages/planificar_servicios_page.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/pages/rutas_tecnicos_page.dart';
 import 'package:ambutrack_web/features/turnos/presentation/pages/plantillas_turnos_page.dart';
@@ -185,6 +186,16 @@ final GoRouter appRouter = GoRouter(
       pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
         key: state.pageKey,
         child: const UsaAppMovilPage(),
+      ),
+    ),
+
+    // Mapa de planificación en otra ventana (sin MainLayout); mismo permiso que Planificar
+    GoRoute(
+      path: '/servicios/planificar/mapa',
+      name: 'servicios_planificar_mapa',
+      pageBuilder: (BuildContext context, GoRouterState state) => _buildPageWithTransition(
+        key: state.pageKey,
+        child: const PlanificarMapaVentanaPage(),
       ),
     ),
 

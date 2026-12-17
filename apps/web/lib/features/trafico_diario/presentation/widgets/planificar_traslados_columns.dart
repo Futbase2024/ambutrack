@@ -4,6 +4,7 @@ import 'package:ambutrack_web/core/widgets/context_menu/custom_context_menu.dart
 import 'package:ambutrack_web/core/widgets/gestion/gestion_layout.dart';
 import 'package:ambutrack_web/features/servicios/operativa/presentation/widgets/common/traslado_gestion_helpers.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_tipo_selector.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslados_cells.dart';
 import 'package:flutter/material.dart';
@@ -87,9 +88,9 @@ List<GestionColumn<TrasladoEntity>> planificarTrasladosColumns({
 
   return <GestionColumn<TrasladoEntity>>[
     GestionColumn<TrasladoEntity>(
-      label: 'I/V',
-      // Título + flecha de orden + embudo de filtro
-      width: 64,
+      label: kColumnaTipoTraslado,
+      // Título + flecha de orden + embudo de filtro (con menos ancho se oculta el embudo)
+      width: 84,
       alignment: Alignment.center,
       sortValue: valores.tipo,
       filterValue: valores.tipo,
