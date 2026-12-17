@@ -191,6 +191,19 @@ class VehiculoFormBody extends StatelessWidget {
             ),
           ],
         ),
+        GestionFormColumns(
+          children: <Widget>[
+            // Si hay póliza en Documentación, al guardarla se impone su fecha
+            GestionFormRow(
+              label: 'Seguro (vence)',
+              child: GestionDateField(
+                value: data.fechaVencimientoSeguro,
+                onChanged: (DateTime? v) => _set(() => data.fechaVencimientoSeguro = v),
+              ),
+            ),
+            const SizedBox.shrink(),
+          ],
+        ),
         ItvFormSection(data: data, onChanged: onChanged),
         FichaTecnicaFormSection(ficha: data.ficha, onChanged: onChanged),
         const GestionFormSection(title: 'Ubicación y observaciones'),

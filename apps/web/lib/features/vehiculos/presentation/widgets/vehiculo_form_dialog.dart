@@ -167,7 +167,7 @@ class _VehiculoFormDialogState extends State<VehiculoFormDialog> {
       estado: _data.estado,
       empresaId: empresaId,
       proximaItv: _data.fechaProximaItv ?? original?.proximaItv ?? enUnAnio,
-      fechaVencimientoSeguro: original?.fechaVencimientoSeguro ?? enUnAnio,
+      fechaVencimientoSeguro: _data.fechaVencimientoSeguro ?? original?.fechaVencimientoSeguro ?? enUnAnio,
       homologacionSanitaria: original?.homologacionSanitaria ?? 'PENDIENTE',
       fechaVencimientoHomologacion: original?.fechaVencimientoHomologacion ?? enUnAnio,
       createdAt: original?.createdAt ?? DateTime.now(),

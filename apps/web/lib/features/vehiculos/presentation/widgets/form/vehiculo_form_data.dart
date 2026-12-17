@@ -15,6 +15,7 @@ class VehiculoFormData {
         fechaAdquisicion = original?.fechaAdquisicion,
         fechaCaducidad = original?.fechaCaducidad,
         fechaProximaItv = original?.proximaItv,
+        fechaVencimientoSeguro = original?.fechaVencimientoSeguro,
         fechaUltimoMantenimiento = original?.ultimoMantenimiento,
         proximoMantenimiento = original?.proximoMantenimiento,
         matricula = TextEditingController(text: original?.matricula ?? ''),
@@ -44,6 +45,7 @@ class VehiculoFormData {
   DateTime? fechaAdquisicion;
   DateTime? fechaCaducidad;
   DateTime? fechaProximaItv;
+  DateTime? fechaVencimientoSeguro;
   DateTime? fechaUltimoMantenimiento;
   DateTime? proximoMantenimiento;
 
