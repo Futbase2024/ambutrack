@@ -10,9 +10,19 @@ import 'package:printing/printing.dart';
 
 /// Línea del albarán: un lote con sus unidades
 class AlbaranLinea {
-  const AlbaranLinea({required this.producto, required this.cantidad, this.lote, this.caducidad, this.unidad});
+  const AlbaranLinea({
+    required this.producto,
+    required this.cantidad,
+    this.lote,
+    this.caducidad,
+    this.unidad,
+    this.codigoNacional,
+  });
 
   final String producto;
+
+  /// CN formateado del medicamento (null si no tiene)
+  final String? codigoNacional;
   final int cantidad;
   final String? lote;
   final DateTime? caducidad;
@@ -34,6 +44,7 @@ class AlbaranTransferenciaPdf {
     required List<TransferenciaResultado> resultados,
     required String motivo,
     required String responsable,
+    Map<String, String> cnPorProducto = const <String, String>{},
   }) {
     final List<AlbaranLinea> lineas = <AlbaranLinea>[
       for (final TransferenciaResultado r in resultados.where((TransferenciaResultado r) => r.ok))
@@ -43,6 +54,7 @@ class AlbaranTransferenciaPdf {
           caducidad: r.item.lote.fechaCaducidad,
           cantidad: r.item.cantidad,
           unidad: r.item.unidad,
+          codigoNacional: cnPorProducto[r.item.lote.idProducto],
         ),
     ];
     return imprimirLineas(
@@ -166,11 +178,12 @@ class AlbaranTransferenciaPdf {
 
   static pw.Widget _tabla(List<AlbaranLinea> items) {
     return pw.TableHelper.fromTextArray(
-      headers: const <String>['Producto', 'Lote', 'Caducidad', 'Cantidad'],
+      headers: const <String>['Producto', 'C. Nacional', 'Lote', 'Caducidad', 'Cantidad'],
       data: items
           .map(
             (AlbaranLinea i) => <String>[
               i.producto,
+              i.codigoNacional ?? '—',
               TransferenciaFormato.lote(i.lote),
               TransferenciaFormato.fecha(i.caducidad),
               TransferenciaFormato.unidades(i.cantidad, i.unidad),
@@ -186,12 +199,13 @@ class AlbaranTransferenciaPdf {
       cellStyle: const pw.TextStyle(fontSize: 9),
       cellPadding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 5),
       columnWidths: const <int, pw.TableColumnWidth>{
-        0: pw.FlexColumnWidth(5),
-        1: pw.FlexColumnWidth(2),
-        2: pw.FlexColumnWidth(2),
-        3: pw.FlexColumnWidth(1.5),
+        0: pw.FlexColumnWidth(4.5),
+        1: pw.FlexColumnWidth(1.6),
+        2: pw.FlexColumnWidth(1.8),
+        3: pw.FlexColumnWidth(1.8),
+        4: pw.FlexColumnWidth(1.4),
       },
-      cellAlignments: const <int, pw.Alignment>{3: pw.Alignment.centerRight},
+      cellAlignments: const <int, pw.Alignment>{4: pw.Alignment.centerRight},
     );
   }
 

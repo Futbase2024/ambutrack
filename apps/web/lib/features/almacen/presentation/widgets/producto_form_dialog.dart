@@ -110,6 +110,7 @@ class _ProductoFormDialogState extends State<ProductoFormDialog> {
     return ProductoEntity(
       id: widget.producto?.id ?? const Uuid().v4(),
       codigo: ProductoFormData.textOrNull(d.codigo),
+      codigoNacional: d.codigoNacionalValue,
       nombre: d.nombre.text.trim(),
       nombreComercial: ProductoFormData.textOrNull(d.nombreComercial),
       descripcion: ProductoFormData.textOrNull(d.descripcion),

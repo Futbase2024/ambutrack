@@ -45,11 +45,18 @@ String _fv(String celda) => celda == GestionFormatters.vacio ? '' : celda;
 /// Columnas de la rejilla de productos
 final List<GestionColumn<ProductoEntity>> productoGestionColumns = <GestionColumn<ProductoEntity>>[
   GestionColumn<ProductoEntity>(
-    label: 'Código',
+    label: 'Ref. interna',
     flex: 2,
     sortValue: (ProductoEntity p) => (p.codigo ?? '').toLowerCase(),
     filterValue: (ProductoEntity p) => _fv(GestionFormatters.texto(p.codigo)),
     cell: (ProductoEntity p) => AlmacenCellText(GestionFormatters.texto(p.codigo), bold: true),
+  ),
+  GestionColumn<ProductoEntity>(
+    label: 'C. Nacional',
+    flex: 2,
+    sortValue: (ProductoEntity p) => p.codigoNacional ?? '',
+    filterValue: (ProductoEntity p) => _fv(GestionFormatters.texto(p.codigoNacionalFormateado)),
+    cell: (ProductoEntity p) => AlmacenCellText(GestionFormatters.texto(p.codigoNacionalFormateado)),
   ),
   GestionColumn<ProductoEntity>(
     label: 'Nombre',
@@ -112,6 +119,7 @@ List<ProductoEntity> filtrarProductos(
   return productos.where((ProductoEntity p) {
     final bool matchesSearch = q.isEmpty ||
         (p.codigo?.toLowerCase().contains(q) ?? false) ||
+        CodigoNacional.coincide(p.codigoNacional, q) ||
         p.nombre.toLowerCase().contains(q) ||
         (p.nombreComercial?.toLowerCase().contains(q) ?? false) ||
         (p.categoria?.label.toLowerCase().contains(q) ?? false);
@@ -139,12 +147,13 @@ Future<void> imprimirProductos(List<ProductoEntity> productos) {
   return GestionPrint.listado(
     title: 'Catálogo de Productos',
     headers: const <String>[
-      'Código', 'Nombre', 'Nombre comercial', 'Categoría', 'Unidad', 'Precio medio', 'Estado',
+      'Ref. interna', 'C. Nacional', 'Nombre', 'Nombre comercial', 'Categoría', 'Unidad', 'Precio medio', 'Estado',
     ],
     rows: productos
         .map(
           (ProductoEntity p) => <String>[
             GestionFormatters.texto(p.codigo),
+            GestionFormatters.texto(p.codigoNacionalFormateado),
             p.nombre,
             GestionFormatters.texto(p.nombreComercial),
             p.categoria?.label ?? GestionFormatters.vacio,

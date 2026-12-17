@@ -135,6 +135,7 @@ class _TransferirLoteWizardState extends State<_TransferirLoteWizard> {
           resultados: r,
           motivo: _motivoTexto,
           responsable: transferenciaResponsable(context),
+          cnPorProducto: transferenciaCnPorProducto(context),
         );
       }
     }

@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'codigo_nacional.dart';
+
 /// Categorías principales de productos
 enum CategoriaProducto {
   /// Medicamentos y fármacos
@@ -44,6 +46,7 @@ class ProductoEntity extends Equatable {
     required this.nombre,
     this.categoriaId,
     this.codigo,
+    this.codigoNacional,
     this.nombreComercial,
     this.descripcion,
     this.categoria,
@@ -82,8 +85,11 @@ class ProductoEntity extends Equatable {
   /// ID de categoría (FK a categorias_producto - legacy)
   final String? categoriaId;
 
-  /// Código SKU del producto
+  /// Referencia interna del catálogo
   final String? codigo;
+
+  /// Código Nacional del medicamento (AEMPS): 7 cifras sin punto. Ver [CodigoNacional]
+  final String? codigoNacional;
 
   /// Nombre comercial
   final String? nombreComercial;
@@ -161,6 +167,12 @@ class ProductoEntity extends Equatable {
 
   // ==================== GETTERS DE UTILIDAD ====================
 
+  /// CN listo para mostrar ("652437.4") o null si no tiene
+  String? get codigoNacionalFormateado {
+    final String? cn = codigoNacional;
+    return cn == null ? null : CodigoNacional.formatear(cn);
+  }
+
   /// Retorna true si es medicación
   bool get esMedicacion => categoria == CategoriaProducto.medicacion;
 
@@ -179,6 +191,7 @@ class ProductoEntity extends Equatable {
         nombre,
         categoriaId,
         codigo,
+        codigoNacional,
         nombreComercial,
         descripcion,
         categoria,
@@ -208,6 +221,7 @@ class ProductoEntity extends Equatable {
     String? nombre,
     String? categoriaId,
     String? codigo,
+    String? codigoNacional,
     String? nombreComercial,
     String? descripcion,
     CategoriaProducto? categoria,
@@ -236,6 +250,7 @@ class ProductoEntity extends Equatable {
       nombre: nombre ?? this.nombre,
       categoriaId: categoriaId ?? this.categoriaId,
       codigo: codigo ?? this.codigo,
+      codigoNacional: codigoNacional ?? this.codigoNacional,
       nombreComercial: nombreComercial ?? this.nombreComercial,
       descripcion: descripcion ?? this.descripcion,
       categoria: categoria ?? this.categoria,

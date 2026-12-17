@@ -346,6 +346,7 @@ export 'src/datasources/almacen/implementations/supabase/supabase_almacen_dataso
 
 // ✅ Almacén (NUEVO sistema simplificado)
 export 'src/datasources/almacen/entities/almacen_entity.dart';
+export 'src/datasources/almacen/entities/codigo_nacional.dart';
 export 'src/datasources/almacen/entities/producto_entity.dart';
 export 'src/datasources/almacen/entities/stock_entity.dart';
 export 'src/datasources/almacen/entities/movimiento_stock_entity.dart' hide MovimientoStockEntity;

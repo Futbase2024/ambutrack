@@ -7,6 +7,9 @@ import 'package:flutter/material.dart';
 class ProductoFormData {
   ProductoFormData({ProductoEntity? original})
       : codigo = TextEditingController(text: original?.codigo ?? ''),
+        codigoNacional = TextEditingController(
+          text: original?.codigoNacional == null ? '' : CodigoNacional.formatear(original!.codigoNacional!),
+        ),
         nombre = TextEditingController(text: original?.nombre ?? ''),
         nombreComercial = TextEditingController(text: original?.nombreComercial ?? ''),
         descripcion = TextEditingController(text: original?.descripcion ?? ''),
@@ -30,6 +33,9 @@ class ProductoFormData {
         activo = original?.activo ?? true;
 
   final TextEditingController codigo;
+
+  /// Código Nacional del medicamento (solo categoría Medicación)
+  final TextEditingController codigoNacional;
   final TextEditingController nombre;
   final TextEditingController nombreComercial;
   final TextEditingController descripcion;
@@ -67,11 +73,15 @@ class ProductoFormData {
   int get diasAlertaValue => GestionFormParse.entero(diasAlertaCaducidad.text) ?? 30;
   double? get precioMedioValue => GestionFormParse.decimal(precioMedio.text);
   int? get frecuenciaMantenimientoValue => GestionFormParse.entero(frecuenciaMantenimiento.text);
+  /// CN normalizado (7 cifras) o null; solo se guarda en medicación
+  String? get codigoNacionalValue =>
+      categoria == CategoriaProducto.medicacion ? CodigoNacional.normalizar(codigoNacional.text) : null;
   String get unidadMedidaValue => textOrNull(unidadMedida) ?? 'unidades';
 
   void dispose() {
     for (final TextEditingController c in <TextEditingController>[
       codigo,
+      codigoNacional,
       nombre,
       nombreComercial,
       descripcion,

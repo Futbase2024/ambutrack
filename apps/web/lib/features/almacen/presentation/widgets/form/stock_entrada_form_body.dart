@@ -54,7 +54,10 @@ class StockEntradaFormBody extends StatelessWidget {
     }
   }
 
-  static String productoLabel(ProductoEntity p) => '${p.nombre} (${p.codigo})';
+  static String productoLabel(ProductoEntity p) {
+    final String? cn = p.codigoNacionalFormateado;
+    return cn == null ? '${p.nombre} (${p.codigo})' : '${p.nombre} · CN $cn';
+  }
 
   @override
   Widget build(BuildContext context) {

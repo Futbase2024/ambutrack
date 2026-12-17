@@ -137,6 +137,7 @@ List<StockEntity> filtrarStock(
         contiene(p?.nombre) ||
         contiene(p?.nombreComercial) ||
         contiene(p?.codigo) ||
+        CodigoNacional.coincide(p?.codigoNacional, q) ||
         contiene(s.ubicacionFisica) ||
         contiene(s.lote) ||
         contiene(s.numeroSerie);

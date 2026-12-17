@@ -121,6 +121,7 @@ class _ReponerWizardState extends State<_ReponerWizard> {
         resultados: r,
         motivo: _motivoTexto,
         responsable: transferenciaResponsable(context),
+        cnPorProducto: transferenciaCnPorProducto(context),
       );
     }
   }

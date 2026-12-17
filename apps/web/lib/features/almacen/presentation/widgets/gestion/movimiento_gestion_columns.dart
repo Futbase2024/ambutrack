@@ -159,6 +159,7 @@ List<MovimientoStockEntity> filtrarMovimientos(
     final bool matchesSearch = q.isEmpty ||
         contiene(p?.nombre) ||
         contiene(p?.codigo) ||
+        CodigoNacional.coincide(p?.codigoNacional, q) ||
         contiene(m.lote) ||
         contiene(m.numeroSerie) ||
         contiene(m.referencia) ||

@@ -12,6 +12,7 @@ class ProductoSupabaseModel {
     required this.nombre,
     this.categoriaId,
     this.codigo,
+    this.codigoNacional,
     this.nombreComercial,
     this.descripcion,
     this.categoria,
@@ -43,6 +44,9 @@ class ProductoSupabaseModel {
   final String? categoriaId;
 
   final String? codigo;
+
+  @JsonKey(name: 'codigo_nacional')
+  final String? codigoNacional;
 
   @JsonKey(name: 'nombre_comercial')
   final String? nombreComercial;
@@ -117,6 +121,7 @@ class ProductoSupabaseModel {
       nombre: nombre,
       categoriaId: categoriaId,
       codigo: codigo,
+      codigoNacional: codigoNacional,
       nombreComercial: nombreComercial,
       descripcion: descripcion,
       categoria: categoria != null ? CategoriaProducto.fromCode(categoria!) : null,
@@ -148,6 +153,7 @@ class ProductoSupabaseModel {
       nombre: entity.nombre,
       categoriaId: entity.categoriaId,
       codigo: entity.codigo,
+      codigoNacional: entity.codigoNacional,
       nombreComercial: entity.nombreComercial,
       descripcion: entity.descripcion,
       categoria: entity.categoria?.code,

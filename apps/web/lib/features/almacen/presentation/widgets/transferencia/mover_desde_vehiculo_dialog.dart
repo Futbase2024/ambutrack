@@ -104,6 +104,7 @@ class _MoverWizardState extends State<_MoverWizard> {
     if (!_imprimir) {
       return;
     }
+    final Map<String, String> cn = transferenciaCnPorProducto(context);
     await AlbaranTransferenciaPdf.imprimirLineas(
       prefijo: _aAlmacen ? 'DV' : 'TV',
       referencia: _origen!.matricula,
@@ -118,6 +119,7 @@ class _MoverWizardState extends State<_MoverWizard> {
             lote: r.item.lote.lote,
             caducidad: r.item.lote.fechaCaducidad,
             cantidad: r.item.cantidad,
+            codigoNacional: cn[r.item.linea.productoId],
           ),
       ],
       motivo: _motivoTexto,

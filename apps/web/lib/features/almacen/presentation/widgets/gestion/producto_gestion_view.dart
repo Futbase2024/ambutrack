@@ -119,7 +119,8 @@ class _ProductoGestionViewState extends State<ProductoGestionView> {
       title: 'Eliminar producto',
       message: 'Esta acción es permanente y no se puede deshacer.',
       itemDetails: <String, String>{
-        'Código': GestionFormatters.texto(producto.codigo),
+        'Ref. interna': GestionFormatters.texto(producto.codigo),
+        if (producto.esMedicacion) 'Código Nacional': GestionFormatters.texto(producto.codigoNacionalFormateado),
         'Nombre': producto.nombre,
         'Nombre comercial': GestionFormatters.texto(producto.nombreComercial),
         'Categoría': producto.categoria?.label ?? GestionFormatters.vacio,
@@ -273,7 +274,7 @@ class _ProductoFilters extends StatelessWidget {
         GestionSearchField(
           controller: searchController,
           onChanged: onSearchChanged,
-          hint: 'Buscar código, nombre, nombre comercial...',
+          hint: 'Buscar ref., código nacional, nombre...',
         ),
         GestionFilterDropdown<CategoriaProducto?>(
           label: 'Categoría',

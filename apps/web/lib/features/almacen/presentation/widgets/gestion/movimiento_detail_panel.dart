@@ -109,7 +109,9 @@ class _MovimientoGeneralTabState extends State<_MovimientoGeneralTab> {
         ),
         const GestionDetailSection(title: 'Producto'),
         GestionDetailField(label: 'Nombre', value: p?.nombre),
-        GestionDetailField(label: 'Código', value: p?.codigo),
+        GestionDetailField(label: 'Ref. interna', value: p?.codigo),
+        if (p?.esMedicacion ?? false)
+          GestionDetailField(label: 'Código Nacional', value: p?.codigoNacionalFormateado),
         GestionDetailField(label: 'Categoría', value: p?.categoria?.label),
         GestionDetailField(label: 'Unidad', value: p?.unidadMedida),
         const GestionDetailSection(title: 'Trazabilidad'),

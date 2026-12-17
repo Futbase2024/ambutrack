@@ -65,7 +65,8 @@ class _ProductoGeneralTab extends StatelessWidget {
     return GestionDetailBody(
       children: <Widget>[
         const GestionDetailSection(title: 'Identificación'),
-        GestionDetailField(label: 'Código', value: p.codigo),
+        GestionDetailField(label: 'Ref. interna', value: p.codigo),
+        if (p.esMedicacion) GestionDetailField(label: 'Código Nacional', value: p.codigoNacionalFormateado),
         GestionDetailField(label: 'Nombre comercial', value: p.nombreComercial),
         GestionDetailField(label: 'Categoría', value: p.categoria?.label),
         GestionDetailField(label: 'Unidad', value: p.unidadMedida),

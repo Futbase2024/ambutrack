@@ -34,7 +34,7 @@ class ProductoFormBody extends StatelessWidget {
         GestionFormColumns(
           children: <Widget>[
             GestionFormRow(
-              label: 'Código SKU',
+              label: 'Ref. interna',
               child: GestionTextField(controller: data.codigo, hint: 'MED-001'),
             ),
             GestionFormRow(
@@ -102,6 +102,14 @@ class ProductoFormBody extends StatelessWidget {
         _PropiedadesGenerales(data: data, onSet: _set),
         if (cat == CategoriaProducto.medicacion) ...<Widget>[
           const GestionFormSection(title: 'Medicación'),
+          GestionFormRow(
+            label: 'Código Nacional',
+            child: GestionTextField(
+              controller: data.codigoNacional,
+              hint: 'CN de la caja, ej.: 652437.4',
+              validator: CodigoNacional.validar,
+            ),
+          ),
           GestionFormColumns(
             children: <Widget>[
               GestionFormRow(

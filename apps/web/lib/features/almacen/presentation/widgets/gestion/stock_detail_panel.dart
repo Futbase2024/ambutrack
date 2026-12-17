@@ -70,7 +70,9 @@ class _StockGeneralTab extends StatelessWidget {
         const GestionDetailSection(title: 'Producto'),
         GestionDetailField(label: 'Nombre', value: p?.nombre),
         GestionDetailField(label: 'Comercial', value: p?.nombreComercial),
-        GestionDetailField(label: 'Código', value: p?.codigo),
+        GestionDetailField(label: 'Ref. interna', value: p?.codigo),
+        if (p?.esMedicacion ?? false)
+          GestionDetailField(label: 'Código Nacional', value: p?.codigoNacionalFormateado),
         GestionDetailField(label: 'Categoría', value: p?.categoria?.label),
         const GestionDetailSection(title: 'Cantidades'),
         GestionDetailField(label: 'Actual', value: cant(s.cantidadActual)),

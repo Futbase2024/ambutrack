@@ -143,7 +143,7 @@ class StockGestionFilters extends StatelessWidget {
         GestionSearchField(
           controller: searchController,
           onChanged: onSearchChanged,
-          hint: 'Buscar producto, código, ubicación, lote...',
+          hint: 'Buscar producto, código nacional, ubicación, lote...',
           width: 260,
         ),
         GestionFilterDropdown<CategoriaProducto?>(
