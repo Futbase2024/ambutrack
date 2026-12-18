@@ -6,7 +6,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 /// Colores de las rutas guardadas, uno por conductor (se repiten si hay muchos)
-const List<Color> _colores = <Color>[
+const List<Color> coloresRutaMapa = <Color>[
   AppColors.primary,
   AppColors.success,
   AppColors.warning,
@@ -42,7 +42,7 @@ class RutaGuardadaMapa {
       for (int i = 0; i < conductores.length; i++)
         RutaGuardadaMapa(
           conductor: conductores[i],
-          color: _colores[i % _colores.length],
+          color: coloresRutaMapa[i % coloresRutaMapa.length],
           puntos: (porConductor[conductores[i]]!..sort(((int, LatLng) a, (int, LatLng) b) => a.$1.compareTo(b.$1)))
               .map(((int, LatLng) p) => p.$2)
               .toList(),

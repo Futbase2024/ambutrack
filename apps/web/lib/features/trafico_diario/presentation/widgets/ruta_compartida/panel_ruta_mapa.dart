@@ -1,6 +1,8 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
+import 'package:ambutrack_web/core/widgets/dialogs/confirmation_dialog.dart';
 import 'package:ambutrack_web/core/widgets/dialogs/result_dialog.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/ruta_compartida/revision_rodeo.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/ruta_compartida/sugeridor_rutas.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/ruta_manual_barra.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/sugerencias_ruta_dialog.dart';
@@ -52,6 +54,34 @@ class PanelRutaMapa extends StatelessWidget {
     }
   }
 
+  /// Antes de calcular avisa si los domicilios obligan a un rodeo (mejor dos vehículos)
+  Future<void> _calcular(BuildContext context) async {
+    final AvisoRodeo? aviso = const RevisionRodeo().revisar(ruta.elegidos(traslados), punto);
+    if (aviso == null) {
+      onCalcular();
+      return;
+    }
+    final String lugar = aviso.comun == ComunRuta.destino ? 'el destino' : 'el origen';
+    final TrasladoEntity? sobra = aviso.sobra;
+    final bool? seguir = await showSimpleConfirmationDialog(
+      context: context,
+      title: 'La ruta da un rodeo',
+      message: 'Juntos recorren unos ${aviso.kmJuntos.round()} km en línea recta, '
+          '${aviso.kmDeMas.round()} km más que ir directo desde el más lejano. '
+          'Puede que los domicilios queden a ambos lados de $lugar.\n\n'
+          '${sobra == null ? 'Quizá convenga repartirlos en dos vehículos.' : 'Sin ${nombre(sobra)} la ruta no da rodeo: '
+              'quizá convenga mandarlo en otro vehículo.'}',
+      confirmText: 'Calcular igualmente',
+      cancelText: 'Revisar',
+      icon: Icons.alt_route,
+      iconColor: AppColors.warning,
+      confirmButtonColor: AppColors.warning,
+    );
+    if (seguir ?? false) {
+      onCalcular();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (ruta.activa) {
@@ -59,7 +89,7 @@ class PanelRutaMapa extends StatelessWidget {
         elegidos: ruta.elegidos(traslados),
         nombre: nombre,
         onQuitar: (TrasladoEntity t) => onCambio(() => ruta.alternar(t.id)),
-        onCalcular: onCalcular,
+        onCalcular: () => _calcular(context),
         onCancelar: () => onCambio(ruta.salir),
       );
     }

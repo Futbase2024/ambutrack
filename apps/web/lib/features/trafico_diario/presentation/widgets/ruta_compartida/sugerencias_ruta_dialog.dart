@@ -83,8 +83,9 @@ class _Cabecera extends StatelessWidget {
               ),
               SizedBox(height: 2),
               Text(
-                'Traslados sin asignar con el mismo destino (u origen) y horas parecidas. '
-                'Elige uno para calcular su ruta.',
+                'Traslados sin asignar con el mismo destino (u origen), horas parecidas y '
+                'domicilios en la misma dirección. Si quedan a ambos lados del destino, '
+                'mejor en vehículos distintos. Elige uno para calcular su ruta.',
                 style: TextStyle(fontSize: 12.5, color: AppColors.gray600),
               ),
             ],

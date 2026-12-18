@@ -1,6 +1,7 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/ruta_compartida/sugeridor_rutas.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_mapa_partes.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/servicios_table.dart';
 import 'package:flutter/material.dart';
@@ -134,4 +135,20 @@ class CapaDestinoSeleccionado extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Posición del origen de cada traslado; los que comparten lugar se separan un poco
+Map<String, LatLng> separarPuntosMapa(List<TrasladoEntity> traslados, PuntoTraslado punto) {
+  final Map<String, LatLng> r = <String, LatLng>{};
+  final Map<String, int> repetidos = <String, int>{};
+  for (final TrasladoEntity t in traslados) {
+    final LatLng? p = punto(t, origen: true);
+    if (p == null) {
+      continue;
+    }
+    final String k = '${p.latitude.toStringAsFixed(5)},${p.longitude.toStringAsFixed(5)}';
+    final int n = repetidos.update(k, (int v) => v + 1, ifAbsent: () => 0);
+    r[t.id] = n == 0 ? p : LatLng(p.latitude + 0.00025 * n, p.longitude + 0.00035 * n);
+  }
+  return r;
 }

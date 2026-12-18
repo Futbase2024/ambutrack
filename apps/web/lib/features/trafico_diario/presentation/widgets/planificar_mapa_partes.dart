@@ -9,7 +9,6 @@ import 'package:intl/intl.dart';
 
 /// Qué traslados se pintan en el mapa
 enum FiltroMapa {
-  pendientes('Pendientes'),
   sinAsignar('Sin asignar'),
   asignados('Asignados'),
   enCurso('En curso'),
@@ -21,8 +20,6 @@ enum FiltroMapa {
   bool incluye(TrasladoEntity t) {
     final GrupoPlanificacion g = GrupoPlanificacion.of(t);
     switch (this) {
-      case FiltroMapa.pendientes:
-        return g == GrupoPlanificacion.sinAsignar || g == GrupoPlanificacion.asignados || g == GrupoPlanificacion.enCurso;
       case FiltroMapa.sinAsignar:
         return g == GrupoPlanificacion.sinAsignar;
       case FiltroMapa.asignados:

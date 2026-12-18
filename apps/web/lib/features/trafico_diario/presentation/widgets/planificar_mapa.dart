@@ -12,6 +12,7 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/plani
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_mapa_partes.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/capa_rutas_guardadas.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/mapa_por_vehiculo.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/panel_ruta_mapa.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/ruta_compartida_apertura.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/ruta_manual_barra.dart';
@@ -27,6 +28,7 @@ import 'package:latlong2/latlong.dart';
 /// - Mantener pulsado y arrastrar un marcador al panel de conductores lo asigna.
 /// - "Crear ruta": se eligen hasta 4 traslados pulsándolos y se calcula el orden de paradas.
 /// - "Sugerir rutas" propone grupos y "Rutas guardadas" dibuja las ya hechas.
+/// - En Asignados / En curso cada vehículo tiene su color y se dibuja su recorrido.
 class PlanificarMapa extends StatefulWidget {
   const PlanificarMapa({
     required this.traslados,
@@ -76,7 +78,7 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
 
   final GeocodingService _geo = getIt<GeocodingService>();
   final DomiciliosGuardados _domicilios = DomiciliosGuardados();
-  FiltroMapa _filtro = FiltroMapa.pendientes;
+  FiltroMapa _filtro = FiltroMapa.sinAsignar;
   String? _seleccionado;
   int _version = 0;
   bool _encuadrado = false;
@@ -224,20 +226,7 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
   }
 
   /// Posición del origen de cada traslado visible; los que comparten lugar se separan un poco
-  Map<String, LatLng> get _puntos {
-    final Map<String, LatLng> r = <String, LatLng>{};
-    final Map<String, int> repetidos = <String, int>{};
-    for (final TrasladoEntity t in _visibles) {
-      final LatLng? p = _punto(t, origen: true);
-      if (p == null) {
-        continue;
-      }
-      final String k = '${p.latitude.toStringAsFixed(5)},${p.longitude.toStringAsFixed(5)}';
-      final int n = repetidos.update(k, (int v) => v + 1, ifAbsent: () => 0);
-      r[t.id] = n == 0 ? p : LatLng(p.latitude + 0.00025 * n, p.longitude + 0.00035 * n);
-    }
-    return r;
-  }
+  Map<String, LatLng> get _puntos => separarPuntosMapa(_visibles, _punto);
 
   int get _sinUbicar => widget.traslados
       .where(FiltroMapa.todos.incluye)
@@ -256,6 +245,9 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
     final Map<String, LatLng> puntos = _puntos;
     final TrasladoEntity? sel = _sel;
     final LatLng? destinoSel = sel == null ? null : _punto(sel, origen: false);
+    final bool porVehiculo = _filtro == FiltroMapa.asignados || _filtro == FiltroMapa.enCurso;
+    final MapaPorVehiculo? vehiculos = porVehiculo ? MapaPorVehiculo(widget.traslados) : null;
+    Color color(TrasladoEntity t) => vehiculos?.colorDe(t) ?? colorTrasladoMapa(t, widget.analisis);
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
       child: Stack(
@@ -269,12 +261,15 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
             ),
             children: <Widget>[
               const CapaTeselasOsm(),
-              if (_verGuardadas) CapaRutasGuardadas(rutas: RutaGuardadaMapa.desde(widget.traslados, _punto)),
+              if (vehiculos != null)
+                CapaRutasGuardadas(rutas: vehiculos.rutas(_visibles, _punto))
+              else if (_verGuardadas)
+                CapaRutasGuardadas(rutas: RutaGuardadaMapa.desde(widget.traslados, _punto)),
               if (sel != null && destinoSel != null && puntos[sel.id] != null)
                 CapaDestinoSeleccionado(
                   origen: puntos[sel.id]!,
                   destino: destinoSel,
-                  color: colorTrasladoMapa(sel, widget.analisis),
+                  color: color(sel),
                 ),
               MarkerLayer(
                 markers: <Marker>[
@@ -286,7 +281,7 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
                         height: 26,
                         child: MarcadorInteractivoMapa(
                           traslado: t,
-                          color: colorTrasladoMapa(t, widget.analisis),
+                          color: color(t),
                           seleccionado: t.id == _seleccionado,
                           numeroRuta: _ruta.numero(t.id),
                           onTap: () => _pulsar(t),
@@ -312,6 +307,12 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
               ),
             ),
           ),
+          if (vehiculos != null && _visibles.any((TrasladoEntity t) => t.idConductor != null))
+            Positioned(
+              top: 64,
+              left: 10,
+              child: LeyendaVehiculosMapa(vehiculos: vehiculos.leyenda(_visibles, widget.valores)),
+            ),
           if (widget.controles != null) Positioned(top: 10, right: 10, child: widget.controles!),
           Positioned(
             right: 12,
@@ -335,7 +336,7 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
               child: FichaTrasladoMapa(
                 traslado: sel,
                 valores: widget.valores,
-                color: colorTrasladoMapa(sel, widget.analisis),
+                color: color(sel),
                 onDetalle: () => widget.onDetalle(sel),
                 onCerrar: () => setState(() => _seleccionado = null),
               ),

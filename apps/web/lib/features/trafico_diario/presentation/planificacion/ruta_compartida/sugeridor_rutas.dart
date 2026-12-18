@@ -29,20 +29,26 @@ class SugerenciaRuta {
 ///
 /// Es una primera criba rápida (en línea recta, sin pedir tiempos por carretera):
 /// mismo destino (o mismo origen) a menos de [radioComunKm], horas a menos de
-/// [ventanaMin] de la del primero y recogidas a menos de [radioRecogidaKm] entre sí.
+/// [ventanaMin] de la del primero y sin dar un rodeo de más de [factorRodeo].
+///
+/// El rodeo compara el recorrido juntos (del domicilio más lejano al más cercano
+/// y luego el destino) con el trayecto directo más largo. Si los domicilios quedan
+/// a ambos lados del destino el rodeo se dispara y conviene mandar dos vehículos.
 /// El orden y las horas de verdad los calcula después la ruta compartida.
 class SugeridorRutas {
   const SugeridorRutas({
     this.maxTraslados = 4,
     this.ventanaMin = 45,
     this.radioComunKm = 2,
-    this.radioRecogidaKm = 15,
+    this.factorRodeo = 1.4,
   });
 
   final int maxTraslados;
   final int ventanaMin;
   final double radioComunKm;
-  final double radioRecogidaKm;
+
+  /// Recorrido juntos / trayecto directo más largo (1.4 = hasta un 40 % más)
+  final double factorRodeo;
 
   static const Distance _distancia = Distance();
 
@@ -89,15 +95,45 @@ class SugeridorRutas {
       }
       final bool horaCerca = (_minuto(t)! - _minuto(semilla)!).abs() <= ventanaMin;
       final bool comparte = _km(punto(t, origen: !porDestino)!, lugarComun) <= radioComunKm;
-      // El otro extremo (domicilios) no puede quedar lejos de los que ya están en el grupo
-      final LatLng otro = punto(t, origen: porDestino)!;
-      final bool cerca = grupo.any((TrasladoEntity g) => _km(punto(g, origen: porDestino)!, otro) <= radioRecogidaKm);
-      if (horaCerca && comparte && cerca) {
+      if (!horaCerca || !comparte) {
+        continue;
+      }
+      // Los domicilios no pueden obligar a dar un rodeo (p. ej. a ambos lados del destino)
+      final List<LatLng> domicilios = <LatLng>[
+        for (final TrasladoEntity g in <TrasladoEntity>[...grupo, t]) punto(g, origen: porDestino)!,
+      ];
+      if (rodeoAceptable(domicilios, lugarComun)) {
         grupo.add(t);
       }
     }
     return grupo;
   }
+
+  /// Si recoger (o dejar) todos los [domicilios] en un viaje no se alarga más de
+  /// [factorRodeo] respecto al trayecto directo más largo hasta [comun]
+  bool rodeoAceptable(List<LatLng> domicilios, LatLng comun) {
+    final double directo = kmDirecto(domicilios, comun);
+    // Domicilios casi en el mismo punto que el destino: no hay rodeo que medir
+    return directo < 1 || kmJuntos(domicilios, comun) <= directo * factorRodeo;
+  }
+
+  /// Km en línea recta pasando por todos, del más lejano al más cercano, hasta [comun]
+  double kmJuntos(List<LatLng> domicilios, LatLng comun) {
+    final List<LatLng> orden = <LatLng>[...domicilios]
+      ..sort((LatLng a, LatLng b) => _km(b, comun).compareTo(_km(a, comun)));
+    double total = 0;
+    for (int i = 0; i < orden.length - 1; i++) {
+      total += _km(orden[i], orden[i + 1]);
+    }
+    return total + _km(orden.last, comun);
+  }
+
+  /// Km en línea recta del domicilio más lejano a [comun]
+  double kmDirecto(List<LatLng> domicilios, LatLng comun) =>
+      domicilios.map((LatLng d) => _km(d, comun)).reduce((double a, double b) => a > b ? a : b);
+
+  /// Si dos puntos están a menos de [radioComunKm] (cuentan como el mismo sitio)
+  bool mismoSitio(LatLng a, LatLng b) => _km(a, b) <= radioComunKm;
 
   static double _km(LatLng a, LatLng b) => _distancia.as(LengthUnit.Kilometer, a, b);
 
