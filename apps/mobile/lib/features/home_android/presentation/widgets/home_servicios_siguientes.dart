@@ -4,18 +4,31 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../servicios/presentation/widgets/card/servicio_ruta_info.dart';
-import 'home_servicio_fila.dart';
+import '../../domain/siguiente_accion.dart';
+import 'home_servicio_compacto.dart';
 
-/// "A continuación": resto de servicios en filas compactas.
+/// "A continuación": resto de servicios en tarjetas compactas con deslizador.
 /// Las paradas consecutivas de una ruta compartida se agrupan en un bloque.
 class HomeServiciosSiguientes extends StatelessWidget {
-  const HomeServiciosSiguientes({super.key, required this.traslados, required this.total});
+  const HomeServiciosSiguientes({super.key, required this.traslados, required this.sugerencia});
 
-  /// Servicios tras el principal, en orden
+  /// Servicios tras el sugerido, en orden
   final List<TrasladoEntity> traslados;
 
-  /// Total de servicios (incluido el principal) para "N DE M"
-  final int total;
+  /// Siguiente acción sugerida (para avisar si se salta el orden de la ruta)
+  final SugerenciaAccion? sugerencia;
+
+  /// Confirmación al avanzar [t] fuera del orden de la ruta compartida
+  String? Function(EstadoTraslado) _avisoPara(TrasladoEntity t) {
+    return (EstadoTraslado siguiente) {
+      final SugerenciaAccion? s = sugerencia;
+      if (s == null || !SiguienteAccion.saltaRuta(t, siguiente, s)) return null;
+      final String otro = (s.traslado.pacienteNombre ?? 'otro paciente').toUpperCase();
+      final String este = (t.pacienteNombre ?? 'este servicio').toUpperCase();
+      return 'La siguiente parada de la ruta es la de $otro (${s.motivo.toLowerCase()}).\n\n'
+          '¿Seguro que quieres continuar con $este?';
+    };
+  }
 
   /// Agrupa las paradas consecutivas de ruta compartida; el resto van sueltos
   static List<List<TrasladoEntity>> _grupos(List<TrasladoEntity> lista) {
@@ -35,20 +48,17 @@ class HomeServiciosSiguientes extends StatelessWidget {
   Widget build(BuildContext context) {
     if (traslados.isEmpty) return const SizedBox.shrink();
     final List<Widget> hijos = <Widget>[];
-    int numero = 2;
     for (final List<TrasladoEntity> grupo in _grupos(traslados)) {
       final List<Widget> filas = <Widget>[
         for (int i = 0; i < grupo.length; i++) ...<Widget>[
           if (i > 0) const SizedBox(height: 8),
-          HomeServicioFila(
+          HomeServicioCompacto(
             key: ValueKey<String>(grupo[i].id),
             traslado: grupo[i],
-            numero: numero + i,
-            total: total,
+            avisoAntes: _avisoPara(grupo[i]),
           ),
         ],
       ];
-      numero += grupo.length;
       hijos.add(const SizedBox(height: 8));
       hijos.add(grupo.first.enRutaCompartida ? _BloqueRuta(paradas: grupo, filas: filas) : filas.single);
     }

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/buttons/slide_to_confirm.dart';
+import '../../../../core/widgets/dialogs/dialogs.dart';
 import '../../../servicios/presentation/bloc/traslados_bloc.dart';
 import '../../../servicios/presentation/bloc/traslados_state.dart';
 import '../../../servicios/presentation/widgets/cambio_estado/cambio_estado_flow.dart';
@@ -15,23 +16,48 @@ import '../../../servicios/presentation/widgets/estado_traslado_ui.dart';
 /// Usa el mismo [CambioEstadoFlow] que el detalle (GPS, hora real, cola
 /// offline, confirmación obligatoria si el traslado es de otro día).
 /// Si el estado no tiene siguiente paso, queda solo el botón para abrir el servicio.
+///
+/// [compacta]: deslizador de 48 px sin "Ver detalle" (la tarjeta ya abre el detalle).
+/// [avisoAntes]: si no es null, se pide confirmación con ese texto antes del
+/// cambio (p. ej. al saltarse el orden de la ruta compartida).
 class HomeServicioAccion extends StatelessWidget {
-  const HomeServicioAccion({super.key, required this.traslado, required this.onAbrir, this.deslizable = true});
+  const HomeServicioAccion({
+    super.key,
+    required this.traslado,
+    required this.onAbrir,
+    this.compacta = false,
+    this.avisoAntes,
+  });
 
   final TrasladoEntity traslado;
   final VoidCallback onAbrir;
+  final bool compacta;
+  final String? Function(EstadoTraslado siguiente)? avisoAntes;
 
-  /// `false` en los servicios de "A continuación": solo se puede abrir el
-  /// detalle, para no avanzar por error un servicio que no toca
-  final bool deslizable;
+  Future<void> _cambiar(BuildContext context, EstadoTraslado siguiente) async {
+    final String? aviso = avisoAntes?.call(siguiente);
+    if (aviso != null) {
+      final bool? seguir = await showProfessionalConfirmDialog(
+        context,
+        title: 'Fuera del orden de la ruta',
+        message: aviso,
+        confirmLabel: 'Continuar',
+        cancelLabel: 'Cancelar',
+        icon: Icons.alt_route,
+        iconColor: AppColors.warning,
+      );
+      if (seguir != true || !context.mounted) return;
+    }
+    await CambioEstadoFlow.ejecutar(context, traslado: traslado, nuevoEstado: siguiente, pedirConfirmacion: false);
+  }
 
   @override
   Widget build(BuildContext context) {
     final EstadoTraslado? estado = EstadoTraslado.fromValue(traslado.estado);
-    final EstadoTraslado? siguiente = (deslizable && (estado?.estaEnCurso ?? false)) ? estado!.siguiente : null;
+    final EstadoTraslado? siguiente = (estado?.estaEnCurso ?? false) ? estado!.siguiente : null;
 
     if (siguiente == null) {
-      return _BotonAbrir(onAbrir: onAbrir);
+      return compacta ? const SizedBox.shrink() : _BotonAbrir(onAbrir: onAbrir);
     }
 
     return Column(
@@ -47,26 +73,21 @@ class HomeServicioAccion extends StatelessWidget {
               icon: siguiente.icono,
               color: AppColors.success,
               loading: cargando,
-              onConfirm: () async {
-                await CambioEstadoFlow.ejecutar(
-                  context,
-                  traslado: traslado,
-                  nuevoEstado: siguiente,
-                  pedirConfirmacion: false,
-                );
-              },
+              alto: compacta ? 48 : 64,
+              onConfirm: () => _cambiar(context, siguiente),
             );
           },
         ),
-        TextButton(
-          onPressed: onAbrir,
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.primary,
-            minimumSize: const Size.fromHeight(36),
-            textStyle: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w600),
+        if (!compacta)
+          TextButton(
+            onPressed: onAbrir,
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              minimumSize: const Size.fromHeight(36),
+              textStyle: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w600),
+            ),
+            child: const Text('Ver detalle ›'),
           ),
-          child: const Text('Ver detalle ›'),
-        ),
       ],
     );
   }

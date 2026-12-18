@@ -10,8 +10,10 @@ import '../../../servicios/presentation/widgets/card/servicio_ruta_info.dart';
 import '../../../servicios/presentation/widgets/lista/servicios_filtro.dart';
 import '../../../servicios/presentation/widgets/tipo_traslado_ui.dart';
 import '../../../servicios/presentation/widgets/traslado_movilidad.dart';
+import '../../domain/siguiente_accion.dart';
 import 'home_servicio_accion.dart';
 import 'home_servicio_progreso.dart';
+import 'home_sugerencia_linea.dart';
 
 /// Estados en los que el servicio ya está en marcha
 const Set<EstadoTraslado> _enMarcha = <EstadoTraslado>{
@@ -29,15 +31,15 @@ class HomeServicioCard extends StatelessWidget {
     required this.traslado,
     required this.numero,
     required this.total,
-    this.deslizable = true,
+    this.sugerencia,
   });
 
   final TrasladoEntity traslado;
   final int numero;
   final int total;
 
-  /// Muestra el deslizador de cambio de estado (solo el servicio principal)
-  final bool deslizable;
+  /// Si es la siguiente acción sugerida: motivo y hora objetivo
+  final SugerenciaAccion? sugerencia;
 
   void _abrir(BuildContext context) => context.push('/servicios/${traslado.id}', extra: traslado);
 
@@ -60,6 +62,7 @@ class HomeServicioCard extends StatelessWidget {
             enMarcha: _enMarcha.contains(estado),
             numero: numero,
             total: total,
+            sugerida: sugerencia != null,
           ),
           ServicioRutaInfo(traslado: traslado),
           if (!ServiciosFiltro.esDeHoy(traslado)) ...<Widget>[
@@ -72,8 +75,12 @@ class HomeServicioCard extends StatelessWidget {
           _Trayecto(origen: traslado.origenCompleto, destino: traslado.destinoCompleto),
           const SizedBox(height: 10),
           HomeServicioProgreso(estado: estado),
+          if (sugerencia != null) ...<Widget>[
+            const SizedBox(height: 8),
+            HomeSugerenciaLinea(sugerencia: sugerencia!),
+          ],
           const SizedBox(height: 10),
-          HomeServicioAccion(traslado: traslado, deslizable: deslizable, onAbrir: () => _abrir(context)),
+          HomeServicioAccion(traslado: traslado, onAbrir: () => _abrir(context)),
         ],
       ),
     );
@@ -89,6 +96,7 @@ class _Cabecera extends StatelessWidget {
     required this.enMarcha,
     required this.numero,
     required this.total,
+    required this.sugerida,
   });
 
   final TrasladoEntity traslado;
@@ -96,8 +104,10 @@ class _Cabecera extends StatelessWidget {
   final bool enMarcha;
   final int numero;
   final int total;
+  final bool sugerida;
 
   String get _titulo {
+    if (sugerida) return 'SIGUIENTE ACCIÓN';
     if (enMarcha) return 'EN CURSO';
     if (traslado.enRutaCompartida) return 'RECOGIDA ESTIMADA';
     return (numero == 1) ? 'SIGUIENTE' : '$numero DE $total';

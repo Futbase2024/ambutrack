@@ -2,17 +2,19 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
 
 import '../../../servicios/presentation/widgets/lista/servicios_filtro.dart';
+import '../../domain/siguiente_accion.dart';
 import 'home_confirmar_recepciones.dart';
 import 'home_servicio_card.dart';
 import 'home_servicios_resumen.dart';
 import 'home_servicios_siguientes.dart';
 
-/// Servicios de inicio: resumen, el servicio actual en grande (con deslizador)
-/// y el resto en filas compactas. Con 840 px o más, dos columnas.
+/// Servicios de inicio: resumen, la siguiente acción sugerida en grande y el
+/// resto en tarjetas compactas, todas con deslizador. Con 840 px o más, dos
+/// columnas. Se recalcula en cada cambio de estado y cada minuto (Inicio repinta).
 class HomeServiciosDia extends StatelessWidget {
   const HomeServiciosDia({super.key, required this.traslados, required this.onConfirmarRecepciones});
 
-  /// Servicios pendientes en orden (el primero es el actual)
+  /// Servicios pendientes en orden de hora
   final List<TrasladoEntity> traslados;
 
   /// Confirma de una vez los servicios de hoy pendientes de recepción
@@ -22,18 +24,29 @@ class HomeServiciosDia extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final int total = traslados.length;
-    final List<TrasladoEntity> porConfirmar = traslados
+    final SugerenciaAccion? sugerencia = SiguienteAccion.de(traslados);
+    final List<TrasladoEntity> orden = SiguienteAccion.ordenar(traslados, sugerencia);
+    final int total = orden.length;
+    final List<TrasladoEntity> porConfirmar = orden
         .where((TrasladoEntity t) => ServiciosFiltro.porConfirmarRecepcion(t) && ServiciosFiltro.esDeHoy(t))
         .toList();
 
-    final Widget actual = HomeServicioCard(
-      key: ValueKey<String>(traslados.first.id),
-      traslado: traslados.first,
-      numero: 1,
-      total: total,
+    // Al cambiar la acción sugerida, la nueva tarjeta entra con un fundido
+    final Widget actual = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      transitionBuilder: (Widget child, Animation<double> a) => FadeTransition(
+        opacity: a,
+        child: SizeTransition(sizeFactor: a, alignment: Alignment.topCenter, child: child),
+      ),
+      child: HomeServicioCard(
+        key: ValueKey<String>(orden.first.id),
+        traslado: orden.first,
+        numero: 1,
+        total: total,
+        sugerencia: sugerencia,
+      ),
     );
-    final Widget siguientes = HomeServiciosSiguientes(traslados: traslados.skip(1).toList(), total: total);
+    final Widget siguientes = HomeServiciosSiguientes(traslados: orden.skip(1).toList(), sugerencia: sugerencia);
     final Widget? confirmar = porConfirmar.length >= 2
         ? HomeConfirmarRecepciones(
             cantidad: porConfirmar.length,
@@ -47,7 +60,7 @@ class HomeServiciosDia extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            if (total > 1) ...<Widget>[HomeServiciosResumen(traslados: traslados), const SizedBox(height: 12)],
+            if (total > 1) ...<Widget>[HomeServiciosResumen(traslados: orden), const SizedBox(height: 12)],
             if (confirmar != null) ...<Widget>[confirmar, const SizedBox(height: 12)],
             if (ancha)
               Row(

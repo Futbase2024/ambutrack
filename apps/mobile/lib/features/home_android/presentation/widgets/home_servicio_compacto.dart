@@ -1,102 +1,59 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/tarjetas/app_tarjeta.dart';
+import '../../../servicios/presentation/widgets/aviso_traslado_otro_dia.dart';
 import '../../../servicios/presentation/widgets/card/servicio_ruta_info.dart';
 import '../../../servicios/presentation/widgets/estado_traslado_ui.dart';
 import '../../../servicios/presentation/widgets/lista/servicios_filtro.dart';
 import '../../../servicios/presentation/widgets/tipo_traslado_ui.dart';
-import 'home_servicio_card.dart';
+import 'home_servicio_accion.dart';
 
-/// Servicio de "A continuación": fila compacta que al tocarla se despliega en
-/// la tarjeta completa (sin deslizador; el estado se cambia desde el detalle)
-class HomeServicioFila extends StatefulWidget {
-  const HomeServicioFila({super.key, required this.traslado, required this.numero, required this.total});
-
-  final TrasladoEntity traslado;
-  final int numero;
-  final int total;
-
-  @override
-  State<HomeServicioFila> createState() => _HomeServicioFilaState();
-}
-
-class _HomeServicioFilaState extends State<HomeServicioFila> {
-  bool _abierta = false;
-
-  void _alternar() => setState(() => _abierta = !_abierta);
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOut,
-      alignment: Alignment.topCenter,
-      child: _abierta
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                HomeServicioCard(
-                  traslado: widget.traslado,
-                  numero: widget.numero,
-                  total: widget.total,
-                  deslizable: false,
-                ),
-                TextButton.icon(
-                  onPressed: _alternar,
-                  style: TextButton.styleFrom(foregroundColor: AppColors.onSurfaceMuted),
-                  icon: const Icon(Icons.expand_less_rounded, size: 20),
-                  label: const Text('Contraer'),
-                ),
-              ],
-            )
-          : _FilaCompacta(traslado: widget.traslado, onTap: _alternar),
-    );
-  }
-}
-
-/// Franja de color (ida/vuelta) + hora, etiqueta, paciente, trayecto y estado
-class _FilaCompacta extends StatelessWidget {
-  const _FilaCompacta({required this.traslado, required this.onTap});
+/// Servicio de "A continuación": tarjeta compacta con su propio deslizador
+/// (48 px). Al tocarla se abre el detalle.
+class HomeServicioCompacto extends StatelessWidget {
+  const HomeServicioCompacto({super.key, required this.traslado, this.avisoAntes});
 
   final TrasladoEntity traslado;
-  final VoidCallback onTap;
+
+  /// Texto de confirmación si avanzar este servicio se salta la ruta (o null)
+  final String? Function(EstadoTraslado siguiente)? avisoAntes;
 
   @override
   Widget build(BuildContext context) {
     final TipoTrasladoUi? tipo = TipoTrasladoUi.de(traslado);
     final Color acento = tipo?.color ?? AppColors.primary;
+    void abrir() => context.push('/servicios/${traslado.id}', extra: traslado);
 
     return AppTarjeta(
       padding: EdgeInsets.zero,
-      onTap: onTap,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            ColoredBox(color: acento, child: const SizedBox(width: 5)),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    _LineaPrincipal(traslado: traslado, tipo: tipo, acento: acento),
-                    const SizedBox(height: 4),
-                    _LineaSecundaria(traslado: traslado),
-                  ],
-                ),
-              ),
+      onTap: abrir,
+      child: Stack(
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(17, 10, 12, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                _LineaPrincipal(traslado: traslado, tipo: tipo, acento: acento),
+                const SizedBox(height: 4),
+                _LineaSecundaria(traslado: traslado),
+                if (!ServiciosFiltro.esDeHoy(traslado)) ...<Widget>[
+                  const SizedBox(height: 6),
+                  AvisoTrasladoOtroDia(traslado: traslado),
+                ],
+                const SizedBox(height: 8),
+                HomeServicioAccion(traslado: traslado, compacta: true, avisoAntes: avisoAntes, onAbrir: abrir),
+              ],
             ),
-            const Padding(
-              padding: EdgeInsets.only(right: 8),
-              child: Icon(Icons.expand_more_rounded, color: AppColors.onSurfaceMuted),
-            ),
-          ],
-        ),
+          ),
+          // Franja de color ida/vuelta
+          Positioned(left: 0, top: 0, bottom: 0, width: 5, child: ColoredBox(color: acento)),
+        ],
       ),
     );
   }
