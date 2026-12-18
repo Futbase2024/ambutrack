@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../../servicios/presentation/widgets/lista/servicios_filtro.dart';
 import '../../domain/siguiente_accion.dart';
-import 'home_confirmar_recepciones.dart';
 import 'home_servicio_card.dart';
 import 'home_servicios_resumen.dart';
 import 'home_servicios_siguientes.dart';
@@ -47,12 +46,6 @@ class HomeServiciosDia extends StatelessWidget {
       ),
     );
     final Widget siguientes = HomeServiciosSiguientes(traslados: orden.skip(1).toList(), sugerencia: sugerencia);
-    final Widget? confirmar = porConfirmar.length >= 2
-        ? HomeConfirmarRecepciones(
-            cantidad: porConfirmar.length,
-            onConfirmar: () => onConfirmarRecepciones(porConfirmar),
-          )
-        : null;
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints c) {
@@ -60,8 +53,14 @@ class HomeServiciosDia extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            if (total > 1) ...<Widget>[HomeServiciosResumen(traslados: orden), const SizedBox(height: 12)],
-            if (confirmar != null) ...<Widget>[confirmar, const SizedBox(height: 12)],
+            if (total > 1) ...<Widget>[
+              HomeServiciosResumen(
+                traslados: orden,
+                porConfirmar: porConfirmar.length,
+                onConfirmarTodos: () => onConfirmarRecepciones(porConfirmar),
+              ),
+              const SizedBox(height: 10),
+            ],
             if (ancha)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,7 +72,7 @@ class HomeServiciosDia extends StatelessWidget {
               )
             else ...<Widget>[
               actual,
-              if (total > 1) ...<Widget>[const SizedBox(height: 16), siguientes],
+              if (total > 1) ...<Widget>[const SizedBox(height: 12), siguientes],
             ],
           ],
         );

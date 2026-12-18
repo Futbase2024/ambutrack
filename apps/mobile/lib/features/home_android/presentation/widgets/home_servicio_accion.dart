@@ -11,13 +11,14 @@ import '../../../servicios/presentation/bloc/traslados_state.dart';
 import '../../../servicios/presentation/widgets/cambio_estado/cambio_estado_flow.dart';
 import '../../../servicios/presentation/widgets/estado_traslado_ui.dart';
 
-/// Acción de la tarjeta de inicio: deslizar al siguiente estado + "Ver detalle"
+/// Acción de la tarjeta de inicio: deslizar al siguiente estado (la tarjeta
+/// entera abre el detalle)
 ///
 /// Usa el mismo [CambioEstadoFlow] que el detalle (GPS, hora real, cola
 /// offline, confirmación obligatoria si el traslado es de otro día).
 /// Si el estado no tiene siguiente paso, queda solo el botón para abrir el servicio.
 ///
-/// [compacta]: deslizador de 48 px sin "Ver detalle" (la tarjeta ya abre el detalle).
+/// [compacta]: deslizador de 48 px con el texto corto de la acción.
 /// [avisoAntes]: si no es null, se pide confirmación con ese texto antes del
 /// cambio (p. ej. al saltarse el orden de la ruta compartida).
 class HomeServicioAccion extends StatelessWidget {
@@ -60,35 +61,20 @@ class HomeServicioAccion extends StatelessWidget {
       return compacta ? const SizedBox.shrink() : _BotonAbrir(onAbrir: onAbrir);
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        BlocBuilder<TrasladosBloc, TrasladosState>(
-          buildWhen: (TrasladosState p, TrasladosState c) =>
-              c is CambiandoEstadoTraslado || p is CambiandoEstadoTraslado,
-          builder: (BuildContext context, TrasladosState state) {
-            final bool cargando = state is CambiandoEstadoTraslado && state.idTraslado == traslado.id;
-            return SlideToConfirm(
-              label: siguiente.accion,
-              icon: siguiente.icono,
-              color: AppColors.success,
-              loading: cargando,
-              alto: compacta ? 48 : 64,
-              onConfirm: () => _cambiar(context, siguiente),
-            );
-          },
-        ),
-        if (!compacta)
-          TextButton(
-            onPressed: onAbrir,
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
-              minimumSize: const Size.fromHeight(36),
-              textStyle: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w600),
-            ),
-            child: const Text('Ver detalle ›'),
-          ),
-      ],
+    return BlocBuilder<TrasladosBloc, TrasladosState>(
+      buildWhen: (TrasladosState p, TrasladosState c) =>
+          c is CambiandoEstadoTraslado || p is CambiandoEstadoTraslado,
+      builder: (BuildContext context, TrasladosState state) {
+        final bool cargando = state is CambiandoEstadoTraslado && state.idTraslado == traslado.id;
+        return SlideToConfirm(
+          label: compacta ? siguiente.accionCorta : siguiente.accion,
+          icon: siguiente.icono,
+          color: AppColors.success,
+          loading: cargando,
+          alto: compacta ? 48 : 56,
+          onConfirm: () => _cambiar(context, siguiente),
+        );
+      },
     );
   }
 }

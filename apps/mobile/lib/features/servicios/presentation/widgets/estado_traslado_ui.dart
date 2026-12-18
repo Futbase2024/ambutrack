@@ -85,6 +85,25 @@ extension EstadoTrasladoUi on EstadoTraslado {
     }
   }
 
+  /// Versión corta de [accion] para deslizadores estrechos
+  String get accionCorta {
+    switch (this) {
+      case EstadoTraslado.recibido:
+      case EstadoTraslado.recibidoConductor:
+        return 'Confirmar';
+      case EstadoTraslado.enOrigen:
+        return 'En origen';
+      case EstadoTraslado.saliendoOrigen:
+        return 'Salir';
+      case EstadoTraslado.enDestino:
+        return 'En destino';
+      case EstadoTraslado.finalizado:
+        return 'Finalizar';
+      default:
+        return accion;
+    }
+  }
+
   /// Pasos del flujo, para la barra de progreso del detalle
   static const List<EstadoTraslado> pasos = <EstadoTraslado>[
     EstadoTraslado.recibidoConductor,

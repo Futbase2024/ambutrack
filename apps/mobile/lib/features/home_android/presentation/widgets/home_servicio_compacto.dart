@@ -12,8 +12,9 @@ import '../../../servicios/presentation/widgets/lista/servicios_filtro.dart';
 import '../../../servicios/presentation/widgets/tipo_traslado_ui.dart';
 import 'home_servicio_accion.dart';
 
-/// Servicio de "A continuación": tarjeta compacta con su propio deslizador
-/// (48 px). Al tocarla se abre el detalle.
+/// Servicio de "A continuación": fila compacta con su propio deslizador.
+/// Desde [_anchoEnLinea] el deslizador va a la derecha (fila de ~76 dp);
+/// en móvil va debajo. Al tocar la fila se abre el detalle.
 class HomeServicioCompacto extends StatelessWidget {
   const HomeServicioCompacto({super.key, required this.traslado, this.avisoAntes});
 
@@ -22,11 +23,30 @@ class HomeServicioCompacto extends StatelessWidget {
   /// Texto de confirmación si avanzar este servicio se salta la ruta (o null)
   final String? Function(EstadoTraslado siguiente)? avisoAntes;
 
+  static const double _anchoEnLinea = 600;
+  static const double _anchoDeslizador = 240;
+
   @override
   Widget build(BuildContext context) {
     final TipoTrasladoUi? tipo = TipoTrasladoUi.de(traslado);
     final Color acento = tipo?.color ?? AppColors.primary;
     void abrir() => context.push('/servicios/${traslado.id}', extra: traslado);
+
+    final Widget textos = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        _LineaPrincipal(traslado: traslado, tipo: tipo, acento: acento),
+        const SizedBox(height: 4),
+        _LineaSecundaria(traslado: traslado),
+        if (!ServiciosFiltro.esDeHoy(traslado)) ...<Widget>[
+          const SizedBox(height: 6),
+          AvisoTrasladoOtroDia(traslado: traslado),
+        ],
+      ],
+    );
+    final Widget accion =
+        HomeServicioAccion(traslado: traslado, compacta: true, avisoAntes: avisoAntes, onAbrir: abrir);
 
     return AppTarjeta(
       padding: EdgeInsets.zero,
@@ -35,20 +55,23 @@ class HomeServicioCompacto extends StatelessWidget {
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.fromLTRB(17, 10, 12, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                _LineaPrincipal(traslado: traslado, tipo: tipo, acento: acento),
-                const SizedBox(height: 4),
-                _LineaSecundaria(traslado: traslado),
-                if (!ServiciosFiltro.esDeHoy(traslado)) ...<Widget>[
-                  const SizedBox(height: 6),
-                  AvisoTrasladoOtroDia(traslado: traslado),
-                ],
-                const SizedBox(height: 8),
-                HomeServicioAccion(traslado: traslado, compacta: true, avisoAntes: avisoAntes, onAbrir: abrir),
-              ],
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints c) {
+                if (c.maxWidth >= _anchoEnLinea) {
+                  return Row(
+                    children: <Widget>[
+                      Expanded(child: textos),
+                      const SizedBox(width: 12),
+                      SizedBox(width: _anchoDeslizador, child: accion),
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[textos, const SizedBox(height: 8), accion],
+                );
+              },
             ),
           ),
           // Franja de color ida/vuelta

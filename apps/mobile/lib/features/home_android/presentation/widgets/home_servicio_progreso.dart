@@ -9,9 +9,12 @@ import '../../../servicios/presentation/widgets/estado_traslado_ui.dart';
 ///
 /// Versión compacta de la línea de tiempo del detalle: segmentos + "Paso X de 5".
 class HomeServicioProgreso extends StatelessWidget {
-  const HomeServicioProgreso({super.key, required this.estado});
+  const HomeServicioProgreso({super.key, required this.estado, this.conTexto = true});
 
   final EstadoTraslado? estado;
+
+  /// `false` en la tarjeta sugerida: la línea de sugerencia ocupa su lugar
+  final bool conTexto;
 
   static const List<String> _nombres = <String>['Recibido', 'En origen', 'A bordo', 'En destino', 'Fin'];
 
@@ -36,13 +39,15 @@ class HomeServicioProgreso extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            texto,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.caption.copyWith(fontSize: 11, color: AppColors.onSurfaceMuted),
-          ),
+          if (conTexto) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(
+              texto,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.caption.copyWith(fontSize: 11, color: AppColors.onSurfaceMuted),
+            ),
+          ],
         ],
       ),
     );
