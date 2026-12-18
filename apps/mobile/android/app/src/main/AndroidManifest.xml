@@ -10,6 +10,10 @@
     <!-- Permisos para geolocalización (Registro Horario) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Seguimiento GPS de la ambulancia en segundo plano durante la jornada -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!-- Permisos para notificaciones locales -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

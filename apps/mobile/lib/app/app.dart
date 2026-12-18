@@ -255,7 +255,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       unawaited(_push.reafirmarRegistro());
     }
 
-    // GPS: "inactive" (diálogos del sistema, p.ej. permisos) cuenta como primer plano
+    // GPS: el seguimiento sigue en segundo plano, pero solo puede arrancar en primer
+    // plano. "inactive" (diálogos del sistema, p.ej. permisos) cuenta como primer plano
     _gpsService.setPrimerPlano(
       value: state == AppLifecycleState.resumed || state == AppLifecycleState.inactive,
     );

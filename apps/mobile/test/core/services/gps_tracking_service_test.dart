@@ -4,15 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('debeEnviarGps', () {
-    test('envía solo con jornada fichada, app abierta, sesión y vehículo', () {
-      expect(debeEnviarGps(fichado: true, enPrimerPlano: true, autenticado: true, sinVehiculo: false), isTrue);
+    test('envía con jornada fichada, sesión y vehículo', () {
+      expect(debeEnviarGps(fichado: true, autenticado: true, sinVehiculo: false), isTrue);
     });
 
     test('no envía si falta cualquier condición', () {
-      expect(debeEnviarGps(fichado: false, enPrimerPlano: true, autenticado: true, sinVehiculo: false), isFalse);
-      expect(debeEnviarGps(fichado: true, enPrimerPlano: false, autenticado: true, sinVehiculo: false), isFalse);
-      expect(debeEnviarGps(fichado: true, enPrimerPlano: true, autenticado: false, sinVehiculo: false), isFalse);
-      expect(debeEnviarGps(fichado: true, enPrimerPlano: true, autenticado: true, sinVehiculo: true), isFalse);
+      expect(debeEnviarGps(fichado: false, autenticado: true, sinVehiculo: false), isFalse);
+      expect(debeEnviarGps(fichado: true, autenticado: false, sinVehiculo: false), isFalse);
+      expect(debeEnviarGps(fichado: true, autenticado: true, sinVehiculo: true), isFalse);
     });
   });
 
