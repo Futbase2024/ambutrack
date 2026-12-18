@@ -13,7 +13,8 @@ import '../../../servicios/presentation/bloc/traslados_bloc.dart';
 import '../../../servicios/presentation/bloc/traslados_event.dart';
 import '../../../servicios/presentation/bloc/traslados_state.dart';
 import '../../../servicios/presentation/widgets/lista/servicios_filtro.dart';
-import 'home_servicio_card.dart';
+import 'home_confirmar_recepciones.dart';
+import 'home_servicios_dia.dart';
 
 /// Todos los servicios activos del técnico (sin finalizados ni anulados), con la misma tarjeta
 class HomeProximoServicio extends StatelessWidget {
@@ -37,19 +38,12 @@ class HomeProximoServicio extends StatelessWidget {
             if (pendientes.isEmpty) {
               return const _SinServicios();
             }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                for (int i = 0; i < pendientes.length; i++) ...<Widget>[
-                  if (i > 0) const SizedBox(height: 12),
-                  HomeServicioCard(
-                    key: ValueKey<String>(pendientes[i].id),
-                    traslado: pendientes[i],
-                    numero: i + 1,
-                    total: pendientes.length,
-                  ),
-                ],
-              ],
+            // El context del builder sigue montado mientras se confirman
+            // (el botón desaparece al quedar menos de 2 pendientes)
+            return HomeServiciosDia(
+              traslados: pendientes,
+              onConfirmarRecepciones: (List<TrasladoEntity> lista) =>
+                  ConfirmarRecepcionesFlow.ejecutar(context, lista),
             );
           }
           if (state is TrasladosError) {

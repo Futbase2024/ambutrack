@@ -16,15 +16,19 @@ import '../../../servicios/presentation/widgets/estado_traslado_ui.dart';
 /// offline, confirmación obligatoria si el traslado es de otro día).
 /// Si el estado no tiene siguiente paso, queda solo el botón para abrir el servicio.
 class HomeServicioAccion extends StatelessWidget {
-  const HomeServicioAccion({super.key, required this.traslado, required this.onAbrir});
+  const HomeServicioAccion({super.key, required this.traslado, required this.onAbrir, this.deslizable = true});
 
   final TrasladoEntity traslado;
   final VoidCallback onAbrir;
 
+  /// `false` en los servicios de "A continuación": solo se puede abrir el
+  /// detalle, para no avanzar por error un servicio que no toca
+  final bool deslizable;
+
   @override
   Widget build(BuildContext context) {
     final EstadoTraslado? estado = EstadoTraslado.fromValue(traslado.estado);
-    final EstadoTraslado? siguiente = (estado?.estaEnCurso ?? false) ? estado!.siguiente : null;
+    final EstadoTraslado? siguiente = (deslizable && (estado?.estaEnCurso ?? false)) ? estado!.siguiente : null;
 
     if (siguiente == null) {
       return _BotonAbrir(onAbrir: onAbrir);

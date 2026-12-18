@@ -5,6 +5,7 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_text_styles.dart';
 import '../../../../../core/widgets/tarjetas/app_tarjeta.dart';
 import '../estado_traslado_ui.dart';
+import '../tipo_traslado_ui.dart';
 import '../traslado_movilidad.dart';
 import 'servicio_estado_badge.dart';
 import 'servicio_ruta_info.dart';
@@ -38,7 +39,7 @@ class ServicioCard extends StatelessWidget {
     return AppTarjeta(
       radio: 16,
       padding: EdgeInsets.zero,
-      colorBorde: porEmpezar ? AppColors.primary.withValues(alpha: 0.4) : null,
+      colorBorde: porEmpezar ? TipoTrasladoUi.colorDe(traslado).withValues(alpha: 0.4) : null,
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -65,7 +66,8 @@ class _Contenido extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color colorHora = porEmpezar ? AppColors.primary : (enCurso ? AppColors.onSurface : AppColors.onSurfaceMuted);
+    final TipoTrasladoUi? tipo = TipoTrasladoUi.de(traslado);
+    final Color colorHora = porEmpezar ? (tipo?.color ?? AppColors.primary) : (enCurso ? AppColors.onSurface : AppColors.onSurfaceMuted);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -81,6 +83,7 @@ class _Contenido extends StatelessWidget {
                 ),
               ),
             ),
+            if (tipo != null) ...<Widget>[TipoTrasladoBadge(tipo: tipo), const SizedBox(width: 6)],
             if (traslado.prioridad <= 3) ...<Widget>[const _Prioridad(), const SizedBox(width: 6)],
             ServicioEstadoBadge(estado: estado),
           ],
@@ -136,7 +139,7 @@ class _Parada extends StatelessWidget {
   }
 }
 
-/// Ida/vuelta, modo de traslado y acompañantes
+/// Modo de traslado y acompañantes (ida/vuelta va en la etiqueta de cabecera)
 class _Movilidad extends StatelessWidget {
   const _Movilidad({required this.traslado});
 
@@ -145,9 +148,7 @@ class _Movilidad extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ModoTraslado modo = ModoTraslado.de(traslado);
-    final String? tipo = traslado.tipoTraslado;
     final String texto = <String>[
-      if (tipo != null && tipo.isNotEmpty) tipo[0].toUpperCase() + tipo.substring(1).toLowerCase(),
       modo.texto,
       if (TrasladoMovilidad.acompanantes(traslado) > 0) TrasladoMovilidad.textoAcompanantes(traslado),
       if (traslado.requiereAyuda ?? false) 'Necesita ayuda',

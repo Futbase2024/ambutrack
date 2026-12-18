@@ -8,6 +8,7 @@ import '../../../../core/widgets/tarjetas/app_tarjeta.dart';
 import '../../../servicios/presentation/widgets/aviso_traslado_otro_dia.dart';
 import '../../../servicios/presentation/widgets/card/servicio_ruta_info.dart';
 import '../../../servicios/presentation/widgets/lista/servicios_filtro.dart';
+import '../../../servicios/presentation/widgets/tipo_traslado_ui.dart';
 import '../../../servicios/presentation/widgets/traslado_movilidad.dart';
 import 'home_servicio_accion.dart';
 import 'home_servicio_progreso.dart';
@@ -23,11 +24,20 @@ const Set<EstadoTraslado> _enMarcha = <EstadoTraslado>{
 /// Servicio activo en inicio: hora, movilidad, paciente, trayecto, progreso y
 /// deslizador para pasar al siguiente estado sin entrar al detalle
 class HomeServicioCard extends StatelessWidget {
-  const HomeServicioCard({super.key, required this.traslado, required this.numero, required this.total});
+  const HomeServicioCard({
+    super.key,
+    required this.traslado,
+    required this.numero,
+    required this.total,
+    this.deslizable = true,
+  });
 
   final TrasladoEntity traslado;
   final int numero;
   final int total;
+
+  /// Muestra el deslizador de cambio de estado (solo el servicio principal)
+  final bool deslizable;
 
   void _abrir(BuildContext context) => context.push('/servicios/${traslado.id}', extra: traslado);
 
@@ -38,6 +48,7 @@ class HomeServicioCard extends StatelessWidget {
 
     return AppTarjeta(
       destacada: true,
+      colorBorde: TipoTrasladoUi.colorDe(traslado),
       padding: const EdgeInsets.all(12),
       onTap: () => _abrir(context),
       child: Column(
@@ -62,7 +73,7 @@ class HomeServicioCard extends StatelessWidget {
           const SizedBox(height: 10),
           HomeServicioProgreso(estado: estado),
           const SizedBox(height: 10),
-          HomeServicioAccion(traslado: traslado, onAbrir: () => _abrir(context)),
+          HomeServicioAccion(traslado: traslado, deslizable: deslizable, onAbrir: () => _abrir(context)),
         ],
       ),
     );
@@ -89,30 +100,33 @@ class _Cabecera extends StatelessWidget {
   String get _titulo {
     if (enMarcha) return 'EN CURSO';
     if (traslado.enRutaCompartida) return 'RECOGIDA ESTIMADA';
-    return total == 1 ? 'SIGUIENTE' : '$numero DE $total';
+    return (numero == 1) ? 'SIGUIENTE' : '$numero DE $total';
   }
 
   @override
   Widget build(BuildContext context) {
     final EstadoTraslado? estado = this.estado;
+    final TipoTrasladoUi? tipo = TipoTrasladoUi.de(traslado);
+    final Color acento = tipo?.color ?? AppColors.primary;
     return Row(
       children: <Widget>[
         Text(
           ServicioRutaInfo.textoHora(traslado),
           style: AppTextStyles.headline.copyWith(
             fontSize: 20,
-            color: AppColors.primary,
+            color: acento,
             letterSpacing: -0.3,
             fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
           ),
         ),
         const SizedBox(width: 10),
+        if (tipo != null) ...<Widget>[TipoTrasladoBadge(tipo: tipo), const SizedBox(width: 8)],
         Expanded(
           child: Text(
             _titulo,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.caption.copyWith(color: AppColors.primary, letterSpacing: 0.4),
+            style: AppTextStyles.caption.copyWith(color: acento, letterSpacing: 0.4),
           ),
         ),
         if (estado != null) _Pill(texto: estado.label, fondo: AppColors.primarySoft, color: AppColors.primary),

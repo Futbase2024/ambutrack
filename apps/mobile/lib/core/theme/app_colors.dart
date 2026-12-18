@@ -36,6 +36,12 @@ class AppColors {
   /// Guardias: turnos en sábado, domingo o festivo (mismo color que la web)
   static const Color turnoGuardia = Color(0xFFDB2777);
 
+  /// Traslados de vuelta: naranja oscuro (las idas usan [primary], azul)
+  static const Color trasladoVuelta = Color(0xFFC2410C);
+
+  /// Fondo suave de [trasladoVuelta]
+  static const Color trasladoVueltaSoft = Color(0xFFFFEDD5);
+
   // ===== TOKENS DEL DISEÑO STITCH (docs/design/stitch/00_design_system) =====
 
   /// Fondo suave del primario (chips, botones terciarios, degradados)

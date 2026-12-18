@@ -6,6 +6,7 @@ import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import 'card/traslado_card_layouts.dart';
 import 'estado_traslado_ui.dart';
+import 'tipo_traslado_ui.dart';
 
 /// Tarjeta responsive de un traslado en la lista
 /// - Móvil (< 600 px): layout vertical compacto
@@ -27,7 +28,6 @@ class TrasladoCard extends StatelessWidget {
     final EstadoTraslado? estado = EstadoTraslado.fromValue(traslado.estado);
     final Color color = estado?.color ?? AppColors.gray500;
     final bool estrecho = MediaQuery.sizeOf(context).width < 600;
-    final bool esIda = traslado.tipoTraslado?.toUpperCase() == 'IDA';
     final EstadoTraslado? siguiente = (estado?.estaEnCurso ?? false) ? estado!.siguiente : null;
     final BorderRadius radio = BorderRadius.circular(AppSizes.radiusLarge);
 
@@ -47,7 +47,7 @@ class TrasladoCard extends StatelessWidget {
           borderRadius: radio,
           child: Container(
             decoration: BoxDecoration(
-              border: Border(left: BorderSide(color: esIda ? AppColors.primary : AppColors.emergency, width: 4)),
+              border: Border(left: BorderSide(color: TipoTrasladoUi.colorDe(traslado), width: 4)),
               borderRadius: radio,
             ),
             child: Column(

@@ -5,7 +5,7 @@ import '../../theme/app_colors.dart';
 /// Tarjeta base del rediseño Stitch: fondo blanco, borde y sombra sutil
 ///
 /// - [destacada]: borde primario de 2px y radio 16 (p. ej. siguiente servicio).
-/// - [colorBorde] / [radio]: personalizan el borde de 1px de la tarjeta normal.
+/// - [colorBorde] / [radio]: personalizan el borde (también el de la destacada).
 /// - [colorFondo]: fondo teñido para avisos que deben destacar (p. ej. alertas).
 class AppTarjeta extends StatelessWidget {
   const AppTarjeta({
@@ -43,7 +43,7 @@ class AppTarjeta extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: borde,
           side: destacada
-              ? const BorderSide(color: AppColors.primary, width: 2)
+              ? BorderSide(color: colorBorde ?? AppColors.primary, width: 2)
               : BorderSide(color: colorBorde ?? AppColors.outline),
         ),
         clipBehavior: Clip.antiAlias,

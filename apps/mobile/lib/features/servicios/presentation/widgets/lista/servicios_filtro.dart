@@ -17,6 +17,13 @@ class ServiciosFiltro {
   /// Estados en los que la ambulancia ya está realizando el servicio
   static const Set<String> _enMarcha = <String>{'en_origen', 'saliendo_origen', 'en_transito', 'en_destino'};
 
+  /// `true` si la ambulancia ya está realizando el servicio
+  static bool enMarcha(TrasladoEntity t) => _enMarcha.contains(t.estado);
+
+  /// `true` si el servicio espera que el conductor confirme la recepción
+  static bool porConfirmarRecepcion(TrasladoEntity t) =>
+      const <String>{'pendiente', 'asignado', 'enviado'}.contains(t.estado);
+
   /// Próximos servicios para la pantalla de inicio
   ///
   /// Solo los de HOY y, de otros días, los que ya están en marcha (un servicio
