@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
-import 'package:ambutrack_web/core/di/locator.dart';
-import 'package:ambutrack_web/core/services/geocoding_service.dart';
+import 'package:ambutrack_web/core/theme/app_colors.dart';
 import 'package:ambutrack_web/core/widgets/mapa/capa_teselas_osm.dart';
-import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/domicilios_guardados.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/planificacion_analisis.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/recurso_turno.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/ruta_compartida/calculo_ruta_compartida.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/ruta_vehiculo/recorrido_vehiculo.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/planificacion/ubicaciones_traslados_mapa.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_mapa_marcador.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_mapa_partes.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/planificar_traslado_valores.dart';
@@ -16,6 +16,9 @@ import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/panel_ruta_mapa.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/ruta_compartida_apertura.dart';
 import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_compartida/ruta_manual_barra.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_vehiculo/capa_recorrido_vehiculo.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_vehiculo/panel_recorrido_vehiculo.dart';
+import 'package:ambutrack_web/features/trafico_diario/presentation/widgets/ruta_vehiculo/reproduccion_recorrido.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -23,12 +26,13 @@ import 'package:latlong2/latlong.dart';
 
 /// Vista Mapa de la planificación: origen de cada traslado del día con el color de su estado.
 ///
-/// - Las direcciones se geocodifican poco a poco (Nominatim, 1 por segundo) y se guardan en memoria.
+/// - Las posiciones las da [UbicacionesTrasladosMapa] (BD o buscador, poco a poco).
 /// - Al pulsar un marcador se ve su ficha y la línea hasta el destino.
 /// - Mantener pulsado y arrastrar un marcador al panel de conductores lo asigna.
 /// - "Crear ruta": se eligen hasta 4 traslados pulsándolos y se calcula el orden de paradas.
 /// - "Sugerir rutas" propone grupos y "Rutas guardadas" dibuja las ya hechas.
-/// - En Asignados / En curso cada vehículo tiene su color y se dibuja su recorrido.
+/// - En Asignados / En curso cada vehículo tiene su color y se dibuja su recorrido; al elegir
+///   uno (leyenda o marcador) se ve su detalle por carretera y se puede animar (plan o GPS real).
 class PlanificarMapa extends StatefulWidget {
   const PlanificarMapa({
     required this.traslados,
@@ -70,21 +74,23 @@ class PlanificarMapa extends StatefulWidget {
 }
 
 class _PlanificarMapaState extends State<PlanificarMapa> {
-  /// Coordenadas por texto de lugar (null = no encontrado). Se conserva entre días y vistas.
-  static final Map<String, LatLng?> _cache = <String, LatLng?>{};
   static const LatLng _centroPorDefecto = LatLng(36.53, -6.19);
 
   final MapController _map = MapController();
 
-  final GeocodingService _geo = getIt<GeocodingService>();
-  final DomiciliosGuardados _domicilios = DomiciliosGuardados();
+  late final UbicacionesTrasladosMapa _ubic = UbicacionesTrasladosMapa(
+    valores: widget.valores,
+    centros: widget.coordenadasCentros,
+  );
   FiltroMapa _filtro = FiltroMapa.sinAsignar;
   String? _seleccionado;
-  int _version = 0;
   bool _encuadrado = false;
 
   final SeleccionRutaManual _ruta = SeleccionRutaManual();
   bool _verGuardadas = false;
+
+  /// Vehículo elegido en Asignados / En curso (detalle y animación)
+  ReproduccionRecorrido? _repro;
 
   @override
   void initState() {
@@ -95,28 +101,60 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
   @override
   void didUpdateWidget(PlanificarMapa old) {
     super.didUpdateWidget(old);
+    _ubic
+      ..valores = widget.valores
+      ..centros = widget.coordenadasCentros;
     // Solo si cambian los traslados (filtros o día), no en cada reconstrucción de la página
     if (!listEquals(_ids(old.traslados), _ids(widget.traslados))) {
       _ruta.conservar(_ids(widget.traslados).toSet());
+      _cerrarVehiculo();
       unawaited(_ubicar());
     }
   }
 
   @override
   void dispose() {
-    _version++;
+    _ubic.cancelar();
+    _repro?.dispose();
     _map.dispose();
     super.dispose();
   }
 
-  /// En modo ruta, pulsar un traslado sin empezar lo añade o lo quita; si no, abre su ficha
-  void _pulsar(TrasladoEntity t) => setState(() {
-    final bool elegible = _ruta.activa && CalculoRutaCompartida.sinEmpezar(t);
-    _seleccionado = elegible ? null : t.id;
-    if (elegible) {
-      _ruta.alternar(t.id);
+  /// En modo ruta, pulsar un traslado sin empezar lo añade o lo quita; en la vista por
+  /// vehículo elige su vehículo; si no, abre su ficha
+  void _pulsar(TrasladoEntity t) {
+    if (!_ruta.activa && _porVehiculo && t.idConductor != null) {
+      return _elegirVehiculo(t.idConductor!);
     }
-  });
+    setState(() {
+      final bool elegible = _ruta.activa && CalculoRutaCompartida.sinEmpezar(t);
+      _seleccionado = elegible ? null : t.id;
+      if (elegible) {
+        _ruta.alternar(t.id);
+      }
+    });
+  }
+
+  bool get _porVehiculo => _filtro == FiltroMapa.asignados || _filtro == FiltroMapa.enCurso;
+
+  void _cerrarVehiculo() {
+    _repro?.dispose();
+    _repro = null;
+  }
+
+  /// Elige el vehículo del conductor [id] (o lo quita si ya lo estaba): recorrido y animación
+  void _elegirVehiculo(String id) {
+    final bool mismo = id == _repro?.recorrido.idConductor;
+    _cerrarVehiculo();
+    final RecorridoVehiculo? r = mismo ? null : RecorridoVehiculo.porConductor(_visibles, _punto)[id];
+    if (r != null) {
+      _repro = ReproduccionRecorrido(recorrido: r, dia: widget.dia)..addListener(() => setState(() {}));
+      unawaited(_repro!.cargar());
+      _seleccionado = null;
+      encajarMapa(_map, r.puntos);
+    }
+    setState(() {});
+  }
 
   void _calcularRuta() => RutaCompartidaApertura.abrirSeleccion(
     context,
@@ -124,7 +162,7 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
     recursos: widget.recursos,
     dia: widget.dia,
     nombre: widget.valores.paciente,
-    lugar: _lugar,
+    lugar: _ubic.lugar,
     onAsignar: widget.onAsignar,
   );
 
@@ -132,106 +170,33 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
 
   List<TrasladoEntity> get _visibles => widget.traslados.where(_filtro.incluye).toList();
 
-  String _lugar(TrasladoEntity t, {required bool origen}) => lugarTrasladoMapa(widget.valores, t, origen: origen);
+  LatLng? _punto(TrasladoEntity t, {required bool origen}) => _ubic.punto(t, origen: origen);
 
-  /// Coordenadas guardadas del centro de ese extremo (null si es domicilio o no tiene)
-  LatLng? _centro(TrasladoEntity t, {required bool origen}) {
-    if ((origen ? t.tipoOrigen : t.tipoDestino) != 'centro_hospitalario') {
-      return null;
-    }
-    final String valor = ((origen ? t.origen : t.destino) ?? '').trim();
-    return widget.coordenadasCentros[valor] ?? widget.coordenadasCentros[valor.toUpperCase()];
-  }
-
-  /// Punto guardado en BD: el del centro o el del domicilio del paciente
-  LatLng? _guardado(TrasladoEntity t, {required bool origen}) =>
-      _centro(t, origen: origen) ?? _domicilios.de(t, origen: origen);
-
-  /// Posición de un extremo: la guardada; si no hay, la encontrada por el buscador
-  LatLng? _punto(TrasladoEntity t, {required bool origen}) =>
-      _guardado(t, origen: origen) ?? _cache[_lugar(t, origen: origen)];
-
-  /// ¿Está pendiente de buscar o ya se sabe que no se encuentra? (los centros con coordenadas no se buscan)
-  bool _sinUbicarExtremo(TrasladoEntity t) {
-    if (_guardado(t, origen: true) != null) {
-      return false;
-    }
-    final String l = _lugar(t, origen: true);
-    return _cache.containsKey(l) && _cache[l] == null;
-  }
-
-  /// Geocodifica los orígenes (y destinos) que aún no están en caché, uno a uno
-  Future<void> _ubicar() async {
-    final int version = ++_version;
-    if (await _domicilios.cargar(widget.traslados)) {
-      if (!mounted || version != _version) {
-        return;
-      }
+  /// Busca las posiciones que faltan y encuadra al cargar los domicilios y al terminar
+  Future<void> _ubicar() => _ubic.ubicar(
+    widget.traslados,
+    vivo: () => mounted,
+    onCambio: ({required bool reencuadrar}) {
       setState(() {});
-      _encuadrado = false;
+      if (reencuadrar) {
+        _encuadrado = false;
+      }
       _encuadrar();
-    }
-    final List<String> pendientes = <String>{
-      for (final TrasladoEntity t in widget.traslados.where(FiltroMapa.todos.incluye)) ...<String>[
-        if (_guardado(t, origen: true) == null) _lugar(t, origen: true),
-        if (_guardado(t, origen: false) == null) _lugar(t, origen: false),
-      ],
-    }.where((String l) => l.trim().isNotEmpty && !_cache.containsKey(l)).toList();
-    for (final String lugar in pendientes) {
-      if (version != _version || !mounted) {
-        return;
-      }
-      final Stopwatch reloj = Stopwatch()..start();
-      try {
-        final Map<String, double> c = await _geo.obtenerCoordenadas(query: lugar);
-        _cache[lugar] = LatLng(c['lat']!, c['lng']!);
-      } catch (e) {
-        debugPrint('📍 PlanificarMapa: sin ubicar "$lugar": $e');
-        _cache[lugar] = null;
-      }
-      if (!mounted || version != _version) {
-        return;
-      }
-      setState(() {});
-      _encuadrar();
-      // Respeta el límite de Nominatim (1 petición por segundo) si la respuesta no vino de caché
-      if (reloj.elapsedMilliseconds > 60) {
-        await Future<void>.delayed(const Duration(milliseconds: 1100));
-      }
-    }
-    _encuadrado = false;
-    _encuadrar();
-  }
+    },
+  );
 
   /// Encuadra todos los puntos visibles (una vez al empezar y otra al terminar de ubicar)
   void _encuadrar() {
     if (_encuadrado) {
       return;
     }
-    final List<LatLng> puntos = _puntos.values.toList();
-    if (puntos.isEmpty) {
-      return;
-    }
-    _encuadrado = true;
-    try {
-      _map.fitCamera(
-        puntos.length == 1
-            ? CameraFit.coordinates(coordinates: puntos, maxZoom: 14, padding: const EdgeInsets.all(80))
-            : CameraFit.bounds(bounds: LatLngBounds.fromPoints(puntos), padding: const EdgeInsets.all(60)),
-      );
-    } catch (e) {
-      debugPrint('📍 PlanificarMapa: aún sin cámara ($e)');
-      _encuadrado = false;
-    }
+    _encuadrado = encajarMapa(_map, _puntos.values.toList());
   }
 
   /// Posición del origen de cada traslado visible; los que comparten lugar se separan un poco
   Map<String, LatLng> get _puntos => separarPuntosMapa(_visibles, _punto);
 
-  int get _sinUbicar => widget.traslados
-      .where(FiltroMapa.todos.incluye)
-      .where(_sinUbicarExtremo)
-      .length;
+  int get _sinUbicar => widget.traslados.where(FiltroMapa.todos.incluye).where(_ubic.sinUbicar).length;
 
   int get _ubicados => widget.traslados
       .where(FiltroMapa.todos.incluye)
@@ -245,9 +210,16 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
     final Map<String, LatLng> puntos = _puntos;
     final TrasladoEntity? sel = _sel;
     final LatLng? destinoSel = sel == null ? null : _punto(sel, origen: false);
-    final bool porVehiculo = _filtro == FiltroMapa.asignados || _filtro == FiltroMapa.enCurso;
-    final MapaPorVehiculo? vehiculos = porVehiculo ? MapaPorVehiculo(widget.traslados) : null;
-    Color color(TrasladoEntity t) => vehiculos?.colorDe(t) ?? colorTrasladoMapa(t, widget.analisis);
+    final MapaPorVehiculo? vehiculos = _porVehiculo ? MapaPorVehiculo(widget.traslados) : null;
+    final ReproduccionRecorrido? repro = _repro;
+    final String? elegido = repro?.recorrido.idConductor;
+    final Color colorElegido = vehiculos?.colores[elegido] ?? AppColors.primary;
+    // Con un vehículo elegido, el resto se atenúa
+    Color color(TrasladoEntity t) {
+      final Color c = vehiculos?.colorDe(t) ?? colorTrasladoMapa(t, widget.analisis);
+      return elegido == null || t.idConductor == elegido ? c : c.withValues(alpha: 0.35);
+    }
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
       child: Stack(
@@ -262,15 +234,11 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
             children: <Widget>[
               const CapaTeselasOsm(),
               if (vehiculos != null)
-                CapaRutasGuardadas(rutas: vehiculos.rutas(_visibles, _punto))
+                CapaRutasGuardadas(rutas: vehiculos.rutas(_visibles, _punto, seleccionado: elegido))
               else if (_verGuardadas)
                 CapaRutasGuardadas(rutas: RutaGuardadaMapa.desde(widget.traslados, _punto)),
               if (sel != null && destinoSel != null && puntos[sel.id] != null)
-                CapaDestinoSeleccionado(
-                  origen: puntos[sel.id]!,
-                  destino: destinoSel,
-                  color: color(sel),
-                ),
+                CapaDestinoSeleccionado(origen: puntos[sel.id]!, destino: destinoSel, color: color(sel)),
               MarkerLayer(
                 markers: <Marker>[
                   for (final TrasladoEntity t in _visibles)
@@ -289,6 +257,7 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
                       ),
                 ],
               ),
+              if (repro != null) CapaRecorridoVehiculo(repro: repro, color: colorElegido),
             ],
           ),
           Positioned(
@@ -299,7 +268,10 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
               alignment: Alignment.topLeft,
               child: BarraMapa(
                 filtro: _filtro,
-                onFiltro: (FiltroMapa f) => setState(() => _filtro = f),
+                onFiltro: (FiltroMapa f) => setState(() {
+                  _filtro = f;
+                  _cerrarVehiculo();
+                }),
                 ubicados: _ubicados,
                 total: widget.traslados.where(FiltroMapa.todos.incluye).length,
                 sinUbicar: _sinUbicar,
@@ -311,7 +283,11 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
             Positioned(
               top: 64,
               left: 10,
-              child: LeyendaVehiculosMapa(vehiculos: vehiculos.leyenda(_visibles, widget.valores)),
+              child: LeyendaVehiculosMapa(
+                vehiculos: vehiculos.leyenda(_visibles, widget.valores),
+                seleccionado: elegido,
+                onElegir: _elegirVehiculo,
+              ),
             ),
           if (widget.controles != null) Positioned(top: 10, right: 10, child: widget.controles!),
           Positioned(
@@ -329,7 +305,23 @@ class _PlanificarMapaState extends State<PlanificarMapa> {
               onVerGuardadas: () => setState(() => _verGuardadas = !_verGuardadas),
             ),
           ),
-          if (sel != null)
+          if (repro != null)
+            Positioned(
+              left: 12,
+              bottom: 12,
+              child: PanelRecorridoVehiculo(
+                repro: repro,
+                color: colorElegido,
+                titulo: MapaPorVehiculo.textoVehiculo(repro.recorrido.paradas.first.traslado, widget.valores),
+                nombre: widget.valores.paciente,
+                lugar: _ubic.lugar,
+                onParada: (int i) =>
+                    _map.move(repro.recorrido.paradas[i].punto, _map.camera.zoom < 13 ? 13 : _map.camera.zoom),
+                onDetalle: widget.onDetalle,
+                onCerrar: () => setState(_cerrarVehiculo),
+              ),
+            )
+          else if (sel != null)
             Positioned(
               left: 12,
               bottom: 12,

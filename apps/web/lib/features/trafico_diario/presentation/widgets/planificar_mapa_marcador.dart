@@ -152,3 +152,21 @@ Map<String, LatLng> separarPuntosMapa(List<TrasladoEntity> traslados, PuntoTrasl
   }
   return r;
 }
+
+/// Encuadra [puntos] en el mapa (false si aún no hay puntos o el mapa aún no tiene cámara)
+bool encajarMapa(MapController map, List<LatLng> puntos) {
+  if (puntos.isEmpty) {
+    return false;
+  }
+  try {
+    map.fitCamera(
+      puntos.length == 1
+          ? CameraFit.coordinates(coordinates: puntos, maxZoom: 14, padding: const EdgeInsets.all(80))
+          : CameraFit.bounds(bounds: LatLngBounds.fromPoints(puntos), padding: const EdgeInsets.all(60)),
+    );
+    return true;
+  } catch (e) {
+    debugPrint('📍 Mapa: aún sin cámara ($e)');
+    return false;
+  }
+}
