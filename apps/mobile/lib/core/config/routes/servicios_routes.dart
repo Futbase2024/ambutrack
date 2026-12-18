@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../features/consumo_material/presentation/pages/consumo_material_page.dart';
 import '../../../features/encuesta_satisfaccion/presentation/pages/encuesta_satisfaccion_page.dart';
 import '../../../features/servicios/presentation/pages/servicios_historico_page.dart';
+import '../../../features/servicios/presentation/pages/ruta_compartida_page.dart';
 import '../../../features/servicios/presentation/pages/servicios_page.dart';
 import '../../../features/servicios/presentation/pages/traslado_detalle_page.dart';
 import 'route_transitions.dart';
@@ -21,6 +22,16 @@ GoRoute serviciosRoute(GlobalKey<NavigatorState> rootKey) => tabRoute(
           path: 'historico',
           name: 'servicios-historico',
           builder: (_) => const ServiciosHistoricoPage(),
+        ),
+        // Ruta compartida completa: mapa + paradas en orden (extra: día, null = hoy)
+        animatedRoute(
+          parentNavigatorKey: rootKey,
+          path: 'ruta',
+          name: 'servicios-ruta',
+          builder: (GoRouterState state) {
+            final Object? extra = state.extra;
+            return RutaCompartidaPage(dia: extra is DateTime ? extra : null);
+          },
         ),
         // Detalle de traslado
         animatedRoute(

@@ -1,12 +1,12 @@
 import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/tarjetas/app_tarjeta.dart';
 import '../../../servicios/presentation/widgets/aviso_traslado_otro_dia.dart';
+import '../../../servicios/presentation/widgets/card/servicio_ruta_info.dart';
 import '../../../servicios/presentation/widgets/lista/servicios_filtro.dart';
 import '../../../servicios/presentation/widgets/traslado_movilidad.dart';
 import 'home_servicio_accion.dart';
@@ -50,6 +50,7 @@ class HomeServicioCard extends StatelessWidget {
             numero: numero,
             total: total,
           ),
+          ServicioRutaInfo(traslado: traslado),
           if (!ServiciosFiltro.esDeHoy(traslado)) ...<Widget>[
             const SizedBox(height: 8),
             AvisoTrasladoOtroDia(traslado: traslado),
@@ -68,7 +69,8 @@ class HomeServicioCard extends StatelessWidget {
   }
 }
 
-/// Hora + "SERVICIO X DE N" (o "EN CURSO") + estado actual
+/// Hora + "X DE N" (o "EN CURSO" / ruta compartida) + estado actual.
+/// En ruta compartida la hora es la recogida estimada.
 class _Cabecera extends StatelessWidget {
   const _Cabecera({
     required this.traslado,
@@ -86,17 +88,17 @@ class _Cabecera extends StatelessWidget {
 
   String get _titulo {
     if (enMarcha) return 'EN CURSO';
+    if (traslado.enRutaCompartida) return 'RECOGIDA ESTIMADA';
     return total == 1 ? 'SIGUIENTE' : '$numero DE $total';
   }
 
   @override
   Widget build(BuildContext context) {
     final EstadoTraslado? estado = this.estado;
-    final DateTime? hora = traslado.horaProgramada;
     return Row(
       children: <Widget>[
         Text(
-          hora != null ? DateFormat('HH:mm').format(hora.toLocal()) : '--:--',
+          ServicioRutaInfo.textoHora(traslado),
           style: AppTextStyles.headline.copyWith(
             fontSize: 20,
             color: AppColors.primary,

@@ -20,6 +20,7 @@ import 'servicios_franjas.dart';
 import 'servicios_skeleton.dart';
 import 'servicios_vacio.dart';
 import 'siguiente_parada_card.dart';
+import 'ver_ruta_boton.dart';
 
 /// Servicios del día elegido, agrupados en franjas (Mañana, Tarde…)
 ///
@@ -128,7 +129,9 @@ class _Contenido extends StatelessWidget {
         const _AvisoDeslizar(),
         const SizedBox(height: 16),
         if (!ruta.vacia) ...<Widget>[
-          if (dia.esHoy) ...<Widget>[SiguienteParadaCard(traslados: ruta.traslados), const SizedBox(height: 24)],
+          if (dia.esHoy) ...<Widget>[SiguienteParadaCard(traslados: ruta.traslados), const SizedBox(height: 12)],
+          VerRutaBoton(dia: dia.dia),
+          const SizedBox(height: 24),
           _SeccionFranja(titulo: 'Ruta compartida', traslados: ruta.traslados, accionRapida: dia.esHoy),
         ],
         for (final MapEntry<FranjaServicio, List<TrasladoEntity>> f in franjas.entries)

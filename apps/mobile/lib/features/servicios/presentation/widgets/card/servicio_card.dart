@@ -5,7 +5,6 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_text_styles.dart';
 import '../../../../../core/widgets/tarjetas/app_tarjeta.dart';
 import '../estado_traslado_ui.dart';
-import '../traslado_formato.dart';
 import '../traslado_movilidad.dart';
 import 'servicio_estado_badge.dart';
 import 'servicio_ruta_info.dart';
@@ -74,7 +73,7 @@ class _Contenido extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: Text(
-                TrasladoFormato.hora(traslado),
+                ServicioRutaInfo.textoHora(traslado),
                 style: AppTextStyles.title.copyWith(
                   color: colorHora,
                   height: 26 / 20,
@@ -86,6 +85,7 @@ class _Contenido extends StatelessWidget {
             ServicioEstadoBadge(estado: estado),
           ],
         ),
+        ServicioRutaInfo(traslado: traslado),
         const SizedBox(height: 8),
         Text(
           (traslado.pacienteNombre ?? 'Paciente no especificado').toUpperCase(),
@@ -99,7 +99,6 @@ class _Contenido extends StatelessWidget {
         _Parada(icon: Icons.flag_outlined, color: AppColors.secondary, texto: traslado.destinoCompleto, muted: true),
         const SizedBox(height: 10),
         _Movilidad(traslado: traslado),
-        ServicioRutaInfo(traslado: traslado),
       ],
     );
   }

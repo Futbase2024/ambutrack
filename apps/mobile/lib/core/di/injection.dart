@@ -43,14 +43,17 @@ import '../../features/registro_horario/presentation/bloc/registro_horario_bloc.
 import '../../features/registro_horario/services/avisos_jornada_service.dart';
 import '../../features/responsable_farmacia/di/responsable_farmacia_di.dart';
 import '../../features/servicios/data/repositories/incidencias_servicio_repository_impl.dart';
+import '../../features/servicios/data/repositories/ruta_mapa_repository_impl.dart';
 import '../../features/servicios/data/repositories/traslado_catalogos_repository_impl.dart';
 import '../../features/servicios/data/repositories/traslados_repository_impl.dart';
 import '../../features/servicios/domain/repositories/incidencias_servicio_repository.dart';
+import '../../features/servicios/domain/repositories/ruta_mapa_repository.dart';
 import '../../features/servicios/domain/repositories/traslado_catalogos_repository.dart';
 import '../../features/servicios/domain/repositories/traslados_repository.dart';
 import '../../features/servicios/presentation/bloc/traslados_bloc.dart';
 import '../../features/servicios/presentation/cubit/historico_incidencias_cubit.dart';
 import '../../features/servicios/presentation/cubit/incidencia_servicio_cubit.dart';
+import '../../features/servicios/presentation/cubit/ruta_mapa_cubit.dart';
 import '../../features/servicios/presentation/cubit/traslado_cronologia_cubit.dart';
 import '../../features/servicios/presentation/cubit/traslado_detalle_extras_cubit.dart';
 import '../../features/servicios/services/sincronizacion_traslados_service.dart';
@@ -179,6 +182,11 @@ Future<void> configureDependencies() async {
   getIt.registerFactory<TrasladoDetalleExtrasCubit>(
     () => TrasladoDetalleExtrasCubit(getIt<TrasladoCatalogosRepository>()),
   );
+  // Mapa de la ruta compartida del conductor
+  getIt.registerLazySingleton<RutaMapaRepository>(
+    () => RutaMapaRepositoryImpl(catalogos: getIt<TrasladoCatalogosRepository>()),
+  );
+  getIt.registerFactory<RutaMapaCubit>(() => RutaMapaCubit(getIt<RutaMapaRepository>()));
   getIt.registerFactory<TrasladoCronologiaCubit>(() => TrasladoCronologiaCubit(getIt<TrasladosRepository>()));
 
   // Incidencias de servicio (no localizado, rechaza...) → coordinación

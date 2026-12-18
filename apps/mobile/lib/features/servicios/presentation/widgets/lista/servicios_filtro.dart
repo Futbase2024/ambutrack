@@ -37,10 +37,11 @@ class ServiciosFiltro {
     return lista;
   }
 
-  /// Fecha + hora programada (sin hora: al final del día)
+  /// Fecha + hora (sin hora: al final del día). En ruta compartida manda la
+  /// recogida estimada, así sus servicios salen en el orden de recogida.
   static DateTime _momento(TrasladoEntity t) {
     final DateTime f = t.fecha ?? DateTime(2100);
-    final DateTime? h = t.horaProgramada;
+    final DateTime? h = (t.enRutaCompartida ? t.rutaHoraEstimada : null) ?? t.horaProgramada;
     return h == null ? DateTime(f.year, f.month, f.day, 23, 59) : DateTime(f.year, f.month, f.day, h.hour, h.minute);
   }
 

@@ -4,6 +4,7 @@ import 'package:ambutrack_core_datasource/ambutrack_core_datasource.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_sizes.dart';
 import '../../../../../core/theme/app_text_styles.dart';
+import '../card/servicio_ruta_info.dart';
 import '../estado_traslado_ui.dart';
 import 'detalle_acciones_externas.dart';
 import 'detalle_llamar.dart';
@@ -55,6 +56,8 @@ class DetalleRuta extends StatelessWidget {
             icon: Icons.flag_outlined,
             onNavegar: _navegar(context, destino, activo: activo),
           ),
+          // Ruta compartida: parada, recogida estimada y cita (sin ruta: solo la cita)
+          ServicioRutaInfo(traslado: traslado),
           if (traslado.prioridad <= 3) ...<Widget>[
             const SizedBox(height: 12),
             const _PrioridadAlta(),
